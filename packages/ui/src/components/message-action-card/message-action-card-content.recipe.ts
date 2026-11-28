@@ -1,4 +1,5 @@
 import { tv } from "../../lib/tv";
+import { quoteBar } from "../quote/quote.recipe";
 
 export const messageActionCardContent = tv({
   slots: {
@@ -49,7 +50,7 @@ export const messageActionCardContent = tv({
     // behind a seam rule. Space Grotesk has no italic, so it is never slanted.
     hintLabel: ["text-footnote font-medium text-foreground-hint"],
     hint: [
-      "border-l-2 border-line-seam pl-2.5",
+      quoteBar,
       "text-footnote text-foreground-muted",
       "[[data-slot=message-action-card-hint-label]+&]:-mt-1",
     ],

@@ -1,12 +1,9 @@
 import { tv } from "../../lib/tv";
+import { quoteBar } from "../quote/quote.recipe";
 
 export const messageQuotedPreview = tv({
   slots: {
-    root: [
-      "w-full",
-      "rounded-none border-0 border-l-2 border-line-seam bg-transparent pl-2.5",
-      "text-foreground-muted",
-    ],
+    root: ["w-full", "rounded-none border-0 bg-transparent", quoteBar, "text-foreground-muted"],
     content: ["min-w-0", "p-0"],
     // With "(sent by …)" the line wraps rather than cut it: the place and the
     // time move to a second line when the author and the label fill the first.
@@ -37,13 +34,10 @@ export const messageQuotedPreview = tv({
       "h-[22px] gap-1 rounded-chip bg-fill-muted px-1.5",
       "font-mono text-mono-meta text-foreground-muted [&_svg]:size-3.5",
     ],
-    loading: [
-      "w-full animate-pulse",
-      "rounded-none border-0 border-l-2 border-line-seam bg-transparent pl-2.5",
-    ],
+    loading: ["w-full animate-pulse", "rounded-none border-0 bg-transparent", quoteBar],
     unavailable: [
       "block w-full text-left",
-      "border-l-2 border-line-seam pl-2.5",
+      quoteBar,
       "text-callout text-foreground-hint",
       "outline-none focus-visible:shadow-focus",
     ],

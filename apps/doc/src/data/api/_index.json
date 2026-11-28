@@ -1084,6 +1084,13 @@
     "status": "experimental",
     "description": "The pull's indicator. Render it as the scroller's first child: by default it is the space the pull opens, with the DS Spinner in it, so the content moves down with the pull; on Android it is Material 3's own indicator, a disc with a progress arc that travels down over the content. It holds a polite live region that announces `label` while refreshing."
   },
+  "quote": {
+    "names": [
+      "Quote"
+    ],
+    "status": "experimental",
+    "description": "Text someone else wrote, shown outside Markdown: a `<blockquote>` behind the 2px quote bar, in the body text colour. It takes the size of the text around it, keeps the line breaks the writer wrote and takes its whole line."
+  },
   "radio-group": {
     "names": [
       "RadioGroup",

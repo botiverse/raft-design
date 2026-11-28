@@ -1,0 +1,9 @@
+[
+  {
+    "name": "Quote",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "Text someone else wrote, shown outside Markdown: a `<blockquote>` behind the 2px quote bar, in the body text colour. It takes the size of the text around it, keeps the line breaks the writer wrote and takes its whole line.",
+    "native": true,
+    "props": []
+  }
+]

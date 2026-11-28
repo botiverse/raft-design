@@ -74,11 +74,6 @@ const ALLOWED: Record<string, Record<string, string>> = {
     "max-w-40": "A property's label column, at most 160px: a part of the card, not its width.",
     "px-2.5": "A permission's tile and the notice: blocks inside the card, 10px x 8px.",
     "py-2": "A permission's tile and the notice: blocks inside the card, 10px x 8px.",
-    "pl-2.5": "The agent's reason, 10px from its seam rule: a quote inside the card.",
-  },
-  "components/message-quoted-preview/message-quoted-preview.recipe.ts": {
-    "pl-2.5":
-      "A quoted message is a bar beside the text, 10px from its seam rule, not a card (cards-in-messages.md#when-it-applies).",
   },
   "components/message-forwarded-bundle/message-forwarded-bundle.recipe.ts": {
     "px-3":
