@@ -18,12 +18,13 @@ site-domain/compositions/head
 
 ## When to use
 
-| Situation                                                                        | Use                                                                                                                                              |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The domain of the page someone is on, in a head, an address bar or a panel title | SiteDomain                                                                                                                                       |
-| A full address, with its path                                                    | SiteDomain for the domain, and the path beside it as text cut at its end ([Address rows](#address-rows))                                         |
-| A link's domain after a card button's label, or in a link preview                | Text: it names where a link goes, not the page someone is on, and is written without the `www.` ([MessageItem](../message-item/message-item.md)) |
-| A file name, a title or another name too long for its row                        | [Ellipsis](../ellipsis/ellipsis.md): it cuts at the end                                                                                          |
+| Situation                                                                          | Use                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The domain of the page someone is on, in a head, an address bar or a panel title   | SiteDomain                                                                                                                                                              |
+| A web page's row that shows its path too (a web page opened beside a conversation) | SiteDomain for the domain, and the path beside it as text cut at its end ([Address rows](#address-rows))                                                                |
+| A built-in browser's address bar                                                   | SiteDomain alone: the bar shows only the domain, the path is noise there ([Navigation](../../../../../design/patterns/navigation.md#where-raft-isnt-signed-in), rule 4) |
+| A link's domain after a card button's label, or in a link preview                  | Text: it names where a link goes, not the page someone is on, and is written without the `www.` ([MessageItem](../message-item/message-item.md))                        |
+| A file name, a title or another name too long for its row                          | [Ellipsis](../ellipsis/ellipsis.md): it cuts at the end                                                                                                                 |
 
 ## Anatomy
 
@@ -39,7 +40,7 @@ It draws the domain and nothing else. The Not secure badge, the path, the toolti
 
 ### Address rows
 
-In an address row the domain comes first, in full and bold, and the path, query and fragment follow it, muted and cut at their end. The path gives up its room first (`shrink-[9999]`); the domain is cut, at its start, only once the path has gone. Never pass a whole address to SiteDomain: cut at its start, an address loses its domain first.
+Only where the design shows a page's path as well, today the row of a web page opened beside a conversation, the domain comes first, in full and bold, and the path, query and fragment follow it, muted and cut at their end. The path gives up its room first (`shrink-9999`); the domain is cut, at its start, only once the path has gone. A built-in browser's address bar shows the domain alone, with no path ([Navigation](../../../../../design/patterns/navigation.md#where-raft-isnt-signed-in), rule 4). Never pass a whole address to SiteDomain: cut at its start, an address loses its domain first.
 
 ```example
 site-domain/compositions/address

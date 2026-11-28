@@ -3,9 +3,9 @@ import { SiteDomain } from "@botiverse/raft-ui/wip";
 const ADDRESS = "https://docs.example.com/guides/getting-started/install?platform=macos#homebrew";
 
 /**
- * An address row: the domain in full, bold, and the path after it, muted. The
- * path gives up its room first and is cut at its end; the domain is cut, at its
- * start, only once the path has gone.
+ * The row of a web page opened beside a conversation: the domain in full,
+ * bold, and the path after it, muted. The path gives up its room first and is
+ * cut at its end; the domain is cut, at its start, only once the path has gone.
  */
 export function SiteDomainAddressContent() {
   const url = new URL(ADDRESS);
