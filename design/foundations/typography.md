@@ -99,7 +99,7 @@ Text has three tiers. The tokens and their contrast are in [Color](./color.md#te
 
 | Tier | Token | Used for |
 | --- | --- | --- |
-| Base | `foreground` | Titles (panel, sidebar, thread, dialog), senders and message text, values, names in list rows and the data under them (`ListRowSubtitle`, `CardSubtitle`), a dialog's body (`DialogBody`, `AlertDialogBody`), `Text` at every size, menu items, the selected underline tab, ghost buttons |
+| Base | `foreground` | Titles (panel, sidebar, thread, dialog), senders and message text, values, text someone wrote quoted outside a message (`Quote`), names in list rows and the data under them (`ListRowSubtitle`, `CardSubtitle`), a dialog's body (`DialogBody`, `AlertDialogBody`), `Text` at every size, menu items, the selected underline tab, ghost buttons |
 | Muted | `foreground-muted` | Helper text (a `HelperText` in an explanation slot, [Writing](../content/writing.md#helper-text)), the facts a choice row is compared by (a ChoiceList item's `meta`), field labels, unselected tabs, the text of a quoted message, sidebar subtitles, icons |
 | Hint | `foreground-hint` | Notes: times, the model, an inline status, description-list terms, group headings, counts, list metadata (`ListRowMeta`, an action card's time, `Text.Mono size="meta"`, `Text.Sans variant="note"`), placeholders, empty values |
 

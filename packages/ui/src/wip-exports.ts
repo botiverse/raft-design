@@ -375,3 +375,8 @@ export * from "./components/page-loading-line/index";
 // when it doesn't fit (site-domain.md). Until the web app's address bars and
 // heads have moved onto it.
 export * from "./components/site-domain/index";
+
+// Text someone else wrote, shown outside Markdown behind the quote bar, in the
+// body text colour (quote.md). Until slock's View Context panel has moved its
+// hand-rolled quote onto it.
+export * from "./components/quote/index";

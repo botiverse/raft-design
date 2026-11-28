@@ -1,7 +1,7 @@
 ---
 title: 字体排印
 summary: 两种字体，字号阶梯以及每种字号和字重的用途，文字颜色的三个层级，字体度量 token，以及大小写规则。
-sourceHash: dce48814
+sourceHash: 4f507b4a
 ---
 
 # 字体排印
@@ -100,7 +100,7 @@ Raft 用两种字体，各管一件事：Space Grotesk 写人说的话，Space M
 
 | 层级 | Token | 用于 |
 | --- | --- | --- |
-| 基础 | `foreground` | 标题（面板、侧栏、消息列、对话框）、发送者和消息正文、值、列表行中的名字和名字下面的数据（`ListRowSubtitle`、`CardSubtitle`）、对话框的正文（`DialogBody`、`AlertDialogBody`）、所有字号的 `Text`、菜单项、选中的下划线标签页、幽灵按钮 |
+| 基础 | `foreground` | 标题（面板、侧栏、消息列、对话框）、发送者和消息正文、值、在消息以外引用的他人文字（`Quote`）、列表行中的名字和名字下面的数据（`ListRowSubtitle`、`CardSubtitle`）、对话框的正文（`DialogBody`、`AlertDialogBody`）、所有字号的 `Text`、菜单项、选中的下划线标签页、幽灵按钮 |
 | 弱化 | `foreground-muted` | 辅助文字（解释插槽里的 `HelperText`，[写作](../content/writing.md#helper-text)）、用来比较选项行的事实（ChoiceList 项的 `meta`）、字段标签、未选中的标签页、引用消息的文字、侧栏副标题、图标 |
 | 提示 | `foreground-hint` | 备注：时间、模型、行内状态、描述列表的术语、分组标题、计数、列表元数据（`ListRowMeta`、操作卡片的时间、`Text.Mono size="meta"`、`Text.Sans variant="note"`）、占位文字、空值 |
 
