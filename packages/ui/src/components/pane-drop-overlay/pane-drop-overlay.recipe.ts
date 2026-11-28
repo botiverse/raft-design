@@ -4,7 +4,7 @@ export const paneDropOverlay = tv({
   slots: {
     root: [
       "pointer-events-none",
-      "transition-all duration-120 ease-(--motion-drag-settle-easing,ease-out)",
+      "transition-[left,top,width,height] duration-120 ease-(--motion-drag-settle-easing,ease-out)",
     ],
     place: ["absolute inset-1 size-auto rounded-control bg-fill-strong"],
     words: ["absolute inset-0 flex items-center justify-center p-2"],
