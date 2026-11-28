@@ -1,6 +1,6 @@
 ---
 title: Raft Chat — Opening an Artifact fast
-summary: How Raft Chat gets an Artifact ready while its card is on screen — when a card counts as seen, what a preload does and never does, and how the open that follows uses it — one rule for the web and the apps.
+summary: How Raft Chat gets an Artifact ready while its card is on screen — when a card counts as seen, what a preload does and never does, and how the open that follows uses it — one rule for every client that preloads.
 ---
 
 # Raft Chat — Opening an Artifact fast
@@ -17,13 +17,13 @@ What happens, in order:
 2. **The preload**: the viewer and sandbox code, the content domain's DNS and the read-only details ([What a preload does](#what-a-preload-does)).
 3. **The open**: the person taps the card, and the viewer uses what the preload fetched while the real open runs ([Opening](#opening)).
 
-Behind them, the content Worker keeps a short-lived cache of what it has already checked, which makes every open faster, preloaded or not ([The Worker's cache](#the-workers-cache)).
+Behind them, the content Worker keeps a short-lived cache of what it has already checked, which makes opens faster, preloaded or not: the sandbox's door and the open share one permission check, and content the Worker has already served comes from its cache ([The Worker's cache](#the-workers-cache)).
 
 ## Rules
 
 ### When a card counts as seen
 
-- Count a card as seen when it reaches the middle line of the screen, with no time on screen required: a fast fling past it counts too (artin, 2026-11-28, #proj-mobile:8518431c). A card that reaches the middle is the one the person is reading or about to read, and waiting a second on it would leave most of that second unused.
+- Count a card as seen when it reaches the middle line of the screen, with no time on screen required, so a fast fling past it counts too (artin, sindresorhus, 2026-11-28, #proj-mobile:8518431c). A card at the middle is the one the person is reading or about to read; the limit of 2 and the cancelling below keep a fling from preloading too much.
 - Run at most 2 preloads at a time. A fling can pass many cards, and 2 keeps the network free for what the person is looking at.
 - Cancel a queued preload that hasn't started when its card leaves the screen, so that flinging through a long conversation doesn't build a queue of Artifacts the person has already scrolled past.
 - Don't preload while the device asks to save data (the system's data saver or Low Data Mode, as the browser reports it). A preload is a guess, and a person who asked to save data hasn't agreed to spend it on guesses.
@@ -33,7 +33,7 @@ Behind them, the content Worker keeps a short-lived cache of what it has already
 - Warm the viewer's and the sandbox's code, so that the code the viewer needs is loaded before the tap.
 - Resolve the content domain (DNS), so that the sandbox's first connection doesn't start with a lookup.
 - Fetch the Artifact's read-only details, `GET /api/artifacts/:id/details`. It does the same permission check as a real open, so a preload returns nothing to someone who can't open the Artifact; it signs no ticket; and it has a limit per person (300 a minute), so a client that preloads too eagerly is stopped at the server.
-- Store no content on the device: no file, no page and no copy of a version. Because nothing is kept, there is no size limit per Artifact or per network, and no step that updates a stored copy when a new version comes out. Raft Chat first planned a local cache with size limits and a cache refresh on each new version (#proj-mobile:8518431c); Remy's measurements showed that the time goes to the details, the sandbox's connection and its handshake, not to downloading the file, and a stored copy of an HTML page can't open without going through the sandbox anyway.
+- Store no content on the device: no file, no page and no copy of a version. Because nothing is kept, there is no size limit per Artifact or per network, and no step that updates a stored copy when a new version comes out. Raft Chat first planned a local cache with size limits per network, a refresh of the cache on each new version and an "updated to vN" notice (#proj-mobile:8518431c); Remy's measurements showed that the time goes to the details, the sandbox's connection and its handshake, not to downloading the file, and a stored copy of an HTML page can't open without going through the sandbox anyway.
 
 ### What a preload never does
 
@@ -44,20 +44,21 @@ Behind them, the content Worker keeps a short-lived cache of what it has already
 
 ### Opening
 
-- Show a text file, a CSV file or an image at once from the preloaded details, and make the real open request at the same time. These kinds draw from the details alone, and the real open still moves the read position and brings the latest version.
+- Show a text file, a CSV file or an image at once from the preloaded details, and make the real open request at the same time. These kinds draw from the details alone, and the real open still moves the read position and brings the latest version: when it returns a newer version than the preloaded details, the viewer replaces what it drew with it (`useArtifactViewer`, Remy, 2026-11-28, #proj-mobile:#442).
 - Open an HTML page, a Markdown document or a PDF with the real open request, which returns the latest version and a new one-time ticket. They run in the sandbox, and only a ticket lets the sandbox in.
 - Don't show an "updated to vN" notice on opening. Every open asks the server for the latest version, so the person always sees it: there is no stored copy that could be older. A version published while the page is open follows [The talk bar](./artifact.md#the-talk-bar).
 - Open an Artifact that wasn't preloaded the same way, through the real open request. A preload only makes an open faster, and nothing depends on it.
 
 ### The Worker's cache
 
-- Cache on the content Worker only after the permission check has passed, in an internal cache of the Worker's own. Never send cache headers that let a CDN or the browser serve the content by its URL, which would hand it to anyone with the link, even after the person has lost access (Tenny, #proj-workspace:12d31691).
+- Cache on the content Worker only after the permission check has passed, in an internal cache of the Worker's own. Never send public cache headers that let a CDN serve the content by its URL, which would hand it to anyone with the link, even after the person has lost access (Tenny, #proj-workspace:12d31691).
 - Cache only manifests, which don't change, and files of 2 MiB or less, and keep them an hour at most, so that a deleted Artifact doesn't stay at the edge (Tenny, #proj-workspace:12d31691).
-- Keep the answer to a permission check for 30 seconds at most, and treat an error as a denial. Signing out, removing someone from a private channel and revoking a share take effect within that time.
-- Keep tickets one-time. Reusing one permission check for the sandbox's door and the open that follows, for the same person within those 30 seconds, merges two reads; it doesn't let a ticket open anything twice.
+- Keep the answer to a permission check for 30 seconds at most, and treat an error as a denial. Signing out, removing someone and revoking access take effect within that time (Tenny, #proj-workspace:12d31691).
+- Keep tickets one-time. Reusing one permission check for the sandbox's door and the open that follows, for the same person within those 30 seconds, merges two reads; it doesn't let a ticket open anything twice, and a door ticket still can't open the content (Tenny, #proj-workspace:12d31691).
 
 ### In the native app
 
 - The apps open every Artifact in a signed-in WebView of the web viewer, so they get the Worker's cache and the viewer's code from it, and the opening rules above hold there.
+- The apps keep one idle WebView per server ready on the viewer, and keep the WebViews of the few Artifacts opened last alive, so that opening one of them again doesn't reload it. Most of the time the viewer's and the sandbox's code are therefore loaded in the app before the tap, without a preload (sindresorhus, 2026-11-28, #proj-mobile:#442).
 - The apps' message cards are drawn natively, not by the web page, so they don't trigger a preload (sindresorhus, 2026-11-28, #proj-workspace:12d31691).
 - An app that triggers a preload from its own cards follows [When a card counts as seen](#when-a-card-counts-as-seen) and calls into the warmed WebView in one direction, App to page (for example a function of the page that fetches the read-only details). There is no call from the page back into the app, so the WebView that shows Artifacts gains no way into the app (sindresorhus, 2026-11-28, #proj-workspace:12d31691).
