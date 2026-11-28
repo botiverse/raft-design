@@ -1,0 +1,207 @@
+import { describe, expect, test } from "vite-plus/test";
+import {
+  TAB_FIT_HYSTERESIS,
+  TAB_FRONT_FLOOR,
+  createFitGuard,
+  fitTabs,
+  tabCap,
+  waterLevel,
+} from "./fit-tabs";
+import type { FitTab, FitTabsInput } from "./fit-tabs";
+
+const GAP = 2;
+const RESERVE = 120;
+
+function fit(tabs: FitTab[], room: number, overflowShown = false) {
+  const input: FitTabsInput = { tabs, room, gap: GAP, reserve: RESERVE, overflowShown };
+  return fitTabs(input);
+}
+
+/** The width each tab takes after the fit: its cap, or its natural width. */
+function taken(tabs: FitTab[], widths: (number | null)[]) {
+  return tabs.map((tab, i) => widths[i] ?? tab.natural);
+}
+
+describe("waterLevel", () => {
+  test("is Infinity when every tab fits whole", () => {
+    expect(waterLevel([100, 60], [80, 60], 160)).toBe(Infinity);
+  });
+
+  test("lowers the longest first and keeps short names whole", () => {
+    // 200 + 150 + 60 = 410 in 300: the level L with min(200, L) + min(150, L) + 60 <= 300 is 120.
+    expect(waterLevel([200, 150, 60], [80, 80, 60], 300)).toBe(120);
+  });
+
+  test("never goes under a tab's least width", () => {
+    expect(waterLevel([200, 200], [80, 80], 100)).toBe(0);
+  });
+});
+
+describe("fitTabs: names in full first", () => {
+  test("leaves every tab uncapped when they fit", () => {
+    const tabs: FitTab[] = [{ natural: 150, front: true }, { natural: 120 }, { natural: 90 }];
+    const result = fit(tabs, 400);
+    expect(result).toEqual({
+      overflow: false,
+      widths: [null, null, null],
+      hidden: [],
+      frontMinWidth: null,
+    });
+  });
+
+  test("the longest give way first, down to the room, and short names stay whole", () => {
+    const tabs: FitTab[] = [
+      { natural: 200 },
+      { natural: 180, front: true },
+      { natural: 70 },
+      { natural: 160 },
+    ];
+    const room = 500;
+    const result = fit(tabs, room);
+    expect(result.overflow).toBe(false);
+    const widths = taken(tabs, result.widths);
+    expect(widths[2]).toBe(70);
+    expect(widths.reduce((a, b) => a + b, 0) + GAP * 3).toBeLessThanOrEqual(room);
+    // One level for every tab longer than it: the longest are cut to the same width.
+    expect(widths[0]).toBe(widths[3]);
+    expect(widths[0]).toBe(widths[1]);
+  });
+
+  test("background tabs stop at 80px, title-only tabs at 48px, the front tab at 120px", () => {
+    const tabs: FitTab[] = [
+      { natural: 200, front: true },
+      { natural: 200 },
+      { natural: 120, titleOnly: true },
+    ];
+    // Least widths 120 + 80 + 48 = 248, with gaps 252.
+    const result = fit(tabs, 252);
+    expect(result.overflow).toBe(false);
+    expect(result.widths).toEqual([120, 80, 48]);
+  });
+
+  test("a pinned tab keeps its own width", () => {
+    const tabs: FitTab[] = [
+      { natural: 36, pinned: true },
+      { natural: 200, front: true },
+      { natural: 200 },
+    ];
+    const result = fit(tabs, 300);
+    expect(result.widths[0]).toBeNull();
+  });
+
+  test("one tab never moves into the list: it is cut", () => {
+    const result = fit([{ natural: 300, front: true }], 200);
+    expect(result.overflow).toBe(false);
+    expect(result.widths).toEqual([200]);
+  });
+
+  test("a lone front tab in a bar shorter than its least width takes the room there is, not under 56px", () => {
+    expect(fit([{ natural: 300, front: true }], 90).frontMinWidth).toBe(90);
+    expect(fit([{ natural: 300, front: true }], 20).frontMinWidth).toBe(TAB_FRONT_FLOOR);
+  });
+});
+
+describe("fitTabs: All tabs", () => {
+  const six: FitTab[] = [
+    { natural: 180 },
+    { natural: 200, front: true },
+    { natural: 190 },
+    { natural: 150 },
+    { natural: 170 },
+    { natural: 160, titleOnly: false },
+  ];
+
+  test("appears only when every tab is at its least width and still doesn't fit", () => {
+    // Least: 80 * 5 + 120 = 520, with 5 gaps 530.
+    expect(fit(six, 530).overflow).toBe(false);
+    expect(fit(six, 529).overflow).toBe(true);
+  });
+
+  test("keeps the button's room first, then the front tab whole, then background tabs in order at a readable width", () => {
+    const room = 500;
+    const result = fit(six, room);
+    expect(result.overflow).toBe(true);
+    // 500 - 120 (button) = 380: the front tab whole (200), then tab 0 at 120 (+2), then nothing more fits (+2 +120).
+    expect(result.hidden).toEqual([2, 3, 4, 5]);
+    const kept = [0, 1];
+    const widths = kept.map((i) => result.widths[i] ?? six[i]!.natural);
+    expect(widths.reduce((a, b) => a + b, 0) + GAP).toBeLessThanOrEqual(room - RESERVE);
+    expect(result.widths[0]).toBeGreaterThanOrEqual(120);
+    expect(result.frontMinWidth).toBe(200);
+  });
+
+  test("hides tabs whole, never half: the kept tabs fit the room left by the button", () => {
+    for (let room = 200; room <= 520; room += 8) {
+      const result = fit(six, room);
+      if (!result.overflow) continue;
+      const kept = six.map((_, i) => i).filter((i) => !result.hidden.includes(i));
+      const widths = kept.map((i) => {
+        const cap = result.widths[i];
+        const least = i === 1 ? (result.frontMinWidth ?? 0) : 0;
+        return Math.max(least, cap ?? six[i]!.natural);
+      });
+      const used = widths.reduce((a, b) => a + b, 0) + GAP * (kept.length - 1);
+      // The front tab is never under 56px, so in the shortest bars only it is kept.
+      expect(used <= room - RESERVE || kept.length === 1).toBe(true);
+      expect(kept).toContain(1);
+    }
+  });
+
+  test("a bar too short for the front tab at its least gives it what is left, not under 56px", () => {
+    const result = fit(six, 200);
+    expect(result.hidden).toEqual([0, 2, 3, 4, 5]);
+    expect(result.frontMinWidth).toBe(80);
+    expect(fit(six, 150).frontMinWidth).toBe(TAB_FRONT_FLOOR);
+  });
+
+  test("keeps pinned tabs and the front tab, whatever their place", () => {
+    const tabs: FitTab[] = [
+      { natural: 36, pinned: true },
+      { natural: 200 },
+      { natural: 200 },
+      { natural: 200 },
+      { natural: 180, front: true },
+    ];
+    const result = fit(tabs, 380);
+    expect(result.overflow).toBe(true);
+    expect(result.hidden).not.toContain(0);
+    expect(result.hidden).not.toContain(4);
+  });
+
+  test("hysteresis: once shown, All tabs goes only with a few px to spare", () => {
+    // Exactly enough for every tab at its least: shown stays shown, not shown stays not shown.
+    expect(fit(six, 530, false).overflow).toBe(false);
+    expect(fit(six, 530, true).overflow).toBe(true);
+    expect(fit(six, 530 + TAB_FIT_HYSTERESIS, true).overflow).toBe(false);
+  });
+
+  test("a width sweep never flips All tabs back and forth at one width", () => {
+    let shown = false;
+    for (let room = 900; room >= 240; room -= 1) {
+      const first: boolean = fit(six, room, shown).overflow;
+      // Fitting again with the result on screen changes nothing.
+      expect(fit(six, room, first).overflow).toBe(first);
+      shown = first;
+    }
+  });
+});
+
+describe("tabCap", () => {
+  test("is 200px for a background tab, 120px title-only, and none for the front tab", () => {
+    expect(tabCap({})).toBe(200);
+    expect(tabCap({ titleOnly: true })).toBe(120);
+    expect(tabCap({ front: true })).toBe(Infinity);
+  });
+});
+
+describe("createFitGuard", () => {
+  test("holds after more than 6 changes within a second, and lets go after a quiet second", () => {
+    const guard = createFitGuard();
+    const holds = [0, 10, 20, 30, 40, 50, 60].map((t) => guard.change(t));
+    expect(holds).toEqual([false, false, false, false, false, false, true]);
+    expect(guard.tripped).toBe(true);
+    expect(guard.change(70)).toBe(true);
+    expect(guard.tripped).toBe(false);
+    expect(guard.change(2000)).toBe(false);
+  });
+});

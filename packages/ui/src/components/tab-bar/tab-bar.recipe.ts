@@ -1,0 +1,21 @@
+import { tv } from "../../lib/tv";
+
+export const tabBar = tv({
+  slots: {
+    root: [
+      "group/tab-bar flex h-(--header-height) min-w-0 shrink-0 items-center gap-1",
+      "border-b border-line-seam bg-layer-canvas pr-1.5 pl-(--column-margin,12px)",
+    ],
+    area: ["relative flex min-w-0 flex-1 self-stretch overflow-hidden"],
+    tabs: ["w-auto min-w-0 flex-[0_1_auto] self-center"],
+    list: ["w-[calc(100%+8px)]"],
+    divider: ["mx-1 h-5 w-px shrink-0 self-center bg-line-strong/40"],
+    dropLine: ["pointer-events-none absolute inset-y-1.5 w-0.5 rounded-full bg-foreground"],
+    overflow: ["relative shrink-0 gap-1 px-2"],
+    overflowCount: ["font-mono text-mono-meta"],
+    overflowMenu: ["max-w-80 min-w-60"],
+    itemIcon: ["flex shrink-0 [&_svg]:size-4"],
+    itemLabel: ["min-w-0 flex-1 truncate"],
+    restore: ["shrink-0 gap-1 px-2"],
+  },
+});

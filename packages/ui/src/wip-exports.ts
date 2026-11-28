@@ -380,3 +380,13 @@ export * from "./components/site-domain/index";
 // body text colour (quote.md). Until slock's View Context panel has moved its
 // hand-rolled quote onto it.
 export * from "./components/quote/index";
+
+// The shell of tabs and panes (design/patterns/tabs-and-panes.md): a tab, a
+// pane's tab bar with its width rule, a pane's rows, the panes' grid and the
+// shade a dragged tab casts. Until the app's shell has moved onto them and
+// stdrc has approved the parts (#proj-workspace:#480).
+export * from "./components/tab/index";
+export * from "./components/tab-bar/index";
+export * from "./components/pane/index";
+export * from "./components/pane-grid/index";
+export * from "./components/pane-drop-overlay/index";

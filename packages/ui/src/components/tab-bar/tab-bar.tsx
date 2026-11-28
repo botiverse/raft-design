@@ -1,0 +1,457 @@
+import { ChevronDown, Maximize2, Minimize2, Plus } from "lucide-react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import type { ComponentPropsWithRef, CSSProperties, ReactElement, ReactNode } from "react";
+import type { DataAttributes } from "../../lib/data-attributes";
+import { useMergedRef } from "../../lib/use-merged-ref";
+import { Button } from "../button/index";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItemCount,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "../dropdown-menu/index";
+import { PanelAction } from "../panel/index";
+import { Status } from "../status/index";
+import { Tabs, TabsList } from "../tabs/index";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/index";
+import { createFitGuard, fitTabs, tabCap } from "./fit-tabs";
+import type { FitTab } from "./fit-tabs";
+import { tabBar } from "./tab-bar.recipe";
+
+/** The gap a drop opens in the bar: the tabs from the insertion point on slide right by this much. */
+export const TAB_DROP_GAP = 28;
+
+/** The gap between the bar's parts (`gap-1`). */
+const BAR_GAP = 4;
+/** The All tabs button's width before it was first measured. */
+const OVERFLOW_ESTIMATE = 116;
+const OVERFLOW_ESTIMATE_NARROW = 56;
+
+export type TabBarItem = {
+  value: string;
+  /** The tab's name as the list shows it: a task's reference and title, a domain, an App's name. */
+  label: string;
+  icon: ReactNode;
+  /** New things on this tab: a count (new replies, comments)… */
+  unread?: number;
+  /** …or a dot (a new version). */
+  unreadDot?: boolean;
+};
+
+/**
+ * The words a TabBar says and is read by. The defaults are English; pass your
+ * translations. Tooltips may carry the app's shortcut, such as "New tab (⌘T)".
+ */
+export type TabBarMessages = {
+  allTabs: string;
+  /** All tabs' accessible name: the count, and whether a hidden tab has something new. */
+  allTabsName: (details: { count: number; hiddenNew: boolean }) => string;
+  allTabsTooltip: (details: { hiddenNew: boolean }) => ReactNode;
+  /** The heading of the All tabs list. */
+  allTabsHeading: (count: number) => string;
+  /** Added to a listed tab's name: its count of new things… */
+  unread: (count: number) => string;
+  /** …or its uncountable new thing. */
+  unreadDot: string;
+  newTab: string;
+  newTabTooltip: ReactNode;
+  maximize: string;
+  maximizeTooltip: ReactNode;
+  restore: string;
+  restoreTooltip: ReactNode;
+};
+
+export const DEFAULT_TAB_BAR_MESSAGES: TabBarMessages = {
+  allTabs: "All tabs",
+  allTabsName: ({ count, hiddenNew }) =>
+    `All tabs (${count})${hiddenNew ? ", new in hidden tabs" : ""}`,
+  allTabsTooltip: ({ hiddenNew }) => (hiddenNew ? "All tabs: new in hidden tabs" : "All tabs"),
+  allTabsHeading: (count) => `${count} tabs in this pane`,
+  unread: (count) => `${count} new`,
+  unreadDot: "new",
+  newTab: "New tab",
+  newTabTooltip: "New tab",
+  maximize: "Maximize",
+  maximizeTooltip: "Maximize",
+  restore: "Restore",
+  restoreTooltip: "Restore",
+};
+
+export type TabBarProps = Omit<ComponentPropsWithRef<"div">, "children" | "onDoubleClick"> &
+  DataAttributes & {
+    /** The tab list's accessible name: the pane's name, or "Tabs". */
+    label: string;
+    /** The front tab's value. */
+    value: string;
+    onValueChange: (value: string) => void;
+    /** The pane's `Tab`s, pinned ones first. */
+    children: ReactNode;
+    /**
+     * Tabs of squeezed panes, after a divider (`Tab` with `squeezed`): the
+     * panes merged into this one in a narrow window, or every other pane
+     * while this one is maximized.
+     */
+    squeezed?: ReactNode;
+    /**
+     * A tab is being dropped into this bar before the tab at this index (its
+     * own tabs; their count puts it at the end): a line in the gap the tabs
+     * open. `null` for no drop here.
+     */
+    insertAt?: number | null;
+    /** Every tab of the pane, for All tabs. The button shows only while the tabs don't all fit. */
+    allTabs: TabBarItem[];
+    /** The + button: a new tab. Without it there is no +. */
+    onNewTab?: () => void;
+    maximized?: boolean;
+    /** The Maximize button, and Restore while maximized. Without it neither shows. */
+    onToggleMaximize?: () => void;
+    /** A double click on the bar's empty part: maximize or restore. */
+    onEmptyDoubleClick?: () => void;
+    /** A narrow pane: All tabs shows the count and its chevron (its name stays the tooltip and accessible name). */
+    narrow?: boolean;
+    messages?: Partial<TabBarMessages>;
+  };
+
+function Tip({ label, children }: { label: ReactNode; children: ReactElement }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={children} />
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+type Fit = { overflow: boolean; hidden: string[] };
+
+/** What a tab needs with its name in full: its width now, plus what its cut parts hide. */
+function naturalWidth(slot: HTMLElement, cap: number) {
+  let hidden = 0;
+  slot.querySelectorAll<HTMLElement>(".truncate").forEach((part) => {
+    if (part.parentElement?.closest(".truncate")) return;
+    hidden += Math.max(0, part.scrollWidth - part.clientWidth);
+  });
+  return Math.min(cap, Math.ceil(slot.offsetWidth + hidden));
+}
+
+/**
+ * Measures the bar, fits its tabs (`fitTabs`) and applies the result to the
+ * tabs' inline widths. The measurement never depends on the last fit's
+ * output: every tab is measured whole, unshrunk and uncapped.
+ */
+function measureAndFit(area: HTMLElement, reserve: number, overflowShown: boolean) {
+  const list = area.querySelector<HTMLElement>("[role=tablist]");
+  const roomOf = (width: number) => Math.max(120, width - 8);
+  if (!list) return { overflow: false, hidden: [], room: roomOf(area.clientWidth) };
+  const slots = [...list.querySelectorAll<HTMLElement>("[data-slot=tab]")];
+  const own = slots.filter((slot) => slot.dataset.squeezed === undefined);
+  const squeezed = slots.filter((slot) => slot.dataset.squeezed !== undefined);
+  for (const slot of slots) {
+    slot.style.display = "";
+    slot.style.maxWidth = "";
+    slot.style.minWidth = "";
+    slot.removeAttribute("data-tight");
+  }
+  area.querySelectorAll<HTMLElement>("[data-tab-reference-place]").forEach((place) => {
+    place.style.display = "";
+  });
+  const listStyle = getComputedStyle(list);
+  const gap = parseFloat(listStyle.columnGap) || 0;
+  const padding =
+    (parseFloat(listStyle.paddingLeft) || 0) + (parseFloat(listStyle.paddingRight) || 0);
+  const extras = [...list.children].filter(
+    (child) => !child.matches("[data-slot=tab]") && !child.querySelector("[data-slot=tab]"),
+  ) as HTMLElement[];
+
+  // Measure with nothing squeezed: the list at its content width, nothing
+  // shrinking and nothing capped by the last fit's room.
+  const previous = { width: list.style.width, maxWidth: list.style.maxWidth };
+  list.style.width = "max-content";
+  list.style.maxWidth = "none";
+  for (const slot of slots) {
+    slot.style.flexShrink = "0";
+    if (slot.dataset.pinned === undefined) slot.style.maxWidth = "none";
+  }
+  const fixed =
+    squeezed.reduce((total, slot) => total + slot.offsetWidth, 0) +
+    extras.reduce((total, extra) => total + extra.offsetWidth, 0);
+  const tabs: FitTab[] = own.map((slot) => {
+    const pinned = slot.dataset.pinned !== undefined;
+    const front = slot.dataset.front !== undefined;
+    const titleOnly = slot.dataset.fit === "title";
+    return {
+      pinned,
+      front,
+      titleOnly,
+      natural: pinned ? slot.offsetWidth : naturalWidth(slot, tabCap({ front, titleOnly })),
+    };
+  });
+  list.style.width = previous.width;
+  list.style.maxWidth = previous.maxWidth;
+  for (const slot of slots) {
+    slot.style.flexShrink = "";
+    slot.style.maxWidth = "";
+  }
+
+  // The room with no All tabs button. The list is 8px wider than the area: the room it keeps for focus rings.
+  const base = area.clientWidth + (overflowShown ? reserve : 0);
+  const room = base + 8 - padding - fixed - gap * (squeezed.length + extras.length);
+  const fit = fitTabs({ tabs, room, gap, reserve, overflowShown });
+  own.forEach((slot, i) => {
+    const width = fit.widths[i];
+    slot.style.maxWidth = width == null ? "" : `${width}px`;
+    if (fit.hidden.includes(i)) slot.style.display = "none";
+  });
+  const frontSlot = own.find((slot) => slot.dataset.front !== undefined);
+  if (frontSlot && fit.frontMinWidth != null) frontSlot.style.minWidth = `${fit.frontMinWidth}px`;
+
+  // A front tab that had to give way gives up its icon before its title.
+  if (frontSlot) {
+    const cut = [...frontSlot.querySelectorAll<HTMLElement>(".truncate")].some(
+      (part) => part.scrollWidth > part.clientWidth + 1,
+    );
+    if (cut) frontSlot.setAttribute("data-tight", "");
+  }
+  // A task's place squeezed to a stub ("#…") says nothing: it goes, and the number and title keep the room.
+  area.querySelectorAll<HTMLElement>("[data-tab-reference-place]").forEach((place) => {
+    if (place.scrollWidth > place.clientWidth + 1 && place.clientWidth < 44)
+      place.style.display = "none";
+  });
+
+  return {
+    overflow: fit.overflow,
+    hidden: fit.hidden.map((i) => own[i]!.dataset.tabValue ?? ""),
+    room: roomOf(fit.overflow ? base - reserve : base),
+  };
+}
+
+/**
+ * A pane's first row: its tabs (`Tabs` › `TabsList`), then at its end only
+ * + and Maximize (a labelled Restore while maximized), with All tabs before
+ * them while the tabs don't fit. What is done to a tab or its pane is in the
+ * tab's own menu; the bar has no ⋯.
+ */
+export function TabBar({
+  label,
+  value,
+  onValueChange,
+  children,
+  squeezed,
+  insertAt = null,
+  allTabs,
+  onNewTab,
+  maximized = false,
+  onToggleMaximize,
+  onEmptyDoubleClick,
+  narrow = false,
+  messages,
+  className,
+  ref,
+  ...props
+}: TabBarProps) {
+  const m = { ...DEFAULT_TAB_BAR_MESSAGES, ...messages };
+  const styles = tabBar();
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [setRootRef] = useMergedRef<HTMLDivElement>(rootRef, ref);
+  const areaRef = useRef<HTMLDivElement | null>(null);
+  const [fit, setFit] = useState<Fit>({ overflow: false, hidden: [] });
+  // The tab area's width, the front tab's cap (`--tab-room`).
+  const [room, setRoom] = useState<number | null>(null);
+  const [line, setLine] = useState<number | null>(null);
+  const overflowWidth = useRef(0);
+  const overflowShown = useRef(false);
+  overflowShown.current = fit.overflow;
+  const [guard] = useState(() => createFitGuard());
+
+  const refit = () => {
+    const area = areaRef.current;
+    if (!area) return;
+    const button = rootRef.current?.querySelector<HTMLElement>("[data-tab-overflow]");
+    if (button?.offsetWidth) overflowWidth.current = button.offsetWidth;
+    const reserve =
+      (overflowWidth.current || (narrow ? OVERFLOW_ESTIMATE_NARROW : OVERFLOW_ESTIMATE)) + BAR_GAP;
+    const next = measureAndFit(area, reserve, overflowShown.current);
+    setRoom((current) => (current === next.room ? current : next.room));
+    setFit((current) => {
+      if (
+        current.overflow === next.overflow &&
+        current.hidden.join("\n") === next.hidden.join("\n")
+      )
+        return current;
+      // The fit chasing its own output: keep the overflowing state, the one that always fits.
+      if (guard.change(performance.now())) {
+        if (guard.tripped)
+          console.warn(`TabBar "${label}": the fit kept changing; holding All tabs`);
+        return current.overflow
+          ? current
+          : { overflow: true, hidden: next.overflow ? next.hidden : current.hidden };
+      }
+      return { overflow: next.overflow, hidden: next.hidden };
+    });
+  };
+
+  useLayoutEffect(() => {
+    const area = areaRef.current;
+    if (!area || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => refit());
+    observer.observe(area);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allTabs.length, narrow]);
+  // Every render: the front tab, the titles and the squeezed tabs may change with no resize. Cheap and idempotent.
+  useLayoutEffect(refit);
+
+  useLayoutEffect(() => {
+    const area = areaRef.current;
+    if (insertAt === null || !area) {
+      setLine(null);
+      return;
+    }
+    const tabs = [...area.querySelectorAll<HTMLElement>("[data-slot=tab]")].filter(
+      (slot) => slot.dataset.squeezed === undefined && slot.style.display !== "none",
+    );
+    if (!tabs.length) {
+      setLine(8);
+      return;
+    }
+    const scroll = area.scrollLeft || 0;
+    if (insertAt >= tabs.length) {
+      const last = tabs[tabs.length - 1]!;
+      setLine(last.offsetLeft + last.offsetWidth + TAB_DROP_GAP / 2 - scroll);
+      return;
+    }
+    setLine(tabs[insertAt]!.offsetLeft + TAB_DROP_GAP / 2 - 1 - scroll);
+  }, [insertAt]);
+
+  const onTabsValueChange = useCallback(
+    (next: unknown) => onValueChange(String(next)),
+    [onValueChange],
+  );
+
+  const hiddenNew = allTabs.some(
+    (item) => fit.hidden.includes(item.value) && (item.unread || item.unreadDot),
+  );
+  const areaStyle = room ? ({ "--tab-room": `${room}px` } as CSSProperties) : undefined;
+
+  return (
+    <div
+      {...props}
+      ref={setRootRef}
+      data-slot="tab-bar"
+      data-maximized={maximized ? "" : undefined}
+      data-narrow={narrow ? "" : undefined}
+      className={styles.root({ className })}
+      onDoubleClick={(event) => {
+        if (
+          (event.target as HTMLElement).closest("[data-slot=tab], button, [role=tab], [role=menu]")
+        )
+          return;
+        onEmptyDoubleClick?.();
+      }}
+    >
+      <div ref={areaRef} data-slot="tab-bar-tabs" className={styles.area()} style={areaStyle}>
+        <Tabs<string> value={value} onValueChange={onTabsValueChange} className={styles.tabs()}>
+          <TabsList aria-label={label} className={styles.list()}>
+            {children}
+            {squeezed ? (
+              <>
+                <span aria-hidden data-slot="tab-bar-divider" className={styles.divider()} />
+                {squeezed}
+              </>
+            ) : null}
+          </TabsList>
+        </Tabs>
+        {line !== null ? (
+          <span
+            aria-hidden
+            data-slot="tab-drop-line"
+            className={styles.dropLine()}
+            style={{ left: line }}
+          />
+        ) : null}
+      </div>
+      {fit.overflow ? (
+        <DropdownMenu>
+          <Tip label={m.allTabsTooltip({ hiddenNew })}>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="md"
+                  className={styles.overflow()}
+                  aria-label={m.allTabsName({ count: allTabs.length, hiddenNew })}
+                  data-tab-overflow=""
+                >
+                  {narrow ? (
+                    <span className={styles.overflowCount()}>{allTabs.length}</span>
+                  ) : (
+                    m.allTabs
+                  )}
+                  <ChevronDown className="size-3.5" aria-hidden />
+                  {hiddenNew ? (
+                    <Status aria-hidden variant="accent" size="sm" data-tab-overflow-dot="" />
+                  ) : null}
+                </Button>
+              }
+            />
+          </Tip>
+          <DropdownMenuContent align="end" className={styles.overflowMenu()}>
+            <DropdownMenuLabel>{m.allTabsHeading(allTabs.length)}</DropdownMenuLabel>
+            <DropdownMenuRadioGroup value={value} onValueChange={onTabsValueChange}>
+              {allTabs.map((item) => (
+                <DropdownMenuRadioItem
+                  key={item.value}
+                  value={item.value}
+                  aria-label={[
+                    item.label,
+                    item.unread ? m.unread(item.unread) : item.unreadDot ? m.unreadDot : "",
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                >
+                  <span className={styles.itemIcon()}>{item.icon}</span>
+                  <span className={styles.itemLabel()}>{item.label}</span>
+                  {item.unread ? (
+                    <DropdownMenuItemCount aria-hidden variant="accent">
+                      {item.unread}
+                    </DropdownMenuItemCount>
+                  ) : item.unreadDot ? (
+                    <Status aria-hidden variant="accent" size="sm" />
+                  ) : null}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
+      {onNewTab ? (
+        <Tip label={m.newTabTooltip}>
+          <PanelAction aria-label={m.newTab} onClick={onNewTab}>
+            <Plus />
+          </PanelAction>
+        </Tip>
+      ) : null}
+      {!onToggleMaximize ? null : maximized ? (
+        <Tip label={m.restoreTooltip}>
+          <Button
+            variant="outline"
+            size="md"
+            className={styles.restore()}
+            onClick={onToggleMaximize}
+          >
+            <Minimize2 className="size-4" aria-hidden />
+            {m.restore}
+          </Button>
+        </Tip>
+      ) : (
+        <Tip label={m.maximizeTooltip}>
+          <PanelAction aria-label={m.maximize} onClick={onToggleMaximize}>
+            <Maximize2 />
+          </PanelAction>
+        </Tip>
+      )}
+    </div>
+  );
+}
