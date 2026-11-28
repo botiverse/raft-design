@@ -108,7 +108,8 @@ export function PaneToolRow({
 
 export type PaneBodyProps = ComponentPropsWithRef<"div"> & DataAttributes;
 
-/** The pane's content, under its rows. A live page laid over it from a fixed layer takes its box. */
+// The pane's content, under its rows. A live page laid over it from a fixed
+// layer takes its box.
 export function PaneBody({ className, ...props }: PaneBodyProps) {
   const { body } = pane();
   return <div {...props} data-slot="pane-body" className={body({ className })} />;

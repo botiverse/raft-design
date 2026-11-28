@@ -1,0 +1,54 @@
+[
+  {
+    "name": "PaneGrid",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "How panes are laid out: columns side by side, a column split top and bottom, and one pane maximized. Built on `ResizableGroup`, `ResizablePanel` and `ResizableHandle`: a seam is a focusable separator the arrow keys move. Sizes are px kept by the caller; the grid only reports a dragged seam.",
+    "native": false,
+    "props": [
+      {
+        "name": "cells",
+        "type": "PaneGridCell[]",
+        "required": true,
+        "from": "raft-ui"
+      },
+      {
+        "name": "handleLabel",
+        "type": "string",
+        "required": false,
+        "default": "\"Resize\"",
+        "description": "The handles' accessible name.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "layoutKey",
+        "type": "string",
+        "required": true,
+        "description": "Changes when the cells' structure changes (a pane added or folded, the window's width): the grid lays out again from the saved sizes.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "maximized",
+        "type": "string",
+        "required": false,
+        "default": "null",
+        "description": "One cell fills the grid; the others stay mounted, hidden.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onResize",
+        "type": "(sizes: Record<string, number>) => void",
+        "required": false,
+        "description": "A seam was dragged: each cell's new size in px. Never called for a layout the grid made itself.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "orientation",
+        "type": "\"vertical\" | \"horizontal\"",
+        "required": false,
+        "default": "\"horizontal\"",
+        "description": "Columns side by side, or one column split top to bottom (a vertical PaneGrid inside a cell).",
+        "from": "raft-ui"
+      }
+    ]
+  }
+]
