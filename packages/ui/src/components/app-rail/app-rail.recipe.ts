@@ -52,7 +52,7 @@ export const appRail = tv({
       "absolute -right-1 -top-1 inline-flex items-center justify-center",
       "h-4 min-w-4 rounded-sticker px-1",
       "bg-attention-400 text-sticker-ink inset-ring inset-ring-sticker-ink ring ring-sticker-edge",
-      "font-mono text-[10px]/4 font-bold  tabular-nums",
+      "font-mono text-[10px]/4 font-bold tabular-nums",
     ],
     itemIndicator: ["pointer-events-none absolute", "-top-1 -right-1"],
   },

@@ -101,7 +101,8 @@ export const messageReference = tv({
   variants: {
     variant: {
       // You: a small yellow sticker, in the inline chip's box. Its 1px ink
-      // edge (a labeled sticker under 24px) is drawn inside, so it is no bigger than the chips beside it.
+      // edge (a labeled sticker under 24px) is drawn inside, so it is no
+      // bigger than the chips beside it.
       primary: {
         root: [
           "inline-flex cursor-pointer",
