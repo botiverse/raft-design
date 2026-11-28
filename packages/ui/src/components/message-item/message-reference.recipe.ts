@@ -100,15 +100,16 @@ export const messageReference = tv({
   },
   variants: {
     variant: {
-      // You: a small yellow sticker, in the inline chip's box. Its ink edge
-      // is drawn inside, so it is no bigger than the chips beside it.
+      // You: a small yellow sticker, in the inline chip's box. Its 1px ink
+      // edge (a labeled sticker under 24px) is drawn inside, so it is no
+      // bigger than the chips beside it.
       primary: {
         root: [
           "inline-flex cursor-pointer",
           ...inlineChip,
           "[--message-reference-em:1em]",
           "text-sticker-ink no-underline",
-          "bg-you inset-ring-[1.5px] inset-ring-sticker-ink",
+          "bg-you inset-ring inset-ring-sticker-ink",
           "hover:overlay-sticker-medium active:overlay-sticker-medium",
         ],
       },

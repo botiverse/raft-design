@@ -37,6 +37,7 @@ A sticker's edge is ink, which disappears against a dark surface. In dark mode e
   - switches;
   - count and @ badges;
   - reply counts.
+- Make the die-cut edge as wide as the sticker's ink edge: 1px around a labeled sticker under 24px tall (a count, the @ marker, a badge), 1.5px around every other ([Stroke widths](./shape.md#stroke-widths)). A 1.5px die-cut edge around a 1px ink edge would be the heavier line, and the light ring would stand out more than the ink it frames.
 - A mention of the person reading in a message's text is the exception. It is a chip in running text, the size of the chips beside it and 2px shorter than its line, so it keeps only its ink edge, drawn inside ([Chips in running text](../../packages/ui/src/components/message-item/message-item.md#chips-in-running-text)).
 - The die-cut edge sits outside the sticker's box. So the box aligns to the grid and the visible edge aligns with it: in dark mode an avatar and a tab sticker line up, instead of being 3px apart.
 - Don't clip a container that holds stickers, because the edge sits outside the box. Truncate only text: keep chips, badges and avatars in a row outside the text that is cut off with an ellipsis.

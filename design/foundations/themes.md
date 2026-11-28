@@ -35,7 +35,7 @@ Yellow carries two meanings in Raft, and both are information, not decoration ([
 | `selected` | Where you are, what is on | The active sidebar row, the selected segment, tab and tab bar item, a pressed toggle or panel action, an on switch, the current step |
 
 - Only on paper. On the frame (the rail's selected item, an `on-frame` segmented control) the selection is the theme's `layer-frame-active` and `line-frame-active`: white in light themes, gray in Boring Gray. The frame is the environment a theme recolors.
-- Each keeps the sticker's 1.5px ink edge (`sticker-ink`) and ink type, in every theme.
+- Each keeps the sticker's ink edge (`sticker-ink`) and ink type, in every theme.
 - Gray can't stand in for them. When Boring Gray painted them with its gray `brand`, a selected segment was ΔE 1.4 (OKLab × 100) from a hovered one in light mode, under the 2 a person can notice; the selected sidebar row was 5.0 from the sidebar and a mention of you 7.5 from the page. The yellow is 16.5 to 20. A gray dark enough to match it is a mid-gray slab, heavier than the yellow it replaces. `themes.contrast.test.ts` holds every theme to ΔE 10.
 - Paint a new "you" signal or a selected sticker with these tokens, not with `brand`: `brand` is the environment and follows the theme.
 

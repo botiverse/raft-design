@@ -10,8 +10,9 @@ export const sidebarItemRecipe = tv({
     // as the row. SidebarList spaces the rows 2px apart and pads its ends by 8px.
     // The content sits 12px inside the shape on both sides (--cell-pad-x,
     // 20px from the row's edges): the icon or avatar and the count, @ sticker
-    // or time never touch the shape. A sticker's 1.5px outer edge leaves
-    // 10.5px of the shape around its ink.
+    // or time never touch the shape. The count's and the @ sticker's 1px
+    // outer edge (a labeled sticker under 24px: shape.md#stroke-widths)
+    // leaves 11px of the shape around its ink.
     // Below md the row is a phone list of places (Home, Members, Settings):
     // at least 44px for a finger, in the ListRow title type (16/24 600).
     // 10px top and bottom centres one 24px line in 44, so a wrapping row
@@ -80,7 +81,7 @@ export const sidebarItemRecipe = tv({
       "has-[svg]:px-0",
       "[&_svg]:shrink-0 [&_svg]:translate-y-0",
       "size-5 min-w-5 rounded-sticker border-0 p-0",
-      "bg-you text-sticker-ink inset-ring-[1.5px] inset-ring-sticker-ink ring-[1.5px] ring-sticker-edge",
+      "bg-you text-sticker-ink inset-ring inset-ring-sticker-ink ring ring-sticker-edge",
       "[&_svg]:size-[13px] [&_svg]:stroke-2",
     ],
     sidebarItemMetaIcon: [
@@ -94,7 +95,7 @@ export const sidebarItemRecipe = tv({
       "shrink-0",
       "h-5 min-w-5 items-center justify-center gap-0 rounded-sticker border-0 px-1.5 py-0",
       "data-[slot=sidebar-item-count]:px-1.5",
-      "bg-attention text-sticker-ink inset-ring-[1.5px] inset-ring-sticker-ink ring-[1.5px] ring-sticker-edge",
+      "bg-attention text-sticker-ink inset-ring inset-ring-sticker-ink ring ring-sticker-edge",
       "font-mono text-mono-meta font-bold tabular-nums tracking-normal",
     ],
     sidebarItemCountSeparator: ["mx-0.5 opacity-60"],
