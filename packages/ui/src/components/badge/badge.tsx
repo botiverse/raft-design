@@ -8,7 +8,7 @@ export const badge = tv({
     root: [
       "inline-flex h-[22px] w-fit min-w-0 max-w-full shrink-0 items-center gap-1 overflow-hidden whitespace-nowrap rounded-chip px-1.5",
       "font-sans text-caption font-semibold normal-case tracking-normal",
-      "[&_svg]:size-3.5 [&_svg]:shrink-0 [&_[data-slot='spinner']]:size-3 [&_[data-slot='spinner']]:text-xs",
+      "[&_svg]:size-3.5 [&_svg]:shrink-0 **:data-[slot='spinner']:size-3 **:data-[slot='spinner']:text-xs",
       "*:data-[slot=status]:lead-dot",
       "disabled:cursor-not-allowed disabled:bg-fill-muted disabled:text-foreground-disabled disabled:opacity-100 disabled:inset-ring-0",
       "supports-[anchor-scope:all]:pointer-coarse:enabled:[anchor-name:--badge] supports-[anchor-scope:all]:pointer-coarse:enabled:[anchor-scope:--badge]",
@@ -19,11 +19,13 @@ export const badge = tv({
   variants: {
     appearance: {
       // A sticker: a count or a mark that waits for you, with an ink edge.
+      // A labeled sticker under 24px tall: the edge is 1px, and so is the
+      // die-cut edge outside it in dark mode (shape.md#stroke-widths).
       solid: {
         root: [
           "h-5 min-w-5 justify-center rounded-sticker",
           "font-bold tabular-nums",
-          "text-sticker-ink inset-ring-[1.5px] inset-ring-sticker-ink ring-[1.5px] ring-sticker-edge",
+          "text-sticker-ink inset-ring inset-ring-sticker-ink ring ring-sticker-edge",
           "[&_svg]:size-[13px]",
           "enabled:hover:overlay-sticker-medium enabled:active:overlay-sticker-medium",
         ],

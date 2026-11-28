@@ -1,12 +1,16 @@
 ---
 title: Badge
 summary: 小标签：最主要的是粉色的未读数和黄色的 @ 标记，另外还有浅色底标签和细线标签。
-sourceHash: d4d4ac2f
+sourceHash: 64527fe4
 ---
 
 # Badge
 
 Badge 是一个小标签。它的主要用途是未读数：一张粉色贴纸，表示有东西在等这个人。有人提及这个人时，换成黄色的 @ 标记，因为它更具体。Badge 的其他外观用来做浅色底标签和细线标签，状态标签和标签片都由它们搭成（[Status](../status/status.md)）。
+
+```example
+badge/compositions/stickers
+```
 
 ## 何时使用 {#when-to-use}
 
@@ -29,7 +33,7 @@ Badge 是一个小标签。它的主要用途是未读数：一张粉色贴纸�
 
 | 外观 | 用于 |
 | --- | --- |
-| `appearance="solid"` | 贴纸：在等这个人的计数或标记，墨色边、墨色文字。未读数和 @ 标记 |
+| `appearance="solid"` | 贴纸：在等这个人的计数或标记，1px 墨色边、墨色文字。未读数和 @ 标记 |
 | `appearance="soft"` | 没有边框的浅色底标签：Agent 状态的状态标签、运行时标签片 |
 | `appearance="outline"` | 用 Space Mono 的细线标签：`agent` 标签、任务行里跟在标题后面的回复数 |
 
@@ -61,6 +65,7 @@ Badge 渲染一个 `<span>`，不包装任何 Base UI 原语。
 ## 规则 {#rules}
 
 - `soft` 或 `outline` 徽标在桌面端用鼠标时高 20px、用 `radius-sticker`，和计数徽标的形状一样；在手机和触屏上是 22px、`radius-chip`，而计数徽标仍是 20px、`radius-sticker`。这些值写在桌面端的媒体查询下，所以在 `className` 里传入的 `h-*` 或 `rounded-*` 在桌面端替换不了它们：不要从外部改徽标的尺寸。
+- 实心徽标是 1px 的墨色边，深色模式下外面是 1px 的模切边：它是带文字、高度不到 24px 的贴纸（[描边宽度](../../../../../design/foundations/shape.md#stroke-widths)）。1.5px 的边占去 20px 高度中的 3px，比文字还重（artin，2026-11-28）。不要为了和旁边的按钮一致把它加粗。
 - 每行最多一个徽标，和时间放在同一列。Artifact 的新动态是例外：每种新动态一个徽标（[内容](#content)）。
 - 一行同时有未读消息和提及时，只显示 @ 标记。
 - 免打扰的地方用灰色数字，永远不用粉色贴纸：这个人已经选择不让它来叫自己。

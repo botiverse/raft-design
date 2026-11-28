@@ -275,8 +275,9 @@ it("the yellow sticker draws its ink edge inside only, with no die-cut edge outs
       </ThemeProvider>,
     );
     const shadow = getComputedStyle(chipOf("sticker")).boxShadow;
-    expect(shadow, `${mode}: the ink edge`).toMatch(/1\.5px inset/);
-    expect(shadow, `${mode}: no 1.5px ring outside`).not.toMatch(/1\.5px(?! inset)/);
+    // A labeled sticker under 24px tall: a 1px edge (shape.md#stroke-widths).
+    expect(shadow, `${mode}: the ink edge`).toMatch(/ 1px inset/);
+    expect(shadow, `${mode}: no ring outside`).not.toMatch(/ (?!0px)[\d.]+px(?! inset)(?:,|$)/);
     cleanup();
   }
 });

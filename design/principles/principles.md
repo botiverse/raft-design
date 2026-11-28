@@ -32,7 +32,7 @@ Applied in: [Color](../foundations/color.md#lines), [Shape](../foundations/shape
 
 ## 3. A block of color is a sticker
 
-Every block of brand color has a 1.5px ink edge and ink type, and doesn't invert in dark mode. Soft tints are highlights and have no edge. Controls have no shadow.
+Every block of brand color has an ink edge and ink type, and doesn't invert in dark mode. Soft tints are highlights and have no edge. Controls have no shadow.
 
 **Why.** Sticker colors are only 1.4:1 to 2.8:1 apart from paper, so without an edge a block of color doesn't hold its shape. Ink type on a sticker reaches at least 6.8:1, where white type on pink reaches 2.4:1 ([0014](../decisions/0014-pink-unread-with-ink.md)). A sticker stays the same in both modes, so a pink button or an avatar is one thing everywhere; dark mode adds a die-cut edge instead of changing the sticker, and components never switch styles ([0023](../decisions/0023-stickers-in-dark-mode.md)). Soft tints exist for the opposite case: a screen can hold a dozen status chips, and a tint with one saturated pixel keeps that screen quiet ([Color](../foundations/color.md#soft-tints)). Controls have no shadow because "press here" is already said by the ink border, the pink and the one-per-screen rule; a shadow is a fourth signal, doesn't show in dark mode, and a press that moves the control shakes what is next to it ([0009](../decisions/0009-seams-and-no-control-shadows.md)).
 

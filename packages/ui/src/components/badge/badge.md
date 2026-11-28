@@ -12,6 +12,10 @@ related: [status, tasks, sidebar, app-rail, list-row]
 
 Badge is a small label. Its main job is the unread count: a pink sticker that says something waits for the person. When someone mentions the person, a yellow @ marker takes its place, because it is more specific. Other appearances of Badge make the soft-tinted and hairline labels that status chips and tags are built from ([Status](../status/status.md)).
 
+```example
+badge/compositions/stickers
+```
+
 ## When to use
 
 | Situation                                                                        | Use                                                                                                                                                                                                                                                                                                                                                                          |
@@ -31,11 +35,11 @@ Badge is a small label. Its main job is the unread count: a pink sticker that sa
 
 ## Variants
 
-| Appearance             | Use for                                                                                                                  |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `appearance="solid"`   | A sticker: a count or a mark that waits for the person, with an ink edge and ink type. The unread count and the @ marker |
-| `appearance="soft"`    | A soft-tinted label with no border: status chips of agent states, the runtime chip                                       |
-| `appearance="outline"` | A hairline label in Space Mono: the `agent` tag, a reply count after a task row's title                                  |
+| Appearance             | Use for                                                                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `appearance="solid"`   | A sticker: a count or a mark that waits for the person, with a 1px ink edge and ink type. The unread count and the @ marker |
+| `appearance="soft"`    | A soft-tinted label with no border: status chips of agent states, the runtime chip                                          |
+| `appearance="outline"` | A hairline label in Space Mono: the `agent` tag, a reply count after a task row's title                                     |
 
 `variant` picks the color role. Choose it by what the color means, not by how it looks ([Meanings of color](../../../../../design/foundations/color.md#meanings-of-color)): on a count, `accent` is the pink of "to do" and `you` the yellow of "you".
 
@@ -65,6 +69,7 @@ Badge renders a `<span>` and wraps no Base UI primitive.
 ## Rules
 
 - A `soft` or `outline` badge is 20px at `radius-sticker` on a desktop with a mouse, the same shape as the count badge; on a phone and a touch screen it is 22px at `radius-chip`, while the count badge stays 20px at `radius-sticker`. Those values are set under the desktop query, so an `h-*` or `rounded-*` passed in `className` doesn't replace them there: don't resize a badge from outside.
+- A solid badge has a 1px ink edge, and in dark mode a 1px die-cut edge outside it: it is a sticker with a label, under 24px tall ([Stroke widths](../../../../../design/foundations/shape.md#stroke-widths)). A 1.5px edge took 3px of its 20px and outweighed the label (artin, 2026-11-28). Don't thicken it to match a button beside it.
 - Show at most one badge per row, in the same column as the time. An Artifact's news is the exception: one badge per kind of news ([Content](#content)).
 - When a row has both unread messages and a mention, show only the @ marker.
 - Use the gray number for a muted place, never the pink sticker: the person chose not to be called by it.

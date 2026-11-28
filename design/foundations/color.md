@@ -12,7 +12,7 @@ Color in Raft works in two ways. Surfaces get less color from the outside in: th
 
 - **Yellow goes on the frame only.** The frame is on every screen but nobody reads it, so color there costs almost nothing. Everything people read (messages, lists, cards, the content of pushed pages) sits on paper. The frame is the desktop rail, the web top bar and the top bar of a phone's top-level pages; see [Page structure](../patterns/page-structure.md).
 - **Each color has one meaning.** Yellow is you, pink is to do, cyan is this item, orange interrupts, red is irreversible. Status colors are fixed too; see [Meanings of color](#meanings-of-color).
-- **A block of brand color is a sticker.** It has a 1.5px ink edge and ink type on it, in both modes; see [Stickers](#stickers).
+- **A block of brand color is a sticker.** It has an ink edge and ink type on it, in both modes; see [Stickers](#stickers).
 - **Notices are neutral.** Toasts and tooltips are dark gray (`layer-hud`), not a brand color, and no button is yellow. A notice is an aside: a yellow toast would compete with selection, and yellow means only "you" (where you are, what you selected, what calls you). That yellow stays yellow in every theme, Boring Gray included: it is information, so it has its own tokens, `you` and `selected` ([Themes](./themes.md#signals)).
 
 ## Tokens
@@ -76,7 +76,7 @@ line
 | --- | --- | --- |
 | `line-hairline` | Inside content | List dividers, card outlines |
 | `line-seam` | Between regions | Rail and sidebar, a header and its content, the edge of a menu, drawer or dialog |
-| `line-strong` | This is a control | The 1.5px ink border of controls and the edge of stickers |
+| `line-strong` | This is a control | The ink border of controls and the edge of stickers; their widths are in [Shape](./shape.md#stroke-widths) |
 | `line-field` | This is a field | The 1.5px ink frame of a field and the composer, the same ink and width as `line-strong` |
 
 Lines, secondary text and overlays are made from translucent steps of ink. Use the role tokens above; the steps are listed for reference.
@@ -242,7 +242,7 @@ Hover and press lay a translucent overlay over a control instead of changing its
 
 A sticker is a block of brand color: avatars, the selected item, the location tile, the primary button, badges.
 
-- Give every block of brand color a 1.5px `line-strong` edge: stickers and paper are only 1.4:1 to 2.8:1 apart, so without an edge a sticker doesn't hold its shape.
+- Give every block of brand color a `line-strong` ink edge: stickers and paper are only 1.4:1 to 2.8:1 apart, so without an edge a sticker doesn't hold its shape. How wide the edge is depends on the sticker's size and whether it has a label ([Stroke widths](./shape.md#stroke-widths)); a small labeled sticker's thinner edge holds its shape as well.
 - Put ink type on a sticker (`sticker-ink`), never white, in both modes.
 - Don't invert stickers in dark mode. Sticker colors have the same value in both modes; dark mode adds the die-cut edge instead (see [Dark mode](./dark-mode.md)).
 - Don't put a shadow on a control. The hard sticker shadow is only for brand illustration; see [Elevation](./elevation.md).

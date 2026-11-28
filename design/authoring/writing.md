@@ -90,7 +90,7 @@ Use one term per concept, everywhere. These are the system's terms.
 | soft tint | A pale, borderless highlight color (`*-soft` tokens). |
 | hairline | The thin line inside content: list dividers, card outlines. |
 | seam | The line between regions: rail and sidebar, a header and its content, the edge of a menu. |
-| ink border | The 1.5px ink border that marks something as a control: on buttons, fields and stickers. |
+| ink border | The ink border that marks something as a control: on buttons, fields and stickers. 1.5px; 1px on a labeled sticker under 24px tall. |
 | hover overlay, hover tier | The translucent layer laid over a control on hover and press: the subtle tier for rows, messages and readable cards, the medium tier for small controls and every press. |
 
 ### Structure

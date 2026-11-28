@@ -14,7 +14,7 @@ Square is Raft. Every identity is a square sticker and every dot is a square pix
 - **Round only for switches, radios and grab handles, and for two exceptions: a task's completion control and the Android pull-to-refresh disc.** Nothing else uses a full radius. A grab handle (the bar at a bottom sheet's top edge, the grip bar on a side section's head) is something to take hold of, and every platform draws it with round ends (the iOS sheet grabber, Material's drag handle). Square ends on a 4px bar read as a cut edge, not a handle.
 - **A task's completion control is round.** It leads every task row and card and marks the task Done in one click. A square box at the start of a row reads as "select this row", which is what a [Checkbox](../../packages/ui/src/components/checkbox/checkbox.md) there means; the circle reads as "done", as in a to-do list ([Completing a task](../patterns/tasks.md#completing-a-task)).
 - **Pull to refresh on Android web is a round disc, Android's own** (stdrc, 2026-10-23): Material's refresh indicator, so a pull feels like the platform's ([PullToRefresh](../../packages/ui/src/components/pull-to-refresh/pull-to-refresh.md#on-android)). It is the one round surface; the others are controls.
-- **Two stroke widths.** 1px for lines, 1.5px for every control, field and sticker.
+- **Two stroke widths, and a sticker's edge follows its size.** 1px for lines and 1.5px for every control and field. A sticker's ink edge follows its size: a sticker with a label, under 24px tall, takes 1px; a larger sticker, or one with no label that relies on its edge for its shape, takes 1.5px ([Stroke widths](#stroke-widths)).
 
 ## Radii
 
@@ -75,8 +75,13 @@ The radius belongs to the element; the space around it adapts to the frame it si
 
 | Width | Use for |
 | --- | --- |
-| 1px | `line-hairline` and `line-seam`: lines inside content and between regions |
-| 1.5px | `line-strong`: the ink border of buttons and other controls, the edge of stickers, chips with an ink edge and the selected row; `line-field`, the same ink around a field: Input, Textarea, InputGroup, Select, Combobox, ComboboxSelect, the search field, the composer and an option card |
+| 1px | `line-hairline` and `line-seam`: lines inside content and between regions. The ink edge of a labeled sticker under 24px tall: a count, a badge, the @ marker, the rail's count, the reply summary's "2 new", a mention of you in running text, a step's number |
+| 1.5px | `line-strong`: the ink border of buttons and other controls, the edge of every other sticker (24px and taller, or with no label) and the selected row; `line-field`, the same ink around a field: Input, Textarea, InputGroup, Select, Combobox, ComboboxSelect, the search field, the composer and an option card |
+
+- **A sticker's ink edge follows its size.** A sticker that carries a label (a number, a word, or an icon that stands for one, like the @ marker) and is under 24px tall takes a 1px edge. A larger sticker, and one with no label that relies on its edge to hold its shape, takes 1.5px: buttons, the selected row, tab and segment, avatars and their corner marks, status pixels and attention dots.
+  - Why: at 19 to 20px tall, a 1.5px edge above and below takes 3px of the height, and its ink weighs more than the 12px label inside it, so the edge reads before the word does (artin, 2026-11-28, #proj-mobile:8518431c). 1px still holds the color's shape against paper ([Stickers](./color.md#stickers)). A sticker with no label is only its shape, so it keeps the heavier edge; a larger sticker has room for it. The app draws the same edges.
+  - In dark mode the die-cut edge outside matches the ink edge inside: 1px around a 1px edge, 1.5px around a 1.5px one ([Dark mode](./dark-mode.md#the-die-cut-edge)).
+  - A new labeled sticker takes its edge by this rule, not from the component it sits next to.
 
 - Draw a field's frame at 1.5px, like a button's. A field sits beside its send button, its submit button and the selected row, all at 1.5px ink; at 1px it was the one thin control among them and read as a lighter style rather than the same Raft. Ink at one weight keeps the system's hard edge. Focus, an error and selection mark a field on top of it.
 

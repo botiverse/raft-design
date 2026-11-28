@@ -30,6 +30,8 @@
   --r-steps-vertical-item-gap: 16px;
   --r-steps-indicator-font-family: var(--font-mono);
   --r-steps-indicator-font-weight: 700;
+  /* 1px in every state: the current, finished and error indicators are
+     labeled stickers under 24px tall (shape.md#stroke-widths). */
   --r-steps-indicator-border-width: 1px;
   --r-steps-indicator-radius: var(--radius-sticker, 4px);
   --r-steps-title-font-family: var(--font-sans);
@@ -113,11 +115,6 @@
   &.r-step--disabled {
     --r-step-title-color: var(--r-steps-title-color-disabled);
   }
-}
-
-/* Stickers take the 1.5px ink edge; only the upcoming outline stays a 1px seam. */
-.r-steps > .r-step:is(.r-step--process, .r-step--finish, .r-step--error) {
-  --r-steps-indicator-border-width: 1.5px;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
