@@ -1,3 +1,12 @@
+## [0.107.1](https://github.com/botiverse/raft-design/compare/v0.107.0...v0.107.1) (2026-11-28)
+
+### Added
+
+- **`messageCard().metaLine()`**: a recipe part for a card with a preview, its details on one small muted line at its foot (author · time · comments, then any news badges and an older version), which never wraps. ([#1493](https://github.com/botiverse/raft-design/pull/1493))
+  - Why: a card that showed a preview, such as a document card, said its title twice and spread its details over several wrapping lines, so on a phone one card took close to half the screen; a card with a preview now puts its title once at the top and its details in this one line.
+  - Affects: `flex min-w-0 items-center gap-1.5 whitespace-nowrap`, `text-caption`, `text-foreground-muted`. `messageCard().meta()` is unchanged and still wraps. The caller writes the dots between the parts and puts `truncate` on the part that should give way first.
+  - Docs: https://raft-design.botiverse.build/patterns/cards-in-messages/#a-card-with-a-preview
+
 ## [0.107.0](https://github.com/botiverse/raft-design/compare/v0.106.3...v0.107.0) (2026-11-28)
 
 ### Changed
