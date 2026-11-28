@@ -1,3 +1,12 @@
+## [0.107.3](https://github.com/botiverse/raft-design/compare/v0.107.2...v0.107.3) (2026-11-28)
+
+### Design System
+
+- **A sticker's ink edge follows its size** ([Shape › Stroke widths](https://raft-design.botiverse.build/foundations/shape/#stroke-widths)): a sticker that carries a label (a number, a word, or an icon that stands for one) and is under 24px tall takes a 1px ink edge, and in dark mode a 1px die-cut edge outside it. A larger sticker, or one with no label that relies on its edge for its shape, keeps 1.5px: buttons, the selected row, tab and segment, avatars and their corner marks (and an avatar stack's +N count), status pixels and attention dots. Changed in this release: `Badge` (`appearance="solid"`), `SidebarItemCount`, `SidebarItemIndicator`, `AppRailItemBadge`, the new count in `MessageRepliesSummary`, a mention of you (`MessageReferenceText variant="primary"`), and the `Steps` number. ([#1500](https://github.com/botiverse/raft-design/pull/1500))
+  - Why: at 19 to 20px tall a 1.5px edge took 3px of the height, and its ink outweighed the 12px label inside it, so the edge read before the label did; 1px still holds the color's shape against paper.
+  - Affects: `inset-ring-[1.5px]` / `ring-[1.5px]` → `inset-ring` / `ring` (1px) on those parts; `--r-steps-indicator-border-width` 1.5px → 1px for the current, finished and error steps. A sidebar row's count and @ sticker now leave 11px to the row's shape (was 10.5px). Heights and boxes are unchanged.
+  - Docs: https://raft-design.botiverse.build/foundations/shape/#stroke-widths
+
 ## [0.107.1](https://github.com/botiverse/raft-design/compare/v0.107.0...v0.107.1) (2026-11-28)
 
 ### Added
