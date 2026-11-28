@@ -43,6 +43,8 @@ export type FitTabsInput = {
   reserve: number;
   /** Whether All tabs is on screen now (for the hysteresis). */
   overflowShown: boolean;
+  /** Keep All tabs and lay the tabs out for it, even if they would fit (`createFitGuard` holding). */
+  holdOverflow?: boolean;
 };
 
 export type FitTabsResult = {
@@ -120,7 +122,14 @@ function capsAt(tabs: readonly FitTab[], mins: readonly number[], indexes: numbe
  * many background tabs as fit, in order, each at a readable width; the rest
  * move into the list whole.
  */
-export function fitTabs({ tabs, room, gap, reserve, overflowShown }: FitTabsInput): FitTabsResult {
+export function fitTabs({
+  tabs,
+  room,
+  gap,
+  reserve,
+  overflowShown,
+  holdOverflow = false,
+}: FitTabsInput): FitTabsResult {
   const gaps = (count: number) => gap * Math.max(0, count - 1);
   const mins = tabs.map(least);
   const all = tabs.map((_, i) => i);
@@ -128,7 +137,7 @@ export function fitTabs({ tabs, room, gap, reserve, overflowShown }: FitTabsInpu
   const spare = overflowShown ? TAB_FIT_HYSTERESIS : 0;
 
   // One tab never moves into the list: it truncates.
-  if (tabs.length <= 1 || sum(mins) <= roomAll - spare) {
+  if (tabs.length <= 1 || (!holdOverflow && sum(mins) <= roomAll - spare)) {
     let frontMinWidth: number | null = null;
     const lone = tabs.length === 1 ? tabs[0]! : null;
     if (lone?.front && mins[0]! > roomAll) {
@@ -182,15 +191,17 @@ export function fitTabs({ tabs, room, gap, reserve, overflowShown }: FitTabsInpu
 
 /**
  * Guards the fit against chasing its own output: a layout whose result
- * changes the room it measures would flip All tabs on every frame. More than
- * `limit` changes within `windowMs` holds the overflowing state, the one that
- * always fits, until the changes stop.
+ * changes the room it measures would show and hide All tabs on every frame.
+ * More than `limit` times within `windowMs` holds the overflowing state, the
+ * one that always fits, until that window has passed.
  */
 export function createFitGuard(limit = 6, windowMs = 1000) {
   let count = 0;
   let since = -Infinity;
   return {
-    /** Call on each change of the fit; true while the fit must hold. */
+    /** The time after which a hold ends. */
+    windowMs,
+    /** Call each time All tabs would show or hide; true when the fit must hold. */
     change(now: number) {
       if (now - since > windowMs) {
         count = 0;
@@ -198,6 +209,10 @@ export function createFitGuard(limit = 6, windowMs = 1000) {
       }
       count += 1;
       return count > limit;
+    },
+    /** Whether the fit is held now. */
+    holding(now: number) {
+      return count > limit && now - since <= windowMs;
     },
     /** True only on the first change past the limit (to warn once). */
     get tripped() {

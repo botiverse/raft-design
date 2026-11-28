@@ -19,11 +19,13 @@ export const tab = tv({
     number: ["shrink-0 font-normal opacity-75"],
     title: ["min-w-0 truncate"],
     pageTitle: ["min-w-0 shrink-9999 truncate font-normal opacity-70"],
+    notSecure: ["self-center"],
     signIn: ["size-3.5 shrink-0 text-attention-strong"],
     count: ["shrink-0"],
     dot: ["shrink-0"],
     actions: ["z-raised mr-1.5 flex items-center gap-0.5 justify-self-end"],
     menuButton: ["text-sticker-ink hover:bg-fill-medium"],
+    menu: ["max-w-80 min-w-60"],
     close: [
       ...chipRemoveBase,
       "size-5 cursor-pointer border-0 p-0",
@@ -50,6 +52,9 @@ export const tab = tv({
     },
     hasPrefix: {
       true: { title: "min-w-[1.6em] shrink" },
+    },
+    hasTitle: {
+      true: { number: "pr-1" },
     },
   },
 });

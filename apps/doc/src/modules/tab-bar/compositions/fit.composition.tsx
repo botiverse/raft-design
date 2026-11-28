@@ -1,4 +1,3 @@
-import { useCallback } from "react";
 import { FileText, Globe, LayoutDashboard } from "lucide-react";
 import { TaskStatusIcon } from "@botiverse/raft-ui";
 import { Tab, TabBar } from "@botiverse/raft-ui/wip";
@@ -32,7 +31,6 @@ const ITEMS: TabBarItem[] = [
  */
 export function TabBarFitContent() {
   const tabs = useExampleTabs(ITEMS, "notes");
-  const showNotes = useCallback(() => tabs.setFront("notes"), [tabs]);
   return (
     <div className="w-[420px] max-w-full min-w-60 resize-x overflow-hidden rounded-container border border-line-hairline">
       <TabBar
@@ -40,8 +38,9 @@ export function TabBarFitContent() {
         value={tabs.front}
         onValueChange={tabs.setFront}
         allTabs={tabs.allTabs}
-        onNewTab={showNotes}
-        onToggleMaximize={showNotes}
+        onNewTab={tabs.newTab}
+        maximized={tabs.maximized}
+        onToggleMaximize={tabs.toggleMaximized}
       >
         {tabs.isOpen("notes") ? (
           <Tab
@@ -51,7 +50,9 @@ export function TabBarFitContent() {
             title="Launch notes"
             front={tabs.front === "notes"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="notes" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="notes" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
         {tabs.isOpen("vite") ? (
@@ -63,7 +64,9 @@ export function TabBarFitContent() {
             title="vite.dev"
             front={tabs.front === "vite"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="vite" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="vite" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
         {tabs.isOpen("task-7") ? (
@@ -75,7 +78,9 @@ export function TabBarFitContent() {
             title="Moving a tab never reloads it"
             front={tabs.front === "task-7"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="task-7" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="task-7" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
         {tabs.isOpen("board") ? (
@@ -86,7 +91,9 @@ export function TabBarFitContent() {
             title="Board"
             front={tabs.front === "board"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="board" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="board" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
         {tabs.isOpen("layout") ? (
@@ -97,7 +104,9 @@ export function TabBarFitContent() {
             title="layout-notes.md"
             front={tabs.front === "layout"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="layout" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="layout" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
         {tabs.isOpen("task-8") ? (
@@ -110,9 +119,22 @@ export function TabBarFitContent() {
             title="Panes fold into tabs on a narrow screen"
             front={tabs.front === "task-8"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="task-8" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="task-8" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
+        {tabs.added.map((value) => (
+          <Tab
+            key={value}
+            value={value}
+            source="object"
+            icon={<FileText />}
+            title="New tab"
+            front={tabs.front === value}
+            onClose={tabs.close}
+          />
+        ))}
       </TabBar>
     </div>
   );

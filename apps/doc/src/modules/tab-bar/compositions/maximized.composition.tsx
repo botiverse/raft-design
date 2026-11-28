@@ -26,7 +26,6 @@ export function TabBarMaximizedContent() {
     },
     [tabs],
   );
-  const showNotes = useCallback(() => tabs.setFront("notes"), [tabs]);
   return (
     <div className="w-full max-w-3xl overflow-hidden rounded-container border border-line-hairline">
       <TabBar
@@ -34,7 +33,7 @@ export function TabBarMaximizedContent() {
         value={tabs.front}
         onValueChange={show}
         allTabs={tabs.allTabs}
-        onNewTab={showNotes}
+        onNewTab={tabs.newTab}
         maximized={maximized}
         onToggleMaximize={toggleMaximized}
         squeezed={
@@ -58,7 +57,9 @@ export function TabBarMaximizedContent() {
             title="Launch notes"
             front={tabs.front === "notes"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="notes" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="notes" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
         {tabs.isOpen("vite") ? (
@@ -69,9 +70,22 @@ export function TabBarMaximizedContent() {
             title="vite.dev"
             front={tabs.front === "vite"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="vite" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="vite" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
+        {tabs.added.map((value) => (
+          <Tab
+            key={value}
+            value={value}
+            source="object"
+            icon={<FileText />}
+            title="New tab"
+            front={tabs.front === value}
+            onClose={tabs.close}
+          />
+        ))}
       </TabBar>
     </div>
   );

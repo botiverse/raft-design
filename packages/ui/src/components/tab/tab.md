@@ -72,7 +72,7 @@ tab/compositions/task-reference
 tab/compositions/site
 ```
 
-- The menu opens from the front tab's ⌄ (under the tab), a right-click (at the pointer), Shift+F10 or the context-menu key (under the tab, its first item highlighted), and a 500ms touch hold lifted without moving (under the tab). A hold that moves is a drag; the menu never opens while the finger is down. When it closes, focus goes back to the tab, unless `menuHandsFocus` says the chosen item moved it on.
+- The menu opens from the front tab's ⌄ (under the tab), a right-click (at the pointer), Shift+F10 or the context-menu key (under the tab, its first item highlighted), and a 500ms touch hold lifted without moving (under the tab). A hold that moves is a drag; the menu never opens while the finger is down, unlike other items with a menu ([States](../../../../../design/foundations/states.md#dragging-on-a-touch-screen)). When it closes, focus goes back to the tab, unless `menuHandsFocus` says the chosen item moved it on.
 - `onClose` gets the tab's `value`: the ×, Delete or Backspace on the focused tab, and a middle click. A pinned or squeezed tab doesn't close.
 - The front tab scrolls into view when it comes to the front.
 - TabBar sets each tab's width; a Tab never sizes itself beyond its caps (200px, 120px title only).
@@ -87,6 +87,7 @@ tab/compositions/site
 
 - Each tab is a `role="tab"` in the bar's tablist ([Tabs](../tabs/tabs.md#accessibility)); its accessible name and tooltip are its whole name with its states: "#launch-week:#25 Ship the tab bar, 2 new", "docs.example.com, pinned", "Board, waiting to sign in".
 - ArrowLeft and ArrowRight move between tabs, Enter or Space brings one to the front, Delete or Backspace closes it, Shift+F10 or the context-menu key opens its menu. The ⌄ and the × aren't in the Tab order: the keyboard reaches both through the tab.
+- Closing the focused tab removes it: the app moves focus to the tab that comes to the front.
 - The ⌄ is named Tab actions and has `aria-haspopup="menu"`; the × is named Close and the tab's name. The menu is named after the tab.
 - The count, the dot and the key are hidden from assistive technology: the tab's name says them.
 

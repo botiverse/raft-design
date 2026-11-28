@@ -20,7 +20,6 @@ export function TabBarPreviewContent() {
   const tabs = useExampleTabs(ITEMS, "notes");
   const [maximized, setMaximized] = useState(false);
   const toggleMaximized = useCallback(() => setMaximized((current) => !current), []);
-  const showNotes = useCallback(() => tabs.setFront("notes"), [tabs]);
   return (
     <div className="w-full max-w-3xl overflow-hidden rounded-container border border-line-hairline">
       <TabBar
@@ -28,7 +27,7 @@ export function TabBarPreviewContent() {
         value={tabs.front}
         onValueChange={tabs.setFront}
         allTabs={tabs.allTabs}
-        onNewTab={showNotes}
+        onNewTab={tabs.newTab}
         maximized={maximized}
         onToggleMaximize={toggleMaximized}
         onEmptyDoubleClick={toggleMaximized}
@@ -41,7 +40,9 @@ export function TabBarPreviewContent() {
             title="Launch notes"
             front={tabs.front === "notes"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="notes" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="notes" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
         {tabs.isOpen("vite") ? (
@@ -52,7 +53,9 @@ export function TabBarPreviewContent() {
             title="vite.dev"
             front={tabs.front === "vite"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="vite" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="vite" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
         {tabs.isOpen("board") ? (
@@ -63,9 +66,22 @@ export function TabBarPreviewContent() {
             title="Board"
             front={tabs.front === "board"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="board" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="board" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
+        {tabs.added.map((value) => (
+          <Tab
+            key={value}
+            value={value}
+            source="object"
+            icon={<FileText />}
+            title="New tab"
+            front={tabs.front === value}
+            onClose={tabs.close}
+          />
+        ))}
       </TabBar>
     </div>
   );

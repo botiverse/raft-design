@@ -41,7 +41,13 @@ export function TabSiteContent() {
             pageTitle="Settings · Preview"
             front
             onClose={preview.close}
-            menu={<TabMenuItems value="preview" onClose={preview.close} />}
+            menu={
+              <TabMenuItems
+                value="preview"
+                onClose={preview.close}
+                onCloseOthers={preview.closeOthers}
+              />
+            }
           />
         </TabBar>
       </div>
@@ -61,7 +67,13 @@ export function TabSiteContent() {
               insecure
               front={oncall.front === "oncall"}
               onClose={oncall.close}
-              menu={<TabMenuItems value="oncall" onClose={oncall.close} />}
+              menu={
+                <TabMenuItems
+                  value="oncall"
+                  onClose={oncall.close}
+                  onCloseOthers={oncall.closeOthers}
+                />
+              }
             />
           ) : null}
           {oncall.isOpen("vite") ? (
@@ -73,7 +85,13 @@ export function TabSiteContent() {
               pageTitle="Getting started"
               front={oncall.front === "vite"}
               onClose={oncall.close}
-              menu={<TabMenuItems value="vite" onClose={oncall.close} />}
+              menu={
+                <TabMenuItems
+                  value="vite"
+                  onClose={oncall.close}
+                  onCloseOthers={oncall.closeOthers}
+                />
+              }
             />
           ) : null}
         </TabBar>

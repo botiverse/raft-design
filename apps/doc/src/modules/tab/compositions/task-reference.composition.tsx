@@ -36,7 +36,9 @@ export function TabTaskReferenceContent() {
             title="Send me the checklist for the fixed layer"
             front
             onClose={wide.close}
-            menu={<TabMenuItems value="dm-3" onClose={wide.close} />}
+            menu={
+              <TabMenuItems value="dm-3" onClose={wide.close} onCloseOthers={wide.closeOthers} />
+            }
           />
         </TabBar>
       </div>
@@ -55,7 +57,13 @@ export function TabTaskReferenceContent() {
             title="The way into a tab's menu"
             front
             onClose={narrow.close}
-            menu={<TabMenuItems value="task-9" onClose={narrow.close} />}
+            menu={
+              <TabMenuItems
+                value="task-9"
+                onClose={narrow.close}
+                onCloseOthers={narrow.closeOthers}
+              />
+            }
           />
         </TabBar>
       </div>

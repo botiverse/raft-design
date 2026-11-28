@@ -17,16 +17,21 @@ export type PaneGridCell = {
   max?: number;
   /** A folded pane, only its tab bar: fixed at its size, with no handle on either side. */
   fixed?: boolean;
-  /**
-   * While another cell is maximized: `false` keeps this one on screen at its
-   * size beside it; otherwise it is hidden, still mounted.
-   */
-  hidden?: boolean;
+  /** While another cell is maximized, this one stays on screen at its size beside it (else it is hidden). */
+  keepWhenMaximized?: boolean;
   content: ReactNode;
   className?: string;
   /** `data-*` attributes for the cell, for the app's hit-testing. */
   data?: DataAttributes;
 };
+
+/** The words the grid says. The defaults are English; pass your translations. */
+export type PaneGridMessages = {
+  /** The handles' accessible name. */
+  resize: string;
+};
+
+export const DEFAULT_PANE_GRID_MESSAGES: PaneGridMessages = { resize: "Resize" };
 
 export type PaneGridProps = {
   /** Columns side by side, or one column split top to bottom (a vertical PaneGrid inside a cell). */
@@ -39,10 +44,13 @@ export type PaneGridProps = {
    * window's width): the grid lays out again from the saved sizes.
    */
   layoutKey: string;
-  /** One cell fills the grid; the others stay mounted, hidden. */
+  /**
+   * One cell fills the grid; the others are hidden. Maximizing and restoring
+   * lay the grid out anew, so the cells' content mounts again: keep what must
+   * live on (a page, a draft) outside the grid, as the shell's fixed layer does.
+   */
   maximized?: string | null;
-  /** The handles' accessible name. */
-  handleLabel?: string;
+  messages?: Partial<PaneGridMessages>;
   className?: string;
 };
 
@@ -58,11 +66,12 @@ export function PaneGrid({
   onResize,
   layoutKey,
   maximized = null,
-  handleLabel = "Resize",
+  messages,
   className,
 }: PaneGridProps) {
   const element = useRef<HTMLDivElement | null>(null);
   const styles = paneGrid({ orientation });
+  const resizeLabel = messages?.resize ?? DEFAULT_PANE_GRID_MESSAGES.resize;
   const onLayoutChanged = useCallback(
     (layout: Layout, meta: LayoutChangedMeta) => {
       // Only a seam someone dragged changes the saved sizes; a layout for a narrower window never does.
@@ -71,7 +80,9 @@ export function PaneGrid({
       const total = orientation === "horizontal" ? box?.offsetWidth : box?.offsetHeight;
       if (!total) return;
       const sizes: Record<string, number> = {};
-      for (const [id, percent] of Object.entries(layout)) sizes[id] = (percent / 100) * total;
+      // The size asked for, before a narrow window clamped it: what to save.
+      const asked = meta.requestedLayout ?? layout;
+      for (const [id, percent] of Object.entries(asked)) sizes[id] = (percent / 100) * total;
       onResize(sizes);
     },
     [onResize, orientation],
@@ -86,7 +97,8 @@ export function PaneGrid({
         className={styles.maximizedRoot({ className })}
       >
         {cells.map((cell) => {
-          const shown = cell.id === maximized ? "front" : cell.hidden === false ? "kept" : "hidden";
+          const shown =
+            cell.id === maximized ? "front" : cell.keepWhenMaximized ? "kept" : "hidden";
           return (
             <div
               key={cell.id}
@@ -125,7 +137,7 @@ export function PaneGrid({
           {index > 0 ? (
             <ResizableHandle
               disabled={cell.fixed || cells[index - 1]!.fixed}
-              aria-label={handleLabel}
+              aria-label={resizeLabel}
             />
           ) : null}
           <ResizablePanel

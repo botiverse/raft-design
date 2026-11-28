@@ -12,14 +12,6 @@
         "from": "raft-ui"
       },
       {
-        "name": "handleLabel",
-        "type": "string",
-        "required": false,
-        "default": "\"Resize\"",
-        "description": "The handles' accessible name.",
-        "from": "raft-ui"
-      },
-      {
         "name": "layoutKey",
         "type": "string",
         "required": true,
@@ -31,7 +23,13 @@
         "type": "string",
         "required": false,
         "default": "null",
-        "description": "One cell fills the grid; the others stay mounted, hidden.",
+        "description": "One cell fills the grid; the others are hidden. Maximizing and restoring lay the grid out anew, so the cells' content mounts again: keep what must live on (a page, a draft) outside the grid, as the shell's fixed layer does.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "messages",
+        "type": "Partial<PaneGridMessages>",
+        "required": false,
         "from": "raft-ui"
       },
       {

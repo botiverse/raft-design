@@ -30,14 +30,15 @@ pane-grid/compositions/preview
 
 ## Behavior
 
-- `onResize` gets each cell's new size in px, only when someone drags a seam. A layout the grid makes itself, for a narrower window, never changes the saved sizes.
+- `onResize` gets each cell's new size in px, as asked for before a narrow window clamped it, only when someone drags a seam. A layout the grid makes itself, for a narrower window, never changes the saved sizes.
 - `layoutKey` changes when the structure changes (a pane added or folded, the window's width): the grid lays out again from the saved sizes.
-- `maximized` fills the grid with one cell. The others stay mounted, hidden, so their pages keep their state; a cell with `hidden: false` stays on screen at its size beside it. The maximized cell's content gets the new width.
+- `maximized` fills the grid with one cell and hides the others; a cell with `keepWhenMaximized` stays on screen at its size beside it. The maximized cell's content gets the new width.
+- Maximizing, restoring and a new `layoutKey` lay the grid out anew, so the cells' content mounts again. Keep what must live on outside the grid: the shell lays pages over the panes from a fixed layer, and keeps tabs and drafts in its own state ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#moving-never-reloads)).
 - A cell's least size is 160px for a column, a tab bar's height for a folded pane: content under its own least width is clipped, not squeezed.
 
 ## Accessibility
 
-- Each seam is a focusable separator: the arrow keys resize. Name it with `handleLabel` (Resize by default).
+- Each seam is a focusable separator: the arrow keys resize. Name it with `messages.resize` (Resize by default).
 
 ## Rules
 

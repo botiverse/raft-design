@@ -35,7 +35,7 @@ export function TabPreviewContent() {
           title="docs.example.com"
           pinned
           front={tabs.front === "docs"}
-          menu={<TabMenuItems />}
+          menu={<TabMenuItems value="docs" pinned onCloseOthers={tabs.closeOthers} />}
         />
         {tabs.isOpen("notes") ? (
           <Tab
@@ -45,7 +45,9 @@ export function TabPreviewContent() {
             title="Launch notes"
             front={tabs.front === "notes"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="notes" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="notes" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
         {tabs.isOpen("task") ? (
@@ -58,7 +60,9 @@ export function TabPreviewContent() {
             unread={tabs.front === "task" ? undefined : 2}
             front={tabs.front === "task"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="task" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="task" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
         {tabs.isOpen("brief") ? (
@@ -70,7 +74,9 @@ export function TabPreviewContent() {
             unreadDot={tabs.front !== "brief"}
             front={tabs.front === "brief"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="brief" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="brief" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
         {tabs.isOpen("board") ? (
@@ -82,7 +88,9 @@ export function TabPreviewContent() {
             waitingSignIn={tabs.front !== "board"}
             front={tabs.front === "board"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="board" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="board" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
       </TabBar>

@@ -120,7 +120,7 @@ pane-drop-overlay/compositions/zones
 Convention.
 
 - A pane's Maximize replaces each column's Expand and the thread column's focus mode. It is the ⤢ at the end of the tab bar, Maximize in the tab's menu, or a double click on the bar's empty part.
-- The maximized pane and its page grow together. The other panes are hidden, still mounted, and their tabs are dimmed after a divider in its tab bar; choosing one restores the layout and shows it.
+- The maximized pane and its page grow together. The other panes are hidden, their pages kept in the fixed layer, and their tabs are dimmed after a divider in its tab bar; choosing one restores the layout and shows it.
 - While maximized, tabs still switch, and a tab can be dragged into the pane; splitting needs a restore first. The pane shows a labelled Restore; it, or Escape with nothing else to close, brings the layout back.
 
 ## Squeezed panes keep their titles

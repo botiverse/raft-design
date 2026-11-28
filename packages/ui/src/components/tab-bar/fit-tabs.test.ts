@@ -175,6 +175,21 @@ describe("fitTabs: All tabs", () => {
     expect(fit(six, 530 + TAB_FIT_HYSTERESIS, true).overflow).toBe(false);
   });
 
+  test("while the guard holds, All tabs stays and the tabs are laid out for it, even where they would fit", () => {
+    const held = fit(six, 900, true);
+    expect(
+      fitTabs({
+        tabs: six,
+        room: 900,
+        gap: GAP,
+        reserve: RESERVE,
+        overflowShown: true,
+        holdOverflow: true,
+      }).overflow,
+    ).toBe(true);
+    expect(held.overflow).toBe(false);
+  });
+
   test("a width sweep never flips All tabs back and forth at one width", () => {
     let shown = false;
     for (let room = 900; room >= 240; room -= 1) {
@@ -203,5 +218,13 @@ describe("createFitGuard", () => {
     expect(guard.change(70)).toBe(true);
     expect(guard.tripped).toBe(false);
     expect(guard.change(2000)).toBe(false);
+  });
+
+  test("holds only while the window of the changes lasts", () => {
+    const guard = createFitGuard(2, 1000);
+    expect(guard.holding(0)).toBe(false);
+    [0, 10, 20].forEach((t) => guard.change(t));
+    expect(guard.holding(500)).toBe(true);
+    expect(guard.holding(1001)).toBe(false);
   });
 });

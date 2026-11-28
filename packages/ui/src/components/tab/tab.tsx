@@ -159,6 +159,9 @@ export type TabProps = Omit<ComponentPropsWithRef<"span">, "title" | "children">
     messages?: Partial<TabMessages>;
   };
 
+/** A touch event as Base UI's merged handlers see it: the caller's handler can stop Base UI's own. */
+type TouchHoldEvent = ReactTouchEvent & { preventBaseUIHandler?: () => void };
+
 type TouchHold = { x: number; y: number; at: number; held: boolean; moved: boolean; timer: number };
 
 /**
@@ -176,7 +179,9 @@ function useTouchHold(openMenu: () => void) {
   };
   useEffect(() => clear, []);
   return {
-    onTouchStart(event: ReactTouchEvent) {
+    onTouchStart(event: TouchHoldEvent) {
+      // The menu's own long press would open it while the finger is still down.
+      event.preventBaseUIHandler?.();
       lastTouch.current = Date.now();
       clear();
       if (event.touches.length !== 1) return;
@@ -194,7 +199,8 @@ function useTouchHold(openMenu: () => void) {
       }, TOUCH_DRAG_HOLD_MS);
       hold.current = current;
     },
-    onTouchMove(event: ReactTouchEvent) {
+    onTouchMove(event: TouchHoldEvent) {
+      event.preventBaseUIHandler?.();
       const current = hold.current;
       const touch = event.touches[0];
       if (!current || !touch) return;
@@ -206,7 +212,8 @@ function useTouchHold(openMenu: () => void) {
       if (current.held) current.moved = true;
       else clear();
     },
-    onTouchEnd(event: ReactTouchEvent) {
+    onTouchEnd(event: TouchHoldEvent) {
+      event.preventBaseUIHandler?.();
       lastTouch.current = Date.now();
       const current = hold.current;
       clear();
@@ -217,7 +224,10 @@ function useTouchHold(openMenu: () => void) {
       if (event.cancelable) event.preventDefault();
       openMenu();
     },
-    onTouchCancel: clear,
+    onTouchCancel(event: TouchHoldEvent) {
+      event.preventBaseUIHandler?.();
+      clear();
+    },
     /** The browser's own long-press menu during a touch: swallowed, the menu opens on lift instead. */
     swallowContextMenu(event: ReactMouseEvent & { preventBaseUIHandler?: () => void }) {
       if ((event.nativeEvent as MouseEvent & { fromTab?: boolean }).fromTab) return;
@@ -303,7 +313,14 @@ export function Tab(props: TabProps) {
   const menu = squeezed ? undefined : menuProp;
   // The menu's visible way in: a ⌄ beside the front tab's ×. Background tabs have none.
   const menuButton = !!menu && front && !pinned;
-  const styles = tab({ front, titleOnly, pinned, menuButton, hasPrefix: !!prefix });
+  const styles = tab({
+    front,
+    titleOnly,
+    pinned,
+    menuButton,
+    hasPrefix: !!prefix,
+    hasTitle: !!title,
+  });
 
   /** Opens the menu under the tab; from the keyboard its first item takes the highlight. */
   const openMenu = useCallback((fromKeyboard: boolean) => {
@@ -392,7 +409,7 @@ export function Tab(props: TabProps) {
       }}
       onTouchCancel={(event) => {
         onTouchCancel?.(event);
-        touch.onTouchCancel();
+        touch.onTouchCancel(event);
       }}
       onContextMenu={(event) => {
         onContextMenu?.(event);
@@ -433,7 +450,7 @@ export function Tab(props: TabProps) {
             {source === "site" ? (
               <>
                 {insecure && !titleOnly ? (
-                  <Badge appearance="soft" variant="warning" className="self-center">
+                  <Badge appearance="soft" variant="warning" className={styles.notSecure()}>
                     {m.notSecure}
                   </Badge>
                 ) : null}
@@ -451,9 +468,7 @@ export function Tab(props: TabProps) {
                         {place}
                       </span>
                     ) : null}
-                    <span className={styles.number({ className: title ? "pr-1" : undefined })}>
-                      {number}
-                    </span>
+                    <span className={styles.number()}>{number}</span>
                   </>
                 ) : null}
                 {title ? <span className={styles.title()}>{title}</span> : null}
@@ -511,7 +526,7 @@ export function Tab(props: TabProps) {
       <ContextMenuTrigger render={slot}>{body}</ContextMenuTrigger>
       <ContextMenuContent
         aria-label={m.menu(name)}
-        className="max-w-80 min-w-60"
+        className={styles.menu()}
         finalFocus={finalFocus}
       >
         {menu}

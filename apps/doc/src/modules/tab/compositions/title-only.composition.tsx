@@ -34,7 +34,9 @@ export function TabTitleOnlyContent() {
             density="title"
             front={tabs.front === "notes"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="notes" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="notes" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
         {tabs.isOpen("layout") ? (
@@ -46,7 +48,9 @@ export function TabTitleOnlyContent() {
             density="title"
             front={tabs.front === "layout"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="layout" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="layout" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
         {tabs.isOpen("vite") ? (
@@ -58,7 +62,9 @@ export function TabTitleOnlyContent() {
             density="title"
             front={tabs.front === "vite"}
             onClose={tabs.close}
-            menu={<TabMenuItems value="vite" onClose={tabs.close} />}
+            menu={
+              <TabMenuItems value="vite" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
+            }
           />
         ) : null}
       </TabBar>

@@ -1,5 +1,5 @@
 import { ChevronDown, Maximize2, Minimize2, Plus } from "lucide-react";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentPropsWithRef, CSSProperties, ReactElement, ReactNode } from "react";
 import type { DataAttributes } from "../../lib/data-attributes";
 import { useMergedRef } from "../../lib/use-merged-ref";
@@ -141,7 +141,12 @@ function naturalWidth(slot: HTMLElement, cap: number) {
  * tabs' inline widths. The measurement never depends on the last fit's
  * output: every tab is measured whole, unshrunk and uncapped.
  */
-function measureAndFit(area: HTMLElement, reserve: number, overflowShown: boolean) {
+function measureAndFit(
+  area: HTMLElement,
+  reserve: number,
+  overflowShown: boolean,
+  holdOverflow: boolean,
+) {
   const list = area.querySelector<HTMLElement>("[role=tablist]");
   const roomOf = (width: number) => Math.max(120, width - 8);
   if (!list) return { overflow: false, hidden: [], room: roomOf(area.clientWidth) };
@@ -198,7 +203,7 @@ function measureAndFit(area: HTMLElement, reserve: number, overflowShown: boolea
   // The room with no All tabs button. The list is 8px wider than the area: the room it keeps for focus rings.
   const base = area.clientWidth + (overflowShown ? reserve : 0);
   const room = base + 8 - padding - fixed - gap * (squeezed.length + extras.length);
-  const fit = fitTabs({ tabs, room, gap, reserve, overflowShown });
+  const fit = fitTabs({ tabs, room, gap, reserve, overflowShown, holdOverflow });
   own.forEach((slot, i) => {
     const width = fit.widths[i];
     slot.style.maxWidth = width == null ? "" : `${width}px`;
@@ -261,9 +266,12 @@ export function TabBar({
   const [room, setRoom] = useState<number | null>(null);
   const [line, setLine] = useState<number | null>(null);
   const overflowWidth = useRef(0);
-  const overflowShown = useRef(false);
-  overflowShown.current = fit.overflow;
   const [guard] = useState(() => createFitGuard());
+
+  // The fit on screen, for the next measurement (only refit sets it, together with the state).
+  const fitRef = useRef(fit);
+  const release = useRef<number | undefined>(undefined);
+  const refitRef = useRef<() => void>(() => {});
 
   const refit = () => {
     const area = areaRef.current;
@@ -272,34 +280,45 @@ export function TabBar({
     if (button?.offsetWidth) overflowWidth.current = button.offsetWidth;
     const reserve =
       (overflowWidth.current || (narrow ? OVERFLOW_ESTIMATE_NARROW : OVERFLOW_ESTIMATE)) + BAR_GAP;
-    const next = measureAndFit(area, reserve, overflowShown.current);
+    const shown = fitRef.current.overflow;
+    const now = performance.now();
+    let next = measureAndFit(area, reserve, shown, guard.holding(now));
+    if (next.overflow !== shown && guard.change(now)) {
+      // All tabs kept showing and hiding: the fit is chasing its own output.
+      // Hold the overflowing state, the one that always fits, and look again
+      // once the window has passed.
+      if (guard.tripped) console.warn(`TabBar "${label}": the fit kept changing; holding All tabs`);
+      if (!next.overflow) next = measureAndFit(area, reserve, shown, true);
+      window.clearTimeout(release.current);
+      release.current = window.setTimeout(() => refitRef.current(), guard.windowMs + 50);
+    }
     setRoom((current) => (current === next.room ? current : next.room));
-    setFit((current) => {
-      if (
-        current.overflow === next.overflow &&
-        current.hidden.join("\n") === next.hidden.join("\n")
-      )
-        return current;
-      // The fit chasing its own output: keep the overflowing state, the one that always fits.
-      if (guard.change(performance.now())) {
-        if (guard.tripped)
-          console.warn(`TabBar "${label}": the fit kept changing; holding All tabs`);
-        return current.overflow
-          ? current
-          : { overflow: true, hidden: next.overflow ? next.hidden : current.hidden };
-      }
-      return { overflow: next.overflow, hidden: next.hidden };
-    });
+    const current = fitRef.current;
+    if (current.overflow === next.overflow && current.hidden.join("\n") === next.hidden.join("\n"))
+      return;
+    const fitted = { overflow: next.overflow, hidden: next.hidden };
+    fitRef.current = fitted;
+    setFit(fitted);
   };
+  useLayoutEffect(() => {
+    refitRef.current = refit;
+  });
+  useEffect(() => () => window.clearTimeout(release.current), []);
 
   useLayoutEffect(() => {
     const area = areaRef.current;
     if (!area || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => refit());
+    const observer = new ResizeObserver(() => refitRef.current());
     observer.observe(area);
-    return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allTabs.length, narrow]);
+    // Widths measured in a fallback font are stale once the web fonts load.
+    const fonts = area.ownerDocument.fonts;
+    const onFonts = () => refitRef.current();
+    fonts?.addEventListener?.("loadingdone", onFonts);
+    return () => {
+      observer.disconnect();
+      fonts?.removeEventListener?.("loadingdone", onFonts);
+    };
+  }, []);
   // Every render: the front tab, the titles and the squeezed tabs may change with no resize. Cheap and idempotent.
   useLayoutEffect(refit);
 

@@ -9,7 +9,7 @@ import type { PaneGridCell } from "./pane-grid";
 afterEach(cleanup);
 
 const CELLS: PaneGridCell[] = [
-  { id: "conversation", size: 360, min: 160, content: "Conversation", hidden: false },
+  { id: "conversation", size: 360, min: 160, content: "Conversation", keepWhenMaximized: true },
   { id: "notes", size: 320, min: 160, content: "Notes", data: { "data-pane-id": "notes" } },
   { id: "tasks", size: 280, min: 160, content: "Tasks" },
 ];
@@ -27,7 +27,7 @@ describe("PaneGrid maximized", () => {
     expect(cell("Notes").dataset.paneId).toBe("notes");
   });
 
-  test("keeps a cell marked `hidden: false` on screen at its saved size", () => {
+  test("keeps a cell marked `keepWhenMaximized` on screen at its saved size", () => {
     render(<PaneGrid layoutKey="three" cells={CELLS} maximized="notes" />);
     expect(cell("Conversation").classList.contains("hidden")).toBe(false);
     expect(cell("Conversation").style.width).toBe("360px");

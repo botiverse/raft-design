@@ -28,7 +28,7 @@ tab-bar/compositions/preview
 
 - The tab area: `Tabs` › `TabsList`, named by `label`, holding the `children` (the pane's tabs, pinned ones first), then a divider and the `squeezed` tabs when there are any.
 - All tabs: a ghost Button opening a [DropdownMenu](../dropdown-menu/dropdown-menu.md) of every tab (`allTabs`), the front one checked. Only while the tabs don't fit.
-- - (`onNewTab`) and Maximize (`onToggleMaximize`): [PanelAction](../panel/panel.md)s with tooltips; Restore, an outline Button with its label, while `maximized`.
+- The + button (`onNewTab`) and Maximize (`onToggleMaximize`): [PanelAction](../panel/panel.md)s with tooltips; Restore, an outline Button with its label, while `maximized`.
 - The insertion line, while a tab is dropped into the bar (`insertAt`).
 
 ## Width
@@ -44,7 +44,7 @@ One rule ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#widt
 tab-bar/compositions/fit
 ```
 
-The rule is `fitTabs`, a pure function the bar runs on what it measures, so it is tested without a browser. The bar measures every tab whole, unshrunk and uncapped, so the measurement never depends on the last fit's output. Once All tabs shows, it goes only when the tabs fit with 6px to spare, so a bar whose width sits on the boundary can't flip it on every layout. Should a layout ever chase its own output, more than 6 changes within a second hold All tabs until the changes stop, and the bar warns once in the console.
+The rule is `fitTabs`, a pure function the bar runs on what it measures, so it is tested without a browser. The bar measures every tab whole, unshrunk and uncapped, so the measurement never depends on the last fit's output. Once All tabs shows, it goes only when the tabs fit with 6px to spare, so a bar whose width sits on the boundary can't flip it on every layout. Should a layout ever chase its own output, All tabs showing and hiding more than 6 times within a second holds it, with the tabs laid out for it, for the rest of that second, and the bar warns once in the console. Web fonts loading fit the tabs again.
 
 ## All tabs
 
@@ -73,7 +73,7 @@ tab-bar/compositions/maximized
 ## Accessibility
 
 - The tabs are one tablist, one Tab stop: the arrow keys move between them ([Tab](../tab/tab.md#accessibility)). Tab then reaches All tabs, +, and Maximize or Restore.
-- - is named New tab, ⤢ Maximize; Restore has its label. All tabs is named with its count, and says when a hidden tab has something new: "All tabs (6), new in hidden tabs".
+- The + button is named New tab, ⤢ Maximize; Restore has its label. All tabs is named with its count, and says when a hidden tab has something new: "All tabs (6), new in hidden tabs".
 - The divider and the insertion line are hidden from assistive technology.
 - The bar registers no shortcuts: ⌘T, ⌘W, ⌃Tab, ⌘↩ and Escape are the app's, through `onNewTab`, `onToggleMaximize` and the tabs' `onClose`.
 
