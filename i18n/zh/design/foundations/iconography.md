@@ -1,7 +1,7 @@
 ---
 title: 图标
 summary: 图标集、描边和颜色、卡片、菜单和设置共用的那一张含义表、各场景的图标尺寸，以及哪些东西不是图标。
-sourceHash: b059a39b
+sourceHash: 212dce5b
 ---
 
 # 图标
@@ -57,6 +57,7 @@ Raft 的图标是 Lucide 图标，来自 `lucide-react`，描边宽度为 2。�
 | 完成、成功 | `circle-check` | 横幅、轻提示、已完成的行 |
 | 失败、错误、警告 | `triangle-alert` | 横幅、轻提示、失败的行 |
 | 在系统浏览器中打开页面：Open in browser | `compass`，`arrow-up-right` 放在快捷键的位置（[离开 Raft 的链接](../patterns/navigation.md#links-that-leave-raft)） | 桌面端浏览器标签的菜单（Jasper、Kirby，2026-11-24，#proj-raft-ui:#302） |
+| 回到对话开始的地方：消息列的原消息、任务的头部 | `chevrons-up`；不用 `arrow-up-to-line`，它读起来像「置顶」 | 消息列和任务的下拉面板（[消息列](../patterns/conversation.md#threads)、[把任务头部拉下来](../patterns/tasks.md#pulling-the-task-head-down)）（artin，2026-11-28，#proj-mobile:e5d7dd27） |
 | 等待某人 | `hourglass` | 列出等待某人处理的事情的筛选或菜单项 |
 | 这个客户端还不认识的卡片种类 | `square-dashed` | 后备的操作卡片；从不用作帮助的图标 |
 
