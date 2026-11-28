@@ -370,3 +370,8 @@ export * from "./components/web-top-bar/index";
 // loads, as a browser draws it (page-loading-line.md). Until the in-app web
 // pages (mobile RaftPageLoadingBar, the desktop browser) have moved onto it.
 export * from "./components/page-loading-line/index";
+
+// A site's domain where the app says which site a page is on, cut at its start
+// when it doesn't fit (site-domain.md). Until the web app's address bars and
+// heads have moved onto it.
+export * from "./components/site-domain/index";
