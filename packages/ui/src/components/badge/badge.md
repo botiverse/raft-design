@@ -52,7 +52,7 @@ Badge is a small label. Its main job is the unread count: a pink sticker that sa
 ## Content
 
 - Write the number alone, in Space Mono. Above 99, write 99+.
-  - One exception: the new-activity sticker on an Artifact card is one `variant="accent"` badge that names what is new, in words: "Updated", "2 new comments", or both, "Updated · 2 new comments". With words beside it the number is written in full, 120 and not 99+. It never wraps: at the narrowest it truncates with an ellipsis, the card's title keeps its room, and the badges move to the next line under it. A card has at most one accent badge, and the comment count in its footer stays the plain gray number: two pink marks side by side read as two separate things to do (xxchan, option B, 2026-11-04; slock #12873).
+  - One exception: what is new on an Artifact is said in words, in `variant="accent"` badges, as the Artifacts home page and the Artifact card under a message draw it: "Updated" for a newer version, and new comments joined to the comment count, "💬 5 · 2 new", one badge in the count's place rather than a pink mark beside a gray number (two marks for the same comments read as two separate things to do; xxchan, option B, 2026-11-04; slock #12873). With words beside it the number is written in full, 120 and not 99+. On the card both sit in its one meta line, "Updated" after the time, and never wrap: a mark beside the title took a line of its own and made a card with news taller than one without (artin, 2026-11-28, #proj-mobile:#440).
 - Don't write a count in the @ marker: it says only that someone mentioned the person.
 
 ## Accessibility
