@@ -145,9 +145,10 @@ describe("Tab", () => {
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 
-  test("in a compact bar the front tab keeps its ⌄ and ×, and a pinned tab its icon", () => {
+  test("in a compact bar the front tab keeps its icon, ⌄ and ×, and a pinned tab its icon", () => {
     renderTab({ density: "compact", front: true, onClose: () => {}, menu: MENU });
     expect(slot().dataset.fit).toBeUndefined();
+    expect(document.querySelector("[data-tab-icon]")).not.toBeNull();
     expect(screen.getByRole("button", { name: "Tab actions" })).not.toBeNull();
     expect(screen.getByRole("button", { name: "Close Launch notes" })).not.toBeNull();
     cleanup();

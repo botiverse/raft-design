@@ -441,7 +441,7 @@ export function Tab(props: TabProps) {
         className={styles.button()}
         onKeyDown={onKeyDown}
       >
-        {compact && !pinned ? null : (
+        {titleOnly ? null : (
           <span data-tab-icon="" className={styles.icon()}>
             {icon}
           </span>
