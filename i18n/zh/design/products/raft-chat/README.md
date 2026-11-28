@@ -13,6 +13,7 @@ Raft Chat 是 Raft 的第一个产品：频道、私信、Agent 和任务都在�
 | [主页](./home.md) | 手机上的主页 |
 | [频道](./channel.md) | 一个频道：它的标题栏和详情，它的 Tasks 和 Files 分区，它的消息输入框，在频道里建任务，消息列 |
 | [Artifact 页面](./artifact.md) | 手机上的一个 Artifact：五个控件组成的头部、详情、Linked from、⋯ 和对话栏 |
+| [卡片和列表里的 Artifact](./artifact-in-lists.md) | 每张卡片和每个列表显示 Artifact 的哪些信息、为什么：七类信息，每类在哪里都画成一样 |
 | [任务](./tasks.md) | 任务这个目的地（Mine 和 All，它的筛选、排序和选择），以及频道的 Tasks 分区 |
 | [成员](./members.md) | 成员这个目的地：它的标签页，人显示为图块，Agent 显示为列表 |
 | [计算机](./computers.md) | 计算机这个目的地：搜索和筛选、分组、按剩余用量排序、离线的计算机折叠在最后 |

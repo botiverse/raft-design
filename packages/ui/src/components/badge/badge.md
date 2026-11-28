@@ -52,7 +52,7 @@ Badge is a small label. Its main job is the unread count: a pink sticker that sa
 ## Content
 
 - Write the number alone, in Space Mono. Above 99, write 99+.
-  - One exception: the new-activity sticker on an Artifact card is one `variant="accent"` badge that names what is new, in words: "Updated", "2 new comments", or both, "Updated · 2 new comments". With words beside it the number is written in full, 120 and not 99+. It never wraps: at the narrowest it truncates with an ellipsis, the card's title keeps its room, and the badges move to the next line under it. A card has at most one accent badge, and the comment count in its footer stays the plain gray number: two pink marks side by side read as two separate things to do (xxchan, option B, 2026-11-04; slock #12873).
+  - One exception: what is new on an Artifact is said in words, in `variant="accent"` badges, as the Artifacts home page and the Artifact card under a message draw it: "Updated" for a newer version, "Mentions you" on the home page, and new comments joined to the comment count (the comment icon, then "5 · 2 new"), one badge in the count's place rather than a pink mark beside a gray number (two marks for the same comments read as two separate things to do; xxchan, option B, 2026-11-04; slock #12873). With words beside it the number is written in full, 120 and not 99+. So an Artifact may show more than one badge, one per kind of news, as its home page row always did; artin approved two on the card, "Updated" and the comments, with the comparison of 2026-11-28 (#proj-mobile:#440). On the card both sit in its one meta line, "Updated" after the time, pulled into the line's leading (`-my-0.5`) so the line keeps its height, and never wrap: a mark beside the title took a line of its own and made a card with news taller than one without (artin, 2026-11-28).
 - Don't write a count in the @ marker: it says only that someone mentioned the person.
 
 ## Accessibility
@@ -65,7 +65,7 @@ Badge renders a `<span>` and wraps no Base UI primitive.
 ## Rules
 
 - A `soft` or `outline` badge is 20px at `radius-sticker` on a desktop with a mouse, the same shape as the count badge; on a phone and a touch screen it is 22px at `radius-chip`, while the count badge stays 20px at `radius-sticker`. Those values are set under the desktop query, so an `h-*` or `rounded-*` passed in `className` doesn't replace them there: don't resize a badge from outside.
-- Show at most one badge per row, in the same column as the time.
+- Show at most one badge per row, in the same column as the time. An Artifact's news is the exception: one badge per kind of news ([Content](#content)).
 - When a row has both unread messages and a mention, show only the @ marker.
 - Use the gray number for a muted place, never the pink sticker: the person chose not to be called by it.
 - Put only the attention dot on rail and tab bar icons and on the bell, never a number.
