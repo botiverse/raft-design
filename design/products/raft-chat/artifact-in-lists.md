@@ -53,6 +53,7 @@ Why each cell is what it is:
 - Draw each kind with its part (the table above), not a place's own markup for it: a fact that looks different in two places reads as two facts. A row in a list of other things draws it as that list does (below).
 - Choose what a place shows by its question (the table above), and write the reason beside a place that differs from it.
 - In a card, a home page row or a Linked from document, say the title once, at the top, after the type chip; an item whose type has no label keeps the 16px `ArtifactIcon`.
+- Show the title on one line in a list row (a home page row, a Linked from document); a card or a home page tile may take two. The type chip stays on the title's first line.
 - Leave out a leading level-1 heading from an excerpt that sits under the title.
 - Put who, where (only where the rule below allows), when, the comment count and an older version on one small line at the foot, between dots; the place gives way first, then the author's name.
 - Say the version only as `v2 · latest v4`, and only when the shown version is older than the latest.
