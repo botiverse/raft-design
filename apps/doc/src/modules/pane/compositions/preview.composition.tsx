@@ -20,14 +20,10 @@ import {
   Tab,
   TabBar,
 } from "@botiverse/raft-ui/wip";
-import type { TabBarItem } from "@botiverse/raft-ui/wip";
 import { TabMenuItems } from "../../tab/tab-menu.tsx";
 import { useExampleTabs } from "../../tab/use-example-tabs.ts";
 
-const ITEMS: TabBarItem[] = [
-  { value: "notes", label: "Launch notes", icon: <FileText /> },
-  { value: "vite", label: "vite.dev", icon: <Globe /> },
-];
+const TABS = ["notes", "vite"];
 
 /**
  * One pane: its tab bar, the front object's row, and its content. A document
@@ -35,7 +31,7 @@ const ITEMS: TabBarItem[] = [
  * row is its navigation, with no ⋯ (its actions lead its tab's menu).
  */
 export function PanePreviewContent() {
-  const tabs = useExampleTabs(ITEMS, "notes");
+  const tabs = useExampleTabs(TABS, "notes");
   // What the last button did, shown in the pane's content.
   const [done, setDone] = useState<string | null>(null);
   const report = useCallback(
@@ -49,7 +45,6 @@ export function PanePreviewContent() {
           label="Tabs"
           value={tabs.front}
           onValueChange={tabs.setFront}
-          allTabs={tabs.allTabs}
           onNewTab={tabs.newTab}
           maximized={tabs.maximized}
           onToggleMaximize={tabs.toggleMaximized}
@@ -60,7 +55,6 @@ export function PanePreviewContent() {
               source="object"
               icon={<FileText />}
               title="Launch notes"
-              front={tabs.front === "notes"}
               onClose={tabs.close}
               menu={
                 <TabMenuItems value="notes" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
@@ -73,7 +67,6 @@ export function PanePreviewContent() {
               source="site"
               icon={<Globe />}
               title="vite.dev"
-              front={tabs.front === "vite"}
               onClose={tabs.close}
               menu={
                 <TabMenuItems value="vite" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
@@ -87,7 +80,6 @@ export function PanePreviewContent() {
               source="object"
               icon={<FileText />}
               title="New tab"
-              front={tabs.front === value}
               onClose={tabs.close}
             />
           ))}

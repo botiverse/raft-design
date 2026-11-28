@@ -1,7 +1,7 @@
 ---
 title: TabBar
 summary: 一格的第一行：它的标签页，右边只有 + 和最大化（最大化时是「还原」），标签页放不下时多一个「全部标签」；标签页的宽度按一条规则排。
-sourceHash: 5e338fba
+sourceHash: 80428e3b
 ---
 
 # TabBar
@@ -22,8 +22,8 @@ tab-bar/compositions/preview
 
 ## 结构 {#anatomy}
 
-- 标签区：`Tabs` › `TabsList`，以 `label` 命名，里面是 `children`（这一格的标签页，固定的在最前），有 `squeezed` 时后面是一条分隔线和被挤掉的标签页。
-- 全部标签：一个 ghost Button，打开列出全部标签页（`allTabs`）的 [DropdownMenu](../dropdown-menu/dropdown-menu.md)，前面那个打勾。只在标签页放不下时出现。
+- 标签区：`Tabs` › `TabsList`，以 `label` 命名，里面是 `children`（这一格的标签页，固定的在最前），有 `squeezed` 时后面是一条分隔线和被挤掉的标签页。`value` 等于标签栏 `value` 的那个标签页在前面；标签栏的 `density` 作用到每个标签页。
+- 全部标签：一个 ghost Button，打开列出 `children` 里全部标签页的 [DropdownMenu](../dropdown-menu/dropdown-menu.md)，前面那个打勾。只在标签页放不下时出现。
 - +（`onNewTab`）和最大化（`onToggleMaximize`）：带提示的 [PanelAction](../panel/panel.md)；`maximized` 时是有字的 outline Button「还原」。
 - 插入线：有标签页拖进这个标签栏时显示（`insertAt`）。
 
@@ -46,7 +46,7 @@ tab-bar/compositions/fit
 
 - 列出这一格的全部标签页，带图标和名字，前面那个打勾。选一个就把它放到前面，回到标签栏里。
 - 收起来的标签页有新东西时，按钮上一个提醒点，列表里那一项带它自己的数字或圆点。
-- `narrow` 的一格里，按钮显示个数和 ⌄，从不只剩一个 ⌄（前面那个标签页的 ⌄ 是标签页菜单）。它的名字留在提示里，也是它的无障碍名称。
+- `compact` 的标签栏里（`density="compact"`，不到 280px 的一格），后面的标签页只剩标题，按钮显示个数和 ⌄，从不只剩一个 ⌄（前面那个标签页的 ⌄ 是标签页菜单）。它的名字留在提示里，也是它的无障碍名称。
 
 ```example
 tab-bar/compositions/narrow
@@ -64,7 +64,7 @@ tab-bar/compositions/maximized
 ## 内容 {#content}
 
 - tablist 以它所在的格命名，或者叫「标签页」。译文通过 `messages` 传入；提示可以带上 App 的快捷键，比如「新标签页（⌘T）」。
-- `allTabs` 里每一项的名字和它的标签页显示的一样：任务的写法加标题、域名、App 的名字。
+- 「全部标签」读每个标签页自己的属性：`value`，`prefix` 和 `title` 作为名字（任务的写法加标题、域名、App 的名字），`icon`、`unread` 和 `unreadDot`。包住 `Tab` 的组件要把这些作为自己的属性传下去。
 
 ## 无障碍 {#accessibility}
 

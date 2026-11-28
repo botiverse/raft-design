@@ -1,5 +1,15 @@
 import { ChevronDown, Maximize2, Minimize2, Plus } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { ComponentPropsWithRef, CSSProperties, ReactElement, ReactNode } from "react";
 import type { DataAttributes } from "../../lib/data-attributes";
 import { useMergedRef } from "../../lib/use-merged-ref";
@@ -19,6 +29,8 @@ import { Tabs, TabsList } from "../tabs/index";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/index";
 import { createFitGuard, fitTabs, tabCap } from "./fit-tabs";
 import type { FitTab } from "./fit-tabs";
+import { TabBarContext } from "./tab-bar-context";
+import type { TabBarState } from "./tab-bar-context";
 import { tabBar } from "./tab-bar.recipe";
 
 /** The gap a drop opens in the bar: the tabs from the insertion point on slide right by this much. */
@@ -28,18 +40,53 @@ export const TAB_DROP_GAP = 28;
 const BAR_GAP = 4;
 /** The All tabs button's width before it was first measured. */
 const OVERFLOW_ESTIMATE = 116;
-const OVERFLOW_ESTIMATE_NARROW = 56;
+const OVERFLOW_ESTIMATE_COMPACT = 56;
 
-export type TabBarItem = {
+/** One line of All tabs, read from a tab's props. */
+type TabBarItem = {
   value: string;
-  /** The tab's name as the list shows it: a task's reference and title, a domain, an App's name. */
+  /** The name its tab shows: a task's reference and title, a domain, an App's name. */
   label: string;
   icon: ReactNode;
-  /** New things on this tab: a count (new replies, comments)… */
   unread?: number;
-  /** …or a dot (a new version). */
   unreadDot?: boolean;
 };
+
+type TabLikeProps = {
+  value?: unknown;
+  title?: unknown;
+  prefix?: unknown;
+  icon?: ReactNode;
+  unread?: number;
+  unreadDot?: boolean;
+  children?: ReactNode;
+};
+
+/**
+ * All tabs' lines, from the bar's children: every element with a string
+ * `value` and `title` (a `Tab`, or a component that passes a Tab's props on),
+ * in order, through fragments and arrays.
+ */
+function tabItems(children: ReactNode, items: TabBarItem[] = []) {
+  Children.forEach(children, (child) => {
+    if (!isValidElement<TabLikeProps>(child)) return;
+    const props = child.props;
+    if (child.type === Fragment) {
+      tabItems(props.children, items);
+      return;
+    }
+    if (typeof props.value !== "string" || typeof props.title !== "string") return;
+    const prefix = typeof props.prefix === "string" ? props.prefix : "";
+    items.push({
+      value: props.value,
+      label: prefix ? `${prefix} ${props.title}`.trim() : props.title,
+      icon: props.icon,
+      unread: props.unread,
+      unreadDot: props.unreadDot,
+    });
+  });
+  return items;
+}
 
 /**
  * The words a TabBar says and is read by. The defaults are English; pass your
@@ -84,10 +131,13 @@ export type TabBarProps = Omit<ComponentPropsWithRef<"div">, "children" | "onDou
   DataAttributes & {
     /** The tab list's accessible name: the pane's name, or "Tabs". */
     label: string;
-    /** The front tab's value. */
+    /** The front tab's value: the `Tab` with this value is in front. */
     value: string;
     onValueChange: (value: string) => void;
-    /** The pane's `Tab`s, pinned ones first. */
+    /**
+     * The pane's `Tab`s, pinned ones first. All tabs lists them from their
+     * props (`value`, `prefix` and `title`, `icon`, `unread`, `unreadDot`).
+     */
     children: ReactNode;
     /**
      * Tabs of squeezed panes, after a divider (`Tab` with `squeezed`): the
@@ -101,8 +151,6 @@ export type TabBarProps = Omit<ComponentPropsWithRef<"div">, "children" | "onDou
      * open. `null` for no drop here.
      */
     insertAt?: number | null;
-    /** Every tab of the pane, for All tabs. The button shows only while the tabs don't all fit. */
-    allTabs: TabBarItem[];
     /** The + button: a new tab. Without it there is no +. */
     onNewTab?: () => void;
     maximized?: boolean;
@@ -110,8 +158,12 @@ export type TabBarProps = Omit<ComponentPropsWithRef<"div">, "children" | "onDou
     onToggleMaximize?: () => void;
     /** A double click on the bar's empty part: maximize or restore. */
     onEmptyDoubleClick?: () => void;
-    /** A narrow pane: All tabs shows the count and its chevron (its name stays the tooltip and accessible name). */
-    narrow?: boolean;
+    /**
+     * `compact`, for a pane under 280px: background tabs show their title
+     * alone (no icon, no ×) and All tabs its count and chevron (its name
+     * stays its tooltip and accessible name). The front tab keeps its ⌄ and ×.
+     */
+    density?: "regular" | "compact";
     messages?: Partial<TabBarMessages>;
   };
 
@@ -245,12 +297,11 @@ export function TabBar({
   children,
   squeezed,
   insertAt = null,
-  allTabs,
   onNewTab,
   maximized = false,
   onToggleMaximize,
   onEmptyDoubleClick,
-  narrow = false,
+  density = "regular",
   messages,
   className,
   ref,
@@ -258,6 +309,9 @@ export function TabBar({
 }: TabBarProps) {
   const m = { ...DEFAULT_TAB_BAR_MESSAGES, ...messages };
   const styles = tabBar();
+  const compact = density === "compact";
+  const bar = useMemo<TabBarState>(() => ({ value, density }), [value, density]);
+  const allTabs = tabItems(children);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [setRootRef] = useMergedRef<HTMLDivElement>(rootRef, ref);
   const areaRef = useRef<HTMLDivElement | null>(null);
@@ -279,7 +333,8 @@ export function TabBar({
     const button = rootRef.current?.querySelector<HTMLElement>("[data-tab-overflow]");
     if (button?.offsetWidth) overflowWidth.current = button.offsetWidth;
     const reserve =
-      (overflowWidth.current || (narrow ? OVERFLOW_ESTIMATE_NARROW : OVERFLOW_ESTIMATE)) + BAR_GAP;
+      (overflowWidth.current || (compact ? OVERFLOW_ESTIMATE_COMPACT : OVERFLOW_ESTIMATE)) +
+      BAR_GAP;
     const shown = fitRef.current.overflow;
     const now = performance.now();
     let next = measureAndFit(area, reserve, shown, guard.holding(now));
@@ -360,7 +415,7 @@ export function TabBar({
       ref={setRootRef}
       data-slot="tab-bar"
       data-maximized={maximized ? "" : undefined}
-      data-narrow={narrow ? "" : undefined}
+      data-density={density}
       className={styles.root({ className })}
       onDoubleClick={(event) => {
         if (
@@ -373,13 +428,15 @@ export function TabBar({
       <div ref={areaRef} data-slot="tab-bar-tabs" className={styles.area()} style={areaStyle}>
         <Tabs<string> value={value} onValueChange={onTabsValueChange} className={styles.tabs()}>
           <TabsList aria-label={label} className={styles.list()}>
-            {children}
-            {squeezed ? (
-              <>
-                <span aria-hidden data-slot="tab-bar-divider" className={styles.divider()} />
-                {squeezed}
-              </>
-            ) : null}
+            <TabBarContext.Provider value={bar}>
+              {children}
+              {squeezed ? (
+                <>
+                  <span aria-hidden data-slot="tab-bar-divider" className={styles.divider()} />
+                  {squeezed}
+                </>
+              ) : null}
+            </TabBarContext.Provider>
           </TabsList>
         </Tabs>
         {line !== null ? (
@@ -403,7 +460,7 @@ export function TabBar({
                   aria-label={m.allTabsName({ count: allTabs.length, hiddenNew })}
                   data-tab-overflow=""
                 >
-                  {narrow ? (
+                  {compact ? (
                     <span className={styles.overflowCount()}>{allTabs.length}</span>
                   ) : (
                     m.allTabs

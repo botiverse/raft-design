@@ -2,28 +2,14 @@
   {
     "name": "Tab",
     "entry": "@botiverse/raft-ui/wip",
-    "description": "One tab of a pane's TabBar, built on `TabsTab` inside the bar's `Tabs` › `TabsList` (roving focus, arrow keys, `role=\"tab\"`). It says what the object is, its icon and title, and holds none of the object's actions. TabBar sets its width.",
+    "description": "One tab of a pane's TabBar, built on `TabsTab` inside the bar's `Tabs` › `TabsList` (roving focus, arrow keys, `role=\"tab\"`). It says what the object is, its icon and title, and holds none of the object's actions. TabBar sets its width, and says whether it is in front (the bar's `value`) and how much it shows (the bar's `density`).",
     "native": true,
     "props": [
-      {
-        "name": "density",
-        "type": "\"title\" | \"regular\"",
-        "required": false,
-        "description": "`title`: the title alone, for a pane too narrow for more. The front tab keeps its ⌄ and ×.",
-        "from": "raft-ui"
-      },
       {
         "name": "dragging",
         "type": "boolean",
         "required": false,
         "description": "The tab a drag came from: it stays in place at 40%.",
-        "from": "raft-ui"
-      },
-      {
-        "name": "front",
-        "type": "boolean",
-        "required": false,
-        "description": "The tab in front in its pane: its × always shows, and its ⌄ opens its menu.",
         "from": "raft-ui"
       },
       {
@@ -113,7 +99,7 @@
         "name": "squeezed",
         "type": "boolean",
         "required": false,
-        "description": "A squeezed pane's tab shown after the bar's own (the bar's `squeezed`): no × or menu, left out of the fit, dimmed while the bar's pane is maximized.",
+        "description": "A squeezed pane's tab shown after the bar's own (the bar's `squeezed`): no × or menu, left out of the fit, dimmed while the bar's pane is maximized. Never the front tab.",
         "from": "raft-ui"
       },
       {
@@ -141,7 +127,7 @@
         "name": "value",
         "type": "string",
         "required": true,
-        "description": "The tab's value in its `Tabs` (the tab's id).",
+        "description": "The tab's value in its `Tabs` (the tab's id). It is in front when it is its TabBar's `value`.",
         "from": "raft-ui"
       },
       {

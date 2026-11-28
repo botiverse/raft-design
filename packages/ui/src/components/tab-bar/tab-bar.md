@@ -26,8 +26,8 @@ tab-bar/compositions/preview
 
 ## Anatomy
 
-- The tab area: `Tabs` › `TabsList`, named by `label`, holding the `children` (the pane's tabs, pinned ones first), then a divider and the `squeezed` tabs when there are any.
-- All tabs: a ghost Button opening a [DropdownMenu](../dropdown-menu/dropdown-menu.md) of every tab (`allTabs`), the front one checked. Only while the tabs don't fit.
+- The tab area: `Tabs` › `TabsList`, named by `label`, holding the `children` (the pane's tabs, pinned ones first), then a divider and the `squeezed` tabs when there are any. The tab whose `value` is the bar's `value` is in front; the bar's `density` reaches every tab.
+- All tabs: a ghost Button opening a [DropdownMenu](../dropdown-menu/dropdown-menu.md) of every tab in `children`, the front one checked. Only while the tabs don't fit.
 - The + button (`onNewTab`) and Maximize (`onToggleMaximize`): [PanelAction](../panel/panel.md)s with tooltips; Restore, an outline Button with its label, while `maximized`.
 - The insertion line, while a tab is dropped into the bar (`insertAt`).
 
@@ -50,7 +50,7 @@ The rule is `fitTabs`, a pure function the bar runs on what it measures, so it i
 
 - It lists every tab of the pane with its icon and name, the front one checked. Choosing one brings it to the front, back into the bar.
 - A hidden tab with something new puts one attention dot on the button, and its own count or dot on its item.
-- In a `narrow` pane the button shows the count and its chevron, never a bare chevron (the front tab's ⌄ is the tab's menu). Its name stays its tooltip and accessible name.
+- In a `compact` bar (`density="compact"`, a pane under 280px) the background tabs show their title alone and the button shows the count and its chevron, never a bare chevron (the front tab's ⌄ is the tab's menu). Its name stays its tooltip and accessible name.
 
 ```example
 tab-bar/compositions/narrow
@@ -68,7 +68,7 @@ tab-bar/compositions/maximized
 ## Content
 
 - Name the tablist after its pane, or "Tabs". Pass translations as `messages`; tooltips can carry the app's shortcut, such as "New tab (⌘T)".
-- Give each `allTabs` item the name its tab shows: a task's reference and title, a domain, an App's name.
+- All tabs reads each tab's own props: its `value`, its `prefix` and `title` as its name (a task's reference and title, a domain, an App's name), its `icon`, `unread` and `unreadDot`. A component wrapping `Tab` passes these on as its own props.
 
 ## Accessibility
 

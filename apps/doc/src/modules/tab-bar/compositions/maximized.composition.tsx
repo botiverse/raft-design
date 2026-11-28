@@ -1,14 +1,10 @@
 import { useCallback, useState } from "react";
 import { FileText, Globe, ListTodo } from "lucide-react";
 import { Tab, TabBar } from "@botiverse/raft-ui/wip";
-import type { TabBarItem } from "@botiverse/raft-ui/wip";
 import { TabMenuItems } from "../../tab/tab-menu.tsx";
 import { useExampleTabs } from "../../tab/use-example-tabs.ts";
 
-const ITEMS: TabBarItem[] = [
-  { value: "notes", label: "Launch notes", icon: <FileText /> },
-  { value: "vite", label: "vite.dev", icon: <Globe /> },
-];
+const TABS = ["notes", "vite"];
 
 /**
  * A maximized pane: Restore, labelled, in place of Maximize, and the other
@@ -16,7 +12,7 @@ const ITEMS: TabBarItem[] = [
  * layout and shows it.
  */
 export function TabBarMaximizedContent() {
-  const tabs = useExampleTabs(ITEMS, "notes");
+  const tabs = useExampleTabs(TABS, "notes");
   const [maximized, setMaximized] = useState(true);
   const toggleMaximized = useCallback(() => setMaximized((current) => !current), []);
   const show = useCallback(
@@ -32,7 +28,6 @@ export function TabBarMaximizedContent() {
         label="Tabs"
         value={tabs.front}
         onValueChange={show}
-        allTabs={tabs.allTabs}
         onNewTab={tabs.newTab}
         maximized={maximized}
         onToggleMaximize={toggleMaximized}
@@ -55,7 +50,6 @@ export function TabBarMaximizedContent() {
             source="object"
             icon={<FileText />}
             title="Launch notes"
-            front={tabs.front === "notes"}
             onClose={tabs.close}
             menu={
               <TabMenuItems value="notes" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
@@ -68,7 +62,6 @@ export function TabBarMaximizedContent() {
             source="site"
             icon={<Globe />}
             title="vite.dev"
-            front={tabs.front === "vite"}
             onClose={tabs.close}
             menu={
               <TabMenuItems value="vite" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
@@ -82,7 +75,6 @@ export function TabBarMaximizedContent() {
             source="object"
             icon={<FileText />}
             title="New tab"
-            front={tabs.front === value}
             onClose={tabs.close}
           />
         ))}

@@ -1,16 +1,14 @@
 import { useCallback, useMemo, useState } from "react";
 import { Globe } from "lucide-react";
 import { PaneGrid, Tab, TabBar } from "@botiverse/raft-ui/wip";
-import type { PaneGridCell, TabBarItem } from "@botiverse/raft-ui/wip";
-
-const FOLDED: TabBarItem[] = [{ value: "vite", label: "vite.dev", icon: <Globe /> }];
+import type { PaneGridCell } from "@botiverse/raft-ui/wip";
 
 function keepFront() {}
 
 /** A pane folded to its tab bar: only its tabs show. */
 const FOLDED_PANE = (
-  <TabBar label="Tabs" value="vite" onValueChange={keepFront} allTabs={FOLDED}>
-    <Tab value="vite" source="site" icon={<Globe />} title="vite.dev" front />
+  <TabBar label="Tabs" value="vite" onValueChange={keepFront}>
+    <Tab value="vite" source="site" icon={<Globe />} title="vite.dev" />
   </TabBar>
 );
 

@@ -18,6 +18,7 @@ import { Button } from "../button/index";
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "../context-menu/index";
 import { SiteDomain } from "../site-domain/index";
 import { Status } from "../status/index";
+import { useTabBar } from "../tab-bar/tab-bar-context";
 import { TabsLabel, TabsTab } from "../tabs/index";
 import { tab } from "./tab.recipe";
 
@@ -90,7 +91,7 @@ export function splitTabReference(prefix: string): [place: string, number: strin
 
 export type TabProps = Omit<ComponentPropsWithRef<"span">, "title" | "children"> &
   DataAttributes & {
-    /** The tab's value in its `Tabs` (the tab's id). */
+    /** The tab's value in its `Tabs` (the tab's id). It is in front when it is its TabBar's `value`. */
     value: string;
     /**
      * `app`: the App's registered name and icon; `site`: the domain, drawn
@@ -121,10 +122,6 @@ export type TabProps = Omit<ComponentPropsWithRef<"span">, "title" | "children">
     unreadDot?: boolean;
     /** The page asked to sign in while hidden: a key after the title until the tab is shown. */
     waitingSignIn?: boolean;
-    /** `title`: the title alone, for a pane too narrow for more. The front tab keeps its ⌄ and ×. */
-    density?: "regular" | "title";
-    /** The tab in front in its pane: its × always shows, and its ⌄ opens its menu. */
-    front?: boolean;
     /** The tab a drag came from: it stays in place at 40%. */
     dragging?: boolean;
     /** Px the tab slides right while a drop opens a gap before it (`TAB_DROP_GAP`). */
@@ -132,7 +129,7 @@ export type TabProps = Omit<ComponentPropsWithRef<"span">, "title" | "children">
     /**
      * A squeezed pane's tab shown after the bar's own (the bar's `squeezed`):
      * no × or menu, left out of the fit, dimmed while the bar's pane is
-     * maximized.
+     * maximized. Never the front tab.
      */
     squeezed?: boolean;
     /**
@@ -261,7 +258,8 @@ function openContextMenuAt(element: HTMLElement, x: number, y: number) {
  * One tab of a pane's TabBar, built on `TabsTab` inside the bar's `Tabs` ›
  * `TabsList` (roving focus, arrow keys, `role="tab"`). It says what the object
  * is, its icon and title, and holds none of the object's actions. TabBar sets
- * its width.
+ * its width, and says whether it is in front (the bar's `value`) and how much
+ * it shows (the bar's `density`).
  */
 export function Tab(props: TabProps) {
   const {
@@ -276,8 +274,6 @@ export function Tab(props: TabProps) {
     unread,
     unreadDot,
     waitingSignIn,
-    density = "regular",
-    front = false,
     dragging,
     shift,
     squeezed,
@@ -303,12 +299,17 @@ export function Tab(props: TabProps) {
   const slotRef = useRef<HTMLSpanElement | null>(null);
   const [setSlotRef] = useMergedRef<HTMLSpanElement>(slotRef, ref);
   const isLocated = useLocated(located);
+  // The bar says which tab is in front (its `value`) and how much the tabs say (its `density`).
+  const bar = useTabBar();
+  const front = !squeezed && bar?.value === value;
+  const compact = bar?.density === "compact";
 
   useEffect(() => {
     if (front) slotRef.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [front]);
 
-  const titleOnly = density === "title" && !front;
+  // A compact bar's background tabs say their title alone; a pinned tab is its icon alone.
+  const titleOnly = compact && !front && !pinned;
   const canClose = !!onClose && !pinned && !squeezed;
   const menu = squeezed ? undefined : menuProp;
   // The menu's visible way in: a ⌄ beside the front tab's ×. Background tabs have none.
@@ -440,7 +441,7 @@ export function Tab(props: TabProps) {
         className={styles.button()}
         onKeyDown={onKeyDown}
       >
-        {titleOnly || (density === "title" && front) ? null : (
+        {compact && !pinned ? null : (
           <span data-tab-icon="" className={styles.icon()}>
             {icon}
           </span>

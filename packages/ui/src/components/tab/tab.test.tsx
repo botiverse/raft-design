@@ -7,7 +7,9 @@ import { afterEach, beforeAll, describe, expect, test, vi } from "vite-plus/test
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { ContextMenuItem } from "../context-menu/index";
+import { TabBar } from "../tab-bar/tab-bar";
 import { Tabs, TabsList } from "../tabs/index";
+import type { TabBarDensity } from "../tab-bar/tab-bar-context";
 import { Tab, splitTabReference, tabAccessibleName } from "./tab";
 import type { TabProps } from "./tab";
 
@@ -26,18 +28,31 @@ beforeAll(() => {
 const ICON = <svg data-testid="icon" />;
 const MENU = <ContextMenuItem>Pin tab</ContextMenuItem>;
 
-function Bar({ front = "a", children }: { front?: string; children: ReactNode }) {
+function Bar({
+  front = "a",
+  density,
+  children,
+}: {
+  front?: string;
+  density?: TabBarDensity;
+  children: ReactNode;
+}) {
   return (
-    <Tabs value={front}>
-      <TabsList aria-label="Tabs">{children}</TabsList>
-    </Tabs>
+    <TabBar label="Tabs" value={front} onValueChange={() => {}} density={density}>
+      {children}
+    </TabBar>
   );
 }
 
-function renderTab(props: Partial<TabProps> = {}) {
+/** One tab in a bar: in front with `front`, the bar compact with `density`. */
+function renderTab({
+  front,
+  density,
+  ...props
+}: Partial<TabProps> & { front?: boolean; density?: TabBarDensity } = {}) {
   const value = props.value ?? "a";
   return render(
-    <Bar front={props.front ? value : "other"}>
+    <Bar front={front ? value : "other"} density={density}>
       <Tab value={value} source="object" icon={ICON} title="Launch notes" {...props} />
     </Bar>,
   );
@@ -104,15 +119,7 @@ describe("Tab", () => {
   test("the front tab shows its ⌄ and ×; a background tab only its ×", () => {
     render(
       <Bar front="a">
-        <Tab
-          value="a"
-          source="object"
-          icon={ICON}
-          title="One"
-          front
-          onClose={() => {}}
-          menu={MENU}
-        />
+        <Tab value="a" source="object" icon={ICON} title="One" onClose={() => {}} menu={MENU} />
         <Tab value="b" source="object" icon={ICON} title="Two" onClose={() => {}} menu={MENU} />
       </Bar>,
     );
@@ -131,11 +138,21 @@ describe("Tab", () => {
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 
-  test("title-only density drops a background tab's icon and ×", () => {
-    renderTab({ density: "title", onClose: () => {} });
+  test("in a compact bar a background tab is its title alone, no icon and no ×", () => {
+    renderTab({ density: "compact", onClose: () => {} });
     expect(slot().dataset.fit).toBe("title");
     expect(document.querySelector("[data-tab-icon]")).toBeNull();
     expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+
+  test("in a compact bar the front tab keeps its ⌄ and ×, and a pinned tab its icon", () => {
+    renderTab({ density: "compact", front: true, onClose: () => {}, menu: MENU });
+    expect(slot().dataset.fit).toBeUndefined();
+    expect(screen.getByRole("button", { name: "Tab actions" })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Close Launch notes" })).not.toBeNull();
+    cleanup();
+    renderTab({ density: "compact", pinned: true });
+    expect(document.querySelector("[data-tab-icon]")).not.toBeNull();
   });
 
   test("Delete, Backspace and a middle click close the tab; never a pinned one", () => {
@@ -203,10 +220,30 @@ describe("Tab", () => {
     expect(slot().style.transform).toBe("translateX(28px)");
   });
 
-  test("marks the front tab for the bar's fit", () => {
+  test("is in front when it is its bar's value, and marked for the bar's fit", () => {
     renderTab({ front: true });
     expect(slot().hasAttribute("data-front")).toBe(true);
     expect(slot().dataset.fit).toBeUndefined();
     expect(slot().dataset.tabValue).toBe("a");
+    cleanup();
+    renderTab();
+    expect(slot().hasAttribute("data-front")).toBe(false);
+    expect(slot().dataset.fit).toBe("");
+  });
+
+  test("a squeezed tab is never in front, even with the bar's value", () => {
+    renderTab({ squeezed: true, front: true });
+    expect(slot().hasAttribute("data-front")).toBe(false);
+  });
+
+  test("outside a TabBar a tab is not in front", () => {
+    render(
+      <Tabs value="a">
+        <TabsList aria-label="Tabs">
+          <Tab value="a" source="object" icon={ICON} title="Launch notes" />
+        </TabsList>
+      </Tabs>,
+    );
+    expect(slot().hasAttribute("data-front")).toBe(false);
   });
 });

@@ -36,17 +36,17 @@ tab/compositions/preview
 
 ## States
 
-| State              | Prop                  | What shows                                                                                                                                                 |
-| ------------------ | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| In front           | `front`               | The selected sticker; the ⌄ and the × always shown. Its widest is only the bar's room.                                                                     |
-| In the back        |                       | The × on hover, no ⌄.                                                                                                                                      |
-| Pinned             | `pinned`              | First in the bar, its icon alone, no ⌄ and no ×. Read as "…, pinned".                                                                                      |
-| New things         | `unread`, `unreadDot` | An unread count ([Badge](../badge/badge.md), `accent`) for what can be counted; an attention dot ([Status](../status/status.md), `accent`) for what can't. |
-| Waiting to sign in | `waitingSignIn`       | A key after the title until the tab is shown: a page in the back never signs in on its own.                                                                |
-| Title only         | `density="title"`     | In a pane under 280px a background tab keeps its title alone, no icon and no ×.                                                                            |
-| Dragged            | `dragging`, `shift`   | Its place stays at 40% (`data-drag-origin`); tabs after a drop point slide by `TAB_DROP_GAP`.                                                              |
-| Squeezed           | `squeezed`            | Another pane's tab after the bar's divider: no ⌄ or ×, dimmed while the bar's pane is maximized.                                                           |
-| Opened again       | `located`             | The located highlight, once ([States](../../../../../design/foundations/states.md#located)).                                                               |
+| State              | Prop                       | What shows                                                                                                                                                 |
+| ------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| In front           | TabBar `value`             | The selected sticker; the ⌄ and the × always shown. Its widest is only the bar's room.                                                                     |
+| In the back        |                            | The × on hover, no ⌄.                                                                                                                                      |
+| Pinned             | `pinned`                   | First in the bar, its icon alone, no ⌄ and no ×. Read as "…, pinned".                                                                                      |
+| New things         | `unread`, `unreadDot`      | An unread count ([Badge](../badge/badge.md), `accent`) for what can be counted; an attention dot ([Status](../status/status.md), `accent`) for what can't. |
+| Waiting to sign in | `waitingSignIn`            | A key after the title until the tab is shown: a page in the back never signs in on its own.                                                                |
+| Title only         | TabBar `density="compact"` | In a pane under 280px a background tab keeps its title alone, no icon and no ×.                                                                            |
+| Dragged            | `dragging`, `shift`        | Its place stays at 40% (`data-drag-origin`); tabs after a drop point slide by `TAB_DROP_GAP`.                                                              |
+| Squeezed           | `squeezed`                 | Another pane's tab after the bar's divider: no ⌄ or ×, dimmed while the bar's pane is maximized.                                                           |
+| Opened again       | `located`                  | The located highlight, once ([States](../../../../../design/foundations/states.md#located)).                                                               |
 
 ```example
 tab/compositions/title-only
@@ -75,7 +75,7 @@ tab/compositions/site
 - The menu opens from the front tab's ⌄ (under the tab), a right-click (at the pointer), Shift+F10 or the context-menu key (under the tab, its first item highlighted), and a 500ms touch hold lifted without moving (under the tab). A hold that moves is a drag; the menu never opens while the finger is down, unlike other items with a menu ([States](../../../../../design/foundations/states.md#dragging-on-a-touch-screen)). When it closes, focus goes back to the tab, unless `menuHandsFocus` says the chosen item moved it on.
 - `onClose` gets the tab's `value`: the ×, Delete or Backspace on the focused tab, and a middle click. A pinned or squeezed tab doesn't close.
 - The front tab scrolls into view when it comes to the front.
-- TabBar sets each tab's width; a Tab never sizes itself beyond its caps (200px, 120px title only).
+- TabBar sets each tab's width, which tab is in front (its `value`) and how much the tabs show (its `density`); a Tab never sizes itself beyond its caps (200px, 120px title only).
 
 ## Content
 

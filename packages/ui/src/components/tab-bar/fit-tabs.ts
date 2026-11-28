@@ -7,7 +7,7 @@
 /** A background tab's widest, and its least once tabs give way. */
 export const TAB_MAX_WIDTH = 200;
 export const TAB_MIN_WIDTH = 80;
-/** The same for a title-only tab (`density="title"`). */
+/** The same for a title-only tab (a background tab of a `density="compact"` bar). */
 export const TAB_TITLE_MAX_WIDTH = 120;
 export const TAB_TITLE_MIN_WIDTH = 48;
 /** The front tab's least width; its widest is the bar's room. */
@@ -29,7 +29,7 @@ export type FitTab = {
   natural: number;
   pinned?: boolean;
   front?: boolean;
-  /** `density="title"`. */
+  /** A background tab of a `density="compact"` bar: its title alone. */
   titleOnly?: boolean;
 };
 

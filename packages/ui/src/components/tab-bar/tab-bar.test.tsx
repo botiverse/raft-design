@@ -3,7 +3,7 @@
  */
 /* oxlint-disable react-perf/jsx-no-new-function-as-prop, react-perf/jsx-no-new-array-as-prop, react-perf/jsx-no-new-object-as-prop --
    each scene renders once, written inline as a caller would. */
-import { afterEach, beforeAll, describe, expect, test, vi } from "vite-plus/test";
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Tab } from "../tab/index";
 import { TabBar } from "./tab-bar";
@@ -25,17 +25,8 @@ const ICON = <svg />;
 
 function renderBar(props: Partial<TabBarProps> = {}) {
   return render(
-    <TabBar
-      label="Tabs"
-      value="a"
-      onValueChange={() => {}}
-      allTabs={[
-        { value: "a", label: "Launch notes", icon: ICON },
-        { value: "b", label: "vite.dev", icon: ICON },
-      ]}
-      {...props}
-    >
-      <Tab value="a" source="object" icon={ICON} title="Launch notes" front />
+    <TabBar label="Tabs" value="a" onValueChange={() => {}} {...props}>
+      <Tab value="a" source="object" icon={ICON} title="Launch notes" />
       <Tab value="b" source="site" icon={ICON} title="vite.dev" />
     </TabBar>,
   );
@@ -117,8 +108,69 @@ describe("TabBar", () => {
     expect(screen.getByRole("button", { name: "最大化" })).not.toBeNull();
   });
 
-  test("marks a narrow bar", () => {
-    renderBar({ narrow: true });
-    expect(bar().hasAttribute("data-narrow")).toBe(true);
+  test("puts in front the tab that is its value", () => {
+    renderBar({ value: "b" });
+    const front = document.querySelectorAll<HTMLElement>("[data-slot=tab][data-front]");
+    expect(front).toHaveLength(1);
+    expect(front[0]?.dataset.tabValue).toBe("b");
+  });
+
+  test("marks its density, and a compact bar's background tabs show their title alone", () => {
+    renderBar();
+    expect(bar().dataset.density).toBe("regular");
+    cleanup();
+    renderBar({ density: "compact" });
+    expect(bar().dataset.density).toBe("compact");
+    const tabs = document.querySelectorAll<HTMLElement>("[data-slot=tab]");
+    expect(tabs[0]?.dataset.fit).toBeUndefined();
+    expect(tabs[1]?.dataset.fit).toBe("title");
+  });
+
+  describe("when the tabs don't fit", () => {
+    // jsdom lays nothing out: give every tab a width the bar has no room for.
+    beforeEach(() => {
+      vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        return this.dataset.slot === "tab" ? 150 : 0;
+      });
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    function renderFull(props: Partial<TabBarProps> = {}) {
+      return render(
+        <TabBar label="Tabs" value="a" onValueChange={() => {}} {...props}>
+          <Tab value="a" source="object" icon={ICON} title="Launch notes" />
+          <>
+            <Tab value="b" source="site" icon={ICON} title="vite.dev" />
+          </>
+          {["c"].map((value) => (
+            <Tab
+              key={value}
+              value={value}
+              source="object"
+              icon={ICON}
+              prefix="#launch-week:#7"
+              title="Moving a tab never reloads it"
+              unread={2}
+            />
+          ))}
+        </TabBar>,
+      );
+    }
+
+    test("All tabs counts the bar's own tabs, through fragments and lists", () => {
+      renderFull();
+      const button = document.querySelector<HTMLElement>("[data-tab-overflow]");
+      expect(button?.getAttribute("aria-label")).toMatch(/^All tabs \(3\)/);
+      expect(button?.textContent).toContain("All tabs");
+    });
+
+    test("in a compact bar All tabs shows its count, its name still its accessible name", () => {
+      renderFull({ density: "compact" });
+      const button = document.querySelector<HTMLElement>("[data-tab-overflow]");
+      expect(button?.getAttribute("aria-label")).toMatch(/^All tabs \(3\)/);
+      expect(button?.textContent).toBe("3");
+    });
   });
 });

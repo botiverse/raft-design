@@ -1351,7 +1351,7 @@
       "Tab"
     ],
     "status": "experimental",
-    "description": "One tab of a pane's TabBar, built on `TabsTab` inside the bar's `Tabs` › `TabsList` (roving focus, arrow keys, `role=\"tab\"`). It says what the object is, its icon and title, and holds none of the object's actions. TabBar sets its width."
+    "description": "One tab of a pane's TabBar, built on `TabsTab` inside the bar's `Tabs` › `TabsList` (roving focus, arrow keys, `role=\"tab\"`). It says what the object is, its icon and title, and holds none of the object's actions. TabBar sets its width, and says whether it is in front (the bar's `value`) and how much it shows (the bar's `density`)."
   },
   "tab-bar": {
     "names": [

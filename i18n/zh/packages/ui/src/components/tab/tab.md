@@ -1,7 +1,7 @@
 ---
 title: Tab
 summary: 一个对象在一格的 TabBar 里的标签页：它的图标和标题，前面那个标签页带 ⌄ 和 ×；固定、只剩标题、新东西、等待登录、任务的写法和网站的域名。
-sourceHash: 4e84210b
+sourceHash: 1d19386a
 ---
 
 # Tab
@@ -34,12 +34,12 @@ tab/compositions/preview
 
 | 状态 | 属性 | 显示什么 |
 | --- | --- | --- |
-| 在前面 | `front` | 选中的贴纸；⌄ 和 × 一直显示。最宽只受标签栏宽度限制。 |
+| 在前面 | TabBar 的 `value` | 选中的贴纸；⌄ 和 × 一直显示。最宽只受标签栏宽度限制。 |
 | 在后面 | | 悬停时显示 ×，没有 ⌄。 |
 | 固定 | `pinned` | 排在最前、只剩图标、没有 ⌄ 和 ×。读作「…，已固定」。 |
 | 新东西 | `unread`、`unreadDot` | 数得清的用未读数（[Badge](../badge/badge.md)，`accent`）；数不清的用提醒点（[Status](../status/status.md)，`accent`）。 |
 | 等待登录 | `waitingSignIn` | 标题后面一把钥匙，直到标签页显示出来：后台的页面从不自己完成登录。 |
-| 只剩标题 | `density="title"` | 不到 280px 的一格里，后面的标签页只剩标题，没有图标和 ×。 |
+| 只剩标题 | TabBar 的 `density="compact"` | 不到 280px 的一格里，后面的标签页只剩标题，没有图标和 ×。 |
 | 拖动中 | `dragging`、`shift` | 原位留着、透明度 40%（`data-drag-origin`）；放下点之后的标签页让开 `TAB_DROP_GAP`。 |
 | 被挤掉的 | `squeezed` | 跟在分隔线后面的别的格的标签页：没有 ⌄ 和 ×，这一格最大化时变淡。 |
 | 再次打开 | `located` | 定位高亮，一次（[状态](../../../../../design/foundations/states.md#located)）。 |
@@ -71,7 +71,7 @@ tab/compositions/site
 - 菜单的打开方式：前面那个标签页的 ⌄（开在标签页下面）、右键（开在指针那里）、Shift+F10 或菜单键（开在标签页下面，第一项高亮），以及触屏按住 500ms 不动再抬手（开在标签页下面）。按住后移动是拖动；手指没抬起时菜单从不打开，这一点和其他带菜单的项不同（[状态](../../../../../design/foundations/states.md#dragging-on-a-touch-screen)）。菜单关上后焦点回到标签页，除非 `menuHandsFocus` 说选中的项把焦点交给了别处。
 - `onClose` 收到标签页的 `value`：×、有焦点时按 Delete 或 Backspace，以及中键点击。固定的和被挤掉的标签页不能关。
 - 前面那个标签页到前面时滚动到可见处。
-- 每个标签页的宽度由 TabBar 决定；Tab 自己最宽只到上限（200px，只剩标题时 120px）。
+- 每个标签页的宽度、哪个在前面（它的 `value`）、显示多少（它的 `density`）都由 TabBar 决定；Tab 自己最宽只到上限（200px，只剩标题时 120px）。
 
 ## 内容 {#content}
 

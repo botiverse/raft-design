@@ -1,15 +1,10 @@
 import { useCallback, useState } from "react";
 import { FileText, Globe, LayoutDashboard } from "lucide-react";
 import { Tab, TabBar } from "@botiverse/raft-ui/wip";
-import type { TabBarItem } from "@botiverse/raft-ui/wip";
 import { TabMenuItems } from "../../tab/tab-menu.tsx";
 import { useExampleTabs } from "../../tab/use-example-tabs.ts";
 
-const ITEMS: TabBarItem[] = [
-  { value: "notes", label: "Launch notes", icon: <FileText /> },
-  { value: "vite", label: "vite.dev", icon: <Globe /> },
-  { value: "board", label: "Board", icon: <LayoutDashboard /> },
-];
+const TABS = ["notes", "vite", "board"];
 
 /**
  * A pane's tab bar: its tabs with their names in full, then + and Maximize.
@@ -17,7 +12,7 @@ const ITEMS: TabBarItem[] = [
  * empty part does the same.
  */
 export function TabBarPreviewContent() {
-  const tabs = useExampleTabs(ITEMS, "notes");
+  const tabs = useExampleTabs(TABS, "notes");
   const [maximized, setMaximized] = useState(false);
   const toggleMaximized = useCallback(() => setMaximized((current) => !current), []);
   return (
@@ -26,7 +21,6 @@ export function TabBarPreviewContent() {
         label="Tabs"
         value={tabs.front}
         onValueChange={tabs.setFront}
-        allTabs={tabs.allTabs}
         onNewTab={tabs.newTab}
         maximized={maximized}
         onToggleMaximize={toggleMaximized}
@@ -38,7 +32,6 @@ export function TabBarPreviewContent() {
             source="object"
             icon={<FileText />}
             title="Launch notes"
-            front={tabs.front === "notes"}
             onClose={tabs.close}
             menu={
               <TabMenuItems value="notes" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
@@ -51,7 +44,6 @@ export function TabBarPreviewContent() {
             source="site"
             icon={<Globe />}
             title="vite.dev"
-            front={tabs.front === "vite"}
             onClose={tabs.close}
             menu={
               <TabMenuItems value="vite" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
@@ -64,7 +56,6 @@ export function TabBarPreviewContent() {
             source="app"
             icon={<LayoutDashboard />}
             title="Board"
-            front={tabs.front === "board"}
             onClose={tabs.close}
             menu={
               <TabMenuItems value="board" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
@@ -78,7 +69,6 @@ export function TabBarPreviewContent() {
             source="object"
             icon={<FileText />}
             title="New tab"
-            front={tabs.front === value}
             onClose={tabs.close}
           />
         ))}
