@@ -15,7 +15,14 @@ export function TabDraggingContent() {
     <div className="w-full max-w-2xl overflow-hidden rounded-container border border-line-hairline">
       <TabBar label="Tabs" value={tabs.front} onValueChange={tabs.setFront} insertAt={1}>
         <Tab value="notes" source="object" icon={<FileText />} title="Launch notes" />
-        <Tab value="vite" source="site" icon={<Globe />} title="vite.dev" shift={TAB_DROP_GAP} />
+        <Tab
+          value="vite"
+          source="site"
+          icon={<Globe />}
+          title="vite.dev"
+          pageTitle="Getting started"
+          shift={TAB_DROP_GAP}
+        />
         <Tab
           value="board"
           source="app"

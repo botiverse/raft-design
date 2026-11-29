@@ -19,7 +19,7 @@ Each rule below is marked with where it comes from, as the prototype marks it:
 
 ## When it applies
 
-Every object opened beside a conversation or a main-area list, on desktop and the web. A phone has no panes: the same tabs are one list, and a tab fills the screen ([Phone](#phone)). An object glanced at is not a tab: a person's name opens their profile card, and an image, a video or a sound opens in the [Lightbox](../../packages/ui/src/components/lightbox/lightbox.md).
+Every object opened beside a conversation or a main-area list, on desktop and the web. A phone has no panes and no tabs: an object opens full screen, as today ([Phone](#phone)). An object glanced at is not a tab: a person's name opens their profile card, and an image, a video or a sound opens in the [Lightbox](../../packages/ui/src/components/lightbox/lightbox.md).
 
 On the web an App is never a tab. An App on the rail, or a link to an installed App's address, opens in a new browser tab, as today; only the desktop app has App tabs. On the web a page in a tab is an iframe without the person's cookies (`credentialless`), and Apps send `frame-ancestors 'none'`, so Sign in with Raft can't work inside one.
 
@@ -52,17 +52,18 @@ Our problem.
 Convention.
 
 - A tab bar has its tabs, then at its end only + and Maximize (pressed, as Restore, while maximized), with All tabs before them while the tabs don't fit. It has no ⋯.
-- A tab says what the object is: its icon and its title. The front tab has a ⌄ beside its ×, the visible way into its menu; a background tab has no ⌄, and its × shows on hover.
+- A tab says what the object is: its icon and its title. The front tab's × always shows; a background tab's shows on hover. A tab has no button for its menu, as in a browser: it opens on a right-click, a touch hold lifted, or Shift+F10 or the context-menu key on a focused tab ([Two menus](#two-menus)).
+- A web page's tab is named by its page title, as in a browser; only while the page has no title does it show its domain, drawn with [SiteDomain](../../packages/ui/src/components/site-domain/site-domain.md) and cut at its start. The full address never shows in a tab: it is in the page's address row, where SiteDomain says which site the page is on, and that row, not the tab, is what keeps a page from passing for another site. On http, Not secure goes before whichever the tab shows; a title-only tab in a narrow pane leaves it to the address row.
 - There is no limit on the number of tabs. Extra tabs go into All tabs, and none is closed for the person: a tab that disappears on its own is harder to understand than a few more tabs. Close others and Close pane clear them.
 
 ### Width
 
-Convention. One rule, which [TabBar](../../packages/ui/src/components/tab-bar/tab-bar.md#width) carries:
+Convention. One rule, the same for every tab, which [TabBar](../../packages/ui/src/components/tab-bar/tab-bar.md#width) carries. Choosing or hovering a tab never changes a width, as in a browser: a tab that grows when it is clicked moves every tab beside it out from under the pointer (xxchan, #proj-workspace:#479). So a tab looks the same in front or not but for its colours: the same things in it, the same weight, and the ×'s room kept in every tab, where a background tab's × shows on hover.
 
 1. Names in full first.
-2. Only when they don't fit do tabs get narrower, and the longest give way first (the water level falls; short names stay whole). A background tab goes down to 80px, 48px title-only; the front tab down to 120px, and its widest is only the bar's measured room, with its ⌄ and × always whole.
-3. The front tab gives way like the others. Only when every tab is at its least width and they still don't fit do tabs move into All tabs: its button's room is kept first, then the front tab is placed whole, then the background tabs in order, each kept at a readable width (up to 120px, never squeezed to its least); the rest move into the list whole, never half shown.
-4. A task's tab gives up its place first (`#launch-week:`, `dm:@Martin:`), and keeps its number and the start of its title. A front tab that has to give way loses its icon before its title.
+2. Only when they don't fit do tabs get narrower, and the longest give way first (the water level falls; short names stay whole). Every tab is at most 200px and goes down to 80px, 48px title-only, in front or not.
+3. Only when every tab is at its least width and they still don't fit do tabs move into All tabs: its button's room is kept first, then the tabs in order, each kept at a readable width (up to 120px, never squeezed to its least); the rest move into the list whole, never half shown. The front tab is never in the list: chosen from it, it takes the place of the last tab in the bar, at the width any tab has there.
+4. A task's tab gives up its place first (`#launch-week:`, `dm:@Martin:`), and keeps its number and the start of its title.
 
 ### All tabs
 
@@ -71,27 +72,27 @@ Convention.
 - It shows only when every tab is at its least width and they still don't fit. It lists every tab of the pane with the front one checked; choosing one brings it to the front, back into the bar.
 - A hidden tab with something new puts one attention dot on the button, and its own count or dot on its item. In a narrow pane the button shows only the count and its chevron; its name stays in its tooltip and is what a screen reader hears.
 
-## Two kinds of tab
+## One kind of tab
 
-Convention.
+Convention, and our idea for now.
 
-- A tab is regular or pinned. There is no preview tab, no italic, no Keep, and no rule that makes a tab permanent once something was done in it.
-- Pinned is what a browser means: first in the bar, its icon alone, no ⌄ and no ×, and Close others and Close to the right leave it.
+- Every tab is the same kind. There is no preview tab, no italic, no Keep, and no rule that makes a tab permanent once something was done in it.
+- There is no Pin for now: no workspace tab is pinned, and the tab's menu has no Pin tab (xxchan, #proj-workspace:#479). [Tab](../../packages/ui/src/components/tab/tab.md)'s `pinned` stays in raft-ui, unused by the workspace tabs.
 
 ## Two menus
 
 Convention, and our idea.
 
-The object's actions and the tab's are apart. The object's own actions, for an object of the app's own (a document, a task, a file), are in the ⋯ at the end of its row, the same ⋯ the object has today. A page (an App or a web page) has no ⋯: its actions lead its tab's menu. What is done to the tab and its pane is in the tab's menu, as in a browser. A pane has at most one ⋯.
+The object's actions and the tab's are apart. The object's own actions are in the ⋯ at the end of its row, for every kind of object: a document, a task or a file (the same ⋯ the object has today), and a page too, an App or a web page, whose ⋯ ends its address row with Copy link address, Open in browser, Reload, and Mute or Unmute. What is done to the tab and its pane is in the tab's menu, as in a browser, and nothing else. A pane has at most one ⋯.
 
 | Menu | Opens from | Holds |
 | --- | --- | --- |
-| The row's ⋯ | The ⋯ at the end of the front object's row (Tab to it, then Enter or ArrowDown) | The object's own actions. An object with none (a panel) has no ⋯. |
-| The tab's menu | The ⌄ beside the front tab's × (the menu opens under the tab); a right-click on any tab (at the pointer); Shift+F10 or the context-menu key while a tab has focus (the first item highlighted); a 500ms touch hold lifted without moving (under the tab). A pinned tab has no ⌄ and opens it the other ways. | A page's actions first (a web page in the desktop app: Copy link address, Open in browser, Reload, Mute tab), then: Pin tab or Unpin tab · Move to another pane (Move to the left pane, Move to the right pane, Split right, Split down) · Maximize or Restore · Close · Close others (pinned tabs stay) · Close to the right (pinned tabs stay) · Close pane · Reopen closed tab |
+| The row's ⋯ | The ⋯ at the end of the front object's row (Tab to it, then Enter or ArrowDown) | The object's own actions, every kind's: a page's (an App's or a web page's) at the end of its address row. An object with none (a panel) has no ⋯. |
+| The tab's menu | A right-click on any tab (at the pointer); Shift+F10 or the context-menu key while a tab has focus (under the tab, the first item highlighted); a 500ms touch hold lifted without moving (under the tab). No button opens it, on any tab, as in a browser. | Move to another pane (Move to the left pane, Move to the right pane, Split right, Split down) · Maximize or Restore · Close · Close others · Close to the right · Close pane · Reopen closed tab |
 
 - An item the tab can't do stays in its place, disabled: Close others with no other tab to close; Close to the right with no tab to close after it; Close pane, Split right and Split down with one tab; Move to the left pane in the first column, and Move to the right pane in the last (a new column is Split right); Split right with 4 columns; Move to another pane while maximized; Reopen closed tab when none was closed.
 - The arrow keys move through the items and wrap, ArrowRight opens a submenu and ArrowLeft closes it, Enter chooses, Escape closes. Focus goes back to the tab or the ⋯ it opened from, or to what the item opened: a dialog, a panel, a find bar, a comment box.
-- Every menu, its submenus and the phone's are 240px to 320px wide; a long item is cut, never widening the menu.
+- Every menu and its submenus are 240px to 320px wide; a long item is cut, never widening the menu.
 - A middle click on a tab closes it.
 - There is no Duplicate: an object has one tab in a set of tabs (a web page, one per address), so a copy would be the same tab twice. Close to the right is there because browsers have it.
 
@@ -117,8 +118,17 @@ pane-drop-overlay/compositions/zones
 - **To a pane's middle**: the whole pane, Move to this pane. **Onto a tab bar**: a line between the tabs where it will land, and the tabs after it slide apart; in its own bar, that reorders.
 - **Onto the conversation or the thread column**: its right half, Split right of the conversation.
 - A place that won't take it (a fifth column; anywhere but the pane itself while maximized) is not shaded; it shows the refusal hint by the pointer.
+- Dropped where it already is (its own pane's middle, or its own pane's edges when it is that pane's only tab), a tab changes nothing: no shade shows there, and the drop puts it back.
 - The tab itself is the handle: a mouse picks it up after 6px, a finger after a 500ms hold. The keyboard and screen-reader path is Move to another pane in the tab's menu.
-- One touch rule for a tab, the phone's tab list and rows like the rail's: hold 500ms then move = a drag; hold 500ms and lift = the menu; move before 500ms = a scroll. A hold never opens the menu and starts a drag at once.
+- One touch rule for a tab and rows like the rail's: hold 500ms then move = a drag; hold 500ms and lift = the menu; move before 500ms = a scroll. A hold never opens the menu and starts a drag at once.
+
+### From a message
+
+Our idea. What a message holds that opens as a tab can be dragged into the panes too: a link, an Artifact card, a file, an image, a task reference and a message's task line.
+
+- It lands exactly as a tab does: a pane's edge splits it, a pane's middle opens it as a tab of that pane, a tab bar inserts it where the line shows, and the conversation's right half splits right of the conversation.
+- An object already open goes to its tab, wherever that is, instead of opening a second: one tab per object ([Opening an object](#opening-an-object)).
+- Dragging never replaces what the message does already: a click still opens, text can still be selected, and a hold still opens the message's menu. There is no drag from a message on the phone, which has no panes.
 
 ## Maximize
 
@@ -132,15 +142,15 @@ Convention.
 
 Our idea. A pane that doesn't fit shrinks to its titles, which are always visible. A row too narrow for its panes gives way as a conversation's row does ([Responsive layout](./responsive.md#the-channels-side-columns)), with panes for columns; at the last step the rightmost column's tabs join its left neighbour's tab bar after a divider, and choosing one shows it there. A wider window brings the column back, at its saved width.
 
-- Split top and bottom, a pane too short for its content folds to its tab bar; choosing a tab unfolds it and folds the pane used longest ago. The ⌄ only ever opens the tab's menu; it never folds or unfolds a pane.
-- In a pane under 280px the background tabs keep only their titles (no icon, no ×), the front tab keeps its icon, title, ⌄ and ×, All tabs shows only its count, and + and Maximize stay.
+- Split top and bottom, a pane too short for its content folds to its tab bar; choosing a tab unfolds it and folds the pane used longest ago. Opening the tab's menu never folds or unfolds a pane.
+- In a pane under 280px every tab keeps only its title (no icon), the front one too; its × is laid over the title's end (the front tab's always, another's on hover). All tabs shows only its count, and + and Maximize stay.
 
 ## New things
 
 Convention.
 
 - Something the person hasn't seen yet on an object shows after its tab's title: an unread count for what can be counted (new replies, new comments), an attention dot for what can't (a new version). It goes once the tab is in front.
-- Hidden in All tabs, the button has one dot, and each item its own count or dot. The phone's tab list shows the same.
+- Hidden in All tabs, the button has one dot, and each item its own count or dot.
 - The module answers only what counts as new; the shell never knows one object's unread from another's.
 
 ## Can't open
@@ -193,21 +203,22 @@ Convention, and our problem: the browser and the desktop app already own some ke
 - There is no shortcut for a tab by its place. ⌘1 to ⌘9 already switch workspaces in the desktop app, and people know them; tabs are reached with ⌃Tab, the tab bar's arrows and All tabs.
 - The tab keys act on the pane the person last interacted with. ⌘W closes its front tab, but only when nothing smaller is open: a lightbox, a preview or a dialog closes first, as ⌘W does today. With no tab left, ⌘W does nothing more: it never closes the window. Close Window moves to ⇧⌘W while the tabs are on, as in a browser, so the window still has a key that closes it.
 - While focus is in a page (an App or a web page in the desktop app), the page's own keys (⌘T, ⌘W, ⌃Tab and the rest of the built-in browser's) act on the tabs here, because a page tab holds one page.
-- A tab bar is one Tab stop: ArrowLeft and ArrowRight move between its tabs, Enter or Space brings one to the front, Delete or Backspace closes the focused one (never a pinned one). The ⌄ and the × aren't in the Tab order. On the web these keys and the tab's menu are how the keyboard opens, closes and moves tabs.
-- Moving to another pane with F6 marks it once. A pointer press anywhere in a pane focuses it; the ⌄ and a right-click only open a menu and don't move focus.
+- A tab bar is one Tab stop: ArrowLeft and ArrowRight move between its tabs, Enter or Space brings one to the front, Delete or Backspace closes the focused one. The × isn't in the Tab order. On the web these keys and the tab's menu are how the keyboard opens, closes and moves tabs.
+- Moving to another pane with F6 marks it once. A pointer press anywhere in a pane focuses it; a right-click only opens a menu and doesn't move focus.
 
 ## Phone
 
-Our problem. A phone has no panes. A channel's tabs are one list, in the order of the desktop's panes, and a tab fills the screen. Its menu is the same tab's menu, opened from the ⌄ of the current item in the list, or a hold lifted on any item, with only what applies there: the page's actions, Pin tab, Close, Close others and Reopen closed tab. A tab closed elsewhere while it fills the screen goes back to the list.
+Our problem. The phone has no tabs and keeps today's behaviour: an object opens full screen, and Back returns to where the person was. There is no tab list and no tab menu on the phone (xxchan, #proj-workspace:#479).
 
 ## Rules
 
 - Open an object from a list worked through one item at a time in the pane beside it, and from anywhere else as a tab, one per object.
 - On the web, open an App in a new browser tab; only the desktop app has App tabs.
 - Keep an object's row as today's head bar, without its title, its Expand and ×, and the control that moves its column.
-- Put the object's actions in its row's ⋯ (a page's at the top of its tab's menu), and the tab's and pane's in the tab's menu. Never a ⋯ on the tab bar.
+- Put the object's actions in its row's ⋯, every kind's, a web page's and an App's too, and only the tab's and pane's in the tab's menu. Never a ⋯ on the tab bar, and never a button for the tab's menu.
+- Name a web page's tab by its page title, the domain only until it has one; the URL only in the address row.
 - Keep a tab bar's end to +, Maximize and, only when needed, All tabs.
-- Fit tabs by one rule: names in full, the longest give way, the front tab gives way, then All tabs with its room kept first. Never a limit on the number of tabs.
+- Fit tabs by one rule, the same for every tab: names in full, then the longest give way, then All tabs with its room kept first. Choosing or hovering a tab never changes a width. Never a limit on the number of tabs.
 - Show what is new on a tab as an unread count or an attention dot; hidden, as one dot on All tabs.
 - Show one look for an object that can't open, and another only where the person can do something.
 - Keep a tab's lasting state when switching tabs; let its temporary layers close.
@@ -215,7 +226,7 @@ Our problem. A phone has no panes. A channel's tabs are one list, in the order o
 - Bind no tab shortcut the browser or the desktop app already owns: no ⌘T, ⌘W or ⌃Tab on the web, and no ⌘1 to ⌘9 for tabs anywhere.
 - Hold then move is a drag, hold then lift is the menu, move first is a scroll.
 - Draw a domain only with [SiteDomain](../../packages/ui/src/components/site-domain/site-domain.md).
-- Keep a squeezed pane's titles visible; the ⌄ only opens the tab's menu.
+- Keep a squeezed pane's titles visible.
 
 ## Related
 

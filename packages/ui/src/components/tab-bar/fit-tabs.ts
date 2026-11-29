@@ -4,19 +4,20 @@
  * rule is tested without a browser.
  */
 
-/** A background tab's widest, and its least once tabs give way. */
+/**
+ * Every tab's widest, and its least once tabs give way: the same for every
+ * tab, in front or not, so choosing a tab never changes a width.
+ */
 export const TAB_MAX_WIDTH = 200;
 export const TAB_MIN_WIDTH = 80;
-/** The same for a title-only tab (a background tab of a `density="compact"` bar). */
+/** The same for a title-only tab (every tab of a `density="compact"` bar). */
 export const TAB_TITLE_MAX_WIDTH = 120;
 export const TAB_TITLE_MIN_WIDTH = 48;
-/** The front tab's least width; its widest is the bar's room. */
-export const TAB_FRONT_MIN_WIDTH = 120;
 /** Once tabs have moved into All tabs, a tab kept in the bar is at least readable. */
 export const TAB_READABLE_WIDTH = 120;
 export const TAB_TITLE_READABLE_WIDTH = 72;
-/** A front tab never gets narrower than this, even in a bar too short for its least width. */
-export const TAB_FRONT_FLOOR = 56;
+/** The one tab a bar keeps never gets narrower than this, even in a bar too short for its least width. */
+export const TAB_FLOOR = 56;
 /**
  * Once All tabs shows, it goes only when the tabs fit with this much to
  * spare, so a bar whose width sits on the boundary can't flip it on every
@@ -28,8 +29,9 @@ export type FitTab = {
   /** What the tab needs with its name in full, in px, already capped at its widest. */
   natural: number;
   pinned?: boolean;
+  /** The front tab: never moved into All tabs. It gets no other width than any tab. */
   front?: boolean;
-  /** A background tab of a `density="compact"` bar: its title alone. */
+  /** A tab of a `density="compact"` bar: its title alone. */
   titleOnly?: boolean;
 };
 
@@ -54,24 +56,20 @@ export type FitTabsResult = {
   widths: (number | null)[];
   /** Indexes of the tabs that moved into All tabs, in order. */
   hidden: number[];
-  /** A width the front tab must keep, when the bar is too short for its least width. */
-  frontMinWidth: number | null;
 };
 
-/** A tab's widest: a background tab 200px (120px title-only); the front tab only the bar's room. */
-export function tabCap(tab: Pick<FitTab, "front" | "titleOnly">) {
-  if (tab.front) return Infinity;
+/** A tab's widest, in front or not: 200px, 120px title-only. */
+export function tabCap(tab: Pick<FitTab, "titleOnly">) {
   return tab.titleOnly ? TAB_TITLE_MAX_WIDTH : TAB_MAX_WIDTH;
 }
 
 function least(tab: FitTab) {
   if (tab.pinned) return tab.natural;
-  const min = tab.front ? TAB_FRONT_MIN_WIDTH : tab.titleOnly ? TAB_TITLE_MIN_WIDTH : TAB_MIN_WIDTH;
-  return Math.min(tab.natural, min);
+  return Math.min(tab.natural, tab.titleOnly ? TAB_TITLE_MIN_WIDTH : TAB_MIN_WIDTH);
 }
 
 function readable(tab: FitTab) {
-  if (tab.pinned || tab.front) return least(tab);
+  if (tab.pinned) return tab.natural;
   return Math.min(tab.natural, tab.titleOnly ? TAB_TITLE_READABLE_WIDTH : TAB_READABLE_WIDTH);
 }
 
@@ -114,13 +112,14 @@ function capsAt(tabs: readonly FitTab[], mins: readonly number[], indexes: numbe
 }
 
 /**
- * Fits the tabs (tab-bar.md, "Width"): names in full first; when they don't
- * fit, the longest give way first, background tabs down to 80px (48px
- * title-only), the front tab down to 120px. Only when every tab is at its
- * least does All tabs appear: its room is kept first, then the pinned tabs
- * and the front tab are placed (the front tab whole, up to 200px), then as
- * many background tabs as fit, in order, each at a readable width; the rest
- * move into the list whole.
+ * Fits the tabs (tab-bar.md, "Width") by one rule, the same for every tab:
+ * names in full first; when they don't fit, the longest give way first, down
+ * to 80px (48px title-only). Which tab is in front changes no width. Only
+ * when every tab is at its least does All tabs appear: its room is kept
+ * first, then the pinned tabs are placed, then as many tabs as fit, in
+ * order, each at a readable width; the rest move into the list whole. The
+ * front tab is never in the list: when it would be, it takes the place of
+ * the last tabs kept, at its own readable width.
  */
 export function fitTabs({
   tabs,
@@ -138,26 +137,16 @@ export function fitTabs({
 
   // One tab never moves into the list: it truncates.
   if (tabs.length <= 1 || (!holdOverflow && sum(mins) <= roomAll - spare)) {
-    let frontMinWidth: number | null = null;
-    const lone = tabs.length === 1 ? tabs[0]! : null;
-    if (lone?.front && mins[0]! > roomAll) {
-      mins[0] = Math.max(TAB_FRONT_FLOOR, roomAll);
-      frontMinWidth = mins[0];
+    if (tabs.length === 1 && !tabs[0]!.pinned && mins[0]! > roomAll) {
+      mins[0] = Math.max(TAB_FLOOR, roomAll);
     }
-    return { overflow: false, widths: capsAt(tabs, mins, all, roomAll), hidden: [], frontMinWidth };
+    return { overflow: false, widths: capsAt(tabs, mins, all, roomAll), hidden: [] };
   }
 
   const roomLeft = room - reserve;
-  const keep = new Set(all.filter((i) => tabs[i]!.pinned || tabs[i]!.front));
-  const frontIndex = all.find((i) => tabs[i]!.front);
-  if (frontIndex !== undefined) {
-    const front = tabs[frontIndex]!;
-    mins[frontIndex] = Math.max(
-      mins[frontIndex]!,
-      Math.min(front.natural, TAB_MAX_WIDTH, roomLeft),
-    );
-  }
-  let used = sum([...keep].map((i) => mins[i]!)) + gaps(keep.size);
+  const keep = new Set(all.filter((i) => tabs[i]!.pinned));
+  // Each tab kept adds its gap before it and its width; the first has no gap before it.
+  let used = keep.size ? sum([...keep].map((i) => mins[i]!)) + gaps(keep.size) : -gap;
   for (const i of all) {
     if (keep.has(i)) continue;
     const width = readable(tabs[i]!);
@@ -168,15 +157,21 @@ export function fitTabs({
     }
   }
 
-  let frontMinWidth: number | null = null;
-  if (frontIndex !== undefined) {
-    // A bar too short even for the front tab at its least: it takes what is
-    // left, never past the button.
-    const others =
-      sum([...keep].filter((i) => i !== frontIndex).map((i) => mins[i]!)) + gaps(keep.size);
-    const can = Math.max(TAB_FRONT_FLOOR, roomLeft - others);
-    if (mins[frontIndex]! > can) mins[frontIndex] = can;
-    frontMinWidth = mins[frontIndex]!;
+  // The front tab stays in the bar, or, with no front tab, the first: it
+  // takes the place of the last tabs kept, never a width of its own.
+  const front = all.find((i) => tabs[i]!.front) ?? all.find((i) => !tabs[i]!.pinned);
+  if (front !== undefined && !keep.has(front)) {
+    const width = readable(tabs[front]!);
+    const kept = all.filter((i) => keep.has(i) && !tabs[i]!.pinned);
+    while (kept.length && used + gap + width > roomLeft) {
+      const last = kept.pop()!;
+      keep.delete(last);
+      used -= gap + mins[last]!;
+    }
+    keep.add(front);
+    used += gap + width;
+    // A bar too short even for that: it takes what is left, never past the button.
+    mins[front] = Math.min(width, Math.max(TAB_FLOOR, width - (used - roomLeft)));
   }
 
   const visible = all.filter((i) => keep.has(i));
@@ -185,7 +180,6 @@ export function fitTabs({
     overflow: true,
     widths: capsAt(tabs, mins, visible, roomLeft - gaps(visible.length)),
     hidden,
-    frontMinWidth,
   };
 }
 

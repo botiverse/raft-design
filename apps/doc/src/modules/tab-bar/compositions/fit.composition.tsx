@@ -10,7 +10,8 @@ const TABS = ["notes", "vite", "task-7", "board", "layout", "task-8"];
  * Six tabs in a bar that can be resized from its corner. The names are in
  * full while they fit; then the longest give way first; once every tab is at
  * its least width, All tabs appears and the tabs that don't fit move into it
- * whole. A hidden tab with new replies puts a dot on the button.
+ * whole. Every tab follows the same rule, so choosing one changes no width.
+ * A hidden tab with new replies puts a dot on the button.
  */
 export function TabBarFitContent() {
   const tabs = useExampleTabs(TABS, "notes");

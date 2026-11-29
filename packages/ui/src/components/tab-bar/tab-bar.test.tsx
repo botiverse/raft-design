@@ -119,15 +119,61 @@ describe("TabBar", () => {
     expect(front[0]?.dataset.tabValue).toBe("b");
   });
 
-  test("marks its density, and a compact bar's background tabs show their title alone", () => {
+  test("marks its density, and a compact bar's tabs show their title alone, the front one too", () => {
     renderBar();
     expect(bar().dataset.density).toBe("regular");
     cleanup();
     renderBar({ density: "compact" });
     expect(bar().dataset.density).toBe("compact");
     const tabs = document.querySelectorAll<HTMLElement>("[data-slot=tab]");
-    expect(tabs[0]?.dataset.fit).toBeUndefined();
+    expect(tabs[0]?.dataset.front).toBe("");
+    expect(tabs[0]?.dataset.fit).toBe("title");
     expect(tabs[1]?.dataset.fit).toBe("title");
+  });
+
+  test("choosing a tab changes no tab's width", () => {
+    // jsdom lays nothing out: a 400px bar holding three 190px tabs, so they give way.
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.dataset.slot === "tab-bar-tabs" ? 400 : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.dataset.slot === "tab" ? 190 : 0;
+    });
+    const scene = (value: string) => (
+      <TabBar label="Tabs" value={value} onValueChange={() => {}}>
+        <Tab value="a" source="object" icon={ICON} title="Launch notes" onClose={() => {}} />
+        <Tab
+          value="b"
+          source="site"
+          icon={ICON}
+          title="vite.dev"
+          pageTitle="Getting started"
+          onClose={() => {}}
+        />
+        <Tab value="c" source="app" icon={ICON} title="Board" onClose={() => {}} />
+      </TabBar>
+    );
+    const widths = () =>
+      [...document.querySelectorAll<HTMLElement>("[data-slot=tab]")].map((slot) => ({
+        maxWidth: slot.style.maxWidth,
+        minWidth: slot.style.minWidth,
+        display: slot.style.display,
+        className: slot.className,
+        button: slot.querySelector("[role=tab]")!.className,
+      }));
+    const { rerender } = render(scene("a"));
+    const before = widths();
+    // The tabs gave way, each to the same cap.
+    expect(before.map((tab) => tab.maxWidth)).toEqual(["136px", "136px", "136px"]);
+    rerender(scene("b"));
+    expect(widths()).toEqual(before);
+    rerender(scene("c"));
+    expect(widths()).toEqual(before);
+    vi.restoreAllMocks();
   });
 
   describe("when the tabs don't fit", () => {

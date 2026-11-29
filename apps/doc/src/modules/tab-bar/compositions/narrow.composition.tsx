@@ -7,8 +7,8 @@ import { useExampleTabs } from "../../tab/use-example-tabs.ts";
 const TABS = ["notes", "vite", "task-7", "board", "layout", "task-8"];
 
 /**
- * A pane under 280px with six tabs: the background tabs keep their titles
- * alone, and All tabs shows only the count and its chevron. Its name stays
+ * A pane under 280px with six tabs: every tab keeps its title alone, the
+ * front one too, and All tabs shows only the count and its chevron. Its name stays
  * in its tooltip and is what a screen reader hears.
  */
 export function TabBarNarrowContent() {
@@ -42,6 +42,7 @@ export function TabBarNarrowContent() {
             source="site"
             icon={<Globe />}
             title="vite.dev"
+            pageTitle="Getting started"
             onClose={tabs.close}
             menu={
               <TabMenuItems value="vite" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />

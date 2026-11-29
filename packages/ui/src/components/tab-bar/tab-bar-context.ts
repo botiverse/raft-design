@@ -3,15 +3,15 @@ import type { ReactNode } from "react";
 
 /**
  * How much a bar's tabs say (TabBar's `density`). `regular`: every tab its icon and title, and
- * All tabs by name. `compact`, for a pane under 280px: a background tab its
- * title alone (no icon, no ×), and All tabs only its count and chevron.
+ * All tabs by name. `compact`, for a pane under 280px: every tab its title
+ * alone (no icon), in front or not, and All tabs only its count and chevron.
  */
 export type TabBarDensity = "regular" | "compact";
 
 /** One line of All tabs: what a tab is called and shows. */
 export type TabBarItem = {
   value: string;
-  /** The name its tab shows: a task's reference and title, a domain, an App's name. */
+  /** The name its tab shows: a task's reference and title, a web page's title (its domain until it has one), an App's name. */
   label: string;
   icon: ReactNode;
   unread?: number;
@@ -28,6 +28,22 @@ export type TabBarState = {
   density: TabBarDensity;
   registry: Map<string, TabBarItem>;
 };
+
+/**
+ * The name a tab shows: a web page's title, or its domain while it has none;
+ * otherwise its reference and title.
+ */
+export function tabLabel(parts: {
+  title: string;
+  prefix?: string;
+  source?: unknown;
+  pageTitle?: unknown;
+}) {
+  if (parts.source === "site") {
+    return typeof parts.pageTitle === "string" && parts.pageTitle ? parts.pageTitle : parts.title;
+  }
+  return parts.prefix ? `${parts.prefix} ${parts.title}`.trim() : parts.title;
+}
 
 export const TabBarContext = createContext<TabBarState | null>(null);
 

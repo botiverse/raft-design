@@ -26,31 +26,31 @@ tab-bar/compositions/preview
 
 ## Anatomy
 
-- The tab area: `Tabs` › `TabsList`, named by `label`, holding the `children` (the pane's tabs, pinned ones first), then a divider and the `squeezed` tabs when there are any. The tab whose `value` is the bar's `value` is in front; the bar's `density` reaches every tab.
+- The tab area: `Tabs` › `TabsList`, named by `label`, holding the `children` (the pane's tabs, pinned ones first; the workspace tabs pin none for now, [Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#one-kind-of-tab)), then a divider and the `squeezed` tabs when there are any. The tab whose `value` is the bar's `value` is in front; the bar's `density` reaches every tab.
 - All tabs: a ghost Button opening a [DropdownMenu](../dropdown-menu/dropdown-menu.md) of every tab in `children`, the front one checked. Only while the tabs don't fit.
 - The + button (`onNewTab`) and Maximize (`onToggleMaximize`): [PanelAction](../panel/panel.md)s with tooltips. Maximize is a `PanelToggleAction`: pressed while `maximized`, with `minimize-2` and the name Restore, as a panel's Expand and its Restore are.
 - The insertion line, while a tab is dropped into the bar (`insertAt`).
 
 ## Width
 
-One rule ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#width)):
+One rule, the same for every tab, in front or not, so choosing or hovering a tab never changes a width ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#width)):
 
 1. Names in full first.
-2. When they don't fit, the longest give way first: the water level falls and short names stay whole. A background tab goes down to 80px (48px title only), the front tab to 120px. The front tab's widest is only the bar's measured room (`--tab-room`), with its ⌄ and × whole.
-3. Only when every tab is at its least width and they still don't fit does All tabs appear. Its room is kept first, then the pinned tabs and the front tab are placed (the front tab whole, up to 200px), then the background tabs in order, each at a readable width (up to 120px, 72px title only); the rest move into the list whole, never half shown.
-4. A bar too short for the front tab at its least gives it the room left beside All tabs, never under 56px. One tab never moves into the list: it is cut.
+2. When they don't fit, the longest give way first: the water level falls and short names stay whole. Every tab is at most 200px (120px title only) and goes down to 80px (48px title only).
+3. Only when every tab is at its least width and they still don't fit does All tabs appear. Its room is kept first, then the pinned tabs are placed, then the tabs in order, each at a readable width (up to 120px, 72px title only); the rest move into the list whole, never half shown.
+4. The front tab is never in the list. When it would be, it takes the place of the last tabs kept, at the width any tab has there, never one of its own: choosing a tab from All tabs brings it into the bar that way. A bar too short even for that gives it the room left beside All tabs, never under 56px. One tab never moves into the list: it is cut.
 
 ```example
 tab-bar/compositions/fit
 ```
 
-The rule is `fitTabs`, a pure function the bar runs on what it measures, so it is tested without a browser. The bar measures every tab whole, unshrunk and uncapped, so the measurement never depends on the last fit's output. Once All tabs shows, it goes only when the tabs fit with 6px to spare, so a bar whose width sits on the boundary can't flip it on every layout. Should a layout ever chase its own output, All tabs showing and hiding more than 6 times within a second holds it, with the tabs laid out for it, for the rest of that second, and the bar warns once in the console. Web fonts loading fit the tabs again.
+The rule is `fitTabs`, a pure function the bar runs on what it measures, so it is tested without a browser. It reads only the tabs' names and the bar's width; which tab is in front only keeps that tab out of the list. Each tab keeps the ×'s room whether its × shows or not (a background tab's shows on hover in it), and the front tab keeps the others' weight, so nothing about a tab changes its width when it comes to the front. The bar measures every tab whole, unshrunk and uncapped, so the measurement never depends on the last fit's output. Once All tabs shows, it goes only when the tabs fit with 6px to spare, so a bar whose width sits on the boundary can't flip it on every layout. Should a layout ever chase its own output, All tabs showing and hiding more than 6 times within a second holds it, with the tabs laid out for it, for the rest of that second, and the bar warns once in the console. Web fonts loading fit the tabs again.
 
 ## All tabs
 
 - It lists every tab of the pane with its icon and name, the front one checked. Choosing one brings it to the front, back into the bar.
 - A hidden tab with something new puts one attention dot on the button, and its own count or dot on its item.
-- In a `compact` bar (`density="compact"`, a pane under 280px) the background tabs show their title alone and the button shows the count and its chevron, never a bare chevron (the front tab's ⌄ is the tab's menu). Its name stays its tooltip and accessible name.
+- In a `compact` bar (`density="compact"`, a pane under 280px) every tab shows its title alone, the front one too, and the button shows the count and its chevron, never a bare chevron. Its name stays its tooltip and accessible name.
 
 ```example
 tab-bar/compositions/narrow
@@ -68,7 +68,7 @@ tab-bar/compositions/maximized
 ## Content
 
 - Name the tablist after its pane, or "Tabs". Pass translations as `messages`; tooltips can carry the app's shortcut, such as "New tab (⌘T)".
-- All tabs reads each tab's own props: its `value`, its `prefix` and `title` as its name (a task's reference and title, a domain, an App's name), its `icon`, `unread` and `unreadDot`. A component wrapping `Tab` passes these on as its own props, so All tabs follows them as they change; a Tab whose wrapper doesn't is still listed, from what the Tab says itself.
+- All tabs reads each tab's own props: its `value`, its `prefix` and `title` as its name (a task's reference and title, an App's name), or a web page's `pageTitle` (its `title`, the domain, while it has none), its `icon`, `unread` and `unreadDot`. A component wrapping `Tab` passes these on as its own props, so All tabs follows them as they change; a Tab whose wrapper doesn't is still listed, from what the Tab says itself.
 
 ## Accessibility
 

@@ -7,9 +7,9 @@ const PREVIEW = ["preview"];
 const ONCALL = ["oncall", "vite"];
 
 /**
- * A site's tab is its domain, cut at its start when it doesn't fit, with
- * what the page calls itself after it only on the front tab and only where
- * there is room. An http site says Not secure before its domain.
+ * A web page's tab is named by its page title, as in a browser. While the
+ * page has no title yet its domain stands in, cut at its start when it
+ * doesn't fit. An http site says Not secure before whatever the tab shows.
  */
 export function TabSiteContent() {
   const preview = useExampleTabs(PREVIEW, "preview");
@@ -23,7 +23,6 @@ export function TabSiteContent() {
             source="site"
             icon={<Globe />}
             title="pr-1842.preview.staging.deploy.example-preview.dev"
-            pageTitle="Settings · Preview"
             onClose={preview.close}
             menu={
               <TabMenuItems
@@ -43,6 +42,7 @@ export function TabSiteContent() {
               source="site"
               icon={<Globe />}
               title="oncall.example.internal"
+              pageTitle="Pager · On call"
               insecure
               onClose={oncall.close}
               menu={

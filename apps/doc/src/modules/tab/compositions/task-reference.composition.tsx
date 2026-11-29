@@ -8,8 +8,7 @@ const CHANNEL_TASK = ["task-9"];
 
 /**
  * A task's tab names it by its reference and its title. In a narrow pane the
- * place gives way first, and the number stays with the start of the title;
- * a front tab that has to give way loses its icon before its title.
+ * place gives way first, and the number stays with the start of the title.
  */
 export function TabTaskReferenceContent() {
   const wide = useExampleTabs(DM_TASK, "dm-3");

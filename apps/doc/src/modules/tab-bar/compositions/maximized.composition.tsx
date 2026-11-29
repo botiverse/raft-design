@@ -41,6 +41,7 @@ export function TabBarMaximizedContent() {
                 source="site"
                 icon={<Globe />}
                 title="docs.example.com"
+                pageTitle="Example Docs"
                 squeezed
               />
             </>
@@ -65,6 +66,7 @@ export function TabBarMaximizedContent() {
             source="site"
             icon={<Globe />}
             title="vite.dev"
+            pageTitle="Getting started"
             onClose={tabs.close}
             menu={
               <TabMenuItems value="vite" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
