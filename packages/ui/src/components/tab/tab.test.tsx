@@ -174,9 +174,27 @@ describe("Tab", () => {
 
   test("the × closes without selecting", () => {
     const onClose = vi.fn();
-    renderTab({ onClose });
-    fireEvent.click(screen.getByRole("button", { name: "Close Launch notes" }));
+    const onValueChange = vi.fn();
+    render(
+      <TabBar label="Tabs" value="b" onValueChange={onValueChange}>
+        <Tab value="a" source="object" icon={ICON} title="Launch notes" onClose={onClose} />
+        <Tab value="b" source="object" icon={ICON} title="Roadmap" onClose={onClose} />
+      </TabBar>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Close Roadmap" }));
     expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenLastCalledWith("b");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  test("puts its id and its links to a panel on the tab element, not its wrapper", () => {
+    renderTab({ id: "tab-notes", "aria-controls": "panel-notes", "aria-describedby": "hint" });
+    const element = screen.getByRole("tab");
+    expect(element.id).toBe("tab-notes");
+    expect(element.getAttribute("aria-controls")).toBe("panel-notes");
+    expect(element.getAttribute("aria-describedby")).toBe("hint");
+    expect(slot().id).toBe("");
+    expect(slot().hasAttribute("aria-controls")).toBe(false);
   });
 
   test("splits a task reference so its place can give way", () => {

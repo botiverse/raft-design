@@ -9,7 +9,7 @@ const TABS = ["notes", "vite"];
 /**
  * A maximized pane: Restore, labelled, in place of Maximize, and the other
  * panes' tabs dimmed after a divider. Choosing one of them restores the
- * layout and shows it.
+ * layout (its own pane shows it), and the other panes' tabs leave this bar.
  */
 export function TabBarMaximizedContent() {
   const tabs = useExampleTabs(TABS, "notes");
@@ -17,8 +17,9 @@ export function TabBarMaximizedContent() {
   const toggleMaximized = useCallback(() => setMaximized((current) => !current), []);
   const show = useCallback(
     (value: string) => {
-      tabs.setFront(value);
+      // Another pane's tab: the layout comes back and that pane shows it; this bar keeps its own front tab.
       if (value.startsWith("other:")) setMaximized(false);
+      else tabs.setFront(value);
     },
     [tabs],
   );
@@ -32,16 +33,18 @@ export function TabBarMaximizedContent() {
         maximized={maximized}
         onToggleMaximize={toggleMaximized}
         squeezed={
-          <>
-            <Tab value="other:tasks" source="object" icon={<ListTodo />} title="Tasks" squeezed />
-            <Tab
-              value="other:docs"
-              source="site"
-              icon={<Globe />}
-              title="docs.example.com"
-              squeezed
-            />
-          </>
+          maximized ? (
+            <>
+              <Tab value="other:tasks" source="object" icon={<ListTodo />} title="Tasks" squeezed />
+              <Tab
+                value="other:docs"
+                source="site"
+                icon={<Globe />}
+                title="docs.example.com"
+                squeezed
+              />
+            </>
+          ) : undefined
         }
       >
         {tabs.isOpen("notes") ? (

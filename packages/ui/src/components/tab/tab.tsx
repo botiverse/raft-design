@@ -1,5 +1,5 @@
 import { ChevronDown, KeyRound, X } from "lucide-react";
-import { cloneElement, useCallback, useEffect, useRef } from "react";
+import { cloneElement, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type {
   ComponentPropsWithRef,
   CSSProperties,
@@ -292,6 +292,9 @@ export function Tab(props: TabProps) {
     onContextMenu,
     onMouseDown,
     onAuxClick,
+    id,
+    "aria-controls": ariaControls,
+    "aria-describedby": ariaDescribedBy,
     ...slotProps
   } = props;
   const m = { ...DEFAULT_TAB_MESSAGES, ...messages };
@@ -304,9 +307,17 @@ export function Tab(props: TabProps) {
   const front = !squeezed && bar?.value === value;
   const compact = bar?.density === "compact";
 
-  useEffect(() => {
-    if (front) slotRef.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [front]);
+  // All tabs lists this tab even when a wrapper hides its props from the bar's children.
+  const registry = bar?.registry;
+  const label = prefix ? `${prefix} ${title}`.trim() : title;
+  useLayoutEffect(() => {
+    if (!registry || squeezed) return;
+    const item = { value, label, icon, unread, unreadDot };
+    registry.set(value, item);
+    return () => {
+      if (registry.get(value) === item) registry.delete(value);
+    };
+  });
 
   // A compact bar's background tabs say their title alone; a pinned tab is its icon alone.
   const titleOnly = compact && !front && !pinned;
@@ -376,6 +387,13 @@ export function Tab(props: TabProps) {
     [menuHandsFocus],
   );
 
+  // A tab's id and its links to a panel go on the `role="tab"` element, not the wrapper.
+  // Only what is given: an explicit undefined would replace Base UI's own id.
+  const tabElementProps: Record<string, string> = {};
+  if (id !== undefined) tabElementProps.id = id;
+  if (ariaControls !== undefined) tabElementProps["aria-controls"] = ariaControls;
+  if (ariaDescribedBy !== undefined) tabElementProps["aria-describedby"] = ariaDescribedBy;
+
   const [place, number] = prefix ? splitTabReference(prefix) : ["", ""];
   const slotStyle: CSSProperties = {
     ...style,
@@ -435,6 +453,7 @@ export function Tab(props: TabProps) {
     <>
       <TabsTab
         value={value}
+        {...tabElementProps}
         title={name}
         aria-label={name}
         data-located={isLocated ? "" : undefined}

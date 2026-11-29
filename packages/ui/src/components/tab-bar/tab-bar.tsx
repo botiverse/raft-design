@@ -30,7 +30,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/index";
 import { createFitGuard, fitTabs, tabCap } from "./fit-tabs";
 import type { FitTab } from "./fit-tabs";
 import { TabBarContext } from "./tab-bar-context";
-import type { TabBarState } from "./tab-bar-context";
+import type { TabBarItem, TabBarState } from "./tab-bar-context";
 import { tabBar } from "./tab-bar.recipe";
 
 /** The gap a drop opens in the bar: the tabs from the insertion point on slide right by this much. */
@@ -41,16 +41,6 @@ const BAR_GAP = 4;
 /** The All tabs button's width before it was first measured. */
 const OVERFLOW_ESTIMATE = 116;
 const OVERFLOW_ESTIMATE_COMPACT = 56;
-
-/** One line of All tabs, read from a tab's props. */
-type TabBarItem = {
-  value: string;
-  /** The name its tab shows: a task's reference and title, a domain, an App's name. */
-  label: string;
-  icon: ReactNode;
-  unread?: number;
-  unreadDot?: boolean;
-};
 
 type TabLikeProps = {
   value?: unknown;
@@ -86,6 +76,29 @@ function tabItems(children: ReactNode, items: TabBarItem[] = []) {
     });
   });
   return items;
+}
+
+/**
+ * All tabs' lines in the bar's order. The children's props come first (they
+ * are this render's); a tab they don't show, inside a wrapper that doesn't
+ * pass its props on, is listed from what it wrote into the registry, so every
+ * tab the fit can hide stays reachable.
+ */
+function listedTabs(
+  fromChildren: TabBarItem[],
+  registry: Map<string, TabBarItem>,
+  order: string[],
+) {
+  if (!order.length) return fromChildren;
+  const known = new Map(fromChildren.map((item) => [item.value, item]));
+  const listed: TabBarItem[] = [];
+  for (const value of order) {
+    const item = known.get(value) ?? registry.get(value);
+    if (item && !listed.includes(item)) listed.push(item);
+    known.delete(value);
+  }
+  // A child the bar hasn't measured yet (added this render) goes at the end until the next fit.
+  return [...listed, ...known.values()];
 }
 
 /**
@@ -136,7 +149,8 @@ export type TabBarProps = Omit<ComponentPropsWithRef<"div">, "children" | "onDou
     onValueChange: (value: string) => void;
     /**
      * The pane's `Tab`s, pinned ones first. All tabs lists them from their
-     * props (`value`, `prefix` and `title`, `icon`, `unread`, `unreadDot`).
+     * props (`value`, `prefix` and `title`, `icon`, `unread`, `unreadDot`), or,
+     * for a Tab inside a wrapper that doesn't pass them on, from the Tab itself.
      */
     children: ReactNode;
     /**
@@ -161,7 +175,8 @@ export type TabBarProps = Omit<ComponentPropsWithRef<"div">, "children" | "onDou
     /**
      * `compact`, for a pane under 280px: background tabs show their title
      * alone (no icon, no ×) and All tabs its count and chevron (its name
-     * stays its tooltip and accessible name). The front tab keeps its ⌄ and ×.
+     * stays its tooltip and accessible name). The front tab keeps its icon,
+     * title, ⌄ and ×.
      */
     density?: "regular" | "compact";
     messages?: Partial<TabBarMessages>;
@@ -176,7 +191,8 @@ function Tip({ label, children }: { label: ReactNode; children: ReactElement }) 
   );
 }
 
-type Fit = { overflow: boolean; hidden: string[] };
+/** The fit on screen: All tabs shown, the tabs it hides, and the order of the bar's own tabs. */
+type Fit = { overflow: boolean; hidden: string[]; order: string[] };
 
 /** What a tab needs with its name in full: its width now, plus what its cut parts hide. */
 function naturalWidth(slot: HTMLElement, cap: number) {
@@ -201,7 +217,10 @@ function measureAndFit(
 ) {
   const list = area.querySelector<HTMLElement>("[role=tablist]");
   const roomOf = (width: number) => Math.max(120, width - 8);
-  if (!list) return { overflow: false, hidden: [], room: roomOf(area.clientWidth) };
+  // The area keeps 4px on its left for the first tab's rings, inside its own padding.
+  const areaPadding = parseFloat(getComputedStyle(area).paddingLeft) || 0;
+  const areaWidth = area.clientWidth - areaPadding;
+  if (!list) return { overflow: false, hidden: [], order: [], room: roomOf(areaWidth) };
   const slots = [...list.querySelectorAll<HTMLElement>("[data-slot=tab]")];
   const own = slots.filter((slot) => slot.dataset.squeezed === undefined);
   const squeezed = slots.filter((slot) => slot.dataset.squeezed !== undefined);
@@ -253,7 +272,7 @@ function measureAndFit(
   }
 
   // The room with no All tabs button. The list is 8px wider than the area: the room it keeps for focus rings.
-  const base = area.clientWidth + (overflowShown ? reserve : 0);
+  const base = areaWidth + (overflowShown ? reserve : 0);
   const room = base + 8 - padding - fixed - gap * (squeezed.length + extras.length);
   const fit = fitTabs({ tabs, room, gap, reserve, overflowShown, holdOverflow });
   own.forEach((slot, i) => {
@@ -280,6 +299,7 @@ function measureAndFit(
   return {
     overflow: fit.overflow,
     hidden: fit.hidden.map((i) => own[i]!.dataset.tabValue ?? ""),
+    order: own.map((slot) => slot.dataset.tabValue ?? ""),
     room: roomOf(fit.overflow ? base - reserve : base),
   };
 }
@@ -310,12 +330,16 @@ export function TabBar({
   const m = { ...DEFAULT_TAB_BAR_MESSAGES, ...messages };
   const styles = tabBar();
   const compact = density === "compact";
-  const bar = useMemo<TabBarState>(() => ({ value, density }), [value, density]);
-  const allTabs = tabItems(children);
+  const [registry] = useState(() => new Map<string, TabBarItem>());
+  const bar = useMemo<TabBarState>(
+    () => ({ value, density, registry }),
+    [value, density, registry],
+  );
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [setRootRef] = useMergedRef<HTMLDivElement>(rootRef, ref);
   const areaRef = useRef<HTMLDivElement | null>(null);
-  const [fit, setFit] = useState<Fit>({ overflow: false, hidden: [] });
+  const [fit, setFit] = useState<Fit>({ overflow: false, hidden: [], order: [] });
+  const allTabs = listedTabs(tabItems(children), registry, fit.order);
   // The tab area's width, the front tab's cap (`--tab-room`).
   const [room, setRoom] = useState<number | null>(null);
   const [line, setLine] = useState<number | null>(null);
@@ -349,9 +373,13 @@ export function TabBar({
     }
     setRoom((current) => (current === next.room ? current : next.room));
     const current = fitRef.current;
-    if (current.overflow === next.overflow && current.hidden.join("\n") === next.hidden.join("\n"))
+    if (
+      current.overflow === next.overflow &&
+      current.hidden.join("\n") === next.hidden.join("\n") &&
+      current.order.join("\n") === next.order.join("\n")
+    )
       return;
-    const fitted = { overflow: next.overflow, hidden: next.hidden };
+    const fitted = { overflow: next.overflow, hidden: next.hidden, order: next.order };
     fitRef.current = fitted;
     setFit(fitted);
   };

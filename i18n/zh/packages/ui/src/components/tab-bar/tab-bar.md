@@ -1,7 +1,7 @@
 ---
 title: TabBar
 summary: 一格的第一行：它的标签页，右边只有 + 和最大化（最大化时是「还原」），标签页放不下时多一个「全部标签」；标签页的宽度按一条规则排。
-sourceHash: 80428e3b
+sourceHash: 3c88885e
 ---
 
 # TabBar
@@ -64,7 +64,7 @@ tab-bar/compositions/maximized
 ## 内容 {#content}
 
 - tablist 以它所在的格命名，或者叫「标签页」。译文通过 `messages` 传入；提示可以带上 App 的快捷键，比如「新标签页（⌘T）」。
-- 「全部标签」读每个标签页自己的属性：`value`，`prefix` 和 `title` 作为名字（任务的写法加标题、域名、App 的名字），`icon`、`unread` 和 `unreadDot`。包住 `Tab` 的组件要把这些作为自己的属性传下去。
+- 「全部标签」读每个标签页自己的属性：`value`，`prefix` 和 `title` 作为名字（任务的写法加标题、域名、App 的名字），`icon`、`unread` 和 `unreadDot`。包住 `Tab` 的组件要把这些作为自己的属性传下去，这样「全部标签」跟着它们变；没传下去的 Tab 也会列出来，用的是 Tab 自己说的内容。
 
 ## 无障碍 {#accessibility}
 

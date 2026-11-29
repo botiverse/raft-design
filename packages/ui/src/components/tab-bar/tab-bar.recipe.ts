@@ -6,7 +6,9 @@ export const tabBar = tv({
       "group/tab-bar flex h-(--header-height) min-w-0 shrink-0 items-center gap-1",
       "border-b border-line-seam bg-layer-canvas pr-1.5 pl-(--column-margin,12px)",
     ],
-    area: ["relative flex min-w-0 flex-1 self-stretch overflow-hidden"],
+    // The tab list reaches 4px past its start for the first tab's focus ring and
+    // sticker edge: the area's own 4px padding keeps them inside its clip.
+    area: ["relative -ml-1 flex min-w-0 flex-1 self-stretch overflow-hidden pl-1"],
     tabs: ["w-auto min-w-0 flex-[0_1_auto] self-center"],
     list: ["w-[calc(100%+8px)]"],
     divider: ["mx-1 h-5 w-px shrink-0 self-center bg-line-strong/40"],

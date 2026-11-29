@@ -125,7 +125,7 @@ export function PanePreviewContent() {
               Share
             </FitToolbarButton>
           </PaneToolRow>
-        ) : (
+        ) : tabs.front === "vite" ? (
           <PaneToolRow label="Page tools">
             <FitToolbarButton variant="ghost" icon={<ArrowLeft />} labelOrder={1} disabled>
               Back
@@ -153,10 +153,15 @@ export function PanePreviewContent() {
               Open in browser
             </FitToolbarButton>
           </PaneToolRow>
-        )}
+        ) : null}
         <PaneBody>
           <div className="flex size-full items-center justify-center bg-fill-muted text-callout text-foreground-muted">
-            {done ?? (tabs.front === "notes" ? "Launch notes" : "vite.dev")}
+            {done ??
+              (tabs.front === "notes"
+                ? "Launch notes"
+                : tabs.front === "vite"
+                  ? "vite.dev"
+                  : "New tab")}
           </div>
         </PaneBody>
       </PaneRoot>

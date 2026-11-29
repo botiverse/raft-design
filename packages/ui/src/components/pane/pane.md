@@ -48,6 +48,7 @@ pane/compositions/preview
 
 - The row is a toolbar: one Tab stop, the arrow keys inside ([FitToolbar](../fit-toolbar/fit-toolbar.md)). The ⋯ is the next Tab stop, a button with `aria-haspopup="menu"` and a tooltip.
 - Moving between panes (F6 and Shift+F6) is the app's; it sets `focused` and marks the pane once.
+- `PaneBody` is a plain box. While it shows the front tab's content, give it `role="tabpanel"`, the `id` the tab's `aria-controls` names, and `aria-labelledby` the tab's `id` ([Tab](../tab/tab.md#accessibility)).
 
 ## Rules
 

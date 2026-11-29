@@ -166,6 +166,21 @@ describe("TabBar", () => {
       expect(button?.textContent).toContain("All tabs");
     });
 
+    test("All tabs lists a Tab inside a wrapper that doesn't pass its props on", () => {
+      function ObjectTab({ id }: { id: string }) {
+        return <Tab value={id} source="object" icon={ICON} title="Read from a store" unreadDot />;
+      }
+      render(
+        <TabBar label="Tabs" value="a" onValueChange={() => {}}>
+          <Tab value="a" source="object" icon={ICON} title="Launch notes" />
+          <Tab value="b" source="site" icon={ICON} title="vite.dev" />
+          <ObjectTab id="x" />
+        </TabBar>,
+      );
+      const button = document.querySelector<HTMLElement>("[data-tab-overflow]");
+      expect(button?.getAttribute("aria-label")).toMatch(/^All tabs \(3\)/);
+    });
+
     test("in a compact bar All tabs shows its count, its name still its accessible name", () => {
       renderFull({ density: "compact" });
       const button = document.querySelector<HTMLElement>("[data-tab-overflow]");

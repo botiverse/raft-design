@@ -1,7 +1,7 @@
 ---
 title: Pane
 summary: 对话旁边的一格：它的 TabBar、前面那个对象带一个 ⋯ 的按钮行，以及它的内容。
-sourceHash: 719c65d8
+sourceHash: 6dbfc802
 ---
 
 # Pane
@@ -44,6 +44,7 @@ pane/compositions/preview
 
 - 那一行是一个工具条：一个 Tab 停靠点，里面用方向键（[FitToolbar](../fit-toolbar/fit-toolbar.md)）。⋯ 是下一个 Tab 停靠点，一个带 `aria-haspopup="menu"` 和提示的按钮。
 - 在各格之间移动（F6 和 Shift+F6）归 App；它设置 `focused`，并把那一格标一次。
+- `PaneBody` 只是一个容器。它显示前面那个标签页的内容时，给它 `role="tabpanel"`、标签页 `aria-controls` 指向的 `id`，以及指向标签页 `id` 的 `aria-labelledby`（[Tab](../tab/tab.md#accessibility)）。
 
 ## 规则 {#rules}
 

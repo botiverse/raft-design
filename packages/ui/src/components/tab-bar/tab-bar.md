@@ -68,7 +68,7 @@ tab-bar/compositions/maximized
 ## Content
 
 - Name the tablist after its pane, or "Tabs". Pass translations as `messages`; tooltips can carry the app's shortcut, such as "New tab (⌘T)".
-- All tabs reads each tab's own props: its `value`, its `prefix` and `title` as its name (a task's reference and title, a domain, an App's name), its `icon`, `unread` and `unreadDot`. A component wrapping `Tab` passes these on as its own props.
+- All tabs reads each tab's own props: its `value`, its `prefix` and `title` as its name (a task's reference and title, a domain, an App's name), its `icon`, `unread` and `unreadDot`. A component wrapping `Tab` passes these on as its own props, so All tabs follows them as they change; a Tab whose wrapper doesn't is still listed, from what the Tab says itself.
 
 ## Accessibility
 

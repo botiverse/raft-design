@@ -9,7 +9,7 @@
         "name": "children",
         "type": "ReactNode",
         "required": true,
-        "description": "The pane's `Tab`s, pinned ones first. All tabs lists them from their props (`value`, `prefix` and `title`, `icon`, `unread`, `unreadDot`).",
+        "description": "The pane's `Tab`s, pinned ones first. All tabs lists them from their props (`value`, `prefix` and `title`, `icon`, `unread`, `unreadDot`), or, for a Tab inside a wrapper that doesn't pass them on, from the Tab itself.",
         "from": "raft-ui"
       },
       {
@@ -17,7 +17,7 @@
         "type": "\"compact\" | \"regular\"",
         "required": false,
         "default": "\"regular\"",
-        "description": "`compact`, for a pane under 280px: background tabs show their title alone (no icon, no ×) and All tabs its count and chevron (its name stays its tooltip and accessible name). The front tab keeps its ⌄ and ×.",
+        "description": "`compact`, for a pane under 280px: background tabs show their title alone (no icon, no ×) and All tabs its count and chevron (its name stays its tooltip and accessible name). The front tab keeps its icon, title, ⌄ and ×.",
         "from": "raft-ui"
       },
       {

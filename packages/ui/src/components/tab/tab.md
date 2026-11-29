@@ -74,7 +74,7 @@ tab/compositions/site
 
 - The menu opens from the front tab's ⌄ (under the tab), a right-click (at the pointer), Shift+F10 or the context-menu key (under the tab, its first item highlighted), and a 500ms touch hold lifted without moving (under the tab). A hold that moves is a drag; the menu never opens while the finger is down, unlike other items with a menu ([States](../../../../../design/foundations/states.md#dragging-on-a-touch-screen)). When it closes, focus goes back to the tab, unless `menuHandsFocus` says the chosen item moved it on.
 - `onClose` gets the tab's `value`: the ×, Delete or Backspace on the focused tab, and a middle click. A pinned or squeezed tab doesn't close.
-- The front tab scrolls into view when it comes to the front.
+- The front tab always stays in the bar: the width fit never hides it.
 - TabBar sets each tab's width, which tab is in front (its `value`) and how much the tabs show (its `density`); a Tab never sizes itself beyond its caps (200px, 120px title only).
 
 ## Content
@@ -90,6 +90,7 @@ tab/compositions/site
 - Closing the focused tab removes it: the app moves focus to the tab that comes to the front.
 - The ⌄ is named Tab actions and has `aria-haspopup="menu"`; the × is named Close and the tab's name. The menu is named after the tab.
 - The count, the dot and the key are hidden from assistive technology: the tab's name says them.
+- The bar has no tab panels of its own. To link a tab to what it shows, give the Tab an `id` and `aria-controls`, and the pane's `PaneBody` `role="tabpanel"`, that `id`'s target and `aria-labelledby` the tab's `id` ([Pane](../pane/pane.md#accessibility)). A Tab puts `id`, `aria-controls` and `aria-describedby` on its `role="tab"` element; its other props go on its wrapper.
 
 ## Rules
 
