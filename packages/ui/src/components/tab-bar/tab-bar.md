@@ -10,7 +10,7 @@ related: [tab, pane, pane-grid, tabs, dropdown-menu]
 
 # TabBar
 
-TabBar is a pane's first row: its [Tab](../tab/tab.md)s, then at its end only + and Maximize (a labelled Restore while maximized), with All tabs before them while the tabs don't fit. It fits its tabs by one width rule, and has no ⋯: what is done to a tab or its pane is in the tab's menu ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#the-tab-bar)).
+TabBar is a pane's first row: its [Tab](../tab/tab.md)s, then at its end only + and Maximize (pressed, as Restore, while maximized), with All tabs before them while the tabs don't fit. It fits its tabs by one width rule, and has no ⋯: what is done to a tab or its pane is in the tab's menu ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#the-tab-bar)).
 
 ```example
 tab-bar/compositions/preview
@@ -28,7 +28,7 @@ tab-bar/compositions/preview
 
 - The tab area: `Tabs` › `TabsList`, named by `label`, holding the `children` (the pane's tabs, pinned ones first), then a divider and the `squeezed` tabs when there are any. The tab whose `value` is the bar's `value` is in front; the bar's `density` reaches every tab.
 - All tabs: a ghost Button opening a [DropdownMenu](../dropdown-menu/dropdown-menu.md) of every tab in `children`, the front one checked. Only while the tabs don't fit.
-- The + button (`onNewTab`) and Maximize (`onToggleMaximize`): [PanelAction](../panel/panel.md)s with tooltips; Restore, an outline Button with its label, while `maximized`.
+- The + button (`onNewTab`) and Maximize (`onToggleMaximize`): [PanelAction](../panel/panel.md)s with tooltips. Maximize is a `PanelToggleAction`: pressed while `maximized`, with `minimize-2` and the name Restore, as a panel's Expand and its Restore are.
 - The insertion line, while a tab is dropped into the bar (`insertAt`).
 
 ## Width
@@ -58,7 +58,7 @@ tab-bar/compositions/narrow
 
 ## Maximize and squeezed tabs
 
-- Maximize shows while `onToggleMaximize` is given; while `maximized` it is a labelled Restore. `onEmptyDoubleClick` runs on a double click on the bar's empty part.
+- Maximize shows while `onToggleMaximize` is given; while `maximized` it is pressed and named Restore, an icon like Maximize, never a labelled button. `onEmptyDoubleClick` runs on a double click on the bar's empty part.
 - The `squeezed` tabs are other panes' tabs, after a divider: the panes merged into this one in a narrow window, or every other pane while this one is maximized, then dimmed. Choosing one is the app's to handle, through `onValueChange`.
 
 ```example
@@ -73,7 +73,7 @@ tab-bar/compositions/maximized
 ## Accessibility
 
 - The tabs are one tablist, one Tab stop: the arrow keys move between them ([Tab](../tab/tab.md#accessibility)). Tab then reaches All tabs, +, and Maximize or Restore.
-- The + button is named New tab, ⤢ Maximize; Restore has its label. All tabs is named with its count, and says when a hidden tab has something new: "All tabs (6), new in hidden tabs".
+- The + button is named New tab, ⤢ Maximize, and ⤡ Restore while pressed (its tooltip says so too). All tabs is named with its count, and says when a hidden tab has something new: "All tabs (6), new in hidden tabs".
 - The divider and the insertion line are hidden from assistive technology.
 - The bar registers no shortcuts: ⌘T, ⌘W, ⌃Tab, ⌘↩ and Escape are the app's, through `onNewTab`, `onToggleMaximize` and the tabs' `onClose`.
 

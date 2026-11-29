@@ -18,6 +18,5 @@ export const tabBar = tv({
     overflowMenu: ["max-w-80 min-w-60"],
     itemIcon: ["flex shrink-0 [&_svg]:size-4"],
     itemLabel: ["min-w-0 flex-1 truncate"],
-    restore: ["shrink-0 gap-1 px-2"],
   },
 });

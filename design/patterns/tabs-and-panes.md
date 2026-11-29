@@ -51,7 +51,7 @@ Our problem.
 
 Convention.
 
-- A tab bar has its tabs, then at its end only + and Maximize (a labelled Restore while maximized), with All tabs before them while the tabs don't fit. It has no ⋯.
+- A tab bar has its tabs, then at its end only + and Maximize (pressed, as Restore, while maximized), with All tabs before them while the tabs don't fit. It has no ⋯.
 - A tab says what the object is: its icon and its title. The front tab has a ⌄ beside its ×, the visible way into its menu; a background tab has no ⌄, and its × shows on hover.
 - There is no limit on the number of tabs. Extra tabs go into All tabs, and none is closed for the person: a tab that disappears on its own is harder to understand than a few more tabs. Close others and Close pane clear them.
 
@@ -126,7 +126,7 @@ Convention.
 
 - A pane's Maximize replaces each column's Expand and the thread column's focus mode. It is the ⤢ at the end of the tab bar, Maximize in the tab's menu, or a double click on the bar's empty part.
 - The maximized pane and its page grow together. The other panes are hidden, their pages kept in the fixed layer, and their tabs are dimmed after a divider in its tab bar; choosing one restores the layout and shows it.
-- While maximized, tabs still switch, and a tab can be dragged into the pane; splitting needs a restore first. The pane shows a labelled Restore; it, or Escape with nothing else to close, brings the layout back.
+- While maximized, tabs still switch, and a tab can be dragged into the pane; splitting needs a restore first. Maximize stays in its place, pressed and named Restore (`minimize-2`), as a panel's Expand does; it, or Escape with nothing else to close, brings the layout back. It has no label: the dimmed tabs after the divider already show the layout is maximized.
 
 ## Squeezed panes keep their titles
 

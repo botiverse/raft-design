@@ -2,7 +2,7 @@
   {
     "name": "TabBar",
     "entry": "@botiverse/raft-ui/wip",
-    "description": "A pane's first row: its tabs (`Tabs` › `TabsList`), then at its end only + and Maximize (a labelled Restore while maximized), with All tabs before them while the tabs don't fit. What is done to a tab or its pane is in the tab's own menu; the bar has no ⋯.",
+    "description": "A pane's first row: its tabs (`Tabs` › `TabsList`), then at its end only + and Maximize (pressed, as Restore, while maximized), with All tabs before them while the tabs don't fit. What is done to a tab or its pane is in the tab's own menu; the bar has no ⋯.",
     "native": true,
     "props": [
       {

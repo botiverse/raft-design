@@ -8,7 +8,7 @@ const TABS = ["notes", "vite", "board"];
 
 /**
  * A pane's tab bar: its tabs with their names in full, then + and Maximize.
- * Maximize turns into a labelled Restore, and a double click on the bar's
+ * Maximize is pressed, as Restore, while maximized, and a double click on the bar's
  * empty part does the same.
  */
 export function TabBarPreviewContent() {
