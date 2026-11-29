@@ -21,6 +21,8 @@ Each rule below is marked with where it comes from, as the prototype marks it:
 
 Every object opened beside a conversation or a main-area list, on desktop and the web. A phone has no panes: the same tabs are one list, and a tab fills the screen ([Phone](#phone)). An object glanced at is not a tab: a person's name opens their profile card, and an image, a video or a sound opens in the [Lightbox](../../packages/ui/src/components/lightbox/lightbox.md).
 
+On the web an App is never a tab. An App on the rail, or a link to an installed App's address, opens in a new browser tab, as today; only the desktop app has App tabs. On the web a page in a tab is an iframe without the person's cookies (`credentialless`), and Apps send `frame-ancestors 'none'`, so Sign in with Raft can't work inside one.
+
 ## Structure
 
 A pane is its tab bar, the front object's row of buttons (only where the object has buttons of its own), and its content:
@@ -28,6 +30,8 @@ A pane is its tab bar, the front object's row of buttons (only where the object 
 ```example
 pane/compositions/preview
 ```
+
+For now every kind of object's row is its head bar as it is today, without its title, its Expand and ×, and the control that moves its column (the pane has those now). That leaves fewer decisions while the shell is tried out; rows designed for tabs come later.
 
 Panes sit side by side in columns, and a column can be split top and bottom:
 
@@ -40,7 +44,7 @@ pane-grid/compositions/preview
 Our problem.
 
 - Right of the conversation there are panes, each with its own tab bar. Split them side by side, up to 4 columns, or top and bottom, each pane at least 200px tall. A stacked block that holds one object, as a channel's side sections do, isn't kept.
-- Tabs and panes belong to the channel (the main anchor): switching channels swaps the whole set, as today. The Tasks page, Activity, an App on the rail and the Members page are main anchors too, each with its own set.
+- Tabs and panes belong to the channel (the main anchor): switching channels swaps the whole set, as today. The Tasks page, Activity, an App on the rail (in the desktop app) and the Members page are main anchors too, each with its own set.
 - Beside the conversation or a main-area list there is always "the pane beside it": the thread column, or what was opened from a list worked through one item at a time. A new item replaces the last one.
 
 ## The tab bar
@@ -72,7 +76,7 @@ Convention.
 Convention.
 
 - A tab is regular or pinned. There is no preview tab, no italic, no Keep, and no rule that makes a tab permanent once something was done in it.
-- Pinned is what a browser means: first in the bar, its icon alone, no ⌄ and no ×, and Close others leaves it.
+- Pinned is what a browser means: first in the bar, its icon alone, no ⌄ and no ×, and Close others and Close to the right leave it.
 
 ## Two menus
 
@@ -83,12 +87,13 @@ The object's actions and the tab's are apart. The object's own actions, for an o
 | Menu | Opens from | Holds |
 | --- | --- | --- |
 | The row's ⋯ | The ⋯ at the end of the front object's row (Tab to it, then Enter or ArrowDown) | The object's own actions. An object with none (a panel) has no ⋯. |
-| The tab's menu | The ⌄ beside the front tab's × (the menu opens under the tab); a right-click on any tab (at the pointer); Shift+F10 or the context-menu key while a tab has focus (the first item highlighted); a 500ms touch hold lifted without moving (under the tab). A pinned tab has no ⌄ and opens it the other ways. | A page's actions first, then: Pin tab or Unpin tab · Move to another pane (Move to the left pane, Move to the right pane, Split right, Split down) · Maximize or Restore · Close · Close others (pinned tabs stay) · Close pane · Reopen closed tab |
+| The tab's menu | The ⌄ beside the front tab's × (the menu opens under the tab); a right-click on any tab (at the pointer); Shift+F10 or the context-menu key while a tab has focus (the first item highlighted); a 500ms touch hold lifted without moving (under the tab). A pinned tab has no ⌄ and opens it the other ways. | A page's actions first (a web page in the desktop app: Copy link address, Open in browser, Reload, Mute tab), then: Pin tab or Unpin tab · Move to another pane (Move to the left pane, Move to the right pane, Split right, Split down) · Maximize or Restore · Close · Close others (pinned tabs stay) · Close to the right (pinned tabs stay) · Close pane · Reopen closed tab |
 
-- An item the tab can't do stays in its place, disabled: Close others, Close pane, Split right and Split down with one tab; Move to the left pane in the first column; Split right with 4 columns; Move to another pane while maximized; Reopen closed tab when none was closed.
+- An item the tab can't do stays in its place, disabled: Close others with no other tab to close; Close to the right with no tab to close after it; Close pane, Split right and Split down with one tab; Move to the left pane in the first column; Split right with 4 columns; Move to another pane while maximized; Reopen closed tab when none was closed.
 - The arrow keys move through the items and wrap, ArrowRight opens a submenu and ArrowLeft closes it, Enter chooses, Escape closes. Focus goes back to the tab or the ⋯ it opened from, or to what the item opened: a dialog, a panel, a find bar, a comment box.
 - Every menu, its submenus and the phone's are 240px to 320px wide; a long item is cut, never widening the menu.
 - A middle click on a tab closes it.
+- There is no Duplicate: an object has one tab in a set of tabs (a web page, one per address), so a copy would be the same tab twice. Close to the right is there because browsers have it.
 
 ## Opening an object
 
@@ -98,7 +103,7 @@ Our idea. Two rules, and each module's exceptions:
 2. **From anywhere else** (a card or a link in a message, a channel panel, a new tab): as a tab, one per object. Opening it again brings that tab to the front, once marked with the located highlight ([States](../foundations/states.md#located)).
 
 - What needs only a glance isn't a tab: a profile card, the Lightbox.
-- What takes the main area is a main anchor, not a tab: an App on the rail, a person on the Members page.
+- What takes the main area is a main anchor, not a tab: an App on the rail in the desktop app, a person on the Members page.
 
 ## Dragging
 
@@ -151,7 +156,15 @@ Convention. A tab's title, channel and icon come from the object live, never as 
 
 ## Moving never reloads
 
-Our idea. Apps, web pages and HTML documents are iframes in one fixed layer, and never change parent. Panes, tabs and maximize only work out where each one goes and how big it is, and lay it over that place, so dragging, splitting, maximizing and going to the background never reload a page: a half-filled form, a sign-in, a scroll position and a comment draft all stay. At most 8 hidden pages are kept; past that the one seen longest ago is unloaded and reloads when shown again. A page in the middle of signing in is never unloaded. [PaneBody](../../packages/ui/src/components/pane/pane.md) is the box a page is laid over.
+Our idea. Pages live in one fixed layer and never change parent: a web page's iframe on the web, an App's or a web page's native view in the desktop app, and everywhere a document shown in an iframe (HTML, Markdown, PDF). Panes, tabs and maximize only work out where each one goes and how big it is, and lay it over that place, so dragging, splitting, maximizing and going to the background never reload a page: a half-filled form, a sign-in, a scroll position and a comment draft all stay. [PaneBody](../../packages/ui/src/components/pane/pane.md) is the box a page is laid over.
+
+- At most 8 hidden pages are kept, native views included. Past that the one seen longest ago goes: an iframe is unloaded and reloads when shown again; a native view is parked.
+- An iframe its module asks to keep (one still on its first load, a document being reviewed) is never unloaded. A module can't ask to keep a native view loaded.
+- A native view's tab keeps its content mounted while its view is parked.
+
+## Switching tabs
+
+Convention. Switching tabs keeps what lasts in a tab: its scroll position, what was left open in it (its comments, a list) and a draft being typed. A temporary layer (a menu, a popover, a task's pulled-down header) closes on a click outside it, and a click on another tab is a click outside, so it closes when the person switches. That is intended, as a menu closes in any app.
 
 ## New tab
 
@@ -159,10 +172,11 @@ Our idea. A new tab answers "what does this pane want to show next": a field tha
 
 ## Escape
 
-Convention. Escape closes the innermost thing, one layer per press; with nothing left, it restores a maximized pane.
+Convention. Escape closes the innermost thing, one layer per press, in the tab the person last interacted with; with nothing left, it restores a maximized pane.
 
 - In order: an open menu, picker, completion or lightbox; a title being edited or a field with a draft (Escape cancels the edit or leaves the field, and never clears a draft); the object's own inner layers (each module lists them); then the maximized pane. A drag in progress takes Escape first.
-- An App or a web page is another site: while focus is in it, Raft doesn't hear the key. An HTML document passes its Escape to Raft, so its layers close as usual.
+- An Escape that something already handled, or one that is part of an IME composition, closes nothing more.
+- An App or a web page is another site: while focus is in it, Raft doesn't hear the key. An iframe that reports its Escape (a document shown in an iframe does) passes it to its tab, and it does exactly what the key pressed in the pane does: that tab's own layers first, then a maximized pane.
 
 ## Keyboard
 
@@ -178,11 +192,14 @@ Our problem. A phone has no panes. A channel's tabs are one list, in the order o
 ## Rules
 
 - Open an object from a list worked through one item at a time in the pane beside it, and from anywhere else as a tab, one per object.
+- On the web, open an App in a new browser tab; only the desktop app has App tabs.
+- Keep an object's row as today's head bar, without its title, its Expand and ×, and the control that moves its column.
 - Put the object's actions in its row's ⋯ (a page's at the top of its tab's menu), and the tab's and pane's in the tab's menu. Never a ⋯ on the tab bar.
 - Keep a tab bar's end to +, Maximize and, only when needed, All tabs.
 - Fit tabs by one rule: names in full, the longest give way, the front tab gives way, then All tabs with its room kept first. Never a limit on the number of tabs.
 - Show what is new on a tab as an unread count or an attention dot; hidden, as one dot on All tabs.
 - Show one look for an object that can't open, and another only where the person can do something.
+- Keep a tab's lasting state when switching tabs; let its temporary layers close.
 - Close one layer per Escape; restore a maximized pane last; never clear a draft.
 - Hold then move is a drag, hold then lift is the menu, move first is a scroll.
 - Draw a domain only with [SiteDomain](../../packages/ui/src/components/site-domain/site-domain.md).
