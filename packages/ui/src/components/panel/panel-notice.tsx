@@ -9,7 +9,8 @@ import type { SlotElementProps } from "../../lib/data-attributes";
  * so it is closed by the region seam, the same line the head draws above it
  * — never the lighter in-region divider. Its edges are the panel's (`--column-margin`:
  * 20 / 16 on a phone, 20 in a column of list cells), and its trailing actions overhang the padding so a 32px
- * button sits on the first text line instead of making the strip taller.
+ * button doesn't make a one-line strip taller. On a strip of two lines or more the actions are centred on the
+ * whole message, while the lead icon stays on its first line.
  *
  * Inside a card or a dialog, where a notice is part of the content, use
  * Banner instead.
@@ -28,7 +29,7 @@ const panelNotice = tv({
       "*:data-[slot=spinner]:lead-icon *:data-[slot=spinner]:w-4 *:data-[slot=spinner]:leading-[inherit]",
     ],
     content: ["min-w-0 flex-1"],
-    actions: ["flex shrink-0 items-center", "-my-1.5 gap-3"],
+    actions: ["flex shrink-0 items-center self-center", "-my-1.5 gap-3"],
   },
   variants: {
     status: {
@@ -84,7 +85,7 @@ export function PanelNoticeContent({ className, render, ...props }: PanelNoticeC
 
 export type PanelNoticeActionsProps = useRender.ComponentProps<"div">;
 
-/** Trailing controls (copy, a link, ×), centred on the first text line. */
+/** Trailing controls (copy, a link, ×): on one line, on that line; on more, centred on the whole message. */
 export function PanelNoticeActions({ className, render, ...props }: PanelNoticeActionsProps) {
   const { actions } = panelNotice();
   const defaultProps: SlotElementProps<"div"> = {

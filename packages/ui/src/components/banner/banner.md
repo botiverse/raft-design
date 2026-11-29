@@ -123,7 +123,7 @@ When something in one panel goes wrong (an agent won't start, the channel's sett
 - Line its sides up with the panel's margins ([Spacing](../../../../../design/foundations/spacing.md#layout-widths)).
 - Lead the text with the intent's icon, as a banner does ([Variants](#variants)), never a status light that says what kind of notice it is. `PanelNotice` keeps the icon's size and centers it on the first line ([A mark that leads text](../../../../../design/foundations/alignment.md#a-mark-that-leads-text)).
 - Write one message of at most 2 lines, in `PanelNoticeContent` (semibold `text-callout`).
-- Put the actions in `PanelNoticeActions`, on the right and centered on the first line of text: a small icon button (Copy details) or a text button (View logs). A 32px button doesn't make the strip taller.
+- Put the actions in `PanelNoticeActions`, on the right: a small icon button (Copy details) or a text button (View logs). On one line they sit on that line, and a 32px button doesn't make the strip taller. On two lines they are centered on the whole message, while the icon stays on the first line: the icon starts the text, the button is a control of its own, and pinned to the first line it leaves a gap under it.
 - Keep the default `status="warning"` for something to fix; use `destructive` only for what cannot be undone.
 
 ## The sign-up prompt on a public page
