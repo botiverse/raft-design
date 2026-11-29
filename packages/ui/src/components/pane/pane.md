@@ -33,7 +33,7 @@ pane/compositions/preview
 
 ## Behavior
 
-- The row holds the object's own buttons, as its row has them today, nothing invented, then one ⋯ at its end with the object's actions. A page (an App or a web page) has no ⋯: its actions lead its tab's menu; a web page's row is its navigation, and an App on its own site has no row.
+- The row holds the object's own buttons, as its row has them today, nothing invented, then one ⋯ at its end with the object's actions. A page (an App or a web page) has no ⋯: its actions lead its tab's menu; its row is its head bar of today, an App's included.
 - The row never holds the pane's controls: Maximize is on the TabBar, Close and Move in the tab's menu.
 - As the pane narrows, the buttons give way in the order the module gives them, labels first, then into the toolbar's More, as FitToolbar does. The ⋯ never folds.
 - When the ⋯ closes, focus goes back to it, unless `menuHandsFocus` says the chosen item moved it on: a dialog, a panel, a find bar.
