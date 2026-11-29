@@ -1,12 +1,12 @@
 ---
 title: TabBar
 summary: 一格的第一行：它的标签页，右边只有 + 和最大化（最大化时是「还原」），标签页放不下时多一个「全部标签」；标签页的宽度按一条规则排。
-sourceHash: 3c88885e
+sourceHash: 3c38fb00
 ---
 
 # TabBar
 
-TabBar 是一格的第一行：它的 [Tab](../tab/tab.md)，右边只有 + 和最大化（最大化时是有字的「还原」），标签页放不下时它们前面多一个「全部标签」。标签页的宽度按一条规则排，标签栏上没有 ⋯：对标签页或这一格做的事在标签页菜单里（[标签页与分栏](../../../../../design/patterns/tabs-and-panes.md#the-tab-bar)）。
+TabBar 是一格的第一行：它的 [Tab](../tab/tab.md)，右边只有 + 和最大化（最大化时它是按下状态，名叫「还原」），标签页放不下时它们前面多一个「全部标签」。标签页的宽度按一条规则排，标签栏上没有 ⋯：对标签页或这一格做的事在标签页菜单里（[标签页与分栏](../../../../../design/patterns/tabs-and-panes.md#the-tab-bar)）。
 
 ```example
 tab-bar/compositions/preview
@@ -24,7 +24,7 @@ tab-bar/compositions/preview
 
 - 标签区：`Tabs` › `TabsList`，以 `label` 命名，里面是 `children`（这一格的标签页，固定的在最前），有 `squeezed` 时后面是一条分隔线和被挤掉的标签页。`value` 等于标签栏 `value` 的那个标签页在前面；标签栏的 `density` 作用到每个标签页。
 - 全部标签：一个 ghost Button，打开列出 `children` 里全部标签页的 [DropdownMenu](../dropdown-menu/dropdown-menu.md)，前面那个打勾。只在标签页放不下时出现。
-- +（`onNewTab`）和最大化（`onToggleMaximize`）：带提示的 [PanelAction](../panel/panel.md)；`maximized` 时是有字的 outline Button「还原」。
+- +（`onNewTab`）和最大化（`onToggleMaximize`）：带提示的 [PanelAction](../panel/panel.md)。最大化是 `PanelToggleAction`：`maximized` 时是按下状态，图标换成 `minimize-2`，名叫「还原」，和面板的展开与还原一样。
 - 插入线：有标签页拖进这个标签栏时显示（`insertAt`）。
 
 ## 宽度 {#width}
@@ -54,7 +54,7 @@ tab-bar/compositions/narrow
 
 ## 最大化和被挤掉的标签页 {#maximize-and-squeezed-tabs}
 
-- 传了 `onToggleMaximize` 才显示最大化；`maximized` 时它是有字的「还原」。双击标签栏空白处时运行 `onEmptyDoubleClick`。
+- 传了 `onToggleMaximize` 才显示最大化；`maximized` 时它是按下状态，名叫「还原」，和最大化一样只有图标，不是带字的按钮。双击标签栏空白处时运行 `onEmptyDoubleClick`。
 - `squeezed` 的标签页是别的格的标签页，跟在分隔线后面：窄窗口里并进这一格的格，或者这一格最大化时其他所有格（这时变淡）。选中其中一个怎么处理由 App 通过 `onValueChange` 决定。
 
 ```example
@@ -69,7 +69,7 @@ tab-bar/compositions/maximized
 ## 无障碍 {#accessibility}
 
 - 标签页是一个 tablist，一个 Tab 停靠点：方向键在它们之间移动（[Tab](../tab/tab.md#accessibility)）。再按 Tab 依次到「全部标签」、+、最大化或「还原」。
-- + 名叫 New tab，⤢ 名叫 Maximize；「还原」有字。「全部标签」的名字带个数，收起来的标签页有新东西时也说出来：「All tabs (6), new in hidden tabs」。
+- + 名叫 New tab，⤢ 名叫 Maximize，按下时 ⤡ 名叫 Restore（提示也这么说）。「全部标签」的名字带个数，收起来的标签页有新东西时也说出来：「All tabs (6), new in hidden tabs」。
 - 分隔线和插入线对辅助技术隐藏。
 - 标签栏不注册快捷键：⌘T、⌘W、⌃Tab、⌘↩ 和 Esc 归 App，通过 `onNewTab`、`onToggleMaximize` 和标签页的 `onClose` 接上。
 

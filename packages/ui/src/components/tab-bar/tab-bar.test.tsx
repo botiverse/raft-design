@@ -55,10 +55,14 @@ describe("TabBar", () => {
     expect(screen.queryByRole("button", { name: "Maximize" })).toBeNull();
   });
 
-  test("while maximized, a labelled Restore in place of Maximize", () => {
-    renderBar({ maximized: true, onToggleMaximize: () => {} });
+  test("while maximized, Maximize is pressed and named Restore, an icon like it (no label)", () => {
+    const onToggleMaximize = vi.fn();
+    renderBar({ maximized: true, onToggleMaximize });
     const restore = screen.getByRole("button", { name: "Restore" });
-    expect(restore.textContent).toContain("Restore");
+    expect(restore.getAttribute("aria-pressed")).toBe("true");
+    expect(restore.textContent).toBe("");
+    fireEvent.click(restore);
+    expect(onToggleMaximize).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("button", { name: "Maximize" })).toBeNull();
     expect(bar().hasAttribute("data-maximized")).toBe(true);
   });

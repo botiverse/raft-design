@@ -23,7 +23,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "../dropdown-menu/index";
-import { PanelAction } from "../panel/index";
+import { PanelAction, PanelToggleAction } from "../panel/index";
 import { Status } from "../status/index";
 import { Tabs, TabsList } from "../tabs/index";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/index";
@@ -306,7 +306,7 @@ function measureAndFit(
 
 /**
  * A pane's first row: its tabs (`Tabs` › `TabsList`), then at its end only
- * + and Maximize (a labelled Restore while maximized), with All tabs before
+ * + and Maximize (pressed, as Restore, while maximized), with All tabs before
  * them while the tabs don't fit. What is done to a tab or its pane is in the
  * tab's own menu; the bar has no ⋯.
  */
@@ -537,25 +537,17 @@ export function TabBar({
           </PanelAction>
         </Tip>
       ) : null}
-      {!onToggleMaximize ? null : maximized ? (
-        <Tip label={m.restoreTooltip}>
-          <Button
-            variant="outline"
-            size="md"
-            className={styles.restore()}
+      {onToggleMaximize ? (
+        <Tip label={maximized ? m.restoreTooltip : m.maximizeTooltip}>
+          <PanelToggleAction
+            aria-label={maximized ? m.restore : m.maximize}
+            pressed={maximized}
             onClick={onToggleMaximize}
           >
-            <Minimize2 className="size-4" aria-hidden />
-            {m.restore}
-          </Button>
+            {maximized ? <Minimize2 /> : <Maximize2 />}
+          </PanelToggleAction>
         </Tip>
-      ) : (
-        <Tip label={m.maximizeTooltip}>
-          <PanelAction aria-label={m.maximize} onClick={onToggleMaximize}>
-            <Maximize2 />
-          </PanelAction>
-        </Tip>
-      )}
+      ) : null}
     </div>
   );
 }
