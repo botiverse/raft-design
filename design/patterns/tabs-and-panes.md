@@ -19,7 +19,7 @@ Each rule below is marked with where it comes from, as the prototype marks it:
 
 ## When it applies
 
-Every object opened beside a conversation or a main-area list, on desktop and the web. A phone has no panes: the same tabs are one list, and a tab fills the screen ([Phone](#phone)). An object glanced at is not a tab: a person's name opens their profile card, and an image, a video or a sound opens in the [Lightbox](../../packages/ui/src/components/lightbox/lightbox.md).
+Every object opened beside a conversation or a main-area list, on desktop and the web. A phone has no panes and no tabs: an object opens full screen, as today ([Phone](#phone)). An object glanced at is not a tab: a person's name opens their profile card, and an image, a video or a sound opens in the [Lightbox](../../packages/ui/src/components/lightbox/lightbox.md).
 
 On the web an App is never a tab. An App on the rail, or a link to an installed App's address, opens in a new browser tab, as today; only the desktop app has App tabs. On the web a page in a tab is an iframe without the person's cookies (`credentialless`), and Apps send `frame-ancestors 'none'`, so Sign in with Raft can't work inside one.
 
@@ -53,7 +53,7 @@ Convention.
 
 - A tab bar has its tabs, then at its end only + and Maximize (pressed, as Restore, while maximized), with All tabs before them while the tabs don't fit. It has no ⋯.
 - A tab says what the object is: its icon and its title. The front tab's × always shows; a background tab's shows on hover. A tab has no button for its menu, as in a browser: it opens on a right-click, a touch hold lifted, or Shift+F10 or the context-menu key on a focused tab ([Two menus](#two-menus)).
-- A web page's tab is named by its page title, as in a browser; only while the page has no title does it show its domain, drawn with [SiteDomain](../../packages/ui/src/components/site-domain/site-domain.md) and cut at its start. The full address never shows in a tab: it is in the page's address row, where SiteDomain says which site the page is on, and that row, not the tab, is what keeps a page from passing for another site. On http, Not secure goes before whichever the tab shows.
+- A web page's tab is named by its page title, as in a browser; only while the page has no title does it show its domain, drawn with [SiteDomain](../../packages/ui/src/components/site-domain/site-domain.md) and cut at its start. The full address never shows in a tab: it is in the page's address row, where SiteDomain says which site the page is on, and that row, not the tab, is what keeps a page from passing for another site. On http, Not secure goes before whichever the tab shows; a title-only tab in a narrow pane leaves it to the address row.
 - There is no limit on the number of tabs. Extra tabs go into All tabs, and none is closed for the person: a tab that disappears on its own is harder to understand than a few more tabs. Close others and Close pane clear them.
 
 ### Width
@@ -92,7 +92,7 @@ The object's actions and the tab's are apart. The object's own actions are in th
 
 - An item the tab can't do stays in its place, disabled: Close others with no other tab to close; Close to the right with no tab to close after it; Close pane, Split right and Split down with one tab; Move to the left pane in the first column, and Move to the right pane in the last (a new column is Split right); Split right with 4 columns; Move to another pane while maximized; Reopen closed tab when none was closed.
 - The arrow keys move through the items and wrap, ArrowRight opens a submenu and ArrowLeft closes it, Enter chooses, Escape closes. Focus goes back to the tab or the ⋯ it opened from, or to what the item opened: a dialog, a panel, a find bar, a comment box.
-- Every menu, its submenus and the phone's are 240px to 320px wide; a long item is cut, never widening the menu.
+- Every menu and its submenus are 240px to 320px wide; a long item is cut, never widening the menu.
 - A middle click on a tab closes it.
 - There is no Duplicate: an object has one tab in a set of tabs (a web page, one per address), so a copy would be the same tab twice. Close to the right is there because browsers have it.
 
@@ -120,7 +120,7 @@ pane-drop-overlay/compositions/zones
 - A place that won't take it (a fifth column; anywhere but the pane itself while maximized) is not shaded; it shows the refusal hint by the pointer.
 - Dropped where it already is (its own pane's middle, or its own pane's edges when it is that pane's only tab), a tab changes nothing: no shade shows there, and the drop puts it back.
 - The tab itself is the handle: a mouse picks it up after 6px, a finger after a 500ms hold. The keyboard and screen-reader path is Move to another pane in the tab's menu.
-- One touch rule for a tab, the phone's tab list and rows like the rail's: hold 500ms then move = a drag; hold 500ms and lift = the menu; move before 500ms = a scroll. A hold never opens the menu and starts a drag at once.
+- One touch rule for a tab and rows like the rail's: hold 500ms then move = a drag; hold 500ms and lift = the menu; move before 500ms = a scroll. A hold never opens the menu and starts a drag at once.
 
 ### From a message
 
@@ -150,7 +150,7 @@ Our idea. A pane that doesn't fit shrinks to its titles, which are always visibl
 Convention.
 
 - Something the person hasn't seen yet on an object shows after its tab's title: an unread count for what can be counted (new replies, new comments), an attention dot for what can't (a new version). It goes once the tab is in front.
-- Hidden in All tabs, the button has one dot, and each item its own count or dot. The phone's tab list shows the same.
+- Hidden in All tabs, the button has one dot, and each item its own count or dot.
 - The module answers only what counts as new; the shell never knows one object's unread from another's.
 
 ## Can't open
@@ -208,7 +208,7 @@ Convention, and our problem: the browser and the desktop app already own some ke
 
 ## Phone
 
-Our problem. A phone has no panes. A channel's tabs are one list, in the order of the desktop's panes, and a tab fills the screen. Its menu is the same tab's menu, opened by a hold lifted on any item, with only what applies there: Close, Close others and Reopen closed tab. A page's actions stay in its row's ⋯. A tab closed elsewhere while it fills the screen goes back to the list.
+Our problem. The phone has no tabs and keeps today's behaviour: an object opens full screen, and Back returns to where the person was. There is no tab list and no tab menu on the phone (xxchan, #proj-workspace:#479).
 
 ## Rules
 

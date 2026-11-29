@@ -134,7 +134,7 @@ export function PanePreviewContent() {
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem data-done="vite.dev muted" onClick={report}>
-                  Mute tab
+                  Mute
                 </DropdownMenuItem>
               </>
             }

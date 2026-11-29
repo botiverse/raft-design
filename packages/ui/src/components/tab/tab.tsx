@@ -108,7 +108,7 @@ export type TabProps = Omit<ComponentPropsWithRef<"span">, "title" | "children">
      * number and the start of the title always stay.
      */
     prefix?: string;
-    /** A `site` over http: Not secure before its title or domain. */
+    /** A `site` over http: Not secure before its title or domain; a title-only tab leaves it to the address row. */
     insecure?: boolean;
     /** A `site`'s page title: the tab's name, as in a browser. Empty while the page has none, and the tab shows the domain. Never the URL. */
     pageTitle?: string;

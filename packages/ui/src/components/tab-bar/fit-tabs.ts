@@ -145,7 +145,8 @@ export function fitTabs({
 
   const roomLeft = room - reserve;
   const keep = new Set(all.filter((i) => tabs[i]!.pinned));
-  let used = sum([...keep].map((i) => mins[i]!)) + gaps(keep.size);
+  // Each tab kept adds its gap before it and its width; the first has no gap before it.
+  let used = keep.size ? sum([...keep].map((i) => mins[i]!)) + gaps(keep.size) : -gap;
   for (const i of all) {
     if (keep.has(i)) continue;
     const width = readable(tabs[i]!);

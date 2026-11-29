@@ -11,7 +11,7 @@ import { ArrowLeftRight, Maximize2, Minimize2, RotateCcw, X } from "lucide-react
 
 /**
  * A tab's menu in the examples: what is done to the tab and its pane. What
- * the example's pane can't do (move, pin, reopen) stays in its place,
+ * the example's pane can't do (move, reopen) stays in its place,
  * disabled, as an item the tab can't do does in the app. The object's own
  * actions (a page's copy link, reload) are never here: they are in its row's ⋯.
  * There is no Pin tab: the workspace tabs have no Pin for now.

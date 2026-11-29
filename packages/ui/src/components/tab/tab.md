@@ -10,7 +10,7 @@ related: [tab-bar, pane, tabs, site-domain, context-menu]
 
 # Tab
 
-A Tab is one object open in a pane, in the pane's [TabBar](../tab-bar/tab-bar.md): it says what the object is, its icon and its title, and holds none of the object's actions. The front tab's × always shows; a background tab's shows on hover. As in a browser, the tab's menu has no button: it opens on a right-click, a touch hold lifted, or Shift+F10. It is built on `TabsTab`, so the bar is one tablist with roving focus and the arrow keys ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md)).
+A Tab is one object open in a pane, in the pane's [TabBar](../tab-bar/tab-bar.md): it says what the object is, its icon and its title, and holds none of the object's actions. The front tab's × always shows; a background tab's shows on hover. As in a browser, the tab's menu has no button: it opens on a right-click, a touch hold lifted, or Shift+F10 or the context-menu key. It is built on `TabsTab`, so the bar is one tablist with roving focus and the arrow keys ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md)).
 
 ```example
 tab/compositions/preview
@@ -66,7 +66,7 @@ tab/compositions/dragging
 tab/compositions/task-reference
 ```
 
-- A domain, shown while the page has no title, is drawn by SiteDomain and cut at its start, never its end; a page title is cut at its end, as any title is. On http, Not secure goes before whichever the tab shows.
+- A domain, shown while the page has no title, is drawn by SiteDomain and cut at its start, never its end; a page title is cut at its end, as any title is. On http, Not secure goes before whichever the tab shows; a title-only tab (a compact bar) leaves it to the address row.
 
 ```example
 tab/compositions/site
@@ -75,7 +75,7 @@ tab/compositions/site
 - The menu has no button, on any tab, as a browser tab's menu has none. It opens on a right-click (at the pointer), Shift+F10 or the context-menu key (under the tab, its first item highlighted), and a 500ms touch hold lifted without moving (under the tab). A hold that moves is a drag; the menu never opens while the finger is down, unlike other items with a menu ([States](../../../../../design/foundations/states.md#dragging-on-a-touch-screen)). When it closes, focus goes back to the tab, unless `menuHandsFocus` says the chosen item moved it on.
 - `onClose` gets the tab's `value`: the ×, Delete or Backspace on the focused tab, and a middle click. A pinned or squeezed tab doesn't close.
 - Choosing a tab never changes a width, its own or another's, as in a browser: a tab is laid out the same in front or not. It shows the same things, keeps the ×'s room whether its × shows or not (a background tab's × shows on hover, in that room), and the front tab keeps the others' weight; only its colours change.
-- The front tab always stays in the bar: the width fit never hides it, and never widens it.
+- The front tab always stays in the bar: the width fit never hides it, and never gives it a width of its own.
 - `pinned` stays for a later decision: the workspace tabs have no Pin for now, so the shell never passes it ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#one-kind-of-tab)).
 - TabBar sets each tab's width, which tab is in front (its `value`) and how much the tabs show (its `density`); a Tab never sizes itself beyond its caps (200px, 120px title only).
 

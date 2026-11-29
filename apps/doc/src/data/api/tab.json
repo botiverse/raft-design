@@ -23,7 +23,7 @@
         "name": "insecure",
         "type": "boolean",
         "required": false,
-        "description": "A `site` over http: Not secure before its title or domain.",
+        "description": "A `site` over http: Not secure before its title or domain; a title-only tab leaves it to the address row.",
         "from": "raft-ui"
       },
       {
