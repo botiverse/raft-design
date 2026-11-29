@@ -158,9 +158,8 @@ Convention. A tab's title, channel and icon come from the object live, never as 
 
 Our idea. Pages live in one fixed layer and never change parent: a web page's iframe on the web, an App's or a web page's native view in the desktop app, and everywhere a document shown in an iframe (HTML, Markdown, PDF). Panes, tabs and maximize only work out where each one goes and how big it is, and lay it over that place, so dragging, splitting, maximizing and going to the background never reload a page: a half-filled form, a sign-in, a scroll position and a comment draft all stay. [PaneBody](../../packages/ui/src/components/pane/pane.md) is the box a page is laid over.
 
-- At most 8 hidden pages are kept, native views included. Past that the one seen longest ago goes: an iframe is unloaded and reloads when shown again; a native view is parked.
-- An iframe its module asks to keep (one still on its first load, a document being reviewed) is never unloaded. A module can't ask to keep a native view loaded.
-- A native view's tab keeps its content mounted while its view is parked.
+- At most 8 hidden iframes are kept. Past that the one seen longest ago is unloaded and reloads when shown again. An iframe its module asks to keep (one still on its first load, a sign-in under way, a document being reviewed) is never unloaded.
+- A native view isn't the shell's to unload: the desktop app's browser owns it, and an App's view is the same one the App shows in the main area. The shell only shows, hides and places it, so a sign-in in it is never cut off and the App in the main area never reloads because of a tab. A native view's tab keeps its content mounted while the view is hidden.
 
 ## Switching tabs
 
