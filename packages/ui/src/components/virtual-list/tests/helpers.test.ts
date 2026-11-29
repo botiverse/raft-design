@@ -123,6 +123,27 @@ describe("isHiddenByDisplayNone", () => {
     expect(isHiddenByDisplayNone(inner)).toBe(true);
     outer.remove();
   });
+
+  it("counts an ancestor with the hidden attribute, and one a stylesheet hides, as hidden", () => {
+    const outer = document.createElement("div");
+    const inner = document.createElement("div");
+    outer.append(inner);
+    document.body.append(outer);
+    outer.hidden = true;
+    expect(isHiddenByDisplayNone(inner)).toBe(true);
+    outer.hidden = false;
+    expect(isHiddenByDisplayNone(inner)).toBe(false);
+
+    const style = document.createElement("style");
+    style.textContent = ".gone { display: none; }";
+    document.head.append(style);
+    outer.className = "gone";
+    expect(isHiddenByDisplayNone(inner)).toBe(true);
+    outer.className = "";
+    expect(isHiddenByDisplayNone(inner)).toBe(false);
+    style.remove();
+    outer.remove();
+  });
 });
 
 describe("px", () => {
