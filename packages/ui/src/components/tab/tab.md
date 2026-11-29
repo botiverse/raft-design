@@ -45,7 +45,8 @@ tab/compositions/preview
 | Waiting to sign in | `waitingSignIn`            | A key after the title until the tab is shown: a page in the back never signs in on its own.                                                                |
 | Title only         | TabBar `density="compact"` | In a pane under 280px every tab, in front or not, keeps its title alone, no icon; its × is laid over the title's end.                                      |
 | Dragged            | `dragging`, `shift`        | Its place stays at 40% (`data-drag-origin`); tabs after a drop point slide by `TAB_DROP_GAP`.                                                              |
-| Squeezed           | `squeezed`                 | Another pane's tab after the bar's divider: no × or menu, dimmed while the bar's pane is maximized.                                                        |
+| Squeezed           | `squeezed`                 | Another pane's tab while the bar's pane is maximized, after the bar's divider, dimmed: no ×, never in front; its menu still opens.                         |
+| Merged             | TabBar `merged`            | A tab of the column merged into the bar in a narrow window, after its divider: a whole tab, as the bar's own are (`data-merged`).                          |
 | Opened again       | `located`                  | The located highlight, once ([States](../../../../../design/foundations/states.md#located)).                                                               |
 
 ```example
@@ -73,7 +74,7 @@ tab/compositions/site
 ```
 
 - The menu has no button, on any tab, as a browser tab's menu has none. It opens on a right-click (at the pointer), Shift+F10 or the context-menu key (under the tab, its first item highlighted), and a 500ms touch hold lifted without moving (under the tab). A hold that moves is a drag; the menu never opens while the finger is down, unlike other items with a menu ([States](../../../../../design/foundations/states.md#dragging-on-a-touch-screen)). When it closes, focus goes back to the tab, unless `menuHandsFocus` says the chosen item moved it on.
-- `onClose` gets the tab's `value`: the ×, Delete or Backspace on the focused tab, and a middle click. A pinned or squeezed tab doesn't close.
+- `onClose` gets the tab's `value`: the ×, Delete or Backspace on the focused tab, and a middle click. A pinned or squeezed tab doesn't close; a merged one does, as any tab of the bar.
 - Choosing a tab never changes a width, its own or another's, as in a browser: a tab is laid out the same in front or not. It shows the same things, keeps the ×'s room whether its × shows or not (a background tab's × shows on hover, in that room), and the front tab keeps the others' weight; only its colours change.
 - The front tab always stays in the bar: the width fit never hides it, and never gives it a width of its own.
 - `pinned` stays for a later decision: the workspace tabs have no Pin for now, so the shell never passes it ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#one-kind-of-tab)).

@@ -99,7 +99,7 @@
         "name": "squeezed",
         "type": "boolean",
         "required": false,
-        "description": "A squeezed pane's tab shown after the bar's own (the bar's `squeezed`): no × or menu, left out of the fit, dimmed while the bar's pane is maximized. Never the front tab.",
+        "description": "Another pane's tab while the bar's pane is maximized (the bar's `squeezed`, after its divider): dimmed, no ×, left out of the fit and All tabs, never the front tab; choosing it is the app's, to restore with. Its `menu` still opens. A tab merged into the bar in a narrow window is not squeezed: it is a whole tab, in the bar's `merged`.",
         "from": "raft-ui"
       },
       {

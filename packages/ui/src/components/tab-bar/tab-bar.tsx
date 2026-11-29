@@ -21,6 +21,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../dropdown-menu/index";
 import { PanelAction, PanelToggleAction } from "../panel/index";
@@ -59,12 +60,12 @@ type TabLikeProps = {
  * `value` and `title` (a `Tab`, or a component that passes a Tab's props on),
  * in order, through fragments and arrays.
  */
-function tabItems(children: ReactNode, items: TabBarItem[] = []) {
+function tabItems(children: ReactNode, merged = false, items: TabBarItem[] = []) {
   Children.forEach(children, (child) => {
     if (!isValidElement<TabLikeProps>(child)) return;
     const props = child.props;
     if (child.type === Fragment) {
-      tabItems(props.children, items);
+      tabItems(props.children, merged, items);
       return;
     }
     if (typeof props.value !== "string" || typeof props.title !== "string") return;
@@ -80,6 +81,7 @@ function tabItems(children: ReactNode, items: TabBarItem[] = []) {
       icon: props.icon,
       unread: props.unread,
       unreadDot: props.unreadDot,
+      merged,
     });
   });
   return items;
@@ -161,15 +163,24 @@ export type TabBarProps = Omit<ComponentPropsWithRef<"div">, "children" | "onDou
      */
     children: ReactNode;
     /**
-     * Tabs of squeezed panes, after a divider (`Tab` with `squeezed`): the
-     * panes merged into this one in a narrow window, or every other pane
-     * while this one is maximized.
+     * The `Tab`s of the column merged into this pane in a narrow window, after
+     * a divider. They are the bar's tabs as much as its `children` are: the
+     * same width rule and fit, All tabs (after the same divider), any of them
+     * the bar's `value`, each with its ×, menu and drag.
+     */
+    merged?: ReactNode;
+    /**
+     * Every other pane's tabs while this one is maximized, after a divider
+     * (`Tab` with `squeezed`): dimmed, outside the fit and All tabs, never in
+     * front. Choosing one comes to `onValueChange`, for the app to restore
+     * the layout with.
      */
     squeezed?: ReactNode;
     /**
      * A tab is being dropped into this bar before the tab at this index (its
-     * own tabs; their count puts it at the end): a line in the gap the tabs
-     * open. `null` for no drop here.
+     * `children`, not its `merged` or `squeezed` tabs; their count puts it at
+     * the end of them): a line in the gap the tabs open. `null` for no drop
+     * here.
      */
     insertAt?: number | null;
     /** The + button: a new tab. Without it there is no +. */
@@ -198,8 +209,13 @@ function Tip({ label, children }: { label: ReactNode; children: ReactElement }) 
   );
 }
 
-/** The fit on screen: All tabs shown, the tabs it hides, and the order of the bar's own tabs. */
-type Fit = { overflow: boolean; hidden: string[]; order: string[] };
+/**
+ * The fit on screen: All tabs shown, the tabs it hides, the order of the
+ * bar's tabs (its own, then its merged ones), and which of them are merged.
+ */
+type Fit = { overflow: boolean; hidden: string[]; order: string[]; merged: string[] };
+
+const NO_FIT: Fit = { overflow: false, hidden: [], order: [], merged: [] };
 
 /** What a tab needs with its name in full: its width now, plus what its cut parts hide. */
 function naturalWidth(slot: HTMLElement, cap: number) {
@@ -209,6 +225,14 @@ function naturalWidth(slot: HTMLElement, cap: number) {
     hidden += Math.max(0, part.scrollWidth - part.clientWidth);
   });
   return Math.min(cap, Math.ceil(slot.offsetWidth + hidden));
+}
+
+/** An element's width with its margins (a divider's). */
+function outerWidth(element: HTMLElement) {
+  const style = getComputedStyle(element);
+  return (
+    element.offsetWidth + (parseFloat(style.marginLeft) || 0) + (parseFloat(style.marginRight) || 0)
+  );
 }
 
 /**
@@ -226,9 +250,12 @@ function measureAndFit(
   // The area keeps 4px on its left for the first tab's rings, inside its own padding.
   const areaPadding = parseFloat(getComputedStyle(area).paddingLeft) || 0;
   const areaWidth = area.clientWidth - areaPadding;
-  if (!list) return { overflow: false, hidden: [], order: [] };
+  if (!list) return NO_FIT;
   const slots = [...list.querySelectorAll<HTMLElement>("[data-slot=tab]")];
+  // Its own and its merged tabs are fitted alike, in order; only a maximized pane's squeezed tabs stay out.
   const own = slots.filter((slot) => slot.dataset.squeezed === undefined);
+  const mergedDivider = list.querySelector<HTMLElement>("[data-slot=tab-bar-divider][data-merged]");
+  if (mergedDivider) mergedDivider.style.display = "";
   const squeezed = slots.filter((slot) => slot.dataset.squeezed !== undefined);
   for (const slot of slots) {
     slot.style.display = "";
@@ -256,7 +283,7 @@ function measureAndFit(
   }
   const fixed =
     squeezed.reduce((total, slot) => total + slot.offsetWidth, 0) +
-    extras.reduce((total, extra) => total + extra.offsetWidth, 0);
+    extras.reduce((total, extra) => total + outerWidth(extra), 0);
   const tabs: FitTab[] = own.map((slot) => {
     const pinned = slot.dataset.pinned !== undefined;
     const titleOnly = slot.dataset.fit === "title";
@@ -289,11 +316,21 @@ function measureAndFit(
     if (place.scrollWidth > place.clientWidth + 1 && place.clientWidth < 44)
       place.style.display = "none";
   });
+  // The divider shows only between tabs: every merged tab, or every own one, in All tabs takes it away too
+  // (its room stays counted, so the fit can't chase it).
+  const mergedSlots = own.filter((slot) => slot.dataset.merged !== undefined);
+  const allHidden = (group: HTMLElement[]) => group.every((slot) => slot.style.display === "none");
+  if (
+    mergedDivider &&
+    (allHidden(mergedSlots) || allHidden(own.filter((slot) => !mergedSlots.includes(slot))))
+  )
+    mergedDivider.style.display = "none";
 
   return {
     overflow: fit.overflow,
     hidden: fit.hidden.map((i) => own[i]!.dataset.tabValue ?? ""),
     order: own.map((slot) => slot.dataset.tabValue ?? ""),
+    merged: mergedSlots.map((slot) => slot.dataset.tabValue ?? ""),
   };
 }
 
@@ -308,6 +345,7 @@ export function TabBar({
   value,
   onValueChange,
   children,
+  merged,
   squeezed,
   insertAt = null,
   onNewTab,
@@ -328,11 +366,20 @@ export function TabBar({
     () => ({ value, density, registry }),
     [value, density, registry],
   );
+  const mergedBar = useMemo<TabBarState>(() => ({ ...bar, merged: true }), [bar]);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [setRootRef] = useMergedRef<HTMLDivElement>(rootRef, ref);
   const areaRef = useRef<HTMLDivElement | null>(null);
-  const [fit, setFit] = useState<Fit>({ overflow: false, hidden: [], order: [] });
-  const allTabs = listedTabs(tabItems(children), registry, fit.order);
+  const [fit, setFit] = useState<Fit>(NO_FIT);
+  const allTabs = listedTabs(
+    [...tabItems(children), ...tabItems(merged, true)],
+    registry,
+    fit.order,
+  );
+  // All tabs lists the bar's own tabs, then, after a divider, its merged ones.
+  const isMerged = (item: TabBarItem) => item.merged || fit.merged.includes(item.value);
+  const ownTabs = allTabs.filter((item) => !isMerged(item));
+  const mergedTabs = allTabs.filter(isMerged);
   const [line, setLine] = useState<number | null>(null);
   const overflowWidth = useRef(0);
   const [guard] = useState(() => createFitGuard());
@@ -366,10 +413,11 @@ export function TabBar({
     if (
       current.overflow === next.overflow &&
       current.hidden.join("\n") === next.hidden.join("\n") &&
-      current.order.join("\n") === next.order.join("\n")
+      current.order.join("\n") === next.order.join("\n") &&
+      current.merged.join("\n") === next.merged.join("\n")
     )
       return;
-    const fitted = { overflow: next.overflow, hidden: next.hidden, order: next.order };
+    const fitted = next;
     fitRef.current = fitted;
     setFit(fitted);
   };
@@ -392,7 +440,7 @@ export function TabBar({
       fonts?.removeEventListener?.("loadingdone", onFonts);
     };
   }, []);
-  // Every render: the front tab, the titles and the squeezed tabs may change with no resize. Cheap and idempotent.
+  // Every render: the front tab, the titles and the merged or squeezed tabs may change with no resize. Cheap and idempotent.
   useLayoutEffect(refit);
 
   useLayoutEffect(() => {
@@ -402,7 +450,10 @@ export function TabBar({
       return;
     }
     const tabs = [...area.querySelectorAll<HTMLElement>("[data-slot=tab]")].filter(
-      (slot) => slot.dataset.squeezed === undefined && slot.style.display !== "none",
+      (slot) =>
+        slot.dataset.squeezed === undefined &&
+        slot.dataset.merged === undefined &&
+        slot.style.display !== "none",
     );
     if (!tabs.length) {
       setLine(8);
@@ -420,6 +471,29 @@ export function TabBar({
   const onTabsValueChange = useCallback(
     (next: unknown) => onValueChange(String(next)),
     [onValueChange],
+  );
+
+  const listItem = (item: TabBarItem) => (
+    <DropdownMenuRadioItem
+      key={item.value}
+      value={item.value}
+      aria-label={[
+        item.label,
+        item.unread ? m.unread(item.unread) : item.unreadDot ? m.unreadDot : "",
+      ]
+        .filter(Boolean)
+        .join(", ")}
+    >
+      <span className={styles.itemIcon()}>{item.icon}</span>
+      <span className={styles.itemLabel()}>{item.label}</span>
+      {item.unread ? (
+        <DropdownMenuItemCount aria-hidden variant="accent">
+          {item.unread}
+        </DropdownMenuItemCount>
+      ) : item.unreadDot ? (
+        <Status aria-hidden variant="accent" size="sm" />
+      ) : null}
+    </DropdownMenuRadioItem>
   );
 
   const hiddenNew = allTabs.some(
@@ -445,15 +519,29 @@ export function TabBar({
       <div ref={areaRef} data-slot="tab-bar-tabs" className={styles.area()}>
         <Tabs<string> value={value} onValueChange={onTabsValueChange} className={styles.tabs()}>
           <TabsList aria-label={label} className={styles.list()}>
-            <TabBarContext.Provider value={bar}>
-              {children}
-              {squeezed ? (
-                <>
-                  <span aria-hidden data-slot="tab-bar-divider" className={styles.divider()} />
-                  {squeezed}
-                </>
-              ) : null}
-            </TabBarContext.Provider>
+            <TabBarContext.Provider value={bar}>{children}</TabBarContext.Provider>
+            {merged ? (
+              <TabBarContext.Provider value={mergedBar}>
+                <span
+                  aria-hidden
+                  data-slot="tab-bar-divider"
+                  data-merged=""
+                  className={styles.divider()}
+                />
+                {merged}
+              </TabBarContext.Provider>
+            ) : null}
+            {squeezed ? (
+              <TabBarContext.Provider value={bar}>
+                <span
+                  aria-hidden
+                  data-slot="tab-bar-divider"
+                  data-squeezed=""
+                  className={styles.divider()}
+                />
+                {squeezed}
+              </TabBarContext.Provider>
+            ) : null}
           </TabsList>
         </Tabs>
         {line !== null ? (
@@ -491,30 +579,11 @@ export function TabBar({
             />
           </Tip>
           <DropdownMenuContent align="end" className={styles.overflowMenu()}>
-            <DropdownMenuLabel>{m.allTabsHeading(allTabs.length)}</DropdownMenuLabel>
+            <DropdownMenuLabel>{m.allTabsHeading(ownTabs.length)}</DropdownMenuLabel>
             <DropdownMenuRadioGroup value={value} onValueChange={onTabsValueChange}>
-              {allTabs.map((item) => (
-                <DropdownMenuRadioItem
-                  key={item.value}
-                  value={item.value}
-                  aria-label={[
-                    item.label,
-                    item.unread ? m.unread(item.unread) : item.unreadDot ? m.unreadDot : "",
-                  ]
-                    .filter(Boolean)
-                    .join(", ")}
-                >
-                  <span className={styles.itemIcon()}>{item.icon}</span>
-                  <span className={styles.itemLabel()}>{item.label}</span>
-                  {item.unread ? (
-                    <DropdownMenuItemCount aria-hidden variant="accent">
-                      {item.unread}
-                    </DropdownMenuItemCount>
-                  ) : item.unreadDot ? (
-                    <Status aria-hidden variant="accent" size="sm" />
-                  ) : null}
-                </DropdownMenuRadioItem>
-              ))}
+              {ownTabs.map(listItem)}
+              {mergedTabs.length ? <DropdownMenuSeparator data-tab-overflow-divider="" /> : null}
+              {mergedTabs.map(listItem)}
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>

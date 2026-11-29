@@ -26,14 +26,14 @@ tab-bar/compositions/preview
 
 ## Anatomy
 
-- The tab area: `Tabs` › `TabsList`, named by `label`, holding the `children` (the pane's tabs, pinned ones first; the workspace tabs pin none for now, [Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#one-kind-of-tab)), then a divider and the `squeezed` tabs when there are any. The tab whose `value` is the bar's `value` is in front; the bar's `density` reaches every tab.
-- All tabs: a ghost Button opening a [DropdownMenu](../dropdown-menu/dropdown-menu.md) of every tab in `children`, the front one checked. Only while the tabs don't fit.
+- The tab area: `Tabs` › `TabsList`, named by `label`, holding the `children` (the pane's tabs, pinned ones first; the workspace tabs pin none for now, [Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#one-kind-of-tab)), then a divider and the `merged` tabs in a narrow window, or a divider and the `squeezed` tabs while the pane is maximized ([Merged and squeezed tabs](#merged-and-squeezed-tabs)). The tab whose `value` is the bar's `value` is in front; the bar's `density` reaches every tab.
+- All tabs: a ghost Button opening a [DropdownMenu](../dropdown-menu/dropdown-menu.md) of every tab in `children`, then a divider and every tab in `merged`, the front one checked. Only while the tabs don't fit.
 - The + button (`onNewTab`) and Maximize (`onToggleMaximize`): [PanelAction](../panel/panel.md)s with tooltips. Maximize is a `PanelToggleAction`: pressed while `maximized`, with `minimize-2` and the name Restore, as a panel's Expand and its Restore are.
 - The insertion line, while a tab is dropped into the bar (`insertAt`).
 
 ## Width
 
-One rule, the same for every tab, in front or not, so choosing or hovering a tab never changes a width ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#width)):
+One rule, the same for every tab, in front or not, its own or merged, so choosing or hovering a tab never changes a width ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#width)):
 
 1. Names in full first.
 2. When they don't fit, the longest give way first: the water level falls and short names stay whole. Every tab is at most 200px (120px title only) and goes down to 80px (48px title only).
@@ -48,7 +48,7 @@ The rule is `fitTabs`, a pure function the bar runs on what it measures, so it i
 
 ## All tabs
 
-- It lists every tab of the pane with its icon and name, the front one checked. Choosing one brings it to the front, back into the bar.
+- It lists every tab of the pane with its icon and name, the front one checked, then, after a divider, the merged tabs. Choosing one brings it to the front, back into the bar. Its heading counts the pane's own tabs; its name counts every tab it lists.
 - A hidden tab with something new puts one attention dot on the button, and its own count or dot on its item.
 - In a `compact` bar (`density="compact"`, a pane under 280px) every tab shows its title alone, the front one too, and the button shows the count and its chevron, never a bare chevron. Its name stays its tooltip and accessible name.
 
@@ -56,10 +56,18 @@ The rule is `fitTabs`, a pure function the bar runs on what it measures, so it i
 tab-bar/compositions/narrow
 ```
 
-## Maximize and squeezed tabs
+## Merged and squeezed tabs
 
+Other panes' tabs join a bar after a divider in two cases, and each has its own slot, since the tabs behave differently in each.
+
+- **Merged** (`merged`): at a narrow window's last step the rightmost column's tabs join its left neighbour's top bar ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#squeezed-panes-keep-their-titles)). They are the bar's tabs as much as its own are, plain `Tab`s with nothing extra: the same width rule, in the same fit, after its own; those that don't fit go into All tabs, after the same divider there. Any of them can be the bar's `value`, and each has its ×, middle click, Delete, its menu and its drag, as its own tabs have. The divider shows only between tabs: when every merged tab, or every own one, is in All tabs, it goes too. `insertAt` counts only the bar's own tabs: where a drop lands among the merged tabs, in their own pane, is the app's.
+
+```example
+tab-bar/compositions/merged
+```
+
+- **Squeezed** (`squeezed`, each `Tab` with `squeezed`): while this pane is maximized, every other pane's tabs, dimmed. They stay outside the fit and All tabs, never come to the front, and have no ×; a tab's `menu` still opens on a right-click, so any tab has its menu. Choosing one comes to `onValueChange`, for the app to restore the layout with and show it in its own pane.
 - Maximize shows while `onToggleMaximize` is given; while `maximized` it is pressed and named Restore, an icon like Maximize, never a labelled button. `onEmptyDoubleClick` runs on a double click on the bar's empty part.
-- The `squeezed` tabs are other panes' tabs, after a divider: the panes merged into this one in a narrow window, or every other pane while this one is maximized, then dimmed. Choosing one is the app's to handle, through `onValueChange`.
 
 ```example
 tab-bar/compositions/maximized
@@ -72,9 +80,9 @@ tab-bar/compositions/maximized
 
 ## Accessibility
 
-- The tabs are one tablist, one Tab stop: the arrow keys move between them ([Tab](../tab/tab.md#accessibility)). Tab then reaches All tabs, +, and Maximize or Restore.
+- The tabs are one tablist, one Tab stop: the arrow keys move between them in order, its own then the merged or squeezed ones, past the divider ([Tab](../tab/tab.md#accessibility)). Tab then reaches All tabs, +, and Maximize or Restore.
 - The + button is named New tab, ⤢ Maximize, and ⤡ Restore while pressed (its tooltip says so too). All tabs is named with its count, and says when a hidden tab has something new: "All tabs (6), new in hidden tabs".
-- The divider and the insertion line are hidden from assistive technology.
+- The bar's dividers and the insertion line are hidden from assistive technology; in All tabs the divider is the menu's separator.
 - The bar registers no shortcuts: ⌘T, ⌘W, ⌃Tab, ⌘↩ and Escape are the app's, through `onNewTab`, `onToggleMaximize` and the tabs' `onClose`.
 
 ## Rules

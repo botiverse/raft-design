@@ -1,7 +1,7 @@
 ---
 title: TabBar
 summary: 一格的第一行：它的标签页，右边只有 + 和最大化（最大化时是「还原」），标签页放不下时多一个「全部标签」；标签页的宽度按一条规则排。
-sourceHash: b7641974
+sourceHash: 04fee54f
 ---
 
 # TabBar
@@ -22,14 +22,14 @@ tab-bar/compositions/preview
 
 ## 结构 {#anatomy}
 
-- 标签区：`Tabs` › `TabsList`，以 `label` 命名，里面是 `children`（这一格的标签页，固定的在最前；工作区的标签页眼下不固定任何一个，[标签页与分栏](../../../../../design/patterns/tabs-and-panes.md#one-kind-of-tab)），有 `squeezed` 时后面是一条分隔线和被挤掉的标签页。`value` 等于标签栏 `value` 的那个标签页在前面；标签栏的 `density` 作用到每个标签页。
-- 全部标签：一个 ghost Button，打开列出 `children` 里全部标签页的 [DropdownMenu](../dropdown-menu/dropdown-menu.md)，前面那个打勾。只在标签页放不下时出现。
+- 标签区：`Tabs` › `TabsList`，以 `label` 命名，里面是 `children`（这一格的标签页，固定的在最前；工作区的标签页眼下不固定任何一个，[标签页与分栏](../../../../../design/patterns/tabs-and-panes.md#one-kind-of-tab)），窄窗口里后面是一条分隔线和 `merged` 的标签页，这一格最大化时后面是一条分隔线和 `squeezed` 的标签页（[并入和被挤掉的标签页](#merged-and-squeezed-tabs)）。`value` 等于标签栏 `value` 的那个标签页在前面；标签栏的 `density` 作用到每个标签页。
+- 全部标签：一个 ghost Button，打开列出 `children` 里全部标签页、再一条分隔线和 `merged` 里全部标签页的 [DropdownMenu](../dropdown-menu/dropdown-menu.md)，前面那个打勾。只在标签页放不下时出现。
 - +（`onNewTab`）和最大化（`onToggleMaximize`）：带提示的 [PanelAction](../panel/panel.md)。最大化是 `PanelToggleAction`：`maximized` 时是按下状态，图标换成 `minimize-2`，名叫「还原」，和面板的展开与还原一样。
 - 插入线：有标签页拖进这个标签栏时显示（`insertAt`）。
 
 ## 宽度 {#width}
 
-一条规则，每个标签页都一样，不管在不在前面，所以选中或悬停一个标签页从不改变宽度（[标签页与分栏](../../../../../design/patterns/tabs-and-panes.md#width)）：
+一条规则，每个标签页都一样，不管在不在前面、是自己的还是并入的，所以选中或悬停一个标签页从不改变宽度（[标签页与分栏](../../../../../design/patterns/tabs-and-panes.md#width)）：
 
 1. 名字先写全。
 2. 放不下时最长的先让：水位往下降，短名字保持完整。每个标签页最宽 200px（只剩标题时 120px），最窄 80px（只剩标题时 48px）。
@@ -44,7 +44,7 @@ tab-bar/compositions/fit
 
 ## 全部标签 {#all-tabs}
 
-- 列出这一格的全部标签页，带图标和名字，前面那个打勾。选一个就把它放到前面，回到标签栏里。
+- 列出这一格的全部标签页，带图标和名字，前面那个打勾，分隔线后面是并入的标签页。选一个就把它放到前面，回到标签栏里。标题数的是这一格自己的标签页；按钮的名字数的是列表里的全部标签页。
 - 收起来的标签页有新东西时，按钮上一个提醒点，列表里那一项带它自己的数字或圆点。
 - `compact` 的标签栏里（`density="compact"`，不到 280px 的一格），每个标签页都只剩标题，前面那个也一样，按钮显示个数和 ⌄，从不只剩一个 ⌄。它的名字留在提示里，也是它的无障碍名称。
 
@@ -52,10 +52,18 @@ tab-bar/compositions/fit
 tab-bar/compositions/narrow
 ```
 
-## 最大化和被挤掉的标签页 {#maximize-and-squeezed-tabs}
+## 并入和被挤掉的标签页 {#merged-and-squeezed-tabs}
 
+别的格的标签页跟在分隔线后面进到一个标签栏，有两种情况，两种情况下标签页的行为不同，所以各有自己的槽位。
+
+- **并入**（`merged`）：窄窗口的最后一步，最右一列的标签页并进它左边邻居顶上那格的标签栏（[标签页与分栏](../../../../../design/patterns/tabs-and-panes.md#squeezed-panes-keep-their-titles)）。它们和标签栏自己的标签页一样是这个标签栏的标签页，就是普通的 `Tab`，不多加什么：同一条宽度规则，在同一次排列里，排在自己的后面；放不下的收进「全部标签」，那里也跟在同一条分隔线后面。其中任何一个都可以是标签栏的 `value`，每个都有 ×、中键点击、Delete、菜单和拖动，和自己的标签页一样。分隔线只出现在两组标签页之间：并入的全都收进「全部标签」，或者自己的全都收进去时，分隔线也一起去掉。`insertAt` 只数标签栏自己的标签页：拖到并入的标签页之间落在它们自己那格的哪里，由 App 决定。
+
+```example
+tab-bar/compositions/merged
+```
+
+- **被挤掉**（`squeezed`，每个 `Tab` 带 `squeezed`）：这一格最大化时，其他所有格的标签页，变淡。它们不参与排列，也不进「全部标签」，从不到前面，没有 ×；标签页的 `menu` 仍然右键就打开，所以每个标签页都有它的菜单。选中其中一个会传给 `onValueChange`，由 App 还原布局，并在它自己那格里显示它。
 - 传了 `onToggleMaximize` 才显示最大化；`maximized` 时它是按下状态，名叫「还原」，和最大化一样只有图标，不是带字的按钮。双击标签栏空白处时运行 `onEmptyDoubleClick`。
-- `squeezed` 的标签页是别的格的标签页，跟在分隔线后面：窄窗口里并进这一格的格，或者这一格最大化时其他所有格（这时变淡）。选中其中一个怎么处理由 App 通过 `onValueChange` 决定。
 
 ```example
 tab-bar/compositions/maximized
@@ -68,9 +76,9 @@ tab-bar/compositions/maximized
 
 ## 无障碍 {#accessibility}
 
-- 标签页是一个 tablist，一个 Tab 停靠点：方向键在它们之间移动（[Tab](../tab/tab.md#accessibility)）。再按 Tab 依次到「全部标签」、+、最大化或「还原」。
+- 标签页是一个 tablist，一个 Tab 停靠点：方向键按顺序在它们之间移动，先是自己的，再越过分隔线到并入的或被挤掉的（[Tab](../tab/tab.md#accessibility)）。再按 Tab 依次到「全部标签」、+、最大化或「还原」。
 - + 名叫 New tab，⤢ 名叫 Maximize，按下时 ⤡ 名叫 Restore（提示也这么说）。「全部标签」的名字带个数，收起来的标签页有新东西时也说出来：「All tabs (6), new in hidden tabs」。
-- 分隔线和插入线对辅助技术隐藏。
+- 标签栏里的分隔线和插入线对辅助技术隐藏；「全部标签」里的分隔线是菜单的分隔项。
 - 标签栏不注册快捷键：⌘T、⌘W、⌃Tab、⌘↩ 和 Esc 归 App，通过 `onNewTab`、`onToggleMaximize` 和标签页的 `onClose` 接上。
 
 ## 规则 {#rules}
