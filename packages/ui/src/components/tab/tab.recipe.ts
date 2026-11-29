@@ -45,7 +45,11 @@ export const tab = tv({
       true: { button: "max-w-[120px] px-2" },
     },
     pinned: {
-      true: { slot: "w-9 shrink-0", button: "max-w-none justify-center px-0" },
+      // Its icon alone, centred: the content span stretches (flex-auto, above), so it centres its own children too.
+      true: {
+        slot: "w-9 shrink-0",
+        button: "max-w-none justify-center px-0 *:data-[slot=tabs-tab-content]:justify-center",
+      },
     },
     menuButton: {
       true: { button: "pr-[54px]" },
