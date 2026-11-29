@@ -1,7 +1,7 @@
 ---
 title: Banner
 summary: 对话框或表单里一条浅色底的提示，让人在操作前先读到；作为 PanelNotice 时，是某个面板里出错时铺在面板标题栏下方的一整条。
-sourceHash: 7d1677c0
+sourceHash: 971032a5
 ---
 
 # Banner
@@ -119,7 +119,7 @@ banner/compositions/close
 - 左右两边与面板的边距对齐（[间距](../../../../../design/foundations/spacing.md#layout-widths)）。
 - 文字前面用意图对应的图标，和横幅一样（[变体](#variants)），不要用说明提示类别的状态灯。`PanelNotice` 保持图标的尺寸，并让它对齐第一行的中线（[引导文字的标记](../../../../../design/foundations/alignment.md#a-mark-that-leads-text)）。
 - 在 `PanelNoticeContent` 里只写一条消息，最多 2 行（半粗体 `text-callout`）。
-- 把操作放在 `PanelNoticeActions` 里，位于右侧，对齐第一行文字的中线：一个小图标按钮（Copy details）或一个文字按钮（View logs）。32px 的按钮不会让这一条变高。
+- 把操作放在 `PanelNoticeActions` 里，位于右侧：一个小图标按钮（Copy details）或一个文字按钮（View logs）。只有一行时放在这一行上，32px 的按钮不会让这一条变高。两行时在整段文字里垂直居中，图标还是对齐第一行：图标是这段话的开头，按钮是独立的控件，压在第一行会在下面空出一块。
 - 需要修复的情况保留默认的 `status="warning"`；`destructive` 只用于无法撤销的情况。
 
 ## 公开页面上的注册提示 {#the-sign-up-prompt-on-a-public-page}
