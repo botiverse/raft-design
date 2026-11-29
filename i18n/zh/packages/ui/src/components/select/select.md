@@ -1,7 +1,7 @@
 ---
 title: Select
 summary: 打开一列值并显示选中值的字段，用于从最多 10 个值里选一个，或从若干值里选几个。
-sourceHash: 1fa47655
+sourceHash: 48887d2a
 ---
 
 # Select
@@ -90,7 +90,8 @@ Filter 按钮和它的标签片：
 - 列表和字段一样宽，至少 220px。选项更长时列表会变宽，最多到 24rem，且不超过屏幕宽度减去两侧各 8px；再长就折成两行并截断（[表单和设置](../../../../../design/patterns/forms.md#long-values-in-fields)）。
 - 触发按钮里的选中值保持一行并截断；被截断时，完整文字放在 `title` 里。
 - 筛选器的列表与筛选器的左边缘对齐，空间不够时与右边缘对齐。所有弹出层怎么定位，见[层级](../../../../../design/foundations/elevation.md#popups)。
-- 列表避开窗口安全区：外壳给自己留了一部分窗口的地方（`--raft-frame-inset-top`、`--raft-frame-inset-start`、`--raft-frame-inset-end`）时，列表停在离那部分 8px 处，而不是离窗口边缘 8px 处。start 和 end 两个留位是顶部那条带的两角，所以只在触发按钮位于这条带里时起作用；触发按钮在它下面时，列表仍按自己的内边距离开窗口边缘（[页面结构](../../../../../design/patterns/page-structure.md#frame-insets)）。网页一个都不设。
+- 列表留在它打开的那一侧，并缩小到那一侧的空间、在里面滚动，只要那里放得下五个选项（`--popup-list-min-height`）。只有空间比这小时，它才翻到另一侧；只有两侧都放不下五个选项时，它才在输入框旁边打开（[层级](../../../../../design/foundations/elevation.md#popups)）。
+- 列表避开窗口安全区：外壳给自己留了一部分窗口的地方（`--raft-frame-inset-top`、`--raft-frame-inset-start`、`--raft-frame-inset-end`）时，列表停在离那部分 8px 处，而不是离窗口边缘 8px 处。start 和 end 两个安全区是顶部那条带的两角，所以只在触发按钮位于这条带里时起作用；触发按钮在它下面时，列表仍按自己的内边距离开窗口边缘（[页面结构](../../../../../design/patterns/page-structure.md#frame-insets)）。网页一个都不设。
 - 在手机的底部面板或抽屉里，列表总是留在底部面板的头部下面：空间小时，它取输入框较大的一侧并滚动；`collisionBoundary="clipping-ancestors"` 可以让它不受此限（[Dialog](../dialog/dialog.md#popups-in-a-sheet)）。
 - 在手机上也打开同样的列表。不要换成底部面板：底部面板用于去往某个地方（[选择组件](../../../../../design/components/overview.md#overlays)）。
 - 使用 `multiple` 时，选中一个值后列表保持打开。点击外部或按 Esc 关闭。

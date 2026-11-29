@@ -90,7 +90,7 @@ sourceHash: 0fb9668b
 
 ## 相关 {#related}
 
-- [页面结构 › 网页顶栏](./page-structure.md#the-web-top-bar)：主窗口的栏和框架留位。
+- [页面结构 › 网页顶栏](./page-structure.md#the-web-top-bar)：主窗口的栏和窗口安全区。
 - [Raft Chat › 桌面应用](../products/raft-chat/README.md#the-desktop-app)：Raft Chat 在里面放什么。
 - [Panel](../../packages/ui/src/components/panel/panel.md)：标题栏下面的头部。
 - [评论](./comments.md)：评论栏的头部。

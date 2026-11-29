@@ -1,7 +1,7 @@
 ---
 title: Meter
 summary: 显示一份额度用了多少的计量条，比如会定期重置的用量上限：一开始是空的，用多少就涨多少。
-sourceHash: e5faadfd
+sourceHash: 4fe40ed4
 ---
 
 # Meter

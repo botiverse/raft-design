@@ -1,7 +1,7 @@
 ---
 title: DropdownMenu
 summary: 从按钮打开的一列操作，作用于同一个东西；也可以放一个设置式的选择，在当前值旁打勾。
-sourceHash: d9e3df4b
+sourceHash: ffa22518
 ---
 
 # DropdownMenu
@@ -29,7 +29,7 @@ dropdown-menu/compositions/sidebar-section-header-menu
 
 - `DropdownMenu`：根组件。管理打开状态。必需。
 - `DropdownMenuTrigger`：打开菜单的按钮。除非传入 `render`，否则渲染为描边 Button。必需。
-- `DropdownMenuContent`：菜单本身，通过 portal 渲染，定位在触发按钮旁边，宽度至少 240px。菜单项放不下时在菜单里面滚动（[长菜单](#long-menus)）。`className` 作用于弹出层，用来设它的宽度；菜单项在它的滚动容器里竖着排成一列。必需。
+- `DropdownMenuContent`：菜单本身，通过 portal 渲染，定位在触发按钮旁边，宽度至少 240px，并且和最长的菜单项一样宽，但从不超过窗口（[宽度](#width)）。菜单项放不下时在菜单里面滚动（[长菜单](#long-menus)）。`className` 作用于弹出层，用来设最小宽度；菜单项在它的滚动容器里竖着排成一列。必需。
 - `DropdownMenuItem`：一个操作。先是 16px 的图标，然后是标签。把标签包在 `DropdownMenuItemLabel` 里可以截断它。
 - `DropdownMenuShortcut`：菜单项末尾的键盘快捷键，用 `text-mono-meta` 和 `foreground-hint`。
 - `DropdownMenuItemCount`：菜单项末尾的计数。
@@ -52,7 +52,8 @@ dropdown-menu/compositions/sidebar-section-header-menu
 
 ## 行为 {#behavior}
 
-- 菜单在触发按钮下方打开，与触发按钮的起始边对齐，碰到窗口边缘时会移动或翻转（[层级](../../../../../design/foundations/elevation.md#popups)）。
+- 菜单在触发按钮下方打开，与触发按钮的起始边对齐，碰到窗口边缘时会移动或翻转（[层级](../../../../../design/foundations/elevation.md#popups)）。它是列表弹出层：只要那一侧放得下五项，它就留在那一侧并滚动（[长菜单](#long-menus)）。
+- 子菜单在它的菜单项旁边打开，在末端一侧，第一项与这个菜单项齐平。那里放不下时，它翻到这个菜单项的另一侧；两侧都放不下时，它沿着窗口边缘滑动，仍与它的菜单项齐平，盖在菜单上。它从不落到菜单项的上方或下方：在那里，它看起来就不再是从这个菜单项里出来的了。
 - 菜单避开窗口安全区：外壳给自己留了一部分窗口的地方（`--raft-frame-inset-top`、`--raft-frame-inset-start`、`--raft-frame-inset-end`），菜单停在离那部分 8px 处，而不是离窗口边缘 8px 处。start 和 end 两个安全区是顶部那条带的两个角，所以只有触发按钮在这条带里时才算；在这条带下面，菜单和窗口边缘之间保持它自己的留白（[页面结构](../../../../../design/patterns/page-structure.md#frame-insets)）。网页一个都不设。
 - 选择一个操作或单选项会关闭菜单。单选项是一组值中的一个，选一次就完成了选择，菜单开着只会挡住它改变的东西。下次打开菜单时，勾号会显示当前值。只有菜单本身会显示结果时（比如新值下面出现一条警告），才在选择单选项后让菜单保持打开（`closeOnClick={false}`）。
 - 选择复选项时菜单保持打开：每一项打开或关闭一样东西，人常常一次改好几项。
@@ -64,6 +65,17 @@ dropdown-menu/compositions/sidebar-section-header-menu
 
 - 菜单项标签用 sentence case：Copy link、Reply in thread（[写作](../../../../../design/content/writing.md#casing)）。
 - 打开对话框的菜单项，标签就用对话框的操作。在一个东西自己的菜单里，标签不写这个东西：Rename 打开 Rename Artifact，由对话框的标题说出它的名字（[写作](../../../../../design/content/writing.md#actions-and-their-dialogs)）。
+
+### 标签长度 {#label-length}
+
+标签要短；不要为了放下它而把菜单加宽，或让标签换行。[宽度](#width)是窗口窄到连短标签都放不下时的退路，不是给长文案的空间（cindyz，2026-11-26，#triage:efc6587c）。
+
+- 标签写成简短的动词短语：**英文不超过 3 个词，中文不超过 6 个字**。上限是 **4 个词、8 个字**：超过上限的标签要重写。
+- 占位符（`{name}`、`{count}`）算一个词或一个字，中文里的拉丁字母单词（Agent、App、MCP）算一个字。标点不算。每种语言分开检查：译文超出时，缩短译文，不缩短英文。
+- 说明这一项的话（它影响什么、为什么关着、会传到谁那里）放在标签下面的描述行里（[表单和设置](../../../../../design/patterns/forms.md#option-height)），不放进标签。
+- 缩短标签时，先去掉菜单已经说过的词：这个东西本身（[写作](../../../../../design/content/writing.md#actions-and-their-dialogs)）、分组标题或触发按钮。然后去掉勾号或描述行已经显示的状态。在标签页自己的菜单里，"Close tabs to the right" 写成 Close to the right；"Drafts didn't load · Retry" 写成 Reload drafts，"Drafts didn't load" 作为它的描述行。
+- 这个上限不管 `DropdownMenuItemLabel` 里的用户内容（标题和名字，它们会截断）、菜单的空状态，以及禁用项说明原因的那一行。
+- 为什么是这些数字：2026-11-26 网页应用里的 254 个菜单项标签中，有 218 个在 3 个词、6 个字以内。3 和 6 的上限会挡住一些清楚的标签，比如 Mark all as read、Open in new window 和它 7 个字的中文译文；4 和 8 让它们通过，仍然能抓住太长的那 7 个，比如 Open in the comment list，以及 Show joined channels only 那 9 个字的中文。
 
 ## 无障碍 {#accessibility}
 
@@ -79,11 +91,21 @@ dropdown-menu/compositions/sidebar-section-header-menu
 - 菜单中每两个分区之间用同样的分隔线。
 - 不要在菜单里放提交表单值的控件；用 [Select](../select/select.md)。
 
+### 宽度 {#width}
+
+菜单项保持在一行；菜单随最长的菜单项变宽，以窗口为上限。只有窗口放不下时才换行或截断。不要给命令菜单设固定宽度（设最小宽度可以）；只有为了截断标题这类用户内容，才固定宽度（Scout 和 Kirby，2026-11-26，#triage:#651）。
+
+- 菜单至少 240px 宽，并且和最长的菜单项一样宽，最宽到定位器在窗口里横向留给它的空间（`--available-width`，和高度一样，留出离窗口边缘或窗口安全区的同样距离）。子菜单的上限也一样。
+- 比这个空间还长的菜单项，只在不得不断开的地方断开：普通标签在自己的菜单项里换到下一行，`DropdownMenuItemLabel` 里的标签用省略号截断。用户内容（标题、名字）放在 `DropdownMenuItemLabel` 里，操作的文字保持普通标签，这样它们会换行，保持完整。
+- 在 `className` 上设最小宽度（`min-w-72`）没问题：它让菜单的宽度不随菜单项变化而变化。在命令菜单上设固定宽度（`w-72`），会让一个在窗口里本来放得下一行的标签换行。只有列出应该截断的用户内容的菜单（比如一列标题）才固定宽度。
+- 原因：菜单以前只有最小宽度，没有最大宽度，所以比窗口还长的菜单项会让菜单和它一样宽，超出窗口的右边缘。在 320px 宽的窗口里，一个 320px 的菜单放在 x=5 处，只有 310px 的空间。
+
 ### 长菜单 {#long-menus}
 
 菜单项来自数据的菜单（分区、服务器、Agent、标签页、版本）可能比窗口还长。它在可用的空间里滚动，从不超出（Artea，#triage:#644，slock #16999 和 #17004：「更多」里的应用列表超出了窗口，最后几项够不到）。
 
 - 菜单和它的菜单项一样高，最高到定位器在触发按钮和窗口边缘之间留给它的空间（`--available-height`，再减去离边缘或窗口安全区的 8px）。超过这个高度，菜单项在菜单里面滚动，用滚轮、触控板、触屏和覆盖式滚动条的滑块都可以，滚动条不占菜单项的空间（[ScrollArea](../scroll-area/scroll-area.md)）。菜单不会长过窗口，也不会为了腾出空间而移动。
+- 菜单留在它打开的那一侧，并缩小到那一侧的空间，只要那里放得下五项（`--popup-list-min-height`，用鼠标时是 178px）。只有空间比这小时，它才翻到另一侧；只有两侧都放不下五项时，它才在触发按钮旁边打开（[层级](../../../../../design/foundations/elevation.md#popups)）。一个菜单的触发按钮下方有 300px 的空间，它以前会因为整个列表在上方放得下而翻到触发按钮上方；现在它留在触发按钮下方并滚动。`collisionAvoidance` 会替换默认值（`LIST_POPUP_COLLISION_AVOIDANCE`）。
 - 高亮的菜单项留在视野里。方向键、Home、End 和输入跳转会把它滚进来，它停在离截断边缘 24px 的地方，避开渐隐，所以正要选的那一项从不是被渐隐的那一项。
 - 被截断的边缘渐隐：哪个边缘外还有内容，菜单项就朝那个边缘在最多 24px 内渐隐；外面没有内容的边缘不渐隐（[边缘渐隐](../../../../../design/foundations/spacing.md#edges-fade)）。渐隐说明还有更多，而不用在某一项上横切一条硬线；菜单的内边距和圆角保持原样。
 - 作用于整个列表的操作要一直看得到，比如分区列表下面的 New section、最近几项下面的 Show all，或放不下的那些位置下面的 Edit：把它放进 `DropdownMenuPinnedFooter`，它让这个操作留在滚动的菜单项下方、一条分隔线之后。不这样做的话，它排在长菜单滚动内容的末尾，菜单藏起的正是唯一与菜单长短无关的那一项。只固定这一类：作用于单个菜单项的操作，或菜单里的一个分区，都和其他菜单项一起滚动。

@@ -1,7 +1,7 @@
 ---
 title: Popover
 summary: 在人点击的元素旁边打开的小面板，用于少量输入，比如一个选项、一个输入框和一个按钮。
-sourceHash: ef1f60c5
+sourceHash: ad87ac21
 ---
 
 # Popover
@@ -40,7 +40,7 @@ sourceHash: ef1f60c5
 
 ## 行为 {#behavior}
 
-- 弹出层在触发元素下方打开，与它的起始边对齐，碰到窗口边缘时会移动或翻转（[层级](../../../../../design/foundations/elevation.md#popups)）。
+- 弹出层在触发元素下方打开，与它的起始边对齐，碰到窗口边缘时会移动或翻转（[层级](../../../../../design/foundations/elevation.md#popups)）。带 `PopoverBody` 的弹出层是列表弹出层：只要下方放得下五行，它就留在下方并滚动正文（[长的弹出层](#a-long-popover)）。
 - 在手机上的底部面板或抽屉里，它留在面板头部下方，除非它的触发元素就在头部；设置 `collisionBoundary="clipping-ancestors"` 可以不这样（[Dialog](../dialog/dialog.md#popups-in-a-sheet)）。
 - 弹出层避开窗口安全区：外壳为自己保留了窗口的一部分时（`--raft-frame-inset-top`、`--raft-frame-inset-start`、`--raft-frame-inset-end`），它停在离那一部分 8px 的地方，而不是离窗口边缘 8px。start 和 end 两个安全区是顶部那条带的两个角，所以只有触发按钮在这条带里时才算；在这条带下面，弹出层和窗口边缘之间保持它自己的留白（[页面结构](../../../../../design/patterns/page-structure.md#frame-insets)）。网页一个都不设。
 - 窗口或任何一层祖先面板滚动或改变大小时，弹出层跟着触发元素走；触发元素滚出它的裁剪区域或离开页面时，弹出层关闭，触发元素仍在页面上时把焦点还给它（[层级](../../../../../design/foundations/elevation.md#popups)）。
@@ -52,7 +52,8 @@ sourceHash: ef1f60c5
 
 列出长度不固定的东西（比如谁读过一份文档）的弹出层，可能比可用的空间还高。它从不超出窗口，它的头部和按钮也从不被滚走。
 
-- 面板和它的各部分一样高，最高到定位器留给它的空间（`--available-height`）。超过这个高度，`PopoverBody` 滚动：它是一个会缩小的 [ScrollArea](../scroll-area/scroll-area.md)，而 `PopoverHeader`、`PopoverSeparator` 和 `PopoverActions` 保持自己的高度。面板的标题说明列表是什么，按钮对列表进行操作，所以无论列表滚了多远，两者都留在视野里。
+- 面板留在它打开的那一侧，并缩小到那一侧的空间，只要那里放得下五行（`--popup-list-min-height`，用鼠标时是 178px）。只有空间比这小时，它才翻到另一侧；只有两侧都放不下五行时，它才在触发元素旁边打开（[层级](../../../../../design/foundations/elevation.md#popups)）。它不必整个长度都放得下：文档的读者列表在任何窗口里都留在读者计数下方并滚动。没有 `PopoverBody` 的弹出层（由自己的各个部分组成，不滚动）则和以前一样整个翻转。
+- 面板和它的各部分一样高，最高到定位器留给它的空间（`--available-height`，再减去 4px）。超过这个高度，`PopoverBody` 滚动：它是一个会缩小的 [ScrollArea](../scroll-area/scroll-area.md)，而 `PopoverHeader`、`PopoverSeparator` 和 `PopoverActions` 保持自己的高度。面板的标题说明列表是什么，按钮对列表进行操作，所以无论列表滚了多远，两者都留在视野里。
 - 正文被截断的边缘渐隐：哪个边缘外还有内容，就朝那个边缘在最多 24px 内渐隐（[边缘渐隐](../../../../../design/foundations/spacing.md#edges-fade)）。
 - 内容溢出时，正文是一个 Tab 停靠点，这样键盘可以滚动它。它放的是列表而不是文字时，给它命名：`role="region"` 和一个 `aria-label`。
 - `PopoverBody` 上的 `className` 属于它的内容，即内边距和间距，和正文能滚动之前一样；`scrollClassName` 属于滚动容器。滚动容器会裁掉内容画到盒子外的部分，所以这样画、又从不需要滚动的正文（面板本身就是一个标记、放在 `overflow-visible` 的弹层里）传 `scrollClassName="overflow-visible"`。
