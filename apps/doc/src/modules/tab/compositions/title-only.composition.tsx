@@ -6,8 +6,9 @@ import { useExampleTabs } from "../use-example-tabs.ts";
 const TABS = ["notes", "layout", "vite"];
 
 /**
- * In a pane under 280px the background tabs keep only their titles: no icon,
- * no ×. The front tab keeps its icon, its title, its ⌄ and its ×.
+ * In a pane under 280px every tab keeps only its title, the front one too, so
+ * choosing a tab changes no width. Its × is laid over the title's end: the
+ * front tab's always, another's on hover.
  */
 export function TabTitleOnlyContent() {
   const tabs = useExampleTabs(TABS, "notes");
@@ -44,6 +45,7 @@ export function TabTitleOnlyContent() {
             source="site"
             icon={<Globe />}
             title="vite.dev"
+            pageTitle="Getting started"
             onClose={tabs.close}
             menu={
               <TabMenuItems value="vite" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />

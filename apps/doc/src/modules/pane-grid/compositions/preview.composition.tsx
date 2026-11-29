@@ -8,7 +8,7 @@ function keepFront() {}
 /** A pane folded to its tab bar: only its tabs show. */
 const FOLDED_PANE = (
   <TabBar label="Tabs" value="vite" onValueChange={keepFront}>
-    <Tab value="vite" source="site" icon={<Globe />} title="vite.dev" />
+    <Tab value="vite" source="site" icon={<Globe />} title="vite.dev" pageTitle="Getting started" />
   </TabBar>
 );
 

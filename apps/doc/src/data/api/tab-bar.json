@@ -17,7 +17,7 @@
         "type": "\"compact\" | \"regular\"",
         "required": false,
         "default": "\"regular\"",
-        "description": "`compact`, for a pane under 280px: background tabs show their title alone (no icon, no ×) and All tabs its count and chevron (its name stays its tooltip and accessible name). The front tab keeps its icon, title, ⌄ and ×.",
+        "description": "`compact`, for a pane under 280px: every tab shows its title alone, in front or not (no icon; its × laid over the title's end, the front tab's always, another's on hover), and All tabs its count and chevron (its name stays its tooltip and accessible name).",
         "from": "raft-ui"
       },
       {

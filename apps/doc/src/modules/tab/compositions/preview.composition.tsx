@@ -7,9 +7,10 @@ import { useExampleTabs } from "../use-example-tabs.ts";
 const TABS = ["docs", "notes", "task", "brief", "board"];
 
 /**
- * A pane's tabs: a pinned site, the front document with its ⌄ and ×, a task
- * with two new replies, a document with a new version, and an App waiting to
- * sign in. Right-click a tab, or press Shift+F10 on it, for its menu.
+ * A pane's tabs: a pinned site, the front document with its ×, a task with
+ * two new replies, a document with a new version, and an App waiting to sign
+ * in. As in a browser a tab's menu has no button: right-click a tab, or press
+ * Shift+F10 on it, for its menu.
  */
 export function TabPreviewContent() {
   const tabs = useExampleTabs(TABS, "notes");
@@ -21,6 +22,7 @@ export function TabPreviewContent() {
           source="site"
           icon={<Globe />}
           title="docs.example.com"
+          pageTitle="Example Docs"
           pinned
           menu={<TabMenuItems value="docs" pinned onCloseOthers={tabs.closeOthers} />}
         />

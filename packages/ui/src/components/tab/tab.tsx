@@ -1,4 +1,4 @@
-import { ChevronDown, KeyRound, X } from "lucide-react";
+import { KeyRound, X } from "lucide-react";
 import { cloneElement, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type {
   ComponentPropsWithRef,
@@ -14,15 +14,14 @@ import type { LocatedRequest } from "../../lib/located";
 import { TOUCH_DRAG_HOLD_MS, TOUCH_DRAG_TOLERANCE_PX } from "../../lib/touch-drag";
 import { useMergedRef } from "../../lib/use-merged-ref";
 import { Badge } from "../badge/index";
-import { Button } from "../button/index";
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "../context-menu/index";
 import { SiteDomain } from "../site-domain/index";
 import { Status } from "../status/index";
-import { useTabBar } from "../tab-bar/tab-bar-context";
+import { tabLabel, useTabBar } from "../tab-bar/tab-bar-context";
 import { TabsLabel, TabsTab } from "../tabs/index";
 import { tab } from "./tab.recipe";
 
-/** Where a tab's title and icon come from. Never the page: what a page calls itself is only `pageTitle`. */
+/** Where a tab's title and icon come from: an App, a web page (its title, or its domain until it has one), the app's own object. */
 export type TabSource = "app" | "site" | "object";
 
 /**
@@ -40,8 +39,6 @@ export type TabMessages = {
   waitingSignIn: string;
   /** The × button's name. */
   close: (name: string) => string;
-  /** The ⌄ button's name: it opens the tab's menu. */
-  menuButton: string;
   /** The menu's name. */
   menu: (name: string) => string;
   /** The badge before an http site's domain. */
@@ -54,7 +51,6 @@ export const DEFAULT_TAB_MESSAGES: TabMessages = {
   unreadDot: "new",
   waitingSignIn: "waiting to sign in",
   close: (name) => `Close ${name}`,
-  menuButton: "Tab actions",
   menu: (name) => `Tab menu: ${name}`,
   notSecure: "Not secure",
 };
@@ -70,11 +66,14 @@ export type TabNameParts = {
   waitingSignIn?: boolean;
 };
 
-/** The name a tab is read by and shows in its tooltip: its reference and title, then its states. */
+/**
+ * The name a tab is read by and shows in its tooltip: what it shows (its
+ * reference and title; a web page's title, or its domain until it has one),
+ * then its states.
+ */
 export function tabAccessibleName(parts: TabNameParts, messages?: Partial<TabMessages>) {
   const m = { ...DEFAULT_TAB_MESSAGES, ...messages };
-  let name = parts.prefix ? `${parts.prefix} ${parts.title}`.trim() : parts.title;
-  if (parts.source === "site" && parts.pageTitle) name += ` — ${parts.pageTitle}`;
+  const name = tabLabel(parts);
   const states: string[] = [];
   if (parts.pinned) states.push(m.pinned);
   if (parts.unread) states.push(m.unread(parts.unread));
@@ -94,15 +93,14 @@ export type TabProps = Omit<ComponentPropsWithRef<"span">, "title" | "children">
     /** The tab's value in its `Tabs` (the tab's id). It is in front when it is its TabBar's `value`. */
     value: string;
     /**
-     * `app`: the App's registered name and icon; `site`: the domain, drawn
-     * with SiteDomain; `object`: the app's own object (a document, a task, a
-     * file). A page never names its own tab: what it calls itself goes in
-     * `pageTitle`.
+     * `app`: the App's registered name and icon; `site`: a web page, named by
+     * its `pageTitle`, or by its domain (drawn with SiteDomain) while it has
+     * none; `object`: the app's own object (a document, a task, a file).
      */
     source: TabSource;
     /** 16px. The App's registered icon, a globe for a site, the object's icon. */
     icon: ReactNode;
-    /** The App's name, the site's host (`URL.host`), or the object's title. */
+    /** The App's name, the site's host (`URL.host`), or the object's title. A `site` shows it only while it has no `pageTitle`. */
     title: string;
     /**
      * Before the title, in the regular weight: a task's reference
@@ -110,11 +108,11 @@ export type TabProps = Omit<ComponentPropsWithRef<"span">, "title" | "children">
      * number and the start of the title always stay.
      */
     prefix?: string;
-    /** A `site` over http: Not secure before the domain. */
+    /** A `site` over http: Not secure before its title or domain. */
     insecure?: boolean;
-    /** What a `site`'s page calls itself: after the domain, muted, on the front tab only, where there is room. */
+    /** A `site`'s page title: the tab's name, as in a browser. Empty while the page has none, and the tab shows the domain. Never the URL. */
     pageTitle?: string;
-    /** Pinned: first in the bar, its icon only, no ⌄ and no ×. */
+    /** Pinned: first in the bar, its icon only, centred, no ×. */
     pinned?: boolean;
     /** New things that can be counted (new replies, new comments): a count after the title. */
     unread?: number;
@@ -145,10 +143,10 @@ export type TabProps = Omit<ComponentPropsWithRef<"span">, "title" | "children">
     onClose?: (value: string) => void;
     /**
      * The tab's menu: `ContextMenu` items for what is done to the tab and its
-     * pane, led by a page's own actions. It opens from the ⌄ beside the front
-     * tab's ×, on right-click, on Shift+F10 or the context-menu key while the
-     * tab has focus, and on a touch screen when a 500ms hold ends without
-     * moving (a hold that moves is a drag).
+     * pane. As in a browser it has no button: it opens on right-click, on
+     * Shift+F10 or the context-menu key while the tab has focus, and on a
+     * touch screen when a 500ms hold ends without moving (a hold that moves
+     * is a drag).
      */
     menu?: ReactNode;
     /** Read once as the menu closes: true when the item chosen moved focus on (a dialog); otherwise focus returns to the tab. */
@@ -236,12 +234,12 @@ function useTouchHold(openMenu: () => void) {
   };
 }
 
-/** Keeps a press on the ⌄ or the × from reaching the tab (its drag, its selection). */
+/** Keeps a press on the × from reaching the tab (its drag, its selection). */
 function stopPropagation(event: { stopPropagation: () => void }) {
   event.stopPropagation();
 }
 
-/** Opens the menu of a ContextMenu trigger at a point: from the ⌄, Shift+F10, or a touch hold. */
+/** Opens the menu of a ContextMenu trigger at a point: from Shift+F10 or a touch hold. */
 function openContextMenuAt(element: HTMLElement, x: number, y: number) {
   const event = new MouseEvent("contextmenu", {
     bubbles: true,
@@ -309,7 +307,7 @@ export function Tab(props: TabProps) {
 
   // All tabs lists this tab even when a wrapper hides its props from the bar's children.
   const registry = bar?.registry;
-  const label = prefix ? `${prefix} ${title}`.trim() : title;
+  const label = tabLabel({ title, prefix, source, pageTitle });
   useLayoutEffect(() => {
     if (!registry || squeezed) return;
     const item = { value, label, icon, unread, unreadDot };
@@ -319,17 +317,16 @@ export function Tab(props: TabProps) {
     };
   });
 
-  // A compact bar's background tabs say their title alone; a pinned tab is its icon alone.
-  const titleOnly = compact && !front && !pinned;
+  // A compact bar's tabs say their title alone, in front or not; a pinned tab is its icon alone.
+  // Nothing here depends on being in front but the ×'s colour and showing: choosing a tab never changes a width.
+  const titleOnly = compact && !pinned;
   const canClose = !!onClose && !pinned && !squeezed;
   const menu = squeezed ? undefined : menuProp;
-  // The menu's visible way in: a ⌄ beside the front tab's ×. Background tabs have none.
-  const menuButton = !!menu && front && !pinned;
   const styles = tab({
     front,
     titleOnly,
     pinned,
-    menuButton,
+    reserveClose: canClose && !titleOnly,
     hasPrefix: !!prefix,
     hasTitle: !!title,
   });
@@ -364,13 +361,6 @@ export function Tab(props: TabProps) {
       }
     },
     [canClose, onClose, value, hasMenu, openMenu],
-  );
-  const onMenuButtonClick = useCallback(
-    (event: ReactMouseEvent) => {
-      event.stopPropagation();
-      openMenu(false);
-    },
-    [openMenu],
   );
   const onCloseClick = useCallback(
     (event: ReactMouseEvent) => {
@@ -409,7 +399,7 @@ export function Tab(props: TabProps) {
       data-source={source}
       data-front={front ? "" : undefined}
       data-pinned={pinned ? "" : undefined}
-      data-fit={pinned || front ? undefined : titleOnly ? "title" : ""}
+      data-fit={pinned ? undefined : titleOnly ? "title" : ""}
       data-squeezed={squeezed ? "" : undefined}
       data-drag-origin={dragging ? "" : undefined}
       style={slotStyle}
@@ -474,10 +464,11 @@ export function Tab(props: TabProps) {
                     {m.notSecure}
                   </Badge>
                 ) : null}
-                <SiteDomain host={title} className={styles.title()} />
-                {pageTitle && front ? (
-                  <span className={styles.pageTitle()}>{pageTitle}</span>
-                ) : null}
+                {pageTitle ? (
+                  <span className={styles.title()}>{pageTitle}</span>
+                ) : (
+                  <SiteDomain host={title} className={styles.title()} />
+                )}
               </>
             ) : (
               <span className={styles.reference()}>
@@ -505,36 +496,19 @@ export function Tab(props: TabProps) {
           <Status aria-hidden variant="accent" size="sm" data-tab-dot="" className={styles.dot()} />
         ) : null}
       </TabsTab>
-      {pinned || titleOnly || squeezed || (!canClose && !menuButton) ? null : (
+      {!canClose ? null : (
         <span className={styles.actions()}>
-          {menuButton ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              tabIndex={-1}
-              aria-label={m.menuButton}
-              aria-haspopup="menu"
-              data-tab-menu-button=""
-              className={styles.menuButton()}
-              onPointerDown={stopPropagation}
-              onClick={onMenuButtonClick}
-            >
-              <ChevronDown className="size-3.5" aria-hidden />
-            </Button>
-          ) : null}
-          {canClose ? (
-            <button
-              type="button"
-              tabIndex={-1}
-              aria-label={m.close(name)}
-              data-tab-close=""
-              className={styles.close()}
-              onPointerDown={stopPropagation}
-              onClick={onCloseClick}
-            >
-              <X className="size-3.5" aria-hidden />
-            </button>
-          ) : null}
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={m.close(name)}
+            data-tab-close=""
+            className={styles.close()}
+            onPointerDown={stopPropagation}
+            onClick={onCloseClick}
+          >
+            <X className="size-3.5" aria-hidden />
+          </button>
         </span>
       )}
     </>

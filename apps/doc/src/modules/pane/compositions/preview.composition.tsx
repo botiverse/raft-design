@@ -1,15 +1,6 @@
 import { useCallback, useState } from "react";
 import type { MouseEvent } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  FileText,
-  Globe,
-  Hash,
-  MessageSquare,
-  RefreshCw,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, FileText, Globe, Hash, MessageSquare } from "lucide-react";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@botiverse/raft-ui";
 import {
   FitToolbarButton,
@@ -28,7 +19,8 @@ const TABS = ["notes", "vite"];
 /**
  * One pane: its tab bar, the front object's row, and its content. A document
  * has its own buttons and a ⋯ with its actions at the row's end; a web page's
- * row is its navigation, with no ⋯ (its actions lead its tab's menu).
+ * row is its navigation and its domain, and its ⋯ at the end holds the page's
+ * actions, as every kind of object's does.
  */
 export function PanePreviewContent() {
   const tabs = useExampleTabs(TABS, "notes");
@@ -67,6 +59,7 @@ export function PanePreviewContent() {
               source="site"
               icon={<Globe />}
               title="vite.dev"
+              pageTitle="Getting started"
               onClose={tabs.close}
               menu={
                 <TabMenuItems value="vite" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />
@@ -126,32 +119,33 @@ export function PanePreviewContent() {
             </FitToolbarButton>
           </PaneToolRow>
         ) : tabs.front === "vite" ? (
-          <PaneToolRow label="Page tools">
+          <PaneToolRow
+            label="Page tools"
+            menu={
+              <>
+                <DropdownMenuItem data-done="Link to vite.dev copied" onClick={report}>
+                  Copy link address
+                </DropdownMenuItem>
+                <DropdownMenuItem data-done="vite.dev opened in the browser" onClick={report}>
+                  Open in browser
+                </DropdownMenuItem>
+                <DropdownMenuItem data-done="vite.dev reloaded" onClick={report}>
+                  Reload
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem data-done="vite.dev muted" onClick={report}>
+                  Mute tab
+                </DropdownMenuItem>
+              </>
+            }
+          >
             <FitToolbarButton variant="ghost" icon={<ArrowLeft />} labelOrder={1} disabled>
               Back
             </FitToolbarButton>
             <FitToolbarButton variant="ghost" icon={<ArrowRight />} labelOrder={1} disabled>
               Forward
             </FitToolbarButton>
-            <FitToolbarButton
-              variant="ghost"
-              icon={<RefreshCw />}
-              labelOrder={1}
-              data-done="vite.dev reloaded"
-              onClick={report}
-            >
-              Reload
-            </FitToolbarButton>
             <SiteDomain host="vite.dev" className="mx-2 flex-1" />
-            <FitToolbarButton
-              variant="ghost"
-              icon={<ArrowUpRight />}
-              labelOrder={1}
-              data-done="vite.dev opened in the browser"
-              onClick={report}
-            >
-              Open in browser
-            </FitToolbarButton>
           </PaneToolRow>
         ) : null}
         <PaneBody>

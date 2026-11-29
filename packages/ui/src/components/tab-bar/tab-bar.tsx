@@ -10,7 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ComponentPropsWithRef, CSSProperties, ReactElement, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactElement, ReactNode } from "react";
 import type { DataAttributes } from "../../lib/data-attributes";
 import { useMergedRef } from "../../lib/use-merged-ref";
 import { Button } from "../button/index";
@@ -29,7 +29,7 @@ import { Tabs, TabsList } from "../tabs/index";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/index";
 import { createFitGuard, fitTabs, tabCap } from "./fit-tabs";
 import type { FitTab } from "./fit-tabs";
-import { TabBarContext } from "./tab-bar-context";
+import { TabBarContext, tabLabel } from "./tab-bar-context";
 import type { TabBarItem, TabBarState } from "./tab-bar-context";
 import { tabBar } from "./tab-bar.recipe";
 
@@ -46,6 +46,8 @@ type TabLikeProps = {
   value?: unknown;
   title?: unknown;
   prefix?: unknown;
+  source?: unknown;
+  pageTitle?: unknown;
   icon?: ReactNode;
   unread?: number;
   unreadDot?: boolean;
@@ -69,7 +71,12 @@ function tabItems(children: ReactNode, items: TabBarItem[] = []) {
     const prefix = typeof props.prefix === "string" ? props.prefix : "";
     items.push({
       value: props.value,
-      label: prefix ? `${prefix} ${props.title}`.trim() : props.title,
+      label: tabLabel({
+        title: props.title,
+        prefix,
+        source: props.source,
+        pageTitle: props.pageTitle,
+      }),
       icon: props.icon,
       unread: props.unread,
       unreadDot: props.unreadDot,
@@ -173,10 +180,10 @@ export type TabBarProps = Omit<ComponentPropsWithRef<"div">, "children" | "onDou
     /** A double click on the bar's empty part: maximize or restore. */
     onEmptyDoubleClick?: () => void;
     /**
-     * `compact`, for a pane under 280px: background tabs show their title
-     * alone (no icon, no ×) and All tabs its count and chevron (its name
-     * stays its tooltip and accessible name). The front tab keeps its icon,
-     * title, ⌄ and ×.
+     * `compact`, for a pane under 280px: every tab shows its title alone, in
+     * front or not (no icon; its × laid over the title's end, the front
+     * tab's always, another's on hover), and All tabs its count and chevron
+     * (its name stays its tooltip and accessible name).
      */
     density?: "regular" | "compact";
     messages?: Partial<TabBarMessages>;
@@ -216,19 +223,16 @@ function measureAndFit(
   holdOverflow: boolean,
 ) {
   const list = area.querySelector<HTMLElement>("[role=tablist]");
-  const roomOf = (width: number) => Math.max(120, width - 8);
   // The area keeps 4px on its left for the first tab's rings, inside its own padding.
   const areaPadding = parseFloat(getComputedStyle(area).paddingLeft) || 0;
   const areaWidth = area.clientWidth - areaPadding;
-  if (!list) return { overflow: false, hidden: [], order: [], room: roomOf(areaWidth) };
+  if (!list) return { overflow: false, hidden: [], order: [] };
   const slots = [...list.querySelectorAll<HTMLElement>("[data-slot=tab]")];
   const own = slots.filter((slot) => slot.dataset.squeezed === undefined);
   const squeezed = slots.filter((slot) => slot.dataset.squeezed !== undefined);
   for (const slot of slots) {
     slot.style.display = "";
     slot.style.maxWidth = "";
-    slot.style.minWidth = "";
-    slot.removeAttribute("data-tight");
   }
   area.querySelectorAll<HTMLElement>("[data-tab-reference-place]").forEach((place) => {
     place.style.display = "";
@@ -255,13 +259,13 @@ function measureAndFit(
     extras.reduce((total, extra) => total + extra.offsetWidth, 0);
   const tabs: FitTab[] = own.map((slot) => {
     const pinned = slot.dataset.pinned !== undefined;
-    const front = slot.dataset.front !== undefined;
     const titleOnly = slot.dataset.fit === "title";
     return {
       pinned,
-      front,
+      // Only so it is never moved into All tabs: its width follows the same rule as every tab's.
+      front: slot.dataset.front !== undefined,
       titleOnly,
-      natural: pinned ? slot.offsetWidth : naturalWidth(slot, tabCap({ front, titleOnly })),
+      natural: pinned ? slot.offsetWidth : naturalWidth(slot, tabCap({ titleOnly })),
     };
   });
   list.style.width = previous.width;
@@ -280,16 +284,6 @@ function measureAndFit(
     slot.style.maxWidth = width == null ? "" : `${width}px`;
     if (fit.hidden.includes(i)) slot.style.display = "none";
   });
-  const frontSlot = own.find((slot) => slot.dataset.front !== undefined);
-  if (frontSlot && fit.frontMinWidth != null) frontSlot.style.minWidth = `${fit.frontMinWidth}px`;
-
-  // A front tab that had to give way gives up its icon before its title.
-  if (frontSlot) {
-    const cut = [...frontSlot.querySelectorAll<HTMLElement>(".truncate")].some(
-      (part) => part.scrollWidth > part.clientWidth + 1,
-    );
-    if (cut) frontSlot.setAttribute("data-tight", "");
-  }
   // A task's place squeezed to a stub ("#…") says nothing: it goes, and the number and title keep the room.
   area.querySelectorAll<HTMLElement>("[data-tab-reference-place]").forEach((place) => {
     if (place.scrollWidth > place.clientWidth + 1 && place.clientWidth < 44)
@@ -300,7 +294,6 @@ function measureAndFit(
     overflow: fit.overflow,
     hidden: fit.hidden.map((i) => own[i]!.dataset.tabValue ?? ""),
     order: own.map((slot) => slot.dataset.tabValue ?? ""),
-    room: roomOf(fit.overflow ? base - reserve : base),
   };
 }
 
@@ -340,8 +333,6 @@ export function TabBar({
   const areaRef = useRef<HTMLDivElement | null>(null);
   const [fit, setFit] = useState<Fit>({ overflow: false, hidden: [], order: [] });
   const allTabs = listedTabs(tabItems(children), registry, fit.order);
-  // The tab area's width, the front tab's cap (`--tab-room`).
-  const [room, setRoom] = useState<number | null>(null);
   const [line, setLine] = useState<number | null>(null);
   const overflowWidth = useRef(0);
   const [guard] = useState(() => createFitGuard());
@@ -371,7 +362,6 @@ export function TabBar({
       window.clearTimeout(release.current);
       release.current = window.setTimeout(() => refitRef.current(), guard.windowMs + 50);
     }
-    setRoom((current) => (current === next.room ? current : next.room));
     const current = fitRef.current;
     if (
       current.overflow === next.overflow &&
@@ -435,7 +425,6 @@ export function TabBar({
   const hiddenNew = allTabs.some(
     (item) => fit.hidden.includes(item.value) && (item.unread || item.unreadDot),
   );
-  const areaStyle = room ? ({ "--tab-room": `${room}px` } as CSSProperties) : undefined;
 
   return (
     <div
@@ -453,7 +442,7 @@ export function TabBar({
         onEmptyDoubleClick?.();
       }}
     >
-      <div ref={areaRef} data-slot="tab-bar-tabs" className={styles.area()} style={areaStyle}>
+      <div ref={areaRef} data-slot="tab-bar-tabs" className={styles.area()}>
         <Tabs<string> value={value} onValueChange={onTabsValueChange} className={styles.tabs()}>
           <TabsList aria-label={label} className={styles.list()}>
             <TabBarContext.Provider value={bar}>

@@ -44,6 +44,7 @@ export function TabBarPreviewContent() {
             source="site"
             icon={<Globe />}
             title="vite.dev"
+            pageTitle="Getting started"
             onClose={tabs.close}
             menu={
               <TabMenuItems value="vite" onClose={tabs.close} onCloseOthers={tabs.closeOthers} />

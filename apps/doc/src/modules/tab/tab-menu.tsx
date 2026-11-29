@@ -7,13 +7,14 @@ import {
   ContextMenuSubmenu,
   ContextMenuSubmenuTrigger,
 } from "@botiverse/raft-ui";
-import { ArrowLeftRight, Maximize2, Minimize2, Pin, PinOff, RotateCcw, X } from "lucide-react";
+import { ArrowLeftRight, Maximize2, Minimize2, RotateCcw, X } from "lucide-react";
 
 /**
  * A tab's menu in the examples: what is done to the tab and its pane. What
  * the example's pane can't do (move, pin, reopen) stays in its place,
- * disabled, as an item the tab can't do does in the app. A page's own
- * actions would lead it, above a separator.
+ * disabled, as an item the tab can't do does in the app. The object's own
+ * actions (a page's copy link, reload) are never here: they are in its row's ⋯.
+ * There is no Pin tab: the workspace tabs have no Pin for now.
  */
 export function TabMenuItems({
   value,
@@ -38,10 +39,6 @@ export function TabMenuItems({
   }, [value, onCloseOthers]);
   return (
     <>
-      <ContextMenuItem disabled>
-        {pinned ? <PinOff /> : <Pin />}
-        {pinned ? "Unpin tab" : "Pin tab"}
-      </ContextMenuItem>
       <ContextMenuSubmenu>
         <ContextMenuSubmenuTrigger disabled>
           <ArrowLeftRight />
