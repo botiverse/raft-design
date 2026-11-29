@@ -185,12 +185,13 @@ Convention, and our problem: the browser and the desktop app already own some ke
 | --- | --- | --- |
 | ⌘T new tab, ⌘W close the tab, ⌘⇧T reopen a closed tab | Yes | No: the browser's own (they open and close browser tabs) |
 | ⌃Tab and ⌃⇧Tab, on a Mac also ⌘⌥→ and ⌘⌥←: the next and previous tab | Yes | No: the browser's own |
+| ⇧⌘W close the window (File › Close Window) | Yes | No: the browser's own |
 | ⌘↩ maximize or restore | Yes | Yes |
 | F6 and ⇧F6: the next and previous pane | Yes | No: the browser's own (it moves to the address bar) |
 | ⌘1 to ⌘9 | Switch workspace, as today | The browser's own |
 
 - There is no shortcut for a tab by its place. ⌘1 to ⌘9 already switch workspaces in the desktop app, and people know them; tabs are reached with ⌃Tab, the tab bar's arrows and All tabs.
-- The tab keys act on the pane the person last interacted with. ⌘W closes its front tab, but only when nothing smaller is open: a lightbox, a preview or a dialog closes first, as ⌘W does today. With no tab left, ⌘W does nothing more: it never closes the window.
+- The tab keys act on the pane the person last interacted with. ⌘W closes its front tab, but only when nothing smaller is open: a lightbox, a preview or a dialog closes first, as ⌘W does today. With no tab left, ⌘W does nothing more: it never closes the window. Close Window moves to ⇧⌘W while the tabs are on, as in a browser, so the window still has a key that closes it.
 - While focus is in a page (an App or a web page in the desktop app), the page's own keys (⌘T, ⌘W, ⌃Tab and the rest of the built-in browser's) act on the tabs here, because a page tab holds one page.
 - A tab bar is one Tab stop: ArrowLeft and ArrowRight move between its tabs, Enter or Space brings one to the front, Delete or Backspace closes the focused one (never a pinned one). The ⌄ and the × aren't in the Tab order. On the web these keys and the tab's menu are how the keyboard opens, closes and moves tabs.
 - Moving to another pane with F6 marks it once. A pointer press anywhere in a pane focuses it; the ⌄ and a right-click only open a menu and don't move focus.
