@@ -1,0 +1,195 @@
+---
+title: Tabs and panes
+summary: How objects open beside a conversation as tabs in panes — one shell for every kind of object, its tab bar and width rule, its two menus, dragging, maximizing, narrow windows, Escape and the keyboard.
+---
+
+# Tabs and panes
+
+Beside a conversation, the objects people work on (a document, a task, a file, an App, a web page) open as tabs in panes, as in a browser or an editor. One shell does everything that is the same for every object: the panes and their tab bars, the tabs' widths, the tab's menu, dragging, maximizing and Escape. Each kind of object is a module that answers the same nine questions (what its tab says, its row of buttons, its ⋯, what counts as new, what shows when it can't open, where it opens, how it lives in the background, Escape inside it, and its narrow layout), so a new kind of object adds a module and never changes the shell.
+
+raft-ui carries the shell's parts, from `@botiverse/raft-ui/wip` until the app has moved onto them: [Tab](../../packages/ui/src/components/tab/tab.md), [TabBar](../../packages/ui/src/components/tab-bar/tab-bar.md), [Pane](../../packages/ui/src/components/pane/pane.md), [PaneGrid](../../packages/ui/src/components/pane-grid/pane-grid.md) and [PaneDropOverlay](../../packages/ui/src/components/pane-drop-overlay/pane-drop-overlay.md). The app owns the state (which tabs are open, which pane is focused, the saved sizes) and the shortcuts; the parts show it and report what people did. The modules' tables, one per kind of object, are in the prototype for now (v9, [the rules page](https://app.raft.build/artifacts/JAb4a8LuG9Hw8aw9Ezv1Xz)) and move to the app's product docs.
+
+Each rule below is marked with where it comes from, as the prototype marks it:
+
+| Mark | Meaning |
+| --- | --- |
+| Convention | What browsers and editors do. Follow it; it isn't up for discussion. |
+| Our problem | A problem only our setting has, which we had to decide ourselves. |
+| Our idea | A choice of our own, worth discussing and worth keeping. |
+
+## When it applies
+
+Every object opened beside a conversation or a main-area list, on desktop and the web. A phone has no panes: the same tabs are one list, and a tab fills the screen ([Phone](#phone)). An object glanced at is not a tab: a person's name opens their profile card, and an image, a video or a sound opens in the [Lightbox](../../packages/ui/src/components/lightbox/lightbox.md).
+
+## Structure
+
+A pane is its tab bar, the front object's row of buttons (only where the object has buttons of its own), and its content:
+
+```example
+pane/compositions/preview
+```
+
+Panes sit side by side in columns, and a column can be split top and bottom:
+
+```example
+pane-grid/compositions/preview
+```
+
+## Panes and columns
+
+Our problem.
+
+- Right of the conversation there are panes, each with its own tab bar. Split them side by side, up to 4 columns, or top and bottom, each pane at least 200px tall. A stacked block that holds one object, as a channel's side sections do, isn't kept.
+- Tabs and panes belong to the channel (the main anchor): switching channels swaps the whole set, as today. The Tasks page, Activity, an App on the rail and the Members page are main anchors too, each with its own set.
+- Beside the conversation or a main-area list there is always "the pane beside it": the thread column, or what was opened from a list worked through one item at a time. A new item replaces the last one.
+
+## The tab bar
+
+Convention.
+
+- A tab bar has its tabs, then at its end only + and Maximize (a labelled Restore while maximized), with All tabs before them while the tabs don't fit. It has no ⋯.
+- A tab says what the object is: its icon and its title. The front tab has a ⌄ beside its ×, the visible way into its menu; a background tab has no ⌄, and its × shows on hover.
+- There is no limit on the number of tabs. Extra tabs go into All tabs, and none is closed for the person: a tab that disappears on its own is harder to understand than a few more tabs. Close others and Close pane clear them.
+
+### Width
+
+Convention. One rule, which [TabBar](../../packages/ui/src/components/tab-bar/tab-bar.md#width) carries:
+
+1. Names in full first.
+2. Only when they don't fit do tabs get narrower, and the longest give way first (the water level falls; short names stay whole). A background tab goes down to 80px, 48px title-only; the front tab down to 120px, and its widest is only the bar's measured room, with its ⌄ and × always whole.
+3. The front tab gives way like the others. Only when every tab is at its least width and they still don't fit do tabs move into All tabs: its button's room is kept first, then the front tab is placed whole, then the background tabs in order, each kept at a readable width (up to 120px, never squeezed to its least); the rest move into the list whole, never half shown.
+4. A task's tab gives up its place first (`#launch-week:`, `dm:@Martin:`), and keeps its number and the start of its title. A front tab that has to give way loses its icon before its title.
+
+### All tabs
+
+Convention.
+
+- It shows only when every tab is at its least width and they still don't fit. It lists every tab of the pane with the front one checked; choosing one brings it to the front, back into the bar.
+- A hidden tab with something new puts one attention dot on the button, and its own count or dot on its item. In a narrow pane the button shows only the count and its chevron; its name stays in its tooltip and is what a screen reader hears.
+
+## Two kinds of tab
+
+Convention.
+
+- A tab is regular or pinned. There is no preview tab, no italic, no Keep, and no rule that makes a tab permanent once something was done in it.
+- Pinned is what a browser means: first in the bar, its icon alone, no ⌄ and no ×, and Close others leaves it.
+
+## Two menus
+
+Convention, and our idea.
+
+The object's actions and the tab's are apart. The object's own actions, for an object of the app's own (a document, a task, a file), are in the ⋯ at the end of its row, the same ⋯ the object has today. A page (an App or a web page) has no ⋯: its actions lead its tab's menu. What is done to the tab and its pane is in the tab's menu, as in a browser. A pane has at most one ⋯.
+
+| Menu | Opens from | Holds |
+| --- | --- | --- |
+| The row's ⋯ | The ⋯ at the end of the front object's row (Tab to it, then Enter or ArrowDown) | The object's own actions. An object with none (a panel) has no ⋯. |
+| The tab's menu | The ⌄ beside the front tab's × (the menu opens under the tab); a right-click on any tab (at the pointer); Shift+F10 or the context-menu key while a tab has focus (the first item highlighted); a 500ms touch hold lifted without moving (under the tab). A pinned tab has no ⌄ and opens it the other ways. | A page's actions first, then: Pin tab or Unpin tab · Move to another pane (Move to the left pane, Move to the right pane, Split right, Split down) · Maximize or Restore · Close · Close others (pinned tabs stay) · Close pane · Reopen closed tab |
+
+- An item the tab can't do stays in its place, disabled: Close others, Close pane, Split right and Split down with one tab; Move to the left pane in the first column; Split right with 4 columns; Move to another pane while maximized; Reopen closed tab when none was closed.
+- The arrow keys move through the items and wrap, ArrowRight opens a submenu and ArrowLeft closes it, Enter chooses, Escape closes. Focus goes back to the tab or the ⋯ it opened from, or to what the item opened: a dialog, a panel, a find bar, a comment box.
+- Every menu, its submenus and the phone's are 240px to 320px wide; a long item is cut, never widening the menu.
+- A middle click on a tab closes it.
+
+## Opening an object
+
+Our idea. Two rules, and each module's exceptions:
+
+1. **From a list worked through one item at a time** (Activity, the Tasks page, search results): in the pane beside it; the next item replaces it, as in a mail client. To keep it: drag it into a pane, Open as tab in that pane's head, or ⌘ click in the list.
+2. **From anywhere else** (a card or a link in a message, a channel panel, a new tab): as a tab, one per object. Opening it again brings that tab to the front, once marked with the located highlight ([States](../foundations/states.md#located)).
+
+- What needs only a glance isn't a tab: a profile card, the Lightbox.
+- What takes the main area is a main anchor, not a tab: an App on the rail, a person on the Members page.
+
+## Dragging
+
+Convention. A tab is dragged as everything is ([Drag and drop](./drag-and-drop.md)), and where it will land is shaded as the area the new pane would take ([PaneDropOverlay](../../packages/ui/src/components/pane-drop-overlay/pane-drop-overlay.md)):
+
+```example
+pane-drop-overlay/compositions/zones
+```
+
+- **To a pane's edge** (25% of its width or height on each side, the tab bar included): that half of the pane is shaded, with Split up, Split down, Split left or Split right.
+- **To a pane's middle**: the whole pane, Move to this pane. **Onto a tab bar**: a line between the tabs where it will land, and the tabs after it slide apart; in its own bar, that reorders.
+- **Onto the conversation or the thread column**: its right half, Split right of the conversation.
+- A place that won't take it (a fifth column; anywhere but the pane itself while maximized) is not shaded; it shows the refusal hint by the pointer.
+- The tab itself is the handle: a mouse picks it up after 6px, a finger after a 500ms hold. The keyboard and screen-reader path is Move to another pane in the tab's menu.
+- One touch rule for a tab, the phone's tab list and rows like the rail's: hold 500ms then move = a drag; hold 500ms and lift = the menu; move before 500ms = a scroll. A hold never opens the menu and starts a drag at once.
+
+## Maximize
+
+Convention.
+
+- A pane's Maximize replaces each column's Expand and the thread column's focus mode. It is the ⤢ at the end of the tab bar, Maximize in the tab's menu, or a double click on the bar's empty part.
+- The maximized pane and its page grow together. The other panes are hidden, their pages kept in the fixed layer, and their tabs are dimmed after a divider in its tab bar; choosing one restores the layout and shows it.
+- While maximized, tabs still switch, and a tab can be dragged into the pane; splitting needs a restore first. The pane shows a labelled Restore; it, or Escape with nothing else to close, brings the layout back.
+
+## Squeezed panes keep their titles
+
+Our idea. A pane that doesn't fit shrinks to its titles, which are always visible. A row too narrow for its panes gives way as a conversation's row does ([Responsive layout](./responsive.md#the-channels-side-columns)), with panes for columns; at the last step the rightmost column's tabs join its left neighbour's tab bar after a divider, and choosing one shows it there. A wider window brings the column back, at its saved width.
+
+- Split top and bottom, a pane too short for its content folds to its tab bar; choosing a tab unfolds it and folds the pane used longest ago. The ⌄ only ever opens the tab's menu; it never folds or unfolds a pane.
+- In a pane under 280px the background tabs keep only their titles (no icon, no ×), the front tab keeps its icon, title, ⌄ and ×, All tabs shows only its count, and + and Maximize stay.
+
+## New things
+
+Convention.
+
+- Something the person hasn't seen yet on an object shows after its tab's title: an unread count for what can be counted (new replies, new comments), an attention dot for what can't (a new version). It goes once the tab is in front.
+- Hidden in All tabs, the button has one dot, and each item its own count or dot. The phone's tab list shows the same.
+- The module answers only what counts as new; the shell never knows one object's unread from another's.
+
+## Can't open
+
+Our problem.
+
+- By default there is one look, and it reveals neither the title nor the reason: This task isn't available, Can't open this document, Can't open this file, with Close tab. A deleted object and one in a private channel look the same, so a link can't tell what is behind it.
+- Only where the person can do something is there another look: read only (a shared channel's task), install or ask to install (an App not installed here), close (an App removed or no longer allowed, its content cleared at once), retry (no response), open elsewhere (a request the built-in browser stopped, with Open in browser), or wait (a page unloaded in the background reloads when shown).
+
+## Titles follow the object
+
+Convention. A tab's title, channel and icon come from the object live, never as they were when it opened: a renamed task, channel or document, a renamed App, a task's new status (its icon is its status) all show in its open tabs.
+
+## Moving never reloads
+
+Our idea. Apps, web pages and HTML documents are iframes in one fixed layer, and never change parent. Panes, tabs and maximize only work out where each one goes and how big it is, and lay it over that place, so dragging, splitting, maximizing and going to the background never reload a page: a half-filled form, a sign-in, a scroll position and a comment draft all stay. At most 8 hidden pages are kept; past that the one seen longest ago is unloaded and reloads when shown again. A page in the middle of signing in is never unloaded. [PaneBody](../../packages/ui/src/components/pane/pane.md) is the box a page is laid over.
+
+## New tab
+
+Our idea. A new tab answers "what does this pane want to show next": a field that opens an address or searches documents, tasks (by their references too), files, members and Apps; the channel's latest documents and its panels; what the person saw recently, closed tabs included; and the Apps they can open. A part with nothing in it isn't shown.
+
+## Escape
+
+Convention. Escape closes the innermost thing, one layer per press; with nothing left, it restores a maximized pane.
+
+- In order: an open menu, picker, completion or lightbox; a title being edited or a field with a draft (Escape cancels the edit or leaves the field, and never clears a draft); the object's own inner layers (each module lists them); then the maximized pane. A drag in progress takes Escape first.
+- An App or a web page is another site: while focus is in it, Raft doesn't hear the key. An HTML document passes its Escape to Raft, so its layers close as usual.
+
+## Keyboard
+
+Convention. The shortcuts are the app's, on ⌘ (Ctrl on Windows): ⌘T a new tab, ⌘W close the tab, ⌘⇧T reopen a closed tab, ⌃Tab and ⌃⇧Tab the next and previous tab, ⌘1 to ⌘9 a tab by its place, ⌘↩ maximize, F6 and ⇧F6 the next and previous pane. The parts expose what they need (`onNewTab`, `onToggleMaximize`, `onClose`, a pane's `focused`) and register no shortcut of their own.
+
+- A tab bar is one Tab stop: ArrowLeft and ArrowRight move between its tabs, Enter or Space brings one to the front, Delete or Backspace closes the focused one (never a pinned one). The ⌄ and the × aren't in the Tab order.
+- Moving to another pane with F6 marks it once. A pointer press anywhere in a pane focuses it; the ⌄ and a right-click only open a menu and don't move focus.
+
+## Phone
+
+Our problem. A phone has no panes. A channel's tabs are one list, in the order of the desktop's panes, and a tab fills the screen. Its menu is the same tab's menu, opened from the ⌄ of the current item in the list, or a hold lifted on any item, with only what applies there: the page's actions, Pin tab, Close, Close others and Reopen closed tab. A tab closed elsewhere while it fills the screen goes back to the list.
+
+## Rules
+
+- Open an object from a list worked through one item at a time in the pane beside it, and from anywhere else as a tab, one per object.
+- Put the object's actions in its row's ⋯ (a page's at the top of its tab's menu), and the tab's and pane's in the tab's menu. Never a ⋯ on the tab bar.
+- Keep a tab bar's end to +, Maximize and, only when needed, All tabs.
+- Fit tabs by one rule: names in full, the longest give way, the front tab gives way, then All tabs with its room kept first. Never a limit on the number of tabs.
+- Show what is new on a tab as an unread count or an attention dot; hidden, as one dot on All tabs.
+- Show one look for an object that can't open, and another only where the person can do something.
+- Close one layer per Escape; restore a maximized pane last; never clear a draft.
+- Hold then move is a drag, hold then lift is the menu, move first is a scroll.
+- Draw a domain only with [SiteDomain](../../packages/ui/src/components/site-domain/site-domain.md).
+- Keep a squeezed pane's titles visible; the ⌄ only opens the tab's menu.
+
+## Related
+
+- [Tab](../../packages/ui/src/components/tab/tab.md), [TabBar](../../packages/ui/src/components/tab-bar/tab-bar.md), [Pane](../../packages/ui/src/components/pane/pane.md), [PaneGrid](../../packages/ui/src/components/pane-grid/pane-grid.md), [PaneDropOverlay](../../packages/ui/src/components/pane-drop-overlay/pane-drop-overlay.md)
+- [Drag and drop](./drag-and-drop.md), [Responsive layout](./responsive.md), [Navigation](./navigation.md)
+- [Tabs](../../packages/ui/src/components/tabs/tabs.md): the sections of one page, not objects

@@ -1,0 +1,142 @@
+[
+  {
+    "name": "Tab",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "One tab of a pane's TabBar, built on `TabsTab` inside the bar's `Tabs` › `TabsList` (roving focus, arrow keys, `role=\"tab\"`). It says what the object is, its icon and title, and holds none of the object's actions. TabBar sets its width, and says whether it is in front (the bar's `value`) and how much it shows (the bar's `density`).",
+    "native": true,
+    "props": [
+      {
+        "name": "dragging",
+        "type": "boolean",
+        "required": false,
+        "description": "The tab a drag came from: it stays in place at 40%.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "required": true,
+        "description": "16px. The App's registered icon, a globe for a site, the object's icon.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "insecure",
+        "type": "boolean",
+        "required": false,
+        "description": "A `site` over http: Not secure before the domain.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "located",
+        "type": "string | number",
+        "required": false,
+        "description": "A new value each time the tab is opened again and shown in place of a second copy: the located highlight, once (states.md#located).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "menu",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The tab's menu: `ContextMenu` items for what is done to the tab and its pane, led by a page's own actions. It opens from the ⌄ beside the front tab's ×, on right-click, on Shift+F10 or the context-menu key while the tab has focus, and on a touch screen when a 500ms hold ends without moving (a hold that moves is a drag).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "menuHandsFocus",
+        "type": "() => boolean",
+        "required": false,
+        "description": "Read once as the menu closes: true when the item chosen moved focus on (a dialog); otherwise focus returns to the tab.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "messages",
+        "type": "Partial<TabMessages>",
+        "required": false,
+        "from": "raft-ui"
+      },
+      {
+        "name": "onClose",
+        "type": "(value: string) => void",
+        "required": false,
+        "description": "Closes the tab, given its `value`: the ×, Delete or Backspace on the focused tab, and a middle click. Not on a pinned tab. One handler can serve every tab of a bar.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "pageTitle",
+        "type": "string",
+        "required": false,
+        "description": "What a `site`'s page calls itself: after the domain, muted, on the front tab only, where there is room.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "pinned",
+        "type": "boolean",
+        "required": false,
+        "description": "Pinned: first in the bar, its icon only, no ⌄ and no ×.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "prefix",
+        "type": "string",
+        "required": false,
+        "description": "Before the title, in the regular weight: a task's reference (`#launch-week:#25`). In a narrow tab the place gives way first; the number and the start of the title always stay.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "shift",
+        "type": "number",
+        "required": false,
+        "description": "Px the tab slides right while a drop opens a gap before it (`TAB_DROP_GAP`).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "source",
+        "type": "TabSource",
+        "required": true,
+        "description": "`app`: the App's registered name and icon; `site`: the domain, drawn with SiteDomain; `object`: the app's own object (a document, a task, a file). A page never names its own tab: what it calls itself goes in `pageTitle`.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "squeezed",
+        "type": "boolean",
+        "required": false,
+        "description": "A squeezed pane's tab shown after the bar's own (the bar's `squeezed`): no × or menu, left out of the fit, dimmed while the bar's pane is maximized. Never the front tab.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "The App's name, the site's host (`URL.host`), or the object's title.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "unread",
+        "type": "number",
+        "required": false,
+        "description": "New things that can be counted (new replies, new comments): a count after the title.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "unreadDot",
+        "type": "boolean",
+        "required": false,
+        "description": "A new thing that can't be counted (a new version): an attention dot after the title.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "description": "The tab's value in its `Tabs` (the tab's id). It is in front when it is its TabBar's `value`.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "waitingSignIn",
+        "type": "boolean",
+        "required": false,
+        "description": "The page asked to sign in while hidden: a key after the title until the tab is shown.",
+        "from": "raft-ui"
+      }
+    ]
+  }
+]

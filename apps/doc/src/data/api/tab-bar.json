@@ -1,0 +1,94 @@
+[
+  {
+    "name": "TabBar",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "A pane's first row: its tabs (`Tabs` › `TabsList`), then at its end only + and Maximize (a labelled Restore while maximized), with All tabs before them while the tabs don't fit. What is done to a tab or its pane is in the tab's own menu; the bar has no ⋯.",
+    "native": true,
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The pane's `Tab`s, pinned ones first. All tabs lists them from their props (`value`, `prefix` and `title`, `icon`, `unread`, `unreadDot`), or, for a Tab inside a wrapper that doesn't pass them on, from the Tab itself.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "density",
+        "type": "\"compact\" | \"regular\"",
+        "required": false,
+        "default": "\"regular\"",
+        "description": "`compact`, for a pane under 280px: background tabs show their title alone (no icon, no ×) and All tabs its count and chevron (its name stays its tooltip and accessible name). The front tab keeps its icon, title, ⌄ and ×.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "insertAt",
+        "type": "number",
+        "required": false,
+        "default": "null",
+        "description": "A tab is being dropped into this bar before the tab at this index (its own tabs; their count puts it at the end): a line in the gap the tabs open. `null` for no drop here.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "The tab list's accessible name: the pane's name, or \"Tabs\".",
+        "from": "raft-ui"
+      },
+      {
+        "name": "maximized",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "from": "raft-ui"
+      },
+      {
+        "name": "messages",
+        "type": "Partial<TabBarMessages>",
+        "required": false,
+        "from": "raft-ui"
+      },
+      {
+        "name": "onEmptyDoubleClick",
+        "type": "() => void",
+        "required": false,
+        "description": "A double click on the bar's empty part: maximize or restore.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onNewTab",
+        "type": "() => void",
+        "required": false,
+        "description": "The + button: a new tab. Without it there is no +.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onToggleMaximize",
+        "type": "() => void",
+        "required": false,
+        "description": "The Maximize button, and Restore while maximized. Without it neither shows.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "required": true,
+        "from": "raft-ui"
+      },
+      {
+        "name": "squeezed",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Tabs of squeezed panes, after a divider (`Tab` with `squeezed`): the panes merged into this one in a narrow window, or every other pane while this one is maximized.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "description": "The front tab's value: the `Tab` with this value is in front.",
+        "from": "raft-ui"
+      }
+    ]
+  }
+]

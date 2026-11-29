@@ -1,0 +1,84 @@
+---
+title: TabBar
+summary: A pane's first row — its tabs, then only + and Maximize (Restore while maximized), with All tabs while the tabs don't fit; it fits the tabs by one width rule.
+status: experimental
+aliases: [Tab strip, Tab row, Pane tabs, All tabs, Tab overflow]
+layer: core
+category: navigation
+related: [tab, pane, pane-grid, tabs, dropdown-menu]
+---
+
+# TabBar
+
+TabBar is a pane's first row: its [Tab](../tab/tab.md)s, then at its end only + and Maximize (a labelled Restore while maximized), with All tabs before them while the tabs don't fit. It fits its tabs by one width rule, and has no ⋯: what is done to a tab or its pane is in the tab's menu ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#the-tab-bar)).
+
+```example
+tab-bar/compositions/preview
+```
+
+## When to use
+
+| Situation                                | Use                            |
+| ---------------------------------------- | ------------------------------ |
+| The tabs of a pane beside a conversation | TabBar                         |
+| The sections of one page                 | [Tabs](../tabs/tabs.md)        |
+| A row of buttons for the front object    | [PaneToolRow](../pane/pane.md) |
+
+## Anatomy
+
+- The tab area: `Tabs` › `TabsList`, named by `label`, holding the `children` (the pane's tabs, pinned ones first), then a divider and the `squeezed` tabs when there are any. The tab whose `value` is the bar's `value` is in front; the bar's `density` reaches every tab.
+- All tabs: a ghost Button opening a [DropdownMenu](../dropdown-menu/dropdown-menu.md) of every tab in `children`, the front one checked. Only while the tabs don't fit.
+- The + button (`onNewTab`) and Maximize (`onToggleMaximize`): [PanelAction](../panel/panel.md)s with tooltips; Restore, an outline Button with its label, while `maximized`.
+- The insertion line, while a tab is dropped into the bar (`insertAt`).
+
+## Width
+
+One rule ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#width)):
+
+1. Names in full first.
+2. When they don't fit, the longest give way first: the water level falls and short names stay whole. A background tab goes down to 80px (48px title only), the front tab to 120px. The front tab's widest is only the bar's measured room (`--tab-room`), with its ⌄ and × whole.
+3. Only when every tab is at its least width and they still don't fit does All tabs appear. Its room is kept first, then the pinned tabs and the front tab are placed (the front tab whole, up to 200px), then the background tabs in order, each at a readable width (up to 120px, 72px title only); the rest move into the list whole, never half shown.
+4. A bar too short for the front tab at its least gives it the room left beside All tabs, never under 56px. One tab never moves into the list: it is cut.
+
+```example
+tab-bar/compositions/fit
+```
+
+The rule is `fitTabs`, a pure function the bar runs on what it measures, so it is tested without a browser. The bar measures every tab whole, unshrunk and uncapped, so the measurement never depends on the last fit's output. Once All tabs shows, it goes only when the tabs fit with 6px to spare, so a bar whose width sits on the boundary can't flip it on every layout. Should a layout ever chase its own output, All tabs showing and hiding more than 6 times within a second holds it, with the tabs laid out for it, for the rest of that second, and the bar warns once in the console. Web fonts loading fit the tabs again.
+
+## All tabs
+
+- It lists every tab of the pane with its icon and name, the front one checked. Choosing one brings it to the front, back into the bar.
+- A hidden tab with something new puts one attention dot on the button, and its own count or dot on its item.
+- In a `compact` bar (`density="compact"`, a pane under 280px) the background tabs show their title alone and the button shows the count and its chevron, never a bare chevron (the front tab's ⌄ is the tab's menu). Its name stays its tooltip and accessible name.
+
+```example
+tab-bar/compositions/narrow
+```
+
+## Maximize and squeezed tabs
+
+- Maximize shows while `onToggleMaximize` is given; while `maximized` it is a labelled Restore. `onEmptyDoubleClick` runs on a double click on the bar's empty part.
+- The `squeezed` tabs are other panes' tabs, after a divider: the panes merged into this one in a narrow window, or every other pane while this one is maximized, then dimmed. Choosing one is the app's to handle, through `onValueChange`.
+
+```example
+tab-bar/compositions/maximized
+```
+
+## Content
+
+- Name the tablist after its pane, or "Tabs". Pass translations as `messages`; tooltips can carry the app's shortcut, such as "New tab (⌘T)".
+- All tabs reads each tab's own props: its `value`, its `prefix` and `title` as its name (a task's reference and title, a domain, an App's name), its `icon`, `unread` and `unreadDot`. A component wrapping `Tab` passes these on as its own props, so All tabs follows them as they change; a Tab whose wrapper doesn't is still listed, from what the Tab says itself.
+
+## Accessibility
+
+- The tabs are one tablist, one Tab stop: the arrow keys move between them ([Tab](../tab/tab.md#accessibility)). Tab then reaches All tabs, +, and Maximize or Restore.
+- The + button is named New tab, ⤢ Maximize; Restore has its label. All tabs is named with its count, and says when a hidden tab has something new: "All tabs (6), new in hidden tabs".
+- The divider and the insertion line are hidden from assistive technology.
+- The bar registers no shortcuts: ⌘T, ⌘W, ⌃Tab, ⌘↩ and Escape are the app's, through `onNewTab`, `onToggleMaximize` and the tabs' `onClose`.
+
+## Rules
+
+- Keep the bar's end to +, Maximize and, only when needed, All tabs. Never a ⋯.
+- Fit the tabs by the width rule only; never cap the number of tabs or close one for the person.
+- Show All tabs only when every tab is at its least width and they still don't fit.

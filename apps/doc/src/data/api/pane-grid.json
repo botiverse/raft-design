@@ -1,0 +1,52 @@
+[
+  {
+    "name": "PaneGrid",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "How panes are laid out: columns side by side, a column split top and bottom, and one pane maximized. Built on `ResizableGroup`, `ResizablePanel` and `ResizableHandle`: a seam is a focusable separator the arrow keys move. Sizes are px kept by the caller; the grid only reports a dragged seam.",
+    "native": false,
+    "props": [
+      {
+        "name": "cells",
+        "type": "PaneGridCell[]",
+        "required": true,
+        "from": "raft-ui"
+      },
+      {
+        "name": "layoutKey",
+        "type": "string",
+        "required": true,
+        "description": "Changes when the cells' structure changes (a pane added or folded, the window's width): the grid lays out again from the saved sizes.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "maximized",
+        "type": "string",
+        "required": false,
+        "default": "null",
+        "description": "One cell fills the grid; the others are hidden. Maximizing and restoring lay the grid out anew, so the cells' content mounts again: keep what must live on (a page, a draft) outside the grid, as the shell's fixed layer does.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "messages",
+        "type": "Partial<PaneGridMessages>",
+        "required": false,
+        "from": "raft-ui"
+      },
+      {
+        "name": "onResize",
+        "type": "(sizes: Record<string, number>) => void",
+        "required": false,
+        "description": "A seam was dragged: each cell's new size in px. Never called for a layout the grid made itself.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "orientation",
+        "type": "\"vertical\" | \"horizontal\"",
+        "required": false,
+        "default": "\"horizontal\"",
+        "description": "Columns side by side, or one column split top to bottom (a vertical PaneGrid inside a cell).",
+        "from": "raft-ui"
+      }
+    ]
+  }
+]
