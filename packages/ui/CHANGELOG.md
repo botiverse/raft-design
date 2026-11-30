@@ -1,3 +1,23 @@
+## [0.109.0](https://github.com/botiverse/raft-design/compare/v0.108.0...v0.109.0) (2026-11-30)
+
+### Added
+
+- **useOverlayPortalNode**: returns the node an overlay opened here would portal into, decided from React context as Base UI decides it: the raft-ui overlay this is inside (every one but Tooltip, PreviewCard and Toast), else the `PortalContainerProvider` container, else the body. A layer of the app's own that must stack with raft-ui's overlays, such as a click-outside backdrop, portals there. ([#1531](https://github.com/botiverse/raft-design/pull/1531))
+  - Why: an app's click-outside backdrop portalled to the body covered a menu nested in a Dialog, and finding the overlay by walking the DOM can disagree with Base UI, which decides from React context.
+  - Affects: the internal nesting context now carries the overlay's portal element instead of a boolean; overlays nest exactly as before, and a caller's `ref` on a `…Portal` part still reaches the element.
+  - Docs: https://raft-design.botiverse.build/components/popover/#a-layer-of-your-own
+
+### Fixed
+
+- **FitToolbar**: in a scrolling group (the filters line) a focused chip's ring shows whole at the group's ends instead of losing its outer 4px on the left. ([#1530](https://github.com/botiverse/raft-design/pull/1530))
+  - Why: the group's scroller clips sideways and its content had no inline padding, so the first chip's ring started 4px outside the clip.
+  - Affects: scroll variant only: scroller `-mx-1.5` with width `calc(100% + 12px)`, content `px-1.5`. Chips stay where they were.
+
+### Design System
+
+- **Applied filters move first when their menu closes**, not while it is open; Clear all appears at the same time. ([#1529](https://github.com/botiverse/raft-design/pull/1529))
+- **No resting Mark as Done on an Activity row on any touch screen**: swipe and the press-and-hold menu at every width. ([#1528](https://github.com/botiverse/raft-design/pull/1528))
+
 ## [0.108.0](https://github.com/botiverse/raft-design/compare/v0.107.7...v0.108.0) (2026-11-30)
 
 ### Added
