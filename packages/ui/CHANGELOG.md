@@ -1,3 +1,12 @@
+## [0.107.7](https://github.com/botiverse/raft-design/compare/v0.107.6...v0.107.7) (2026-11-30)
+
+### Reverted
+
+- **PanelNotice**: the trailing actions sit on the message's first line again, as before 0.107.6, on a message of two lines too. ([#1524](https://github.com/botiverse/raft-design/pull/1524))
+  - Why: the web notice was right before (artin); the strip that looked wrong was the phone app's, which used a Banner with a bordered button where a panel notice with a text action belongs.
+  - Affects: `PanelNoticeActions` drops `self-center`.
+  - Docs: https://raft-design.botiverse.build/components/banner/#inside-a-panel
+
 ## [0.107.6](https://github.com/botiverse/raft-design/compare/v0.107.5...v0.107.6) (2026-11-30)
 
 ### Fixed
