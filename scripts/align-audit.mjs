@@ -169,7 +169,8 @@ function collect(rootSelector) {
     const drawn = (rect) => {
       for (let e = t.parentElement; e && e !== document.body; e = e.parentElement) {
         const ecs = getComputedStyle(e);
-        if (ecs.overflowX === "visible") continue;
+        // Only a clip: what a scroller hides is scrolled into view to be read.
+        if (!/hidden|clip/.test(ecs.overflowX)) continue;
         const box = e.getBoundingClientRect();
         const ellipsis =
           ecs.textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth ? size : 0;
@@ -373,11 +374,14 @@ function collect(rootSelector) {
         continue;
       } else if (run) {
         // A block of several lines (a title over its description) is not one
-        // line of a row.
+        // line of a row: it is taller than two of its lines, or its texts stand
+        // on baselines a line apart (a header's title over its subtitle, whose
+        // box the line height does not tell).
+        const baselines = textNodes(c).map((t) => describeText(t).baseline);
         if (
           !firstLine &&
-          r.height > lineHeight(getComputedStyle(c)) * 1.6 &&
-          r.height > run.size * 2
+          ((r.height > lineHeight(getComputedStyle(c)) * 1.6 && r.height > run.size * 2) ||
+            Math.max(...baselines) - Math.min(...baselines) >= run.size)
         )
           continue;
         items.push({
