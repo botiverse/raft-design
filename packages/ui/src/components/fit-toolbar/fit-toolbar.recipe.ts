@@ -61,8 +61,15 @@ export const fitToolbar = tv({
           "block min-w-0 shrink grow-(--fit-scroll-grow,1) basis-(--fit-scroll-basis,0px)",
           "data-fit-wrap:grow",
         ],
-        scroller: ["-my-1.5 w-full gap-[inherit] scroll-px-6 mask-fade-x"],
-        scrollContent: ["flex w-max items-center gap-[inherit] py-1.5"],
+        // The strip clips sideways, so it reaches 6px past the group on each
+        // side and its content pads them back: a focused chip's 4px ring
+        // (shadow-focus) shows whole at either end, and the first chip still
+        // starts on the toolbar's line. -my-1.5 / py-1.5 do the same top and
+        // bottom (Scout, 2026-11-30, #proj-raft-ui:38072623).
+        scroller: [
+          "-mx-1.5 -my-1.5 w-[calc(100%+--spacing(3))] gap-[inherit] scroll-px-6 mask-fade-x",
+        ],
+        scrollContent: ["flex w-max items-center gap-[inherit] px-1.5 py-1.5"],
       },
     },
     pinned: {
