@@ -189,9 +189,9 @@ It is drawn on [MessageActionCard](../../packages/ui/src/components/message-acti
 
 ### Undo after an answer
 
-- After a person answers a card, the host draws an undo bar in its place for **1.5 seconds**, always the same, not a range; then the answer is sent. Every card in every client gives the same window, so the hand learns it, and the agent waiting on the answer is held back no longer than that.
+- After a person answers a card, the host draws an undo bar in its place for **1.5 seconds**, always the same, not a range; then the answer is sent. Every card in every client gives the same window (except the answer below), so the hand learns it, and the agent waiting on the answer is held back no longer than that.
 - It is the card's own bar, not a [Toast](../../packages/ui/src/components/toast/toast.md): a toast's Undo is for an action on a list and keeps its own time.
-- One answer goes at once, with no bar: a button whose next step the server decides when it is pressed, such as "Use my account" on a card asking for a person's account, which may grant at once, open a confirm step or start a sign-in. Holding it for 1.5 seconds would hold back that step, and the step that follows is itself the chance to stop; what it grants is taken back where it is listed (App authorizations). The refusing button on the same card still gets the bar.
+- An answer may go at once, with no bar, only when both hold: the press opens a next step the server decides (a confirm step or a sign-in), so holding it would leave the person facing a button that does nothing; and whatever it may do at once is taken back where it is listed. "Use my account" on a card asking for a person's account is the first: it may grant at once (taken back in App authorizations), open a confirm step or start a sign-in. An answer that does something it can't take back keeps the bar, and so does the refusing button on the same card.
 
 ### Icons
 
