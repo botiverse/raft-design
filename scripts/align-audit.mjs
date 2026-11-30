@@ -155,24 +155,34 @@ function collect(rootSelector) {
     range.setEnd(t, first + 1);
     const r = range.getClientRects()[0] ?? range.getBoundingClientRect();
     // The glyph's box is the font's content area. Chromium rounds the ascent
-    // and the descent to whole pixels, and draws the baseline where the
-    // rounded ascent ends.
-    const ascent = Math.round(m.ascent * size);
-    const rounded = Math.abs(r.height - ascent - Math.round(m.descent * size)) < 0.05;
+    // and the descent to whole pixels (to whole device pixels when its font
+    // hinting is off, as in Slock's captures), and draws the baseline where
+    // the rounded ascent ends.
+    const unit = [1, window.devicePixelRatio].find(
+      (k) =>
+        Math.abs(
+          Math.round(m.ascent * size * k) / k + Math.round(m.descent * size * k) / k - r.height,
+        ) < 0.05,
+    );
+    const rounded = unit !== undefined;
+    const ascent = rounded
+      ? Math.round(m.ascent * size * unit) / unit
+      : Math.round(m.ascent * size);
     const baseline = rounded
       ? r.top + ascent
       : r.top + (r.height - (m.ascent + m.descent) * size) / 2 + m.ascent * size;
     const word = text.trim();
     const caps = !/\p{Ll}/u.test(word);
-    // Chromium's share: it rounds the ascent and the descent to whole pixels
-    // and floors the half-leading, so the baseline lands off where the font's
-    // metrics put it in the line box (alignment.md#a-control-and-its-label).
-    // Positive: the letters sit low.
+    // Chromium's share: besides rounding the ascent and the descent it floors
+    // the half-leading (in the same unit), so the baseline lands off where the
+    // font's metrics put it in the line box
+    // (alignment.md#a-control-and-its-label). Positive: the letters sit low.
     const L = cs.lineHeight === "normal" ? null : parseFloat(cs.lineHeight);
+    const k = unit ?? 1;
     const renderer =
       L === null
         ? 0
-        : Math.floor((L - ascent - Math.round(m.descent * size)) / 2) +
+        : Math.floor(((L - ascent - Math.round(m.descent * size * k) / k) * k) / 2) / k +
           ascent -
           ((L - (m.ascent + m.descent) * size) / 2 + m.ascent * size);
     // A flat letter to read from the pixels: one that stands on the baseline
