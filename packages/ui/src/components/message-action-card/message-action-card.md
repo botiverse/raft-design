@@ -33,14 +33,14 @@ message-action-card/compositions/action-card-interactive
   - `MessageActionCardHeaderIcon`: the kind of action, in a neutral tile like an `sm` [IconTile](../icon-tile/icon-tile.md).
   - `MessageActionCardHeaderTitle`: what will be done. `MessageActionCardHeaderDescription` under it says what happened, or why the person can't act. It takes only a `HelperText` (`helperText(content, { why, about })`, rendered with `data-why` and `data-about`): who acted is `audience`, "Nothing was changed" is `consequence`, "Join this channel to act" is `recovery` ([Writing › Helper text](../../../../../design/content/writing.md#helper-text)).
   - `MessageActionCardHeaderMeta`: the time the card records, in Space Mono at the hint tier. At the end of the description, inside its `HelperText`'s content, it closes that line ("Approved by Martin · 10:51"); directly in the title, alone, it is a line of its own under the title. It stays in view while the card is folded.
-  - `MessageActionCardStatus`: who or what the card waits on, or how it ended, as a pixel and a word.
+  - `MessageActionCardStatus`: where the card stands, as a pixel and a word: what it waits for (Waiting, Members changing) or how it ended (Done). Whom it waits on is not in the header but in the action row ([Waiting on someone](#waiting-on-someone)).
   - `MessageActionCardCollapseTrigger`: folds the card to its header and back.
 - `MessageActionCardContent`: everything under the header; it folds.
   - `MessageActionCardNotice`: a standing note from Raft about consequences or permissions. At most one.
   - `MessageActionCardProperties`, `MessageActionCardProperty`, `MessageActionCardPropertyLabel`, `MessageActionCardPropertyValue`: the values the person checks, as a description list ([DescriptionList](../description-list/description-list.md)): the label beside its value, and above it only when a value doesn't fit beside its label, at any width, as in a DescriptionList ([Labels go above only when a value doesn't fit](../description-list/description-list.md#labels-go-above-only-when-a-value-doesnt-fit)).
   - `MessageActionCardHintLabel`, `MessageActionCardHint`: the agent's own note, such as its reason or what it filled in. `MessageActionCardHint` takes only a `HelperText` (`helperText(content, { why, about })`, rendered with `data-why` and `data-about`).
   - `MessageActionCardScopeList`, `MessageActionCardScopeListLabel`, `MessageActionCardScopeListViewport`, `MessageActionCardScope`, `MessageActionCardScopeName`, `MessageActionCardScopeDescription`: the permissions an app asks for. `MessageActionCardScopeDescription` takes only a `HelperText` (`helperText(content, { why, about })`, rendered with `data-why` and `data-about`): what the permission lets the app see or do is `audience`.
-  - `MessageActionCardActions`: the buttons, with `MessageActionCardActionsNote` (a `HelperText` (`helperText(content, { why, about })`, rendered with `data-why` and `data-about`)) before them, on a line of its own above them: beside two buttons in a 400px card a note had about 150px and pushed the confirm button onto a line of its own.
+  - `MessageActionCardActions`: the buttons, with `MessageActionCardActionsNote` (a `HelperText` (`helperText(content, { why, about })`, rendered with `data-why` and `data-about`)) before them, on a line of its own above them: beside two buttons in a 400px card a note had about 150px and pushed the confirm button onto a line of its own. For a person who can't act, the row holds only the note, which says whom the card waits on ([Waiting on someone](#waiting-on-someone)).
   - `MessageActionCardCompletion`: the record of who did it and when.
 
 ```example
@@ -51,21 +51,31 @@ message-action-card/compositions/channel-agent-actions
 message-action-card/compositions/integration-actions
 ```
 
+### Waiting on someone
+
+A person who can't act on the card sees no buttons, so the action row is where it says who can: `MessageActionCardActions` with only a `MessageActionCardActionsNote`, "Waiting on Martin to answer" (`helperText(..., { why: "audience", about: "request" })`), and the header's status is the one neutral word Waiting (`MessageActionCardStatus variant="muted"`). The name is the person's display name in full, a `MessageReferenceText variant="secondary"` that opens the person, as names do everywhere else; a role (Waiting on an admin to answer) is plain text. The note starts at the content's start edge and wraps around a long name; the row keeps no room for buttons. The person the card waits on sees the buttons and no status.
+
+Whom it waits on is not in the status: in a 390px card the status takes the width it needs, and a long name there left the title about 92px wide. In the action row, empty for this reader, the name has the card's width and the title keeps its own (#proj-raft-ui:#338, 2026-11-30).
+
+```example
+message-action-card/compositions/waiting-on-someone
+```
+
 ## States
 
-| State                  | The card                                                                                             |
-| ---------------------- | ---------------------------------------------------------------------------------------------------- |
-| Waiting on you         | Open, with its buttons, and no status                                                                |
-| Waiting on someone     | Open, with no buttons. The neutral status says whom it waits on: Waiting on Martin                   |
-| Members changing       | Open; its buttons stay, disabled, until a channel's members settle                                   |
-| Needs confirming again | Open, warning; something changed in who will see it, the note says what, and one button says Confirm |
-| Done                   | Folded to its header, lime; the description says who did it and when                                 |
-| Denied, Declined       | Folded, neutral; the description says who decided and when, and for Declined that nothing changed    |
-| Expired, Withdrawn     | Folded, neutral; the description says when, and who withdrew it                                      |
-| Failed                 | Open or folded as its kind sets, orange; what failed and the next step                               |
-| Unavailable            | Folded, warning; what it depends on is not available now                                             |
+| State                  | The card                                                                                                                                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Waiting on you         | Open, with its buttons, and no status                                                                                                                                                               |
+| Waiting on someone     | Open, with no buttons. The neutral status says Waiting; the action row says whom it waits on: Waiting on Martin to answer, so the title keeps its width ([Waiting on someone](#waiting-on-someone)) |
+| Members changing       | Open; its buttons stay, disabled, until a channel's members settle                                                                                                                                  |
+| Needs confirming again | Open, warning; something changed in who will see it, the note says what, and one button says Confirm                                                                                                |
+| Done                   | Folded to its header, lime; the description says who did it and when                                                                                                                                |
+| Denied, Declined       | Folded, neutral; the description says who decided and when, and for Declined that nothing changed                                                                                                   |
+| Expired, Withdrawn     | Folded, neutral; the description says when, and who withdrew it                                                                                                                                     |
+| Failed                 | Open or folded as its kind sets, orange; what failed and the next step                                                                                                                              |
+| Unavailable            | Folded, warning; what it depends on is not available now                                                                                                                                            |
 
-Each state's words, tone and record line are in [Cards in messages](../../../../../design/patterns/cards-in-messages.md#a-card-that-asks-for-something). There is no View only: a card the person can't act on stays open and says whom it waits on.
+Each state's words, tone and record line are in [Cards in messages](../../../../../design/patterns/cards-in-messages.md#a-card-that-asks-for-something). There is no View only: a card the person can't act on stays open and says whom it waits on, in its action row.
 
 - When the action fails, show a toast and leave the card as it was, so the person can try again ([Toast](../toast/toast.md)).
 
@@ -101,5 +111,5 @@ message-action-card/compositions/resolution-states
 - Put a ghost Edit first button beside it, which opens the ordinary dialog for the action with the agent's values filled in. Don't edit fields on the card: the card is a summary.
 - Run the action as the person who confirmed it.
 - Keep the card in the conversation after it is resolved, as the record of the action.
-- Show no buttons to someone without the permission to act. Say whom the card waits on instead.
+- Show no buttons to someone without the permission to act. Say whom the card waits on instead, in the action row, and keep the header's status to Waiting.
 - Keep a notice neutral, never in a warning color.

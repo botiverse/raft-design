@@ -2,8 +2,11 @@ import "./message-action-card.test.css";
 import { afterEach, expect, test } from "vite-plus/test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ThemeProvider } from "../../lib/theme/theme-provider";
+import { MessageReferenceText } from "../message-item/message-reference";
 import {
   MessageActionCard,
+  MessageActionCardActions,
+  MessageActionCardActionsNote,
   MessageActionCardCollapseTrigger,
   MessageActionCardContent,
   MessageActionCardHeader,
@@ -351,4 +354,74 @@ it("the header's time is its own mono line under the title, or ends the descript
   expect(
     Math.abs(inline.top + inline.height / 2 - (wordsLine.top + wordsLine.height / 2)),
   ).toBeLessThanOrEqual(2);
+});
+
+function NoteOnlyCard({ width, name }: { width: number; name: string }) {
+  return (
+    <div style={{ width }}>
+      <MessageActionCard defaultOpen>
+        <MessageActionCardContent>
+          <MessageActionCardProperties>
+            <MessageActionCardProperty>
+              <MessageActionCardPropertyLabel data-testid={`label-${width}`}>
+                App
+              </MessageActionCardPropertyLabel>
+              <MessageActionCardPropertyValue>Hands</MessageActionCardPropertyValue>
+            </MessageActionCardProperty>
+          </MessageActionCardProperties>
+          <MessageActionCardActions data-testid={`row-${width}`}>
+            <MessageActionCardActionsNote data-testid={`note-${width}`}>
+              {helperText(
+                <>
+                  Waiting on{" "}
+                  <MessageReferenceText render={<button type="button" />}>
+                    {name}
+                  </MessageReferenceText>{" "}
+                  to answer
+                </>,
+                { why: "audience", about: "request" },
+              )}
+            </MessageActionCardActionsNote>
+          </MessageActionCardActions>
+        </MessageActionCardContent>
+      </MessageActionCard>
+    </div>
+  );
+}
+
+it("an action row with only its note, no buttons, starts the note at the content's start edge and wraps it", () => {
+  render(
+    <ThemeProvider>
+      <NoteOnlyCard width={400} name="Martin" />
+      <NoteOnlyCard width={200} name="Martin Featherstonehaugh" />
+    </ThemeProvider>,
+  );
+  const measure = (width: number) => {
+    const row = screen.getByTestId(`row-${width}`).getBoundingClientRect();
+    const note = screen.getByTestId(`note-${width}`);
+    const words = document.createRange();
+    words.selectNodeContents(note);
+    return {
+      row,
+      note,
+      box: note.getBoundingClientRect(),
+      lines: [...words.getClientRects()],
+      start: screen.getByTestId(`label-${width}`).getBoundingClientRect().left,
+    };
+  };
+  // The row's justify-end doesn't push a short note to the end: it starts where
+  // the properties start, and the row is as tall as the note, no button space.
+  for (const width of [400, 200]) {
+    const { row, box, lines, start } = measure(width);
+    expect(Math.abs(box.left - start)).toBeLessThanOrEqual(1);
+    expect(Math.abs(lines[0]!.left - start)).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.width - row.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(row.height - box.height)).toBeLessThanOrEqual(1);
+    for (const line of lines) expect(line.right).toBeLessThanOrEqual(row.right + 1);
+  }
+  // A long name wraps the note inside the row instead of overflowing it.
+  const narrow = measure(200);
+  expect(narrow.box.height).toBeGreaterThan(
+    Number.parseFloat(getComputedStyle(narrow.note).lineHeight) * 1.5,
+  );
 });

@@ -18,7 +18,7 @@ A question an agent asks through `question:ask` and the person answers in Raft. 
 **C · One row of buttons.** Only when the card carries one question, it is a single choice, the server marked it `placement: "inline"`, it has no `pages`, it has at most 4 options, and no option label is wider than 32 columns, where a CJK or full-width character counts as 2 (not counting Other). These are the server's own inline limits (`questionAskPlacement`), so C never draws a question the server would have put in a sheet. A question that short is a decision the person can make without reading anything else, so it stays in the message: the question as the message's last line, in bold, then one `default` button per option and Other at the end.
 
 - Button labels never end in "…". Other is the whole word, and pressing it expands an input in place, under the row. Other is answered from a `default` Send button at the input's end, and from Enter. While its input is open the option buttons stay pressable: pressing one answers with that option and closes the input.
-- Under the row, one line of `foreground-hint`: "Fixer is waiting for your answer · 7 days left". Someone who isn't the person asked sees the buttons disabled and "Waiting for Maya to answer".
+- Under the row, one line of `foreground-hint`: "Fixer is waiting for your answer · 7 days left". Someone who isn't the person asked sees the buttons disabled and "Waiting on Maya to answer".
 - Answered, the row is replaced by one line: a `read-mark` check, then "Maya answered **Fix all 4 on a branch**", the answer in bold. Nothing is left to press.
 
 **A confirm.** A question with one option asks the person to confirm one thing, not to choose: "Deploy to production?" with one option, "Deploy". It is not a list of one row. It is one bordered button with the option's label (`outline`, `md`, as the card's own submit), and it offers no Other: a way out of one option is not answering, which the person can already do by leaving it. In a card with other questions it is a choice like any other: pressing it chooses it, and until the card is sent it shows as pressed, a check before the label (pressed again, an optional one is taken back). When it is the card's only question it sits in the card's actions row and pressing it sends the answer. Either way, once the answer is sent the question is replaced like any other, "Maya answered **Deploy**", and no button is left ([Rules](#rules)). An agent asks for it with one option (`raft action prepare --help` has the example); `other` is refused on it (#proj-apps:#65, slock #14497).
@@ -26,7 +26,7 @@ A question an agent asks through `question:ask` and the person answers in Raft. 
 **B · The card.** Everything else: more than one question, a written answer, more than one choice per question, or a question long enough that answering it means reading the card. The card holds the questions and the answer control.
 
 - No head icon, and no "Answer question(s)" line: the card is the question. With one question the title is that question; with several it is "Fixer has 3 questions".
-- Under the title, one description line: "Fixer is asking you · 7 days left"; for someone else, "Waiting for Maya · 7 days left".
+- Under the title, one description line: "Fixer is asking you · 7 days left"; for someone else, the time alone, "7 days left", and the card's action row says "Waiting on Maya to answer" under a header that says Waiting ([Cards in messages](./cards-in-messages.md#phases)).
 - The options sit directly in the card, not inside a box of their own, and no question gets an asterisk: a question that may be left unanswered says "(optional)", as an optional field does ([Forms](./forms.md#fields)).
 - "Choose an option first." appears only after the person presses submit without choosing. It is a correction, not an instruction: showing it before anyone has tried turns a question into a form that opens in a warning.
 
@@ -45,7 +45,7 @@ A question can end without an answer, and the card says which happened, in one l
 
 ## Words
 
-- The question is the agent's own words, in the agent's voice. The frame's words around it ("is asking you", "Waiting for", "answered", "didn't answer within") are Raft's, and they're the same whatever the question.
+- The question is the agent's own words, in the agent's voice. The frame's words around it ("is asking you", "Waiting on", "answered", "didn't answer within") are Raft's, and they're the same whatever the question.
 - "Other" is not a question: it is the way out, and it is always last. A confirm has none.
 - Name the person being asked the way they are named everywhere else, never by the handle the agent wrote ([Writing](../content/writing.md)).
 - Sentence case, no trailing full stop in a title or a button label, no noun repeated from the message around it.
