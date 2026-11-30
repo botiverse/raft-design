@@ -1,7 +1,7 @@
 ---
 title: Progress
 summary: 显示一项可计量的任务进行了多少的进度条，比如上传或转换，带标签和数值。
-sourceHash: 0d7d3129
+sourceHash: 32a42bf2
 ---
 
 # Progress

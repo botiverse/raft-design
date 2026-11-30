@@ -1,7 +1,7 @@
 ---
 title: 导航
 summary: 人如何到达各个目的地、看到自己在哪里、打开链接、返回、关闭界面、切换服务器，以及在同一个地方的几个视图之间切换。
-sourceHash: f66f46bc
+sourceHash: eb126650
 ---
 
 # 导航
@@ -129,11 +129,11 @@ message-reference/compositions/app-link-pending
 - 读的人还没允许这个应用、服务器询问是否显示它的预览时，保留带缩短地址的灰色标签片（`MessageReferenceChip variant="muted"`），做成按钮而不是链接：链接会在同一次点击里打开地址，跳过这个问题。它不打开卡片。在它上面点击、点按或按 Enter，都先用一个 [Popover](../../packages/ui/src/components/popover/popover.md) 提问，所有设备都一样：「Open link」不带预览直接打开，「Show previews」允许预览。卡片不能提问：它是只读的。
 - 在桌面上，应答列出了悬停卡片时，悬停或聚焦标签片会打开应用的条目卡片，显示详情：编号、标题、用应用自己的话写的状态和一行详情、它的操作，以及应用的名称和主机名（[PreviewCard](../../packages/ui/src/components/preview-card/preview-card.md#item-card)）。Raft 不在上面使用应用的颜色。
 - 在手机网页上，点按标签片会打开链接。预览卡片在触屏上不会打开，所以把标签片做成真正的链接（`render={<a href="…" target="_blank" rel="noopener noreferrer" />}`），在新标签页打开，对话留在原处。
-- 在 iOS 和安卓 App 里，应答列出了悬停卡片时，点按标签片改为打开这张卡片，这样手机上也能按卡片上的按钮，比如 Stamp 的批准和合入（artin，2026-10-26，#proj-raft-ui:8a63c3cc）。卡片在那里会盖住标签片，所以它要接过标签片在桌面上做的事；桌面上卡片开在标签片旁边（sindresorhus 和 Kirby，2026-11-27，#proj-mobile:1d2cc507）：
-  - 卡片的标题打开链接，和方块卡片的标题一样：先关卡片，再按[链接去哪里](#where-raft-isnt-signed-in)打开，所以 Stamp 在 Raft 里打开，已登录。只有标题可点：点正文或空白处没有反应。
-  - 指向条目本身的链接放进 ⋯，不放在按钮行，和方块卡片一样：标题已经能打开条目，Stamp 的 Open in Stamp 这类打开链接只会重复，按钮行的两个位置留给应用的其他按钮（[AppLinkCard](../../packages/ui/src/components/app-link-card/app-link-card.md#content)）。
+- 在 iOS 和安卓 App 里，应答列出了悬停卡片时，点按标签片改为打开这张卡片，这样手机上也能按卡片上的按钮，比如 Stamp 的 Approve 和 Merge（artin，2026-10-26，#proj-raft-ui:8a63c3cc）。卡片在那里会盖住标签片，所以它要接过标签片在桌面上做的事；桌面上卡片开在标签片旁边（sindresorhus 和 Kirby，2026-11-27，#proj-mobile:1d2cc507）：
+  - 卡片的标题打开链接，和块卡片的标题一样：先关卡片，再按[链接去哪里](#where-raft-isnt-signed-in)打开，所以 Stamp 在 Raft 里打开，已登录。只有标题可点：点正文或空白处没有反应。
+  - 指向条目本身的链接放进 ⋯，不放在按钮行，和块卡片一样：标题已经能打开条目，Stamp 的 Open in Stamp 这类打开链接只会重复，按钮行的两个位置留给应用的其他按钮（[AppLinkCard](../../packages/ui/src/components/app-link-card/app-link-card.md#content)）。
   - 卡片底栏在应用名前带上应用的图标，和标签片一样的 16px 图标，与名称相隔 4px。
-  - 禁用按钮的原因放在它的提示里，长按打开（[Button](../../packages/ui/src/components/button/button.md#accessibility)），不在按钮下面印一行字。
+  - 禁用按钮的原因放在它的工具提示里，长按打开（[Button](../../packages/ui/src/components/button/button.md#accessibility)），不在按钮下面印一行字。
 
 #### 应用的应答列出什么 {#what-an-apps-answer-lists}
 
@@ -172,7 +172,7 @@ message-reference/compositions/app-link-pending
 
 #### 块卡片 {#block-cards}
 
-`placement: "block"` 的 `card` 画在消息本身里、链接所在段落的后面，比如 Stamp 的审批卡片，它的按钮得在读的人眼前就能按：悬停卡片只在悬停时打开，上面的按钮用键盘够不到，在手机网页上一点就直接打开链接。iOS 和安卓 App 点一下会打开悬停卡片（见上文），但仍然需要方块卡片：手机网页和键盘仍然够不到悬停卡片，而方块卡片不用点就在消息里。Raft 把它画成一张 [AppLinkCard](../../packages/ui/src/components/app-link-card/app-link-card.md)：顶上是 Raft 写明应用的标题栏，下面是条目，按钮用鼠标、键盘和触屏都能按。块是应用的请求，不是保证：下面每一种情况 Raft 都不画卡片，设计系统以后也可以加新的情况，不用改协议。
+`placement: "block"` 的 `card` 画在消息本身里、链接所在段落的后面，比如 Stamp 的审批卡片，它的按钮得在读的人眼前就能按：悬停卡片只在悬停时打开，上面的按钮用键盘够不到，在手机网页上一点就直接打开链接。iOS 和安卓 App 点一下会打开悬停卡片（见上文），但仍然需要块卡片：手机网页和键盘仍然够不到悬停卡片，而块卡片不用点就在消息里。Raft 把它画成一张 [AppLinkCard](../../packages/ui/src/components/app-link-card/app-link-card.md)：顶上是 Raft 写明应用的标题栏，下面是条目，按钮用鼠标、键盘和触屏都能按。块是应用的请求，不是保证：下面每一种情况 Raft 都不画卡片，设计系统以后也可以加新的情况，不用改协议。
 
 ```example
 app-link-card/compositions/in-message
@@ -234,7 +234,7 @@ Raft 的地方只在这个人已登录的地方打开。浏览器的新标签页
      - 请人连接账户的 App 链接卡片（`connect_account`）在系统浏览器里打开它的 `connect_url`，和原生应用里一样，即使这个地址在 App 自己的源上：在第三方连接账户就是在那里登录，需要这个人自己的浏览器、里面的密码和通行密钥。
   2. **别的网站**按这个人的网页链接设置打开：对话旁边一个不带登录态的标签页，或者系统浏览器。
   3. App 自己的源（协议、主机和端口：子域名也算另一个网站）上的页面，通过链接、表单或脚本去往别的网站时，不会把 App 的标签页带过去：App 的标签页留在原处，别的网站按同一个设置在自己的标签页里打开，这样往外的链接从不让别的网站顶着 App 的名字出现。App 自己把标签页送到别处之后（比如登录页），接下来的步骤都留在这个标签页里，直到它回到 App，这样一次登录不会被拆到几个标签页里；地址栏显示途经的每个域名（AppFather、Tenny、Kirby，2026-11-24，#proj-workspace:#419）。
-  4. 标签页的地址栏只显示页面的域名，App 的页面和别的网站的页面都一样：App 的标签页已经说明是哪个 App，告诉人自己在哪个网站上的是域名，路径只是噪音。域名放不下时，从开头截断，绝不从结尾截断，和第 6 条里的头部一样：域名的结尾说明这是谁的网站。完整地址在地址栏的工具提示里、它的编辑框里和 Copy link 里（Jasper，2026-11-25，slock #16701）。
+  4. 标签页的地址栏只显示页面的域名，App 的页面和别的网站的页面都一样：App 的标签页已经说明是哪个 App，告诉人自己在哪个网站上的是域名，路径只是噪音。域名放不下时，从开头截断，绝不从结尾截断，和第 6 条里的头部一样（[SiteDomain](../../packages/ui/src/components/site-domain/site-domain.md)）：域名的结尾说明这是谁的网站。完整地址在地址栏的工具提示里、它的编辑框里和 Copy link 里（Jasper，2026-11-25，slock #16701）。
   5. 主区域里的 App（从导航条打开，或从应用页、App 详情或应用市场里的 Open 打开）旁边没有对话，所以离开它自己源的链接没有「旁边」可以打开。App 自己源上的页面里，指向当前服务器上另一个能放到导航栏上的 App 的链接，在主区域里打开那个 App；指向其他任何网站的链接，在系统浏览器里打开，不管这个人的网页链接设置是什么。App 自己让页面经过的步骤，比如登录，和第 3 条一样留在原处。这个页面没有标签页栏、地址栏或查找栏，所以 Raft 不占用它们的快捷键（关闭标签页、新建标签页、查找、转到地址）：按键交给 App 的页面，它可能有自己的查找，焦点也留在里面。重新加载、后退和前进照常可用。对话旁边的标签页显示在页面上方的东西，在 App 上方也照样显示：麦克风或摄像头的权限请求，以及 Raft 拦下某样东西时的提示（交给系统浏览器的下载、`mailto:` 链接、被拦截的弹窗），每个都是一条把页面往下推的横条（AppFather、Kirby、Jasper、Remy，2026-11-25，#proj-workspace:#415）。
   6. 页面在 App 自己以外的源上时（登录页、付款步骤），主区域上方出现一个头部，和对话旁边一栏的头部一样高：开头是「← Back to <App>」，然后在一条细分隔线后面是那个网站的域名，按地址栏的样子显示，和每个头部、每个地址栏一样从左边开始，没有 App 图标（Raft 在那里没有登录）、没有地址输入框，也没有标签页。http 页面在域名前显示 Not secure，和地址栏一样；还在加载的页面在那里显示一个 Spinner。这一行太窄时，先让出 App 的名字，然后从开头截断域名，绝不从结尾截断：域名的结尾说明这是谁的网站，`accounts.google.com.….evil-example.net` 从结尾截断，看起来就像 Google。它把页面往下推，而不是盖住页面；页面加载时它随地址一起出现，页面回到 App 的源上后收起。「Back to <App>」打开 App 的首页。导航条项仍然写着 App 的名字，所以没有这个头部，正在输入密码的人看不出是哪个网站拿到了密码，而且除了做完，没有别的路可以回去。网页根据标签页的地址和 App 的源来画它；桌面外壳不拦截重定向，因为 App 通过另一个账户（GitHub、Google）登录需要这些重定向（Jasper、Samuel、Kirby，2026-11-25，#proj-workspace:#415；Jasper 在 #16693 上的图）。
   7. 从别处（聊天、另一个地方）回到 App 时，显示它原来所在的页面，不管那是哪里，这样离开去邮箱取验证码的人，登录不会丢。App 已经显示、并且在另一个源上时，按 App 的导航条项会打开 App 的首页（Jasper、Samuel，2026-11-25，#proj-workspace:#415）。
