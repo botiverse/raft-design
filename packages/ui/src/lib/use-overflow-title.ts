@@ -1,6 +1,7 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 import type { Ref, RefCallback } from "react";
-import { measureElement, observeTruncation } from "./truncation";
+import { measureElement, observeTruncation, scheduleMeasure } from "./truncation";
+import type { TruncationTarget } from "./truncation";
 
 function cut(element: Element) {
   return measureElement(element) === true;
@@ -11,6 +12,37 @@ function assign<T>(ref: Ref<T> | undefined, node: T | null) {
   else if (ref) ref.current = node;
 }
 
+const INPUT_EVENTS = ["focus", "blur"] as const;
+
+/**
+ * An input's value is not text in the DOM, so it is measured by its scroll
+ * width (whole pixels: a value less than 1px too wide can show an ellipsis
+ * with no title), and only while people can't type in it: while they type,
+ * the value scrolls and a title repeating it would only cover the field.
+ */
+function observeInput(input: HTMLInputElement, measured: { current?: TruncationTarget }) {
+  const target: TruncationTarget = {
+    observe: () => [input],
+    watch: () => null,
+    read: () =>
+      (input.readOnly || !input.matches(":focus")) && input.scrollWidth > input.clientWidth,
+    commit: (truncated) => {
+      const text = input.value.trim();
+      if (text && truncated) input.title = input.value;
+      else input.removeAttribute("title");
+    },
+  };
+  const measure = () => scheduleMeasure(target);
+  const stop = observeTruncation(target);
+  for (const type of INPUT_EVENTS) input.addEventListener(type, measure);
+  measured.current = target;
+  return () => {
+    stop();
+    for (const type of INPUT_EVENTS) input.removeEventListener(type, measure);
+    measured.current = undefined;
+  };
+}
+
 /**
  * Gives a value that is cut off (an ellipsis, a clamp) its whole text as its
  * `title`, and takes it away again when the value fits: a value that shows in
@@ -18,6 +50,10 @@ function assign<T>(ref: Ref<T> | undefined, node: T | null) {
  * It watches the element and its children, so a part whose text sits in a
  * child that truncates (a chip's label) is covered too. A `title` the caller
  * passes wins, and is never touched.
+ *
+ * On an `<input>` it measures the value, only while the input isn't focused
+ * (or is read-only), and again on focus, blur and every render of the
+ * component (a value set from outside fires no event).
  *
  * Pass a stable `ref`: a ref object, or a callback ref made with `useCallback`
  * (or defined outside the component). The returned callback ref changes
@@ -31,7 +67,12 @@ export function useOverflowTitle<T extends HTMLElement>(
   title?: string,
 ): RefCallback<T> {
   const cleanup = useRef<() => void>(undefined);
+  const inputTarget = useRef<TruncationTarget>(undefined);
   const own = title !== undefined;
+
+  useLayoutEffect(() => {
+    if (inputTarget.current) scheduleMeasure(inputTarget.current);
+  });
 
   return useCallback(
     (node: T | null) => {
@@ -40,6 +81,11 @@ export function useOverflowTitle<T extends HTMLElement>(
       assign(ref, node);
       const view = node?.ownerDocument.defaultView;
       if (!node || own || !view) return;
+
+      if (node.localName === "input") {
+        cleanup.current = observeInput(node as unknown as HTMLInputElement, inputTarget);
+        return;
+      }
 
       // The shared measurer (lib/truncation.ts) reads once layout is done, in
       // a batched frame: reading sizes while React commits would force a

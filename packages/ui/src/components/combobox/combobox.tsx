@@ -70,7 +70,7 @@ const combobox = tv({
       "[&>svg]:size-4 [&>svg]:shrink-0",
       "first:rounded-t-container has-focus-visible:keyboard:inset-ring-2 has-focus-visible:keyboard:inset-ring-foreground",
     ],
-    input: ["w-full outline-none"],
+    input: ["w-full outline-none", "not-focus:text-ellipsis read-only:text-ellipsis"],
     positioner: [
       "isolate z-popup outline-none",
       "data-anchor-hidden:invisible data-anchor-hidden:pointer-events-none",
@@ -160,6 +160,7 @@ type ComboboxContextValue = {
 
 const ComboboxContext = createContext<ComboboxContextValue>({ hasValue: false, visible: false });
 const ComboboxInputOwnerContext = createContext<"control" | "group">("group");
+const ComboboxInputValueContext = createContext<unknown>(undefined);
 
 function hasClearableValue(value: unknown) {
   if (Array.isArray(value)) {
@@ -247,18 +248,20 @@ export function Combobox<Value, Multiple extends boolean | undefined = false>({
   return (
     <PopupAnchorCloseProvider close={close} closeAsOutsidePress={closeAsOutsidePress}>
       <ComboboxContext.Provider value={contextValue}>
-        <BaseCombobox.Root
-          data-slot="combobox"
-          actionsRef={mergedActionsRef}
-          defaultInputValue={defaultInputValue}
-          defaultValue={defaultValue}
-          inputValue={inputValue}
-          value={value}
-          onInputValueChange={handleInputValueChange}
-          onOpenChange={handleOpenChange}
-          onValueChange={handleValueChange}
-          {...props}
-        />
+        <ComboboxInputValueContext value={resolvedInputValue}>
+          <BaseCombobox.Root
+            data-slot="combobox"
+            actionsRef={mergedActionsRef}
+            defaultInputValue={defaultInputValue}
+            defaultValue={defaultValue}
+            inputValue={inputValue}
+            value={value}
+            onInputValueChange={handleInputValueChange}
+            onOpenChange={handleOpenChange}
+            onValueChange={handleValueChange}
+            {...props}
+          />
+        </ComboboxInputValueContext>
       </ComboboxContext.Provider>
     </PopupAnchorCloseProvider>
   );
@@ -362,12 +365,20 @@ export type ComboboxInputProps = StyledProps<BaseCombobox.Input.Props> & {
 export function ComboboxInput({
   suppressPasswordManager,
   className,
+  ref,
+  title,
   ...props
 }: ComboboxInputProps) {
   const inputOwner = use(ComboboxInputOwnerContext);
+  // Read so a value set from outside (no input event) renders, and the
+  // overflow title measures it again.
+  use(ComboboxInputValueContext);
+  const overflowRef = useOverflowTitle(ref, title);
   const { input } = combobox({ inputOwner });
   return (
     <BaseCombobox.Input
+      ref={overflowRef}
+      title={title}
       data-slot="combobox-input"
       className={input({
         className: [suppressPasswordManager && "keeper-ignore", className],

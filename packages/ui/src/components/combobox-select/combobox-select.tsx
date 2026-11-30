@@ -403,7 +403,7 @@ export function ComboboxSelect<
   ]
     .filter(Boolean)
     .join(" ");
-  const inputRef = ref ?? inputProps?.ref;
+  const inputRef = useOverflowTitle(ref ?? inputProps?.ref, inputProps?.title);
   const inputLabel = ariaLabel ?? inputProps?.["aria-label"];
   const inputLabelledBy = ariaLabelledBy ?? inputProps?.["aria-labelledby"];
   const inputDescribedBy = ariaDescribedBy ?? inputProps?.["aria-describedby"];

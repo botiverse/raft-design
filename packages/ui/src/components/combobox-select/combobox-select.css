@@ -42,6 +42,10 @@
   color: inherit;
   font: inherit;
 }
+.r-combobox-select__input:not(:focus),
+.r-combobox-select__input:read-only {
+  text-overflow: ellipsis;
+}
 .r-combobox-select__input::placeholder {
   color: var(--foreground-hint);
 }
