@@ -1,3 +1,12 @@
+## [0.108.0](https://github.com/botiverse/raft-design/compare/v0.107.7...v0.108.0) (2026-11-30)
+
+### Added
+
+- **Mixed CJK and Latin text is spaced by the browser**: `styles.css` sets `text-autospace: normal` on `:root`, so a small gap (1/8 em) is drawn wherever Chinese, Japanese or Korean meets a Latin letter or a digit; `code`, `kbd`, `samp` and `pre` keep `no-autospace`. ([#1526](https://github.com/botiverse/raft-design/pull/1526))
+  - Why: much of what Raft shows is written by people and agents without spaces between scripts; only the browser can space it at render time (stdrc). Chromium's initial value is `no-autospace`, so it has to be set.
+  - Affects: inherited by every element, fields and editors included. The gap is drawn, not inserted: copied text is unchanged and a typed space is not doubled. Browsers without `text-autospace` (before Chrome 140, Safari 18.4) show text as written. Overlays that position themselves by measuring an input's text may need `no-autospace`.
+  - Docs: https://raft-design.botiverse.build/foundations/typography/#mixed-cjk-and-latin
+
 ## [0.107.7](https://github.com/botiverse/raft-design/compare/v0.107.6...v0.107.7) (2026-11-30)
 
 ### Reverted
