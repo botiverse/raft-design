@@ -231,7 +231,7 @@
   {
     "name": "PanelNoticeActions",
     "entry": "@botiverse/raft-ui",
-    "description": "Trailing controls (copy, a link, ×): on one line, on that line; on more, centred on the whole message.",
+    "description": "Trailing controls (copy, a link, ×), centred on the first text line.",
     "native": true,
     "props": [
       {

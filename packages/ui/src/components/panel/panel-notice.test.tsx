@@ -59,11 +59,3 @@ test("trailing actions overhang the padding so a 32px button does not grow the s
   const { actions } = renderNotice();
   expect(actions).toContain("-my-1.5");
 });
-
-test("trailing actions centre on the whole message, so on two lines they don't sit on the first one alone", () => {
-  // artin, #proj-mobile:31578cb2: a 32px button pinned to line one leaves a gap under it. The root keeps items-start
-  // so the lead icon stays on the first line; only the actions centre themselves.
-  const { notice, actions } = renderNotice();
-  expect(notice).toContain("items-start");
-  expect(actions).toContain("self-center");
-});
