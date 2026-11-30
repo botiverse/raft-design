@@ -726,10 +726,13 @@ const snap = ({ x, y, width, height }, scale) => {
 const FREEZE_CSS =
   "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;pointer-events:none!important}";
 
+// Returns a function that lifts the freeze again: auditPage() calls it when it
+// is done, so a test can go on clicking the page after measuring it.
 export async function freezePage(page) {
-  await page.addStyleTag({ content: FREEZE_CSS });
+  const style = await page.addStyleTag({ content: FREEZE_CSS });
   await page.mouse.move(0, 0);
   await page.evaluate(() => document.fonts.ready);
+  return () => style.evaluate((element) => element.remove()).catch(() => {});
 }
 
 // Measures the rows of a page that is loaded and settled, in its current
@@ -758,7 +761,7 @@ export async function auditPage(
     /[^A-Za-z0-9.-]/g,
     (c) => `_${c.codePointAt(0).toString(16)}`,
   );
-  await freezePage(page);
+  const unfreeze = await freezePage(page);
   const scale = await page.evaluate(() => window.devicePixelRatio);
   const { rows, inline, halfPixel } = await page.evaluate(collect, rootSelector);
   const flags = [];
@@ -1025,6 +1028,7 @@ export async function auditPage(
     halfPixel: halfPixel.map((h) => ({ key, viewport, ...h })),
   };
   writeFileSync(path.join(OUT, "pages", `${slug}.json`), JSON.stringify(result, null, 2));
+  await unfreeze();
   return result;
 }
 
