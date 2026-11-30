@@ -64,6 +64,13 @@ The desktop scale is Feishu's (Lark's) for PC: 16/24 for titles, 14/22 for every
 - For scripts missing from Space Grotesk, the sans families try Arial and Helvetica Neue before the CJK faces. This keeps Cyrillic text out of CJK fonts with wide letter advances. Keep `system-ui` after the language-specific CJK families so the operating system does not replace their glyph choices.
 - The sans families fall back to PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans SC and Noto Sans CJK SC (the name Linux distributions install it under) for Chinese, then the system face. Under `lang="zh-TW"` (also `zh-HK`, `zh-MO` and `zh-Hant`) they fall back to PingFang TC, Microsoft JhengHei and Noto Sans TC; under `lang="ja"` to Hiragino Sans, Yu Gothic UI, Meiryo and Noto Sans JP; under `lang="ko"` to Apple SD Gothic Neo, Malgun Gothic and Noto Sans KR.
 
+### Mixed CJK and Latin
+
+- **The browser spaces mixed text.** raft-ui sets `text-autospace: normal` on the root, so the browser draws a small gap (1/8 em) wherever Chinese, Japanese or Korean meets a Latin letter or a digit: a Chinese sentence that names Raft with no spaces around it reads as if it had them. Much of the text we show is written by people and agents, and their messages, names and titles often have no spaces; the interface strings can carry spaces, but other people's text can only be spaced at render time. Chromium starts from `no-autospace`, so the root has to set it (stdrc, 2026-11-30, #proj-raft-ui:a84026d4).
+- The gap is drawn, not typed: copied text keeps exactly the characters it had, and where a space is already there no second one is added. Translations that put a space between Chinese and Latin can keep it.
+- Code, `kbd`, `samp` and `pre` turn it off (`no-autospace`): code is copied character for character, so it shows exactly the characters it has.
+- A browser without `text-autospace` shows the text as written, which is what every browser showed before.
+
 ## Usage
 
 - Pick the weight by purpose from 400, 500, 600 and 700; the scale sets only size and line height for the regular styles.

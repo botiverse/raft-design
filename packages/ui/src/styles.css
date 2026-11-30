@@ -569,6 +569,25 @@ body {
   position: relative;
 }
 
+/* The browser puts a small space (1/8 em) where Chinese, Japanese or Korean
+   text meets a Latin letter or a digit, so mixed text reads as written with
+   spaces even where nobody typed one: people's own messages, names, and any
+   string a translator wrote without them (design/foundations/typography.md#mixed-cjk-and-latin).
+   Chromium's initial value is `no-autospace`, so it has to be set. Inherited,
+   so it reaches fields and the composer too. The space is drawn, not inserted:
+   copied text is unchanged, and a space someone typed is not doubled. Code
+   keeps exactly the characters it has. */
+:root {
+  text-autospace: normal;
+}
+
+code,
+kbd,
+samp,
+pre {
+  text-autospace: no-autospace;
+}
+
 /* Browser autofill paints its own fill over a field (Chrome's pale blue,
    Safari's yellow), so a filled-in login form showed fields that matched no
    other field (design/foundations/states.md#autofill). The browser sets that
