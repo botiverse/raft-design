@@ -163,7 +163,19 @@ const STATUS_TONES: Record<NonNullable<BadgeProps["variant"]>, MessageActionCard
  * The card's state label in the header: plain text led by a square pixel in
  * the variant's colour, so a column of "Done" cards does not shout.
  */
-export function MessageActionCardStatus({ className, appearance, ...props }: BadgeProps) {
+/**
+ * The card's state, at the header's end. It takes at most half the header and
+ * ends in an ellipsis past that ("Waiting on AppFather card t…"), the whole
+ * text in a tooltip; the title keeps the rest and wraps. Given all it asked,
+ * a long state squeezed the title to one letter a line (Lagoon, 360dp).
+ */
+export function MessageActionCardStatus({
+  className,
+  appearance,
+  children,
+  title,
+  ...props
+}: BadgeProps) {
   const { headerStatus, status } = messageActionCard({
     tone: STATUS_TONES[props.variant ?? "default"],
   });
@@ -172,8 +184,11 @@ export function MessageActionCardStatus({ className, appearance, ...props }: Bad
     <Badge
       appearance={appearance ?? "soft"}
       className={headerStatus({ className: status({ className }) })}
+      title={title ?? (typeof children === "string" ? children : undefined)}
       {...props}
-    />
+    >
+      <span className="min-w-0 truncate">{children}</span>
+    </Badge>
   );
 }
 

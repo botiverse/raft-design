@@ -65,6 +65,8 @@ message-action-card/compositions/integration-actions
 | Failed                 | Open or folded as its kind sets, orange; what failed and the next step                               |
 | Unavailable            | Folded, warning; what it depends on is not available now                                             |
 
+The status takes at most half of the header; past that it ends in an ellipsis, so a long name keeps "Waiting on" and loses its end ("Waiting on AppFather card t…"), the whole text in a tooltip and in the accessible name. The title keeps the rest of the header and wraps: given all the room it asked for, a long status squeezed the title to one letter a line on a 360px phone (Lagoon and sindresorhus, 2026-11-30, #proj-raft-ui:7bc161cb).
+
 Each state's words, tone and record line are in [Cards in messages](../../../../../design/patterns/cards-in-messages.md#a-card-that-asks-for-something). There is no View only: a card the person can't act on stays open and says whom it waits on.
 
 - When the action fails, show a toast and leave the card as it was, so the person can try again ([Toast](../toast/toast.md)).

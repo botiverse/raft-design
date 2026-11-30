@@ -29,7 +29,7 @@ export const messageActionCard = tv({
       "font-mono text-mono-meta font-normal tabular-nums text-foreground-hint",
     ],
     headerStatus: [
-      "ml-auto shrink-0",
+      "ml-auto min-w-0 max-w-1/2 shrink",
       "mt-[calc((27px-1lh)/2)] text-caption font-semibold text-foreground-muted",
     ],
     status: [
