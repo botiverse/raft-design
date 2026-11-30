@@ -1,3 +1,16 @@
+## [0.107.6](https://github.com/botiverse/raft-design/compare/v0.107.5...v0.107.6) (2026-11-30)
+
+### Fixed
+
+- **PanelNotice**: on a message of two lines, the trailing actions are centered on the whole message instead of sitting on its first line; the lead icon stays on the first line, and a one-line notice is unchanged. ([#1514](https://github.com/botiverse/raft-design/pull/1514))
+  - Why: a 32px button pinned to the first line of a two-line notice left a gap under it, so it read as detached from the message; the actions now center themselves on the message while the icon keeps its first-line alignment.
+  - Affects: `PanelNoticeActions` adds `self-center`; the root keeps `items-start` and the actions keep `-my-1.5`, so a one-line strip stays the same height.
+  - Docs: https://raft-design.botiverse.build/components/banner/#inside-a-panel
+- **VirtualList**: a list hidden with the `hidden` attribute or a stylesheet's `display: none` (a class such as Tailwind's `hidden`), on itself or an ancestor, keeps the size it had while hidden and measures again when it shows, as a list hidden with an inline `display: none` already did. ([#1517](https://github.com/botiverse/raft-design/pull/1517))
+  - Why: only an inline `display: none` was detected, so a list hidden any other way measured 0 tall and recomputed its rows for an empty view, and did not come back as it was when shown again; every way of hiding with `display: none` is now detected.
+  - Affects: the computed style is read only when the list has no box, so a list on screen does no extra style lookup.
+  - Docs: https://raft-design.botiverse.build/components/virtual-list/#heights
+
 ## [0.107.3](https://github.com/botiverse/raft-design/compare/v0.107.2...v0.107.3) (2026-11-28)
 
 ### Design System
