@@ -40,17 +40,30 @@
 // From another Playwright harness (one that mounts its pages with its own
 // fixtures, such as an app's visual-testing cases), import this file:
 //
+//   node scripts/align-audit.mjs --reset --out align-audit/<name>   (once, first)
 //   const audit = await import("<raft-design>/scripts/align-audit.mjs");
-//   await audit.routePinnedFonts(page);        // before the page loads
+//   await audit.routePinnedFonts(page);   // before the page loads, after the
+//                                         // harness's own routes (the last
+//                                         // route registered runs first)
 //   ... load and settle the page ...
 //   await audit.auditPage(page, { key, viewport, root, out });
 //
-// then `node scripts/align-audit.mjs --report-only --out <out>`. The fonts are
-// always the ones in design/fonts: Google Fonts' stylesheet, and a self-hosted
-// latin Space Grotesk or Space Mono file, are answered from there.
+// then `node scripts/align-audit.mjs --report-only --out align-audit/<name>`.
+// The fonts are the ones in design/fonts: routePinnedFonts() answers Google
+// Fonts' stylesheet, and a self-hosted latin Space Grotesk or Space Mono
+// file, from there. A page is measured at its own density; under 2x the
+// pixels it reads are coarser than the 0.75px threshold.
 
 import { createRequire } from "node:module";
-import { readdirSync, readFileSync, mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import {
+  readdirSync,
+  readFileSync,
+  mkdirSync,
+  writeFileSync,
+  rmSync,
+  existsSync,
+  realpathSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -70,6 +83,11 @@ const VIEWPORTS = [
 // ---- In the page ----------------------------------------------------------
 
 function collect(rootSelector) {
+  // A page measured before (light, then dark) keeps the ids of that run.
+  for (const el of document.querySelectorAll("[data-audit-id], [data-audit-text]")) {
+    delete el.dataset.auditId;
+    delete el.dataset.auditText;
+  }
   const scope = document.querySelector(rootSelector);
   if (!scope) throw new Error(`no element matches ${rootSelector}`);
   const ctx = document.createElement("canvas").getContext("2d");
@@ -166,20 +184,30 @@ function collect(rootSelector) {
       fr.setEnd(t, i + 1);
       return fr.getClientRects()[0];
     };
+    const whole = document.createRange();
+    whole.selectNodeContents(t);
+    const textRight = whole.getBoundingClientRect().right;
     const drawn = (rect) => {
       for (let e = t.parentElement; e && e !== document.body; e = e.parentElement) {
         const ecs = getComputedStyle(e);
         // Only a clip: what a scroller hides is scrolled into view to be read.
         if (!/hidden|clip/.test(ecs.overflowX)) continue;
+        // The ellipsis and the clip are at the content box's edges.
         const box = e.getBoundingClientRect();
-        const ellipsis =
-          ecs.textOverflow === "ellipsis" && e.scrollWidth > e.clientWidth ? size : 0;
-        if (rect.left < box.left - 0.5 || rect.right > box.right - ellipsis + 0.5) return false;
+        const left = box.left + parseFloat(ecs.borderLeftWidth) + parseFloat(ecs.paddingLeft);
+        const right = box.right - parseFloat(ecs.borderRightWidth) - parseFloat(ecs.paddingRight);
+        const cut = e.scrollWidth > e.clientWidth || textRight > right + 0.01;
+        const ellipsis = ecs.textOverflow === "ellipsis" && cut ? size : 0;
+        if (rect.left < left - 0.5 || rect.right > right - ellipsis + 0.5) return false;
       }
       return true;
     };
     const flatAt = (re) => {
-      for (let i = 0; i < text.length; i++) if (re.test(text[i]) && drawn(rectOf(i) ?? r)) return i;
+      for (let i = 0; i < text.length; i++) {
+        if (!re.test(text[i])) continue;
+        const rect = rectOf(i);
+        if (rect && drawn(rect)) return i;
+      }
       return -1;
     };
     let flatIndex = flatAt(/[HEFILTNMKXZ]/);
@@ -219,6 +247,27 @@ function collect(rootSelector) {
       right: r.right,
     };
   };
+  // Two texts of a part a line apart, one under the other (a title over its
+  // subtitle). A text placed on its own (a count pinned to a corner) is not
+  // a line of the part.
+  const stacked = (part, size) => {
+    const placed = (t) => {
+      for (let e = t.parentElement; e && e !== part; e = e.parentElement)
+        if (/absolute|fixed/.test(getComputedStyle(e).position)) return true;
+      return false;
+    };
+    const lines = textNodes(part)
+      .filter((t) => !placed(t))
+      .map((t) => {
+        const range = document.createRange();
+        range.selectNodeContents(t);
+        const box = range.getBoundingClientRect();
+        return { baseline: describeText(t).baseline, left: box.left, right: box.right };
+      });
+    return lines.some((a) =>
+      lines.some((b) => b.baseline - a.baseline >= size && b.left < a.right && a.left < b.right),
+    );
+  };
   const mainRun = (node) => {
     const runs = textNodes(node).map(describeText);
     if (!runs.length) return null;
@@ -257,6 +306,20 @@ function collect(rootSelector) {
       }
     }
     return false;
+  };
+  // A grid part over more than one row: `span 2` or more, or lines more than
+  // one apart (`1 / 3`, `1 / -1` in a grid of several rows).
+  const spansRows = (grid, part) => {
+    if (/span ([2-9]|\d\d)/.test(`${part.gridRowStart} ${part.gridRowEnd}`)) return true;
+    const start = parseInt(part.gridRowStart);
+    let end = parseInt(part.gridRowEnd);
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return false;
+    if (end < 0 || start < 0) {
+      const tracks = grid.gridTemplateRows.split(/\s+/).filter((v) => v.endsWith("px")).length;
+      if (start < 0) return false;
+      end = tracks + 2 + end;
+    }
+    return end - start > 1;
   };
   const lineHeight = (cs) =>
     cs.lineHeight === "normal" ? parseFloat(cs.fontSize) * 1.3 : parseFloat(cs.lineHeight);
@@ -348,7 +411,7 @@ function collect(rootSelector) {
       // In a grid of several rows (a list row's avatar beside its name and a
       // status line below it), a part over more than one row is not on the
       // line of any of them.
-      if (gridRow && /span ([2-9]|\d\d)/.test(`${ccs.gridRowStart} ${ccs.gridRowEnd}`)) continue;
+      if (gridRow && spansRows(cs, ccs)) continue;
       const r = c.getBoundingClientRect();
       // A column (a title over a description) is not a part of the row's line.
       if (c.tagName !== "svg" && /flex/.test(ccs.display) && /column/.test(ccs.flexDirection))
@@ -377,11 +440,10 @@ function collect(rootSelector) {
         // line of a row: it is taller than two of its lines, or its texts stand
         // on baselines a line apart (a header's title over its subtitle, whose
         // box the line height does not tell).
-        const baselines = textNodes(c).map((t) => describeText(t).baseline);
         if (
           !firstLine &&
           ((r.height > lineHeight(getComputedStyle(c)) * 1.6 && r.height > run.size * 2) ||
-            Math.max(...baselines) - Math.min(...baselines) >= run.size)
+            stacked(c, run.size))
         )
           continue;
         items.push({
@@ -452,7 +514,9 @@ function collect(rootSelector) {
 
   // Inline chips keep the sentence's baseline.
   const inline = [];
-  for (const el of scope.querySelectorAll("p *, li *, td *, [data-slot=markdown] *")) {
+  for (const el of scope.querySelectorAll(
+    ":scope p *, :scope li *, :scope td *, :scope [data-slot=markdown] *",
+  )) {
     const cs = getComputedStyle(el);
     if (!/inline-(flex|block|grid)/.test(cs.display) || !visible(el) || el.closest("svg")) continue;
     const parent = el.parentElement;
@@ -542,23 +606,42 @@ function drawOverlay({ lines, box }) {
 
 // ---- Output ---------------------------------------------------------------
 
+// The folder by its real path, as this module's own path is (a checkout
+// reached through a symlink names the same folder).
+const realFolder = (dir) => {
+  let base = dir;
+  const rest = [];
+  while (!existsSync(base) && path.dirname(base) !== base) {
+    rest.unshift(path.basename(base));
+    base = path.dirname(base);
+  }
+  return path.join(realpathSync(base), ...rest);
+};
+
 function auditFolder(out) {
-  const dir = path.resolve(out ?? AUDIT_ROOT);
+  const dir = realFolder(path.resolve(out ?? AUDIT_ROOT));
   if (dir !== AUDIT_ROOT && !dir.startsWith(AUDIT_ROOT + path.sep))
     throw new Error(`the output must be ${AUDIT_ROOT} or a folder inside it, not ${dir}`);
   return dir;
 }
 
-// The output folder, made when missing. One the audit did not make is refused;
-// `empty` empties one it made.
+// What the audit writes in its folder; anything else there is left alone
+// (another run's folder inside it, align-audit/slock in align-audit/).
+const OWN = new Set([MARKER, "rows", "pages", "report.md", "results.json"]);
+
+// The output folder, made when missing. A folder holding anything else and
+// no marker was not made by the audit and is refused; `empty` empties what
+// the audit wrote in one it made.
 export function openAuditFolder(out, { empty = false } = {}) {
   const dir = auditFolder(out);
   if (existsSync(dir)) {
-    if (!existsSync(path.join(dir, MARKER)))
+    const entries = readdirSync(dir);
+    if (!entries.includes(MARKER) && entries.some((e) => !OWN.has(e)))
       throw new Error(
         `${dir} exists and was not made by this audit (no ${MARKER}); not touching it`,
       );
-    if (empty) rmSync(dir, { recursive: true });
+    if (empty)
+      for (const e of entries) if (OWN.has(e)) rmSync(path.join(dir, e), { recursive: true });
   }
   mkdirSync(path.join(dir, "rows"), { recursive: true });
   mkdirSync(path.join(dir, "pages"), { recursive: true });
@@ -580,9 +663,9 @@ const PINNED_FONTS = new Set([
 // A page that serves the fonts itself (the files of Google Fonts' latin
 // subset under their own names, a build adding a hash) gets the same files.
 const SELF_HOSTED_FONTS = [
-  [/\/space-grotesk-latin(?!-ext)[^/]*\.woff2$/i, "SpaceGrotesk-Variable.woff2"],
-  [/\/space-mono-latin-400[^/]*\.woff2$/i, "SpaceMono-Regular.woff2"],
-  [/\/space-mono-latin-700[^/]*\.woff2$/i, "SpaceMono-Bold.woff2"],
+  [/\/space-grotesk-latin(?!-ext)(?![^/]*italic)[^/]*\.woff2$/i, "SpaceGrotesk-Variable.woff2"],
+  [/\/space-mono-latin-400(?![^/]*italic)[^/]*\.woff2$/i, "SpaceMono-Regular.woff2"],
+  [/\/space-mono-latin-700(?![^/]*italic)[^/]*\.woff2$/i, "SpaceMono-Bold.woff2"],
 ];
 const pinnedFont = (pathname) => {
   if (pathname.startsWith("/__audit-fonts/")) {
@@ -614,18 +697,36 @@ export async function routePinnedFonts(target, { onFont } = {}) {
 
 // ---- Measuring one page ---------------------------------------------------
 
+// A screenshot clip on whole device pixels: the pixels read from it are then
+// where the arithmetic says, at any density (1x most of all).
+const snap = ({ x, y, width, height }, scale) => {
+  const x0 = Math.floor(x * scale) / scale;
+  const y0 = Math.floor(y * scale) / scale;
+  return {
+    x: x0,
+    y: y0,
+    width: Math.ceil((x + width) * scale) / scale - x0,
+    height: Math.ceil((y + height) * scale) / scale - y0,
+  };
+};
+
+// No motion, no caret, and nothing under the pointer: the audit scrolls rows
+// into view and reads their pixels twice, and a hover that comes and goes
+// between the two reads (a row's hover fill) moves the ink it measures.
 const FREEZE_CSS =
-  "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}";
+  "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;pointer-events:none!important}";
 
 export async function freezePage(page) {
   await page.addStyleTag({ content: FREEZE_CSS });
+  await page.mouse.move(0, 0);
   await page.evaluate(() => document.fonts.ready);
 }
 
 // Measures the rows of a page that is loaded and settled, in its current
 // viewport and scale. `key` and `viewport` name it in the report, `group`
 // heads its section (default: the key up to its first /), `root` limits the
-// rows to one element. Writes <out>/pages/<key>--<viewport>.json and the
+// rows to one element. Writes one file in <out>/pages/ (named after the key
+// and the viewport) and the
 // overlay of each flagged row; returns the same.
 export async function auditPage(
   page,
@@ -642,7 +743,11 @@ export async function auditPage(
   },
 ) {
   const OUT = openAuditFolder(out);
-  const slug = `${key}--${viewport}`.replace(/[^A-Za-z0-9._-]+/g, "_");
+  // One file per page: every other character spelled out, so `a/b` and `a_b` differ.
+  const slug = `${key}--${viewport}`.replace(
+    /[^A-Za-z0-9.-]/g,
+    (c) => `_${c.codePointAt(0).toString(16)}`,
+  );
   await freezePage(page);
   const scale = await page.evaluate(() => window.devicePixelRatio);
   const { rows, inline, halfPixel } = await page.evaluate(collect, rootSelector);
@@ -658,12 +763,15 @@ export async function auditPage(
         await handle.scrollIntoViewIfNeeded().catch(() => {});
         const box = await handle.boundingBox();
         if (!box || box.width < 1 || box.height < 1) continue;
-        const clip = {
-          x: Math.max(0, box.x - 2),
-          y: Math.max(0, box.y - 2),
-          width: box.width + 4,
-          height: box.height + 4,
-        };
+        const clip = snap(
+          {
+            x: Math.max(0, box.x - 2),
+            y: Math.max(0, box.y - 2),
+            width: box.width + 4,
+            height: box.height + 4,
+          },
+          scale,
+        );
         const on = (await page.screenshot({ clip })).toString("base64");
         await handle.evaluate((el) => el.style.setProperty("visibility", "hidden", "important"));
         const off = (await page.screenshot({ clip })).toString("base64");
@@ -690,28 +798,32 @@ export async function auditPage(
           `[data-audit-id="${row.id}"]`,
           (el) => el.getBoundingClientRect().top,
         );
-        // The page may have scrolled since the row was collected.
+        // The page may have scrolled since the row was collected, across
+        // too (a scroller brings the row into view): move both edges.
+        const dx =
+          (await page.$eval(
+            `[data-audit-id="${row.id}"]`,
+            (el) => el.getBoundingClientRect().left,
+          )) - row.rect.left;
         const flat = {
           ...flatAtCollect,
-          left:
-            flatAtCollect.left +
-            (await page.$eval(
-              `[data-audit-id="${row.id}"]`,
-              (el) => el.getBoundingClientRect().left,
-            )) -
-            row.rect.left,
+          left: flatAtCollect.left + dx,
+          right: flatAtCollect.right + dx,
         };
         const shift = rowTop - row.rect.top;
         // Only the letter's own line: the same columns on the next line of
         // a wrapping text would read as the same letter.
         const run = item.run;
         const letterTop = rowTop + (run.baseline - row.rect.top) - run.size * 1.1;
-        const clip = {
-          x: Math.max(0, flat.left),
-          y: Math.max(0, letterTop),
-          width: Math.max(1, flat.right - flat.left),
-          height: run.size * 1.5,
-        };
+        const clip = snap(
+          {
+            x: Math.max(0, flat.left),
+            y: Math.max(0, letterTop),
+            width: Math.max(1, flat.right - flat.left),
+            height: run.size * 1.5,
+          },
+          scale,
+        );
         if (rowTop + row.rect.height < 0 || flat.right <= 0) continue;
         const on = (await page.screenshot({ clip })).toString("base64");
         await page.$eval(`[data-audit-text="${flat.parent}"]`, (el) => {
@@ -895,6 +1007,7 @@ export async function auditPage(
     group,
     viewport,
     root: rootSelector,
+    scale,
     rowsChecked: rows.length,
     inlineChecked: inline.length,
     threshold,
@@ -909,13 +1022,13 @@ export async function auditPage(
 
 // report.md and results.json from every page measured into `out`.
 export function writeReport(out = AUDIT_ROOT) {
-  const OUT = auditFolder(out);
+  const OUT = openAuditFolder(out);
   const dir = path.join(OUT, "pages");
   const pages = (existsSync(dir) ? readdirSync(dir) : [])
     .filter((file) => file.endsWith(".json"))
     .sort((a, b) => a.localeCompare(b))
     .map((file) => JSON.parse(readFileSync(path.join(dir, file), "utf8")));
-  const threshold = pages[0]?.threshold ?? DEFAULT_THRESHOLD;
+  const threshold = pages.length ? Math.min(...pages.map((p) => p.threshold)) : DEFAULT_THRESHOLD;
   const flags = pages
     .flatMap((p) => p.flags)
     .sort((a, b) => Math.abs(b.deviation) - Math.abs(a.deviation));
@@ -1119,5 +1232,10 @@ async function main() {
 }
 
 // Run from the command line, not when imported by another harness.
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href)
+// The real path on both sides: Node gives this module's real path, the
+// command line the path as typed (a symlinked checkout).
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(realpathSync(path.resolve(process.argv[1]))).href
+)
   await main();
