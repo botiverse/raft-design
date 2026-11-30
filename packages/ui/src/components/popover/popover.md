@@ -41,6 +41,7 @@ Which overlay fits which job is in [Choosing a component](../../../../../design/
 - `PopoverPortal`, `PopoverViewport` and `PopoverPopup`: lower-level parts. `PopoverPopup` is the panel surface without positioning.
 - `isInsideOverlay(node)`: whether a node is inside a raft-ui overlay, this popover or any other; `closestOverlay(node)`: that overlay's portal container ([Inside an overlay](#inside-an-overlay)).
 - `PortalContainerProvider` and `usePortalContainer()`: where every raft-ui overlay under the provider renders, for a part of the app drawn in another window ([Rendering in another window](#rendering-in-another-window)).
+- `useOverlayPortalNode()`: the element an overlay opened at this place in the tree would render in, for a layer of the app's own that must stack with raft-ui's overlays ([A layer of your own](#a-layer-of-your-own)).
 
 ## Behavior
 
@@ -98,6 +99,19 @@ createPortal(
 - A toast raised in the second window shows there only through a `ToastProvider` of its own inside the subtree ([Toast](../toast/toast.md#toasts-in-another-window)).
 - `usePortalContainer()` returns the provider's container (`undefined` with no provider), for a portal of the app's own that must follow the same rule: `createPortal(node, usePortalContainer() ?? document.body)`.
 - The second window's document needs raft-ui's styles of its own (`styles.css`, with the theme), as any document does: an overlay carries its theme class (`light` or `dark`), not the stylesheet.
+
+### A layer of your own
+
+A layer the app draws itself over the page, such as an invisible backdrop that closes a hand-rolled menu on a click outside, stacks with raft-ui's overlays only when it is in the same parent as them. Overlays share their z-index, so DOM order decides which is drawn on top. Inside a dialog, Base UI puts a menu opened there in the dialog's portal, but a `createPortal(backdrop, document.body)` lands after the dialog, on top of it and of the menu, which then can't be clicked (Scout, 2026-11-30, #proj-raft-ui:759af4e3; #triage:#711). Render the layer in `useOverlayPortalNode()` instead:
+
+```tsx
+const node = useOverlayPortalNode();
+return node && createPortal(<div className="fixed inset-0 z-popup" onPointerDown={close} />, node);
+```
+
+- It returns the element a raft-ui overlay opened at the same place would render in: inside a Popover, a menu, a select list, a combobox, the notification center, a dialog, an alert dialog, a drawer or a lightbox, that overlay's portal container; else the `PortalContainerProvider`'s container (`null` while it doesn't exist yet); else `document.body`.
+- It decides from the React tree, as Base UI does, not from the DOM: a `createPortal` out of a dialog's element is still inside the dialog. A tooltip, a preview card and a toast don't count: Base UI doesn't put the overlays opened in them in their portal either.
+- Only overlays rendered through raft-ui count. One rendered with `@base-ui/react` directly is not seen.
 
 ## Content
 

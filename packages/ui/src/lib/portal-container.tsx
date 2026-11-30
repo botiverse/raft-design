@@ -1,18 +1,31 @@
-import { createContext, useContext } from "react";
-import type { ReactNode } from "react";
+import { createContext, useContext, useState } from "react";
+import type { ReactNode, Ref } from "react";
 import { ownerWindow } from "./owner-window";
+import { useMergedRef } from "./use-merged-ref";
 
 // `undefined`: no provider, the overlays keep their own default (the body).
 const PortalContainerContext = createContext<HTMLElement | null | undefined>(undefined);
 
-// Whether this is inside the portal of a raft-ui overlay that Base UI nests
-// other portals into (a Base UI `FloatingPortal`: Popover, Menu, ContextMenu,
-// Select, Combobox, Dialog, AlertDialog, Drawer, Lightbox, NotificationCenter).
-// An overlay opened there passes no container, so Base UI puts it in that
-// overlay's portal, as it does with no provider: that portal is already in the
+// The portal node of the raft-ui overlay this is inside, when that overlay is
+// one Base UI nests other portals into (a Base UI `FloatingPortal`: Popover,
+// Menu, ContextMenu, Select, Combobox, Dialog, AlertDialog, Drawer, Lightbox,
+// NotificationCenter); `undefined` outside every such overlay. An overlay
+// opened there passes no container, so Base UI puts it in that overlay's
+// portal, as it does with no provider: that portal is already in the
 // provider's container, and the nesting keeps the inner one inside the outer
 // one (isInsideOverlay, z-order, a press in it is a press inside).
-const NestedPortalContext = createContext(false);
+//
+// Base UI already carries this node in React context (`PortalContext`'s
+// `portalNode`, read by `useFloatingPortalNode` as the parent portal node),
+// but neither the context nor a hook reading it is public (`floating-ui-react`
+// is not in @base-ui/react's exports, 1.9.0). So raft-ui keeps its own: every
+// nesting `…Portal` part passes through usePortalContainerProps (or
+// useNestingPortal), which reads the node through the portal's `ref` (Base UI
+// forwards it to the portal element) and provides it here. A Tooltip,
+// PreviewCard or Toast portal (`FloatingPortalLite`) provides no PortalContext,
+// so it provides none here either: the outer value passes through, as in
+// Base UI.
+const NestedPortalContext = createContext<HTMLElement | null | undefined>(undefined);
 
 export type PortalContainerProviderProps = {
   /**
@@ -46,7 +59,7 @@ export type PortalContainerProviderProps = {
 export function PortalContainerProvider({ container, children }: PortalContainerProviderProps) {
   return (
     <PortalContainerContext.Provider value={container}>
-      <NestedPortalContext.Provider value={false}>{children}</NestedPortalContext.Provider>
+      <NestedPortalContext.Provider value={undefined}>{children}</NestedPortalContext.Provider>
     </PortalContainerContext.Provider>
   );
 }
@@ -83,27 +96,76 @@ export function useResolvedPortalContainer<Container>(
   const provided = useContext(PortalContainerContext);
   const nested = useContext(NestedPortalContext);
   if (container !== undefined) return container;
-  if (nested) return undefined;
+  if (nested !== undefined) return undefined;
   return provided;
 }
 
 /**
- * Marks its children as inside a raft-ui overlay's Base UI `FloatingPortal`,
- * for a part that renders `<Base….Portal>` with JSX children of its own
- * rather than through usePortalContainerProps' `children`.
+ * Where an overlay opened here would render, decided from React context as
+ * Base UI decides it for a `FloatingPortal` with no `container`: inside a
+ * raft-ui overlay that nests other portals (every one but Tooltip,
+ * PreviewCard and Toast), that overlay's portal node; else the nearest
+ * `PortalContainerProvider`'s container (`null` while it doesn't exist yet);
+ * else `document.body` (`null` with no document, as on the server).
+ *
+ * For a layer of the app's own that must stack with raft-ui's overlays, such
+ * as an invisible click-outside backdrop: `createPortal(layer,
+ * useOverlayPortalNode())` puts it in the same parent as a raft-ui popup
+ * opened at the same place, so DOM order stacks the two as Base UI stacks its
+ * own (popover.md, "A layer of your own"). It follows the React tree, not the DOM: a
+ * `createPortal` out of a dialog's element is still inside the dialog, and a
+ * Tooltip's portal is not a parent. A Base UI portal rendered without raft-ui
+ * (`@base-ui/react` used directly) is not seen.
  */
-export function InsideNestingPortal({ children }: { children?: ReactNode }) {
-  return <NestedPortalContext.Provider value={true}>{children}</NestedPortalContext.Provider>;
+export function useOverlayPortalNode(): HTMLElement | null {
+  const nested = useContext(NestedPortalContext);
+  const provided = useContext(PortalContainerContext);
+  if (nested !== undefined) return nested;
+  if (provided !== undefined) return provided;
+  return typeof document === "undefined" ? null : document.body;
 }
 
-type PortalProps = { container?: unknown; children?: ReactNode };
+/**
+ * Marks its children as inside a raft-ui overlay's Base UI `FloatingPortal`
+ * whose portal element is `node` (useNestingPortal's), for a part that
+ * renders `<Base….Portal>` with JSX children of its own rather than through
+ * usePortalContainerProps' `children`.
+ */
+export function InsideNestingPortal({
+  node,
+  children,
+}: {
+  node: HTMLElement | null;
+  children?: ReactNode;
+}) {
+  return <NestedPortalContext.Provider value={node}>{children}</NestedPortalContext.Provider>;
+}
+
+/**
+ * The portal element of a Base UI `FloatingPortal`, for InsideNestingPortal:
+ * `[node, setElement]`, where `setElement` goes on the `<Base….Portal>` as its
+ * `ref` (merged with the caller's own), which Base UI forwards to the element
+ * it portals the children into. Base UI sets its own state from that ref and
+ * this sets `node` in the same commit, so the children, rendered only once
+ * Base UI has the element, never see `node` as `null`.
+ */
+export function useNestingPortal(
+  callerRef?: Ref<HTMLDivElement>,
+): [node: HTMLElement | null, setElement: (element: HTMLDivElement | null) => void] {
+  const [node, setNode] = useState<HTMLElement | null>(null);
+  const [setElement] = useMergedRef<HTMLDivElement>(callerRef, setNode);
+  return [node, setElement];
+}
+
+type PortalProps = { container?: unknown; children?: ReactNode; ref?: Ref<HTMLDivElement> };
 
 /**
  * A raft-ui `…Portal` part's props with the container resolved
  * (useResolvedPortalContainer). `nests`: the part is a Base UI
  * `FloatingPortal`, which other portals nest into (every overlay but Tooltip,
  * PreviewCard and Toast, whose `FloatingPortalLite` doesn't), so its children
- * are marked as inside it. Without a provider the container stays as the
+ * are marked as inside it, with its portal element (useNestingPortal, the
+ * caller's `ref` still set). Without a provider the container stays as the
  * caller passed it and nothing is rendered differently.
  */
 export function usePortalContainerProps<Props extends PortalProps>(
@@ -111,10 +173,12 @@ export function usePortalContainerProps<Props extends PortalProps>(
   nests: boolean,
 ): Props {
   const container = useResolvedPortalContainer(props.container) as Props["container"];
+  const [nestingNode, setNestingElement] = useNestingPortal(props.ref);
   const withContainer = container === props.container ? props : { ...props, container };
   if (!nests) return withContainer;
   return {
     ...withContainer,
-    children: <InsideNestingPortal>{props.children}</InsideNestingPortal>,
+    ref: setNestingElement,
+    children: <InsideNestingPortal node={nestingNode}>{props.children}</InsideNestingPortal>,
   };
 }

@@ -119,6 +119,7 @@ The rows from `z-below` to `z-scrollbar` order the parts of a page. They all sta
 - Toasts are above every surface, the lightbox included, so the receipt for something done in a lightbox (Link copied) is seen. While a modal surface is open, show only the toasts it causes, without an action ([Toast](../../packages/ui/src/components/toast/toast.md#where-it-appears)).
 - Nothing sits above the toasts but the drag lift, and nothing above the drag lift. A surface of an app's own at 100 or 1000 hides the toast that reports what was done in it, or the item being dragged over it.
 - To tell whether a node is in one of these layers (a press in a popover's panel is not inside the region it was opened from), use `isInsideOverlay(node)` ([Popover](../../packages/ui/src/components/popover/popover.md#inside-an-overlay)).
+- A layer of an app's own that must stack with these overlays, such as an invisible backdrop that closes a menu of its own on a click outside, renders in `useOverlayPortalNode()`: the same parent as a raft-ui overlay opened at that place, so DOM order puts it where Base UI would put that overlay ([Popover](../../packages/ui/src/components/popover/popover.md#a-layer-of-your-own)).
 - Don't give any of these layers a z-index of your own. Use raft-ui's component, which takes its place in the order; an app's own modal surface takes `z-dialog`, or `z-dialog-layer` when it opens from another React tree.
 
 ### Kept exceptions
