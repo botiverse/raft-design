@@ -179,6 +179,15 @@ Convention. Switching tabs keeps what lasts in a tab: its scroll position, what 
 
 Our idea. A new tab answers "what does this pane want to show next": a field that opens an address or searches documents, tasks (by their references too), files, members and Apps; the channel's latest documents and its panels; what the person saw recently, closed tabs included; and the Apps they can open. A part with nothing in it isn't shown.
 
+- **Opening it:** + at the end of the tab bar, or ⌘T in the desktop app. It is added at the end of the focused pane's bar, in front, with its field focused. Its tab is New tab with the `search` icon, and closing it is not remembered as a closed tab.
+- **The page, top to bottom:** the field; In this channel (its 3 latest documents, then its panels); Recently seen; Apps. Recently seen holds the closed tabs too, newest first, and leaves out what is open in this set; there is no separate Recently closed. ⌘⇧T still reopens the last closed tab (xxchan, 2026-11-30, #proj-workspace:#490).
+- **Typing:** the results are grouped by kind (an address, documents, tasks, files, members, Apps, the channel's panels); a task's reference finds it (`#7`, `launch-week:#25`). The first result is highlighted, so ↩ needs no arrow; ↑↓ move through everything shown, the App tiles included, and wrap. Focus stays in the field.
+- **Choosing a result:** ↩ or a click turns this tab into the object's tab, in place. ⌥↩, a ⌘ click or a middle click opens it as another tab right after this one, in the background, and this tab stays with its query: ⌘↩ is Maximize ([Keyboard](#keyboard)), and ⌥↩ is a browser address bar's own key for it (xxchan). Something already open goes to its tab, one per object ([Opening an object](#opening-an-object)), and the New tab, holding nothing, closes.
+- **A person** opens their profile card over the row, not a tab: a person is a glance (xxchan).
+- **Escape** does what it does in a browser's address bar (xxchan): with text in the field, it clears the text and closes the results; with the field empty, it does nothing of its own, so it never closes the tab (⌘W does) and falls through to the rest of [Escape](#escape), a maximized pane last.
+- **Something that can no longer open** is left out of the page, so it never shows a title the person can't see any more.
+- **The layout follows the pane's width,** not the window's: a narrow pane drops each row's place, then its time; a maximized pane keeps the content to a readable width, centred.
+
 ## Escape
 
 Convention. Escape closes the innermost thing, one layer per press, in the tab the person last interacted with; with nothing left, it restores a maximized pane.
