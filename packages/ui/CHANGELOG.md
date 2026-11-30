@@ -1,3 +1,24 @@
+## [0.109.2](https://github.com/botiverse/raft-design/compare/v0.109.1...v0.109.2) (2026-11-30)
+
+### Fixed
+
+- **Sidebar**: a row's meta (a count, a time, "12 · 2") stands on the name's baseline, in `SidebarItemMeta` and inside `SidebarItemAside`; the icon, avatar, count and @ sticker stay centered on the row, and a wrapping row is unchanged. The meta's own line ("12 · 2") is no longer 2px too tall. ([#1545](https://github.com/botiverse/raft-design/pull/1545), [#1546](https://github.com/botiverse/raft-design/pull/1546))
+  - Why: centered with the row, the 12px meta stood 1px above a phone's 16px name (0.3px beside a desktop's 14px); the alignment audit flagged it in the docs and on slock's pages.
+  - Affects: the meta moves down by the difference between the two fonts' baselines, computed from the name's size (`text-subhead`, `text-body` below `md`); a row that gives its name another size changes the drop with it.
+  - Docs: https://raft-design.botiverse.build/components/sidebar/
+
+### Design System
+
+- **A card waiting on someone says Waiting; whom it waits on goes in the action row**: for a reader who can't act, the header's status is the one word Waiting, and the action row holds only a note, "Waiting on {name} to answer", the name opening the person; every card uses "to answer". Components: MessageActionCard. ([#1542](https://github.com/botiverse/raft-design/pull/1542), [#1543](https://github.com/botiverse/raft-design/pull/1543))
+  - Why: a status that named the person left the title about 92px wide on a phone.
+  - Docs: https://raft-design.botiverse.build/components/message-action-card/#waiting-on-someone
+- **New tab**: what the page shows (the field, This channel, Recently seen with closed tabs, at most 6, then Apps), how a result opens (↩ in place; ⌥↩, ⌘ click or middle click beside), a person opening their profile card, and Escape as in a browser. ([#1540](https://github.com/botiverse/raft-design/pull/1540), [#1541](https://github.com/botiverse/raft-design/pull/1541), [#1543](https://github.com/botiverse/raft-design/pull/1543))
+  - Docs: design/patterns/tabs-and-panes.md
+- **An answer whose next step the server decides at the press goes at once, with no undo bar.** ([#1538](https://github.com/botiverse/raft-design/pull/1538))
+- **ChoiceList's search row** keeps the field at least 8rem and wraps its buttons; a filter shows two marks, then +N. Components: ChoiceList. ([#1539](https://github.com/botiverse/raft-design/pull/1539))
+- **The alignment audit measures other apps' pages** (`--pages`, and `auditPage()` / `routePinnedFonts()` for an app's own Playwright run), so hand-built rows are flagged too. ([#1544](https://github.com/botiverse/raft-design/pull/1544))
+  - Docs: design/foundations/alignment.md#checking-alignment
+
 ## [0.109.1](https://github.com/botiverse/raft-design/compare/v0.109.0...v0.109.1) (2026-11-30)
 
 ### Fixed
