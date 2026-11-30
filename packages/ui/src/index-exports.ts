@@ -1756,7 +1756,11 @@ export type {
   HelperTextWhy,
 } from "./lib/helper-text";
 export { closestOverlay, isInsideOverlay } from "./lib/inside-overlay";
-export { PortalContainerProvider, usePortalContainer } from "./lib/portal-container";
+export {
+  PortalContainerProvider,
+  useOverlayPortalNode,
+  usePortalContainer,
+} from "./lib/portal-container";
 export type { PortalContainerProviderProps } from "./lib/portal-container";
 export { LOCATED_MS, useLocated } from "./lib/located";
 export type { LocatedRequest } from "./lib/located";

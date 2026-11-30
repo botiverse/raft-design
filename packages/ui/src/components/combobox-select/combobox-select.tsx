@@ -16,6 +16,7 @@ import { useTheme } from "../../lib/theme/use-theme";
 import { useThemeScopeProps } from "../../lib/theme/theme-scope";
 import {
   InsideNestingPortal,
+  useNestingPortal,
   usePortalContainerProps,
   usePortalWindow,
 } from "../../lib/portal-container";
@@ -283,6 +284,7 @@ export function ComboboxSelect<
   const { resolvedMode } = useTheme();
   // The list is this portal's JSX child, so it is marked as inside it here.
   const scopedPortalProps = useThemeScopeProps(usePortalContainerProps(portalProps ?? {}, false));
+  const [portalNode, setPortalElement] = useNestingPortal(portalProps?.ref);
   const strings = { ...defaultMessages, ...messages };
   const [uncontrolledValue, setUncontrolledValue] = useState<
     ComboboxSelectValue | ComboboxSelectValue[] | null
@@ -686,8 +688,8 @@ export function ComboboxSelect<
           {controlContent}
           {actions}
         </BaseCombobox.InputGroup>
-        <BaseCombobox.Portal data-raft-ui-overlay="" {...scopedPortalProps}>
-          <InsideNestingPortal>
+        <BaseCombobox.Portal data-raft-ui-overlay="" {...scopedPortalProps} ref={setPortalElement}>
+          <InsideNestingPortal node={portalNode}>
             <ComboboxSelectFramePositioner
               sideOffset={4}
               align="start"
