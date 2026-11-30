@@ -105,6 +105,8 @@ Whether a row sits on one line is measured, not judged by eye at 1x: a 1px drop 
 
 Run it against the docs (`pnpm dev`) with `node scripts/align-audit.mjs --base <docs URL>`; `--only <path>` limits it to some examples. The report lists the rows by component, worst first; each picture draws a thin line through the main text's middle and one through each part's. At the end it lists the marks that sit on a half pixel of their line, for information only: that is not corrected ([A control and its label](#a-control-and-its-label)).
 
+Other pages are measured the same way. Pages that render from their URL alone are listed in a JSON file for `--pages <file>`, each with the element that holds its rows. A product whose pages need its own test fixtures, such as Slock's visual-testing cases, imports the script into its own Playwright run and hands it each page with `auditPage()`; `--report-only` then writes the report. Either way the fonts come from `design/fonts`.
+
 ## The ends of a header
 
 Every header puts the icon buttons at its two ends the same way: a panel header, a thread, profile or task panel's header, a phone's top bar, a drawer's or a sheet's header, a dialog's ×, the sidebar header, a sidebar section's header (its chevron and its last control, [Sidebar](../../packages/ui/src/components/sidebar/sidebar.md#rules)) and the right end of the web top bar.
