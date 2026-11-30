@@ -177,12 +177,18 @@ export type TabBarProps = Omit<ComponentPropsWithRef<"div">, "children" | "onDou
      */
     squeezed?: ReactNode;
     /**
-     * A tab is being dropped into this bar before the tab at this index (its
-     * `children`, not its `merged` or `squeezed` tabs; their count puts it at
-     * the end of them): a line in the gap the tabs open. `null` for no drop
-     * here.
+     * A tab is being dropped into this bar before the tab at this index of
+     * its `children` (their count puts it at the end of them, before the
+     * divider): a line in the gap the tabs open. `null` for no drop here.
      */
     insertAt?: number | null;
+    /**
+     * The same for the `merged` tabs: a drop into the merged column, before
+     * its tab at this index (their count puts it at the end). An index of its
+     * own, as the merged tabs are another pane's. `insertAt` wins if both are
+     * given.
+     */
+    mergedInsertAt?: number | null;
     /** The + button: a new tab. Without it there is no +. */
     onNewTab?: () => void;
     maximized?: boolean;
@@ -209,13 +215,10 @@ function Tip({ label, children }: { label: ReactNode; children: ReactElement }) 
   );
 }
 
-/**
- * The fit on screen: All tabs shown, the tabs it hides, the order of the
- * bar's tabs (its own, then its merged ones), and which of them are merged.
- */
-type Fit = { overflow: boolean; hidden: string[]; order: string[]; merged: string[] };
+/** The fit on screen: All tabs shown, the tabs it hides, and the order of the bar's tabs (its own, then its merged ones). */
+type Fit = { overflow: boolean; hidden: string[]; order: string[] };
 
-const NO_FIT: Fit = { overflow: false, hidden: [], order: [], merged: [] };
+const NO_FIT: Fit = { overflow: false, hidden: [], order: [] };
 
 /** What a tab needs with its name in full: its width now, plus what its cut parts hide. */
 function naturalWidth(slot: HTMLElement, cap: number) {
@@ -330,7 +333,6 @@ function measureAndFit(
     overflow: fit.overflow,
     hidden: fit.hidden.map((i) => own[i]!.dataset.tabValue ?? ""),
     order: own.map((slot) => slot.dataset.tabValue ?? ""),
-    merged: mergedSlots.map((slot) => slot.dataset.tabValue ?? ""),
   };
 }
 
@@ -348,6 +350,7 @@ export function TabBar({
   merged,
   squeezed,
   insertAt = null,
+  mergedInsertAt = null,
   onNewTab,
   maximized = false,
   onToggleMaximize,
@@ -377,9 +380,8 @@ export function TabBar({
     fit.order,
   );
   // All tabs lists the bar's own tabs, then, after a divider, its merged ones.
-  const isMerged = (item: TabBarItem) => item.merged || fit.merged.includes(item.value);
-  const ownTabs = allTabs.filter((item) => !isMerged(item));
-  const mergedTabs = allTabs.filter(isMerged);
+  const ownTabs = allTabs.filter((item) => !item.merged);
+  const mergedTabs = allTabs.filter((item) => item.merged);
   const [line, setLine] = useState<number | null>(null);
   const overflowWidth = useRef(0);
   const [guard] = useState(() => createFitGuard());
@@ -413,13 +415,11 @@ export function TabBar({
     if (
       current.overflow === next.overflow &&
       current.hidden.join("\n") === next.hidden.join("\n") &&
-      current.order.join("\n") === next.order.join("\n") &&
-      current.merged.join("\n") === next.merged.join("\n")
+      current.order.join("\n") === next.order.join("\n")
     )
       return;
-    const fitted = next;
-    fitRef.current = fitted;
-    setFit(fitted);
+    fitRef.current = next;
+    setFit(next);
   };
   useLayoutEffect(() => {
     refitRef.current = refit;
@@ -445,28 +445,32 @@ export function TabBar({
 
   useLayoutEffect(() => {
     const area = areaRef.current;
-    if (insertAt === null || !area) {
+    const at = insertAt ?? mergedInsertAt;
+    if (at === null || !area) {
       setLine(null);
       return;
     }
-    const tabs = [...area.querySelectorAll<HTMLElement>("[data-slot=tab]")].filter(
-      (slot) =>
-        slot.dataset.squeezed === undefined &&
-        slot.dataset.merged === undefined &&
-        slot.style.display !== "none",
+    // The group the drop is into: the bar's own tabs, or its merged ones (squeezed tabs take no drop).
+    const intoMerged = insertAt === null;
+    const shown = [...area.querySelectorAll<HTMLElement>("[data-slot=tab]")].filter(
+      (slot) => slot.dataset.squeezed === undefined && slot.style.display !== "none",
     );
-    if (!tabs.length) {
-      setLine(8);
-      return;
-    }
+    const tabs = shown.filter((slot) => (slot.dataset.merged !== undefined) === intoMerged);
     const scroll = area.scrollLeft || 0;
-    if (insertAt >= tabs.length) {
-      const last = tabs[tabs.length - 1]!;
-      setLine(last.offsetLeft + last.offsetWidth + TAB_DROP_GAP / 2 - scroll);
+    const after = (slot: HTMLElement) =>
+      slot.offsetLeft + slot.offsetWidth + TAB_DROP_GAP / 2 - scroll;
+    if (!tabs.length) {
+      // None of the group in the bar: the merged tabs' place is after the bar's own, the own tabs' its start.
+      const last = intoMerged ? shown[shown.length - 1] : undefined;
+      setLine(last ? after(last) : 8);
       return;
     }
-    setLine(tabs[insertAt]!.offsetLeft + TAB_DROP_GAP / 2 - 1 - scroll);
-  }, [insertAt]);
+    if (at >= tabs.length) {
+      setLine(after(tabs[tabs.length - 1]!));
+      return;
+    }
+    setLine(tabs[at]!.offsetLeft + TAB_DROP_GAP / 2 - 1 - scroll);
+  }, [insertAt, mergedInsertAt]);
 
   const onTabsValueChange = useCallback(
     (next: unknown) => onValueChange(String(next)),
@@ -582,7 +586,9 @@ export function TabBar({
             <DropdownMenuLabel>{m.allTabsHeading(ownTabs.length)}</DropdownMenuLabel>
             <DropdownMenuRadioGroup value={value} onValueChange={onTabsValueChange}>
               {ownTabs.map(listItem)}
-              {mergedTabs.length ? <DropdownMenuSeparator data-tab-overflow-divider="" /> : null}
+              {ownTabs.length && mergedTabs.length ? (
+                <DropdownMenuSeparator data-tab-overflow-divider="" />
+              ) : null}
               {mergedTabs.map(listItem)}
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>

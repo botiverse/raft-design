@@ -29,7 +29,7 @@ tab-bar/compositions/preview
 - The tab area: `Tabs` › `TabsList`, named by `label`, holding the `children` (the pane's tabs, pinned ones first; the workspace tabs pin none for now, [Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#one-kind-of-tab)), then a divider and the `merged` tabs in a narrow window, or a divider and the `squeezed` tabs while the pane is maximized ([Merged and squeezed tabs](#merged-and-squeezed-tabs)). The tab whose `value` is the bar's `value` is in front; the bar's `density` reaches every tab.
 - All tabs: a ghost Button opening a [DropdownMenu](../dropdown-menu/dropdown-menu.md) of every tab in `children`, then a divider and every tab in `merged`, the front one checked. Only while the tabs don't fit.
 - The + button (`onNewTab`) and Maximize (`onToggleMaximize`): [PanelAction](../panel/panel.md)s with tooltips. Maximize is a `PanelToggleAction`: pressed while `maximized`, with `minimize-2` and the name Restore, as a panel's Expand and its Restore are.
-- The insertion line, while a tab is dropped into the bar (`insertAt`).
+- The insertion line, while a tab is dropped into the bar: among its own tabs (`insertAt`) or its merged ones (`mergedInsertAt`).
 
 ## Width
 
@@ -60,7 +60,7 @@ tab-bar/compositions/narrow
 
 Other panes' tabs join a bar after a divider in two cases, and each has its own slot, since the tabs behave differently in each.
 
-- **Merged** (`merged`): at a narrow window's last step the rightmost column's tabs join its left neighbour's top bar ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#squeezed-panes-keep-their-titles)). They are the bar's tabs as much as its own are, plain `Tab`s with nothing extra: the same width rule, in the same fit, after its own; those that don't fit go into All tabs, after the same divider there. Any of them can be the bar's `value`, and each has its ×, middle click, Delete, its menu and its drag, as its own tabs have. The divider shows only between tabs: when every merged tab, or every own one, is in All tabs, it goes too. `insertAt` counts only the bar's own tabs: where a drop lands among the merged tabs, in their own pane, is the app's.
+- **Merged** (`merged`): at a narrow window's last step the rightmost column's tabs join its left neighbour's top bar ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#squeezed-panes-keep-their-titles)). They are the bar's tabs as much as its own are, plain `Tab`s with nothing extra: the same width rule, in the same fit, after its own; those that don't fit go into All tabs, after the same divider there. Any of them can be the bar's `value`, and each has its ×, middle click, Delete, its menu and its drag, as its own tabs have. The divider shows only between tabs: when every merged tab, or every own one, is in All tabs, it goes too. A drop among them is a drop into their own pane, so it has an index of its own: `mergedInsertAt` draws the line among the merged tabs, as `insertAt` does among the bar's own.
 
 ```example
 tab-bar/compositions/merged

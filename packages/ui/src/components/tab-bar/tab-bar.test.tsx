@@ -7,10 +7,12 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vi
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ContextMenuItem } from "../context-menu/index";
 import { Tab } from "../tab/index";
-import { TabBar } from "./tab-bar";
+import { TAB_DROP_GAP, TabBar } from "./tab-bar";
 import type { TabBarProps } from "./tab-bar";
 
 afterEach(cleanup);
+// A failed test never leaves its widths mocked for the next.
+afterEach(() => vi.restoreAllMocks());
 
 beforeAll(() => {
   window.matchMedia ??= ((query: string) =>
@@ -179,6 +181,41 @@ describe("TabBar", () => {
     expect(menu?.getAttribute("aria-label")).toBe("Tab menu: Q3 review");
   });
 
+  test("one Tab stop: the merged tabs are in the same tab list, in order after the bar's own", async () => {
+    renderBar({
+      merged: (
+        <>
+          <Tab
+            value="m1"
+            source="object"
+            icon={ICON}
+            title="Q3 review"
+            menu={<ContextMenuItem>Close others</ContextMenuItem>}
+          />
+          <Tab value="m2" source="object" icon={ICON} title="Design notes" dragging />
+        </>
+      ),
+    });
+    // The arrow keys go through the tab list in this order, the divider no tab of it
+    // (Base UI's composite; jsdom moves no focus, the docs' merged example shows it).
+    const tabs = screen.getAllByRole("tab");
+    expect(screen.getAllByRole("tablist")).toHaveLength(1);
+    expect(tabs.map((tab) => tab.getAttribute("aria-label"))).toEqual([
+      "Launch notes",
+      "vite.dev",
+      "Q3 review",
+      "Design notes",
+    ]);
+    expect(tabs.filter((tab) => tab.tabIndex === 0)).toEqual([tabs[0]]);
+    // A merged tab's menu opens from the keyboard too, and a dragged one is the drag's origin, as any tab.
+    fireEvent.keyDown(tabs[2]!, { key: "F10", shiftKey: true });
+    await settle();
+    expect(document.querySelector("[data-slot=context-menu-content]")?.textContent).toContain(
+      "Close others",
+    );
+    expect(slotOf("m2").hasAttribute("data-drag-origin")).toBe(true);
+  });
+
   test("a maximized pane's squeezed tabs stay as they were: outside the fit, never in front, no ×", () => {
     layOut(400, 190);
     const onClose = vi.fn();
@@ -231,7 +268,7 @@ describe("TabBar", () => {
     vi.restoreAllMocks();
   });
 
-  test("choosing or hovering a tab, merged or not, changes no tab's width", () => {
+  test("choosing a tab, merged or not, changes no tab's width; hovering one only shows its ×, in its room", () => {
     layOut(400, 190);
     const scene = (value: string) => (
       <TabBar
@@ -250,10 +287,15 @@ describe("TabBar", () => {
     rerender(scene("m"));
     expect(slotOf("m").hasAttribute("data-front")).toBe(true);
     expect(widths()).toEqual(before);
-    fireEvent.pointerEnter(slotOf("b"));
-    fireEvent.mouseOver(slotOf("b"));
-    rerender(scene("m"));
-    expect(widths()).toEqual(before);
+    // jsdom applies no :hover: what a hover changes is the ×'s visibility, never its room, which every tab keeps.
+    for (const value of ["a", "b"]) {
+      const close = slotOf(value).querySelector<HTMLElement>("[data-tab-close]")!;
+      expect(close.className).toMatch(/(^| )invisible( |$)/);
+      expect(close.className).toContain("group-hover/tab:visible");
+      expect(close.className).not.toMatch(
+        /(^| )(hidden|group-hover\/tab:(flex|block|inline-flex))( |$)/,
+      );
+    }
     rerender(scene("b"));
     expect(widths()).toEqual(before);
     vi.restoreAllMocks();
@@ -266,6 +308,49 @@ describe("TabBar", () => {
     expect(onEmptyDoubleClick).not.toHaveBeenCalled();
     fireEvent.doubleClick(bar());
     expect(onEmptyDoubleClick).toHaveBeenCalledTimes(1);
+  });
+
+  test("draws a drop's line among the bar's own tabs (`insertAt`) or its merged ones (`mergedInsertAt`)", () => {
+    layOut(1000, 90);
+    const lefts: Record<string, number> = { a: 0, b: 100, m1: 220, m2: 320 };
+    vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return lefts[this.dataset.tabValue ?? ""] ?? 0;
+    });
+    const scene = (drop: Partial<TabBarProps>) => (
+      <TabBar
+        label="Tabs"
+        value="a"
+        onValueChange={() => {}}
+        merged={
+          <>
+            <Tab value="m1" source="object" icon={ICON} title="Q3 review" />
+            <Tab value="m2" source="object" icon={ICON} title="Design notes" />
+          </>
+        }
+        {...drop}
+      >
+        <Tab value="a" source="object" icon={ICON} title="Launch notes" />
+        <Tab value="b" source="site" icon={ICON} title="vite.dev" />
+      </TabBar>
+    );
+    const line = () =>
+      document.querySelector<HTMLElement>("[data-slot=tab-drop-line]")?.style.left ?? null;
+    const { rerender } = render(scene({}));
+    expect(line()).toBeNull();
+    // At the end of the bar's own tabs: after "vite.dev", before the divider.
+    rerender(scene({ insertAt: 2 }));
+    expect(line()).toBe(`${100 + 90 + TAB_DROP_GAP / 2}px`);
+    // Into the merged column: before its first tab, before its second, after its last.
+    rerender(scene({ mergedInsertAt: 0 }));
+    expect(line()).toBe(`${220 + TAB_DROP_GAP / 2 - 1}px`);
+    rerender(scene({ mergedInsertAt: 1 }));
+    expect(line()).toBe(`${320 + TAB_DROP_GAP / 2 - 1}px`);
+    rerender(scene({ mergedInsertAt: 2 }));
+    expect(line()).toBe(`${320 + 90 + TAB_DROP_GAP / 2}px`);
+    rerender(scene({ mergedInsertAt: null }));
+    expect(line()).toBeNull();
   });
 
   test("draws the insertion line only while a tab is dropped here", () => {
@@ -409,12 +494,13 @@ describe("TabBar", () => {
 
     test("merged tabs overflow into All tabs, listed after the same divider; the divider goes with them", async () => {
       vi.restoreAllMocks();
+      const onValueChange = vi.fn();
       layOut(200, 110);
       render(
         <TabBar
           label="Tabs"
           value="a"
-          onValueChange={() => {}}
+          onValueChange={onValueChange}
           density="compact"
           merged={
             <>
@@ -463,6 +549,9 @@ describe("TabBar", () => {
         "Design notes, new",
         "Hiring plan",
       ]);
+      // Chosen from the list, a merged tab comes to the front like any other.
+      fireEvent.click(screen.getByRole("menuitemradio", { name: "Hiring plan" }));
+      expect(onValueChange).toHaveBeenCalledWith("m3");
     });
 
     test("a merged tab in front stays in the bar, in the place of the last tab kept", () => {

@@ -25,7 +25,7 @@
         "type": "number",
         "required": false,
         "default": "null",
-        "description": "A tab is being dropped into this bar before the tab at this index (its `children`, not its `merged` or `squeezed` tabs; their count puts it at the end of them): a line in the gap the tabs open. `null` for no drop here.",
+        "description": "A tab is being dropped into this bar before the tab at this index of its `children` (their count puts it at the end of them, before the divider): a line in the gap the tabs open. `null` for no drop here.",
         "from": "raft-ui"
       },
       {
@@ -47,6 +47,14 @@
         "type": "ReactNode",
         "required": false,
         "description": "The `Tab`s of the column merged into this pane in a narrow window, after a divider. They are the bar's tabs as much as its `children` are: the same width rule and fit, All tabs (after the same divider), any of them the bar's `value`, each with its ×, menu and drag.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "mergedInsertAt",
+        "type": "number",
+        "required": false,
+        "default": "null",
+        "description": "The same for the `merged` tabs: a drop into the merged column, before its tab at this index (their count puts it at the end). An index of its own, as the merged tabs are another pane's. `insertAt` wins if both are given.",
         "from": "raft-ui"
       },
       {

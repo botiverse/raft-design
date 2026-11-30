@@ -1,7 +1,7 @@
 ---
 title: TabBar
 summary: 一格的第一行：它的标签页，右边只有 + 和最大化（最大化时是「还原」），标签页放不下时多一个「全部标签」；标签页的宽度按一条规则排。
-sourceHash: 04fee54f
+sourceHash: 2493face
 ---
 
 # TabBar
@@ -25,7 +25,7 @@ tab-bar/compositions/preview
 - 标签区：`Tabs` › `TabsList`，以 `label` 命名，里面是 `children`（这一格的标签页，固定的在最前；工作区的标签页眼下不固定任何一个，[标签页与分栏](../../../../../design/patterns/tabs-and-panes.md#one-kind-of-tab)），窄窗口里后面是一条分隔线和 `merged` 的标签页，这一格最大化时后面是一条分隔线和 `squeezed` 的标签页（[并入和被挤掉的标签页](#merged-and-squeezed-tabs)）。`value` 等于标签栏 `value` 的那个标签页在前面；标签栏的 `density` 作用到每个标签页。
 - 全部标签：一个 ghost Button，打开列出 `children` 里全部标签页、再一条分隔线和 `merged` 里全部标签页的 [DropdownMenu](../dropdown-menu/dropdown-menu.md)，前面那个打勾。只在标签页放不下时出现。
 - +（`onNewTab`）和最大化（`onToggleMaximize`）：带提示的 [PanelAction](../panel/panel.md)。最大化是 `PanelToggleAction`：`maximized` 时是按下状态，图标换成 `minimize-2`，名叫「还原」，和面板的展开与还原一样。
-- 插入线：有标签页拖进这个标签栏时显示（`insertAt`）。
+- 插入线：有标签页拖进这个标签栏时显示：落在它自己的标签页之间（`insertAt`），或者并入的标签页之间（`mergedInsertAt`）。
 
 ## 宽度 {#width}
 
@@ -56,7 +56,7 @@ tab-bar/compositions/narrow
 
 别的格的标签页跟在分隔线后面进到一个标签栏，有两种情况，两种情况下标签页的行为不同，所以各有自己的槽位。
 
-- **并入**（`merged`）：窄窗口的最后一步，最右一列的标签页并进它左边邻居顶上那格的标签栏（[标签页与分栏](../../../../../design/patterns/tabs-and-panes.md#squeezed-panes-keep-their-titles)）。它们和标签栏自己的标签页一样是这个标签栏的标签页，就是普通的 `Tab`，不多加什么：同一条宽度规则，在同一次排列里，排在自己的后面；放不下的收进「全部标签」，那里也跟在同一条分隔线后面。其中任何一个都可以是标签栏的 `value`，每个都有 ×、中键点击、Delete、菜单和拖动，和自己的标签页一样。分隔线只出现在两组标签页之间：并入的全都收进「全部标签」，或者自己的全都收进去时，分隔线也一起去掉。`insertAt` 只数标签栏自己的标签页：拖到并入的标签页之间落在它们自己那格的哪里，由 App 决定。
+- **并入**（`merged`）：窄窗口的最后一步，最右一列的标签页并进它左边邻居顶上那格的标签栏（[标签页与分栏](../../../../../design/patterns/tabs-and-panes.md#squeezed-panes-keep-their-titles)）。它们和标签栏自己的标签页一样是这个标签栏的标签页，就是普通的 `Tab`，不多加什么：同一条宽度规则，在同一次排列里，排在标签栏自己的标签页后面；放不下的收进「全部标签」，那里也跟在同一条分隔线后面。其中任何一个都可以是标签栏的 `value`，每个都有 ×、中键点击、Delete、菜单和拖动，和自己的标签页一样。分隔线只出现在两组标签页之间：并入的全都收进「全部标签」，或者自己的全都收进去时，分隔线也一起去掉。拖到它们之间就是拖进它们自己那格，所以有自己的序号：`mergedInsertAt` 在并入的标签页之间画插入线，就像 `insertAt` 在标签栏自己的标签页之间那样。
 
 ```example
 tab-bar/compositions/merged
