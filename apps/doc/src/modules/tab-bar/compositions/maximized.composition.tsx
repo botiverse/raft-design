@@ -7,9 +7,10 @@ import { useExampleTabs } from "../../tab/use-example-tabs.ts";
 const TABS = ["notes", "vite"];
 
 /**
- * A maximized pane: Restore, labelled, in place of Maximize, and the other
- * panes' tabs dimmed after a divider. Choosing one of them restores the
- * layout (its own pane shows it), and the other panes' tabs leave this bar.
+ * A maximized pane: Maximize pressed, as Restore, and the other panes' tabs
+ * dimmed after a divider, each with its menu but no ×. Choosing one of them
+ * restores the layout (its own pane shows it), and the other panes' tabs
+ * leave this bar.
  */
 export function TabBarMaximizedContent() {
   const tabs = useExampleTabs(TABS, "notes");
@@ -35,7 +36,14 @@ export function TabBarMaximizedContent() {
         squeezed={
           maximized ? (
             <>
-              <Tab value="other:tasks" source="object" icon={<ListTodo />} title="Tasks" squeezed />
+              <Tab
+                value="other:tasks"
+                source="object"
+                icon={<ListTodo />}
+                title="Tasks"
+                squeezed
+                menu={<TabMenuItems maximized onToggleMaximize={toggleMaximized} />}
+              />
               <Tab
                 value="other:docs"
                 source="site"
@@ -43,6 +51,7 @@ export function TabBarMaximizedContent() {
                 title="docs.example.com"
                 pageTitle="Example Docs"
                 squeezed
+                menu={<TabMenuItems maximized onToggleMaximize={toggleMaximized} />}
               />
             </>
           ) : undefined

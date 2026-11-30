@@ -318,10 +318,18 @@ describe("Tab", () => {
     expect(screen.getByRole("tab").querySelector("svg.lucide-key-round")).not.toBeNull();
   });
 
-  test("a squeezed tab has no × or menu, and is marked for the bar", () => {
-    renderTab({ squeezed: true, front: true, onClose: () => {}, menu: MENU });
+  test("a squeezed tab has no × and doesn't close, is marked for the bar, and its menu still opens", async () => {
+    const onClose = vi.fn();
+    renderTab({ squeezed: true, front: true, onClose, menu: MENU });
     expect(slot().hasAttribute("data-squeezed")).toBe(true);
+    expect(slot().hasAttribute("data-merged")).toBe(false);
     expect(screen.queryAllByRole("button")).toHaveLength(0);
+    fireEvent.keyDown(screen.getByRole("tab"), { key: "Delete" });
+    fireEvent(slot(), new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }));
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.contextMenu(screen.getByRole("tab"), { clientX: 20, clientY: 10 });
+    await settle();
+    expect(openMenu()?.textContent).toContain("Close others");
   });
 
   test("a dragged tab stays in place as the drag's origin; a shifted one slides", () => {

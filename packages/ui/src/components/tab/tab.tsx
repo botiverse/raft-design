@@ -125,9 +125,11 @@ export type TabProps = Omit<ComponentPropsWithRef<"span">, "title" | "children">
     /** Px the tab slides right while a drop opens a gap before it (`TAB_DROP_GAP`). */
     shift?: number;
     /**
-     * A squeezed pane's tab shown after the bar's own (the bar's `squeezed`):
-     * no × or menu, left out of the fit, dimmed while the bar's pane is
-     * maximized. Never the front tab.
+     * Another pane's tab while the bar's pane is maximized (the bar's
+     * `squeezed`, after its divider): dimmed, no ×, left out of the fit and
+     * All tabs, never the front tab; choosing it is the app's, to restore
+     * with. Its `menu` still opens. A tab merged into the bar in a narrow
+     * window is not squeezed: it is a whole tab, in the bar's `merged`.
      */
     squeezed?: boolean;
     /**
@@ -277,7 +279,7 @@ export function Tab(props: TabProps) {
     squeezed,
     located,
     onClose,
-    menu: menuProp,
+    menu,
     menuHandsFocus,
     messages,
     className,
@@ -304,13 +306,15 @@ export function Tab(props: TabProps) {
   const bar = useTabBar();
   const front = !squeezed && bar?.value === value;
   const compact = bar?.density === "compact";
+  // In the bar's `merged` slot: a whole tab, only listed after the divider.
+  const merged = !squeezed && !!bar?.merged;
 
   // All tabs lists this tab even when a wrapper hides its props from the bar's children.
   const registry = bar?.registry;
   const label = tabLabel({ title, prefix, source, pageTitle });
   useLayoutEffect(() => {
     if (!registry || squeezed) return;
-    const item = { value, label, icon, unread, unreadDot };
+    const item = { value, label, icon, unread, unreadDot, merged };
     registry.set(value, item);
     return () => {
       if (registry.get(value) === item) registry.delete(value);
@@ -321,7 +325,6 @@ export function Tab(props: TabProps) {
   // Nothing here depends on being in front but the ×'s colour and showing: choosing a tab never changes a width.
   const titleOnly = compact && !pinned;
   const canClose = !!onClose && !pinned && !squeezed;
-  const menu = squeezed ? undefined : menuProp;
   const styles = tab({
     front,
     titleOnly,
@@ -401,6 +404,7 @@ export function Tab(props: TabProps) {
       data-pinned={pinned ? "" : undefined}
       data-fit={pinned ? undefined : titleOnly ? "title" : ""}
       data-squeezed={squeezed ? "" : undefined}
+      data-merged={merged ? "" : undefined}
       data-drag-origin={dragging ? "" : undefined}
       style={slotStyle}
       className={styles.slot({ className })}

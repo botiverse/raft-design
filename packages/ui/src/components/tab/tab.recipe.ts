@@ -23,11 +23,11 @@ export const tab = tv({
     signIn: ["size-3.5 shrink-0 text-attention-strong"],
     count: ["shrink-0"],
     dot: ["shrink-0"],
-    actions: ["z-raised mr-1.5 flex items-center gap-0.5 justify-self-end"],
+    actions: ["pointer-events-none z-raised mr-1.5 flex items-center gap-0.5 justify-self-end"],
     menu: ["max-w-80 min-w-60"],
     close: [
       ...chipRemoveBase,
-      "size-5 cursor-pointer border-0 p-0",
+      "pointer-events-auto size-5 cursor-pointer border-0 p-0",
       "invisible text-foreground-muted group-hover/tab:visible",
     ],
   },

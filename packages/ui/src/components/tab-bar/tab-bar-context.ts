@@ -16,17 +16,22 @@ export type TabBarItem = {
   icon: ReactNode;
   unread?: number;
   unreadDot?: boolean;
+  /** A tab of the bar's `merged` slot: listed after the divider. */
+  merged?: boolean;
 };
 
 /**
- * What a TabBar tells its tabs: which one is in front, and how much they say.
- * Each tab also writes its line of All tabs into `registry`, so a tab inside a
- * wrapper that doesn't pass its props on is still listed.
+ * What a TabBar tells its tabs: which one is in front, how much they say, and
+ * whether they are in its `merged` slot. Each tab also writes its line of All
+ * tabs into `registry`, so a tab inside a wrapper that doesn't pass its props
+ * on is still listed.
  */
 export type TabBarState = {
   value: string;
   density: TabBarDensity;
   registry: Map<string, TabBarItem>;
+  /** The tabs given in the bar's `merged` slot, after its divider. */
+  merged?: boolean;
 };
 
 /**
