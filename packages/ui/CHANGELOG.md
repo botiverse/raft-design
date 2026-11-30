@@ -1,3 +1,24 @@
+## [0.109.1](https://github.com/botiverse/raft-design/compare/v0.109.0...v0.109.1) (2026-11-30)
+
+### Fixed
+
+- **Combobox** and **ComboboxSelect**: a value too long for the input ends in an ellipsis while the input isn't being typed in, and while it isn't focused its whole text is the input's `title` when it overflows. ([#1536](https://github.com/botiverse/raft-design/pull/1536))
+  - Why: a long chosen value was cut off hard, with no ellipsis and no way to read the rest; Select already truncated its value with an overflow title.
+  - Affects: `text-overflow: ellipsis` when the input is not focused or is read-only; while typing, the text scrolls as before and has no title. A `title` the caller passes wins. `useOverflowTitle` also measures `<input>` elements.
+  - Docs: https://raft-design.botiverse.build/components/combobox/
+
+### Design System
+
+- **A notice under a panel header shows a reason from the system in full**: the sentence written for it stays at most two lines, and a reason the system gives (why something failed) wraps under it in the same `PanelNoticeContent`, unclamped. Such notices stay `PanelNotice`, never `Banner`. Components: PanelNotice. ([#1535](https://github.com/botiverse/raft-design/pull/1535))
+  - Why: a clamped reason hid the one thing a person needed to fix the problem.
+  - Docs: https://raft-design.botiverse.build/components/banner/#inside-a-panel
+- **A sort and a filter go in the search field's row** of a long ChoiceList, as icon-only PickerTriggerButtons as tall as the field; ChoiceList has no slot for them yet, so the caller lays them out beside it. When choosing a computer to move an agent to, computers that can't be chosen are grouped last, dimmed, with the reason on their line; when creating an agent they stay in place, dimmed. Components: ChoiceList, PickerTriggerButton. ([#1534](https://github.com/botiverse/raft-design/pull/1534))
+  - Why: the list's order was not stated anywhere and could not be changed, and unusable computers sat between usable ones.
+  - Docs: https://raft-design.botiverse.build/components/choice-list/
+- **A press that closes a filter menu reorders the filters once it ends**: a tap on another chip closes the open menu, and the applied filters move first only after that tap is released; a close by Escape moves them at once. Components: FitToolbar. ([#1533](https://github.com/botiverse/raft-design/pull/1533))
+  - Why: moved while the finger was still down, the tap landed on a different chip and opened the wrong menu or none.
+  - Docs: https://raft-design.botiverse.build/components/fit-toolbar/
+
 ## [0.109.0](https://github.com/botiverse/raft-design/compare/v0.108.0...v0.109.0) (2026-11-30)
 
 ### Added
