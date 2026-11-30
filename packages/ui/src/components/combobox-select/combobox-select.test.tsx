@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { ComboboxSelect } from "./combobox-select";
 
@@ -18,6 +18,10 @@ const groupedOptions = [
 ];
 
 const bothValues = ["react", "vue"];
+
+const long = "Default (DeepSeek V4 Flash Reasoning, extended context preview (2026-11))";
+const longOptions = [{ value: "default", label: long }];
+const modelTitle = { title: "Model" };
 
 afterEach(cleanup);
 
@@ -140,4 +144,34 @@ test("remote search keeps server results and retains the selected label across r
   expect(await screen.findByRole("option", { name: "Vue" })).toBeTruthy();
 
   expect(screen.getByRole<HTMLInputElement>("combobox").value).toBe("server query");
+});
+
+test("a cut-off value is the input's title until the input is focused", async () => {
+  render(<ComboboxSelect options={longOptions} defaultValue="default" aria-label="Model" />);
+  const input = screen.getByRole<HTMLInputElement>("combobox");
+  // jsdom has no layout: the input reports a value wider than itself.
+  Object.defineProperty(input, "scrollWidth", { configurable: true, get: () => 600 });
+  Object.defineProperty(input, "clientWidth", { configurable: true, get: () => 300 });
+  await waitFor(() => expect(input.getAttribute("title")).toBe(long));
+
+  act(() => input.focus());
+  await waitFor(() => expect(input.hasAttribute("title")).toBe(false));
+  act(() => input.blur());
+  await waitFor(() => expect(input.getAttribute("title")).toBe(long));
+});
+
+test("a title passed in inputProps is kept", async () => {
+  render(
+    <ComboboxSelect
+      options={longOptions}
+      defaultValue="default"
+      aria-label="Model"
+      inputProps={modelTitle}
+    />,
+  );
+  const input = screen.getByRole<HTMLInputElement>("combobox");
+  Object.defineProperty(input, "scrollWidth", { configurable: true, get: () => 600 });
+  Object.defineProperty(input, "clientWidth", { configurable: true, get: () => 300 });
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  expect(input.getAttribute("title")).toBe("Model");
 });

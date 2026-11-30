@@ -109,7 +109,7 @@ A value can be any length: a pasted link with no spaces, a long Chinese name, a 
 
 - **A label, helper text or error wraps**, breaking inside a word when the word alone is wider than the line. It's what explains the field, so cutting it off would hide the part people need. This holds for the label beside a checkbox, a radio or a switch too.
 - **A value in a one-line control truncates** with an ellipsis: the selected value of a Select, a chip, a text prefix. The control keeps its height, so the form doesn't move as values change ([Spacing](../foundations/spacing.md#heights)). The whole value is the part's `title` while it is cut off, and stays its accessible name.
-- **A value people type scrolls inside its field.** An Input keeps its text on one line and scrolls it; a Textarea wraps it.
+- **A value people type scrolls inside its field.** An Input keeps its text on one line and scrolls it; a Textarea wraps it. A Combobox's value is both: it scrolls while people type in it, and truncates like a selected value otherwise. The input's `title` is then its description, not its name, so it still needs a label.
 - **An option in a list wraps to two lines, then truncates**, with its whole text as the `title`. Two lines let people tell apart two long values that begin the same way, which one line can't do, while every option stays short enough to scan. The selected value in the trigger is still one line.
 - **A chip truncates** at the width of its field, and its remove button stays visible at its end.
 - **A text prefix in an InputGroup takes at most half the field**, and truncates past that, so there is always room to type.
