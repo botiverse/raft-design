@@ -77,7 +77,7 @@ sidebar-item/compositions/tones-item
 - Title the header with the destination's name.
 - Mark a channel with a bare `#` icon, a private channel with `lock`, and agents and people with their 19px avatar.
 - Write an agent's runtime in Space Mono after its name.
-- Set a row's meta (a count of messages, a time, "12 · 2") on the name's baseline: it is a second size and face on the name's line ([Text of different sizes on one line](../../../../../design/foundations/alignment.md#text-of-different-sizes-on-one-line)). `SidebarItemMeta` does it in a one-line row, in `SidebarItemAside` too; the icon, avatar, count and @ sticker stay centered on the row. Centered with them, the 12px meta stood 1px above a phone's 16px name.
+- Set a row's meta (a count of messages, a time, "12 · 2") on the name's baseline: it is a second size and face on the name's line ([Text of different sizes on one line](../../../../../design/foundations/alignment.md#text-of-different-sizes-on-one-line)). `SidebarItemMeta` does it in a one-line row, in `SidebarItemAside` too; the icon, avatar, count and @ sticker stay centered on the row. Centered with them, the 12px meta stood 1px above a phone's 16px name. The drop is worked out from the name's size (`text-subhead`, `text-body` below `md`): give the name another size and change the drop with it, or the meta moves off the line without anything failing but the browser test.
 
 ## Accessibility
 
