@@ -70,8 +70,18 @@ export const sidebarItemRecipe = tv({
       "shrink-1000 text-footnote font-normal text-foreground-muted",
       "group-data-active/sidebar-item:text-sticker-ink",
     ],
+    // The meta and the name are one line of two sizes and faces, so the
+    // meta's letters stand on the name's baseline
+    // (alignment.md#text-of-different-sizes-on-one-line). Both are centered
+    // in the row, and a centered text's baseline sits (ascent - descent) / 2
+    // below the middle: Space Grotesk's is 0.692em, Space Mono's 0.759em, so
+    // the 12px meta stood 1px above a phone's 16px name (0.3px beside a
+    // desktop's 14px). It moves down by the difference; a wrapping row sets
+    // its texts at the top instead and is left as it was.
     sidebarItemMeta: [
       "ml-auto shrink-0",
+      "translate-y-[calc((0.692*var(--text-subhead)-0.759*1em)/2)] max-md:translate-y-[calc((0.692*var(--text-body)-0.759*1em)/2)]",
+      "group-data-[wrap=true]/sidebar-item:translate-y-0",
       "font-mono text-mono-meta font-normal tabular-nums text-foreground-hint",
       "group-data-active/sidebar-item:text-sticker-ink",
     ],
@@ -99,9 +109,13 @@ export const sidebarItemRecipe = tv({
       "font-mono text-mono-meta font-bold tabular-nums tracking-normal",
     ],
     sidebarItemCountSeparator: ["mx-0.5 opacity-60"],
+    // Words on the baseline and the icon centered: an inline-flex box whose
+    // items are centered takes its baseline from its first item, here the
+    // icon's bottom edge, and in a meta ("12 · 2") that made the line 2px
+    // taller and set the meta's letters 1px lower than its own line.
     sidebarItemThreadCount: [
-      "inline-flex items-center gap-0.5",
-      "[&>svg]:size-3 [&>svg]:shrink-0 [&>svg]:translate-y-0",
+      "inline-flex items-baseline gap-0.5",
+      "[&>svg]:size-3 [&>svg]:shrink-0 [&>svg]:translate-y-0 [&>svg]:self-center",
     ],
   },
   variants: {
