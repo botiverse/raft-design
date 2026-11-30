@@ -96,7 +96,7 @@ In raft-ui each chip's recipe holds its padding, and `MessageReferenceSuffix` is
 
 Whether a row sits on one line is measured, not judged by eye at 1x: a 1px drop is easy to miss on a screen and plain at 3x. `scripts/align-audit.mjs` measures every docs example on a desktop and on a phone and lists every row with a part 0.75px or more off, with a picture of each.
 
-- **Find the rows.** A row is an element that lays its children out in a line, centered or on the baseline: a flex or grid row, a chip, a button with an icon, a list row, a menu item, a tab, a toast or banner line, a field's adornments.
+- **Find the rows.** A row is an element that lays its children out in a line, centered or on the baseline: a flex or grid row, a chip, a button with an icon, a list row, a menu item, a tab, a toast or banner line, a field's adornments. A part over several lines, such as a title over its subtitle or an avatar beside two rows of a grid, is not on the line.
 - **Measure each part where the eye sees it.** An icon, a pixel or a light by the pixels it draws, from a screenshot with it and without it. Text by the pixels of one flat letter (an H, an E, an x, an n), since its box is not its letters, and its font's metrics for the rest: the baseline, the cap height and the x-height. A shape with words in it, such as a badge, by its box.
 - **Measure against the row's main text.** That is its largest, then boldest, run. An icon or a shape is centered on its cap-height middle. On a line without a fill, such as a sender line or a name and its note, text of every size shares the baseline ([Text of different sizes on one line](#text-of-different-sizes-on-one-line)). Inside a chip, smaller text centers its x-height on the main text's, or its cap height when it has no lowercase ([Chips](#chips)).
 - **Take out the renderer's share.** Chromium's rounding moves letters up to 0.5px in their line box ([A control and its label](#a-control-and-its-label)). The audit works it out for every run of text, reports it apart and flags only the rest: a row is flagged for its own code, not for the browser.
@@ -104,6 +104,8 @@ Whether a row sits on one line is measured, not judged by eye at 1x: a 1px drop 
 - **Fix the rule, not the row.** A flagged row points at the element type that is off, such as a spinner in a reference chip or a note after a label. Correct where that type sits, for every row it appears in, and never its size.
 
 Run it against the docs (`pnpm dev`) with `node scripts/align-audit.mjs --base <docs URL>`; `--only <path>` limits it to some examples. The report lists the rows by component, worst first; each picture draws a thin line through the main text's middle and one through each part's. At the end it lists the marks that sit on a half pixel of their line, for information only: that is not corrected ([A control and its label](#a-control-and-its-label)).
+
+Other pages are measured the same way. Pages that render from their URL alone are listed in a JSON file for `--pages <file>`, each with the element that holds its rows. A product that mounts its pages with its own test fixtures, such as Slock's visual-testing cases, imports the script into its own Playwright run: `routePinnedFonts()` gives its pages the fonts in `design/fonts`, and `auditPage()` measures each one. `--reset` empties the output before that run and `--report-only` writes the report after it. A page is measured at its own density; below 2x the pixels the audit reads are too coarse for a 0.75px threshold.
 
 ## The ends of a header
 
