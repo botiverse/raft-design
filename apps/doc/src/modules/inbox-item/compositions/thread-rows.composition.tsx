@@ -30,7 +30,9 @@ import { ThreadIcon } from "@botiverse/ricons";
  * A thread or task in a channel leads with its own mark, `ThreadIcon` or
  * `list-todo`, and the channel's own icon (# or a lock) sits in the badge. A
  * thread in a direct message keeps the other side's avatar, with the thread
- * mark in the badge. A plain direct message keeps its presence light.
+ * mark in the badge. A plain direct message keeps its presence light. In a
+ * row as narrow as a phone's, the task's status shows only its pixel: with its
+ * word and the count, the message would keep only its place and sender.
  */
 export function ThreadRowsContent() {
   const [activeId, setActiveId] = useState<string>();
@@ -103,11 +105,11 @@ export function ThreadRowsContent() {
         </InboxItemContent>
       </InboxItem>
 
-      <InboxItem density="compact" active={activeId === "task:launch-week-46"}>
+      <InboxItem density="compact" active={activeId === "task:launch-week-46"} data-unread>
         <InboxItemTrigger
           value="task:launch-week-46"
           aria-current={activeId === "task:launch-week-46" || undefined}
-          aria-label="Open task in #launch-week, in progress, 14 minutes ago"
+          aria-label="Open task in #launch-week, in progress, unread, 14 minutes ago"
           onClick={handleOpen}
         />
         <InboxItemLeading>
@@ -131,6 +133,7 @@ export function ThreadRowsContent() {
             </InboxItemBody>
             <InboxItemMarks>
               <InboxItemStatus status="in-progress">In progress</InboxItemStatus>
+              <SidebarItemCount>2</SidebarItemCount>
             </InboxItemMarks>
           </InboxItemLine>
         </InboxItemContent>

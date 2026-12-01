@@ -80,11 +80,20 @@ export const inboxItem = tv({
       "group-data-[active=true]/inbox-item:[--inbox-item-revealed:1] group-data-popup-open/inbox-item:[--inbox-item-revealed:1]",
       "has-[>[data-reveal=hover]_[data-popup-open]]:[--inbox-item-revealed:1]",
     ],
-    // A row's width less its 40px of inline padding is what a container query
-    // sees, so 320px here is a row narrower than 360px. Named, so a container
-    // around a row with no InboxItemLine can't swap it: the word stays.
-    itemStatusWord: ["shrink-0 @max-[320px]/inbox-item-row:hidden"],
-    itemStatusPixel: ["hidden items-center @max-[320px]/inbox-item-row:inline-flex"],
+    // The pixel takes the word's place in two cases. `data-status-pixel`: the
+    // line has measured that the word would leave its message less than its
+    // room (inbox-item-status-room.ts). The row query: a row's width less its
+    // 40px of inline padding is what a container query sees, so 320px here is
+    // a row narrower than 360px. Named, so a container around a row with no
+    // InboxItemLine can't swap it: the word stays.
+    itemStatusWord: [
+      "shrink-0",
+      "@max-[320px]/inbox-item-row:hidden group-data-status-pixel/inbox-item-line:hidden",
+    ],
+    itemStatusPixel: [
+      "hidden items-center",
+      "@max-[320px]/inbox-item-row:inline-flex group-data-status-pixel/inbox-item-line:inline-flex",
+    ],
     itemListGroup: ["flex flex-col gap-0.5", "mt-1.5 first:mt-0"],
     itemListHeading: [
       "mb-0.5 px-(--surface-inset) py-1",
@@ -97,7 +106,7 @@ export const inboxItem = tv({
       "font-mono text-mono-meta text-foreground-hint",
     ],
     itemLine: [
-      "flex h-(--text-callout--line-height) min-w-0 items-center gap-2",
+      "group/inbox-item-line flex h-(--text-callout--line-height) min-w-0 items-center gap-2",
       "*:not-data-[slot=inbox-item-marks]:min-w-0 *:not-data-[slot=inbox-item-marks]:flex-1",
       "*:data-[slot=inbox-item-marks]:empty:hidden",
     ],
