@@ -203,9 +203,10 @@ it("keeps the marks' outer ring inside the clamp, in dark", () => {
   const preview = screen.getByTestId("preview");
   const box = preview.getBoundingClientRect();
   const count = rect("count");
-  // The ring is a 1.5px shadow outside the count; the clamp clips at the
-  // preview's padding box, which has to hold it.
-  expect(getComputedStyle(screen.getByTestId("count")).boxShadow).toContain("1.5px");
+  // The ring is a 1px shadow outside the count (badge.md, a solid badge's
+  // die-cut edge); the clamp clips at the preview's padding box, which has to
+  // hold it.
+  expect(getComputedStyle(screen.getByTestId("count")).boxShadow).toMatch(/ 0px 0px 0px 1px(,|$)/);
   expect(box.right - count.right).toBeGreaterThanOrEqual(1.5);
   expect(count.top - box.top).toBeGreaterThanOrEqual(1.5);
   // The text lines stay where they were: the padding is taken back by the margin.
