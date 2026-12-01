@@ -1,12 +1,14 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { createContext, useContext, useState } from "react";
+import { cloneElement, createContext, isValidElement, useContext, useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
 
+import { cn } from "../../lib/cn";
 import type { SlotElementProps } from "../../lib/data-attributes";
 import { TaskStatusBadge } from "../tasks/task-status-badge";
 import type { TaskStatusBadgeProps } from "../tasks/task-status-badge";
 import { TaskStatusIcon } from "../tasks/task-status-icon";
+import type { TaskStatusId } from "../tasks/task-status.recipe";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/tooltip";
 import { inboxItem } from "./inbox-item.recipe";
 import { useInboxItemStatusRoom } from "./inbox-item-status-room";
@@ -336,6 +338,62 @@ export function InboxItemMarks({ className, render, ...props }: InboxItemMarksPr
 }
 
 /**
+ * A part's own classes with a caller's: as the recipe merges them, unless one
+ * of the caller's would replace one of the part's, which then wins instead.
+ */
+function withOwnClasses(slot: (props?: { className?: string }) => string, className?: string) {
+  const merged = slot({ className });
+  if (!className) return merged;
+  const kept = new Set(merged.split(" "));
+  const own = slot();
+  return own.split(" ").every((name) => kept.has(name)) ? merged : cn(className, own);
+}
+
+type StatusPartRender = useRender.ComponentProps<"span">["render"];
+
+/**
+ * A status part's `className` and `render`, with its own classes and
+ * attributes over a caller's: a `render` element's class joins the
+ * `className` prop's (`withOwnClasses`), and `own` replaces the element's
+ * attributes. The element a `render` function returns gets the same.
+ */
+function withOwn(
+  slot: (props?: { className?: string }) => string,
+  own: Record<string, string>,
+  className: string | undefined,
+  render: StatusPartRender,
+): { className: string; render: StatusPartRender } {
+  if (typeof render === "function") {
+    const renderFn = render;
+    return {
+      className: withOwnClasses(slot, className),
+      render: (props, state) => {
+        const element = renderFn(props, state);
+        if (!isValidElement<{ className?: unknown }>(element)) return element;
+        const elementClass = element.props.className;
+        return cloneElement(
+          element,
+          typeof elementClass === "string"
+            ? { ...own, className: withOwnClasses(slot, elementClass) }
+            : own,
+        );
+      },
+    };
+  }
+  if (!isValidElement<{ className?: unknown }>(render)) {
+    return { className: withOwnClasses(slot, className), render };
+  }
+  const elementClass = render.props.className;
+  if (typeof elementClass !== "string") {
+    return { className: withOwnClasses(slot, className), render: cloneElement(render, own) };
+  }
+  return {
+    className: withOwnClasses(slot, cn(className, elementClass)),
+    render: cloneElement(render, { ...own, className: undefined }),
+  };
+}
+
+/**
  * A task's status in `InboxItemMarks`: the chip with its word, or only the
  * chip's pixel, with the word in a tooltip on it. In a row with
  * `InboxItemLine` it shows the pixel in two cases. In a row narrower than
@@ -345,41 +403,86 @@ export function InboxItemMarks({ className, render, ...props }: InboxItemMarksPr
  * its place and sender with 4em more, and 10rem: measured on the line
  * (inbox-item-status-room.ts). Pass an `id` to name the word in the trigger's
  * `aria-labelledby`, as it isn't on screen there. In a row with a trailing
- * column it stays the chip with its word.
+ * column it stays the chip with its word. It is `InboxItemStatusWord` and
+ * `InboxItemStatusPixel`, the pixel a tooltip's trigger with the word in it.
  */
 export type InboxItemStatusProps = Omit<TaskStatusBadgeProps, "children" | "render" | "size"> & {
   /** The status's word. The caller owns the copy and its localization. */
   children: string;
 };
-export function InboxItemStatus({ children, className, status, ...props }: InboxItemStatusProps) {
-  const { itemStatusWord, itemStatusPixel } = inboxItem();
-  const [pixel, setPixel] = useState<HTMLElement | null>(null);
-  useInboxItemStatusRoom(pixel);
+export function InboxItemStatus({ children, status, ...props }: InboxItemStatusProps) {
   return (
     <>
-      <TaskStatusBadge
-        status={status}
-        size="sm"
-        className={itemStatusWord({ className })}
-        data-inbox-item-status-word=""
-        {...props}
-      >
+      <InboxItemStatusWord status={status} {...props}>
         {children}
-      </TaskStatusBadge>
+      </InboxItemStatusWord>
       <Tooltip>
-        <TooltipTrigger
-          ref={setPixel}
-          render={<InboxItemHoverTarget className={itemStatusPixel()} />}
-          role="img"
-          aria-label={children}
-          data-slot="inbox-item-status-pixel"
-        >
-          <TaskStatusIcon status={status} />
-        </TooltipTrigger>
+        <TooltipTrigger render={<InboxItemStatusPixel status={status} aria-label={children} />} />
         <TooltipContent>{children}</TooltipContent>
       </Tooltip>
     </>
   );
+}
+
+/**
+ * `InboxItemStatus`'s chip with its word, for a status whose word needs more
+ * than a string: a tooltip of its own (render it as a `TooltipTrigger`'s
+ * `render`, or give it a `render` that takes the pointer, such as
+ * `<InboxItemHoverTarget />`), or children with a longer name for a screen
+ * reader. Always with an `InboxItemStatusPixel` beside it, in the same
+ * `InboxItemMarks`: the pixel measures the line and the word only follows it.
+ * Its classes and `data-inbox-item-status-word` stay whatever its props or its
+ * `render` say.
+ */
+export type InboxItemStatusWordProps = Omit<TaskStatusBadgeProps, "size">;
+export function InboxItemStatusWord({ className, render, ...props }: InboxItemStatusWordProps) {
+  const { itemStatusWord } = inboxItem();
+  const own = { "data-inbox-item-status-word": "" };
+  const parts = withOwn(itemStatusWord, own, className, render);
+  return <TaskStatusBadge size="sm" {...props} {...own} {...parts} />;
+}
+
+/**
+ * `InboxItemStatus`'s pixel, the status's colour square, for a status that
+ * pairs it with an `InboxItemStatusWord`. Name it with `aria-label`: the word
+ * isn't on screen while it shows. By default it renders an
+ * `InboxItemHoverTarget`, so it takes the pointer and can be a
+ * `TooltipTrigger`'s `render`. It
+ * measures its `InboxItemLine` and sets `data-status-pixel` on it while the
+ * word would leave the message too little room; without it the word is never
+ * measured. Its `role`, its classes and its `data-slot` stay whatever its
+ * props or its `render` say.
+ */
+export type InboxItemStatusPixelProps = Omit<
+  useRender.ComponentProps<"span">,
+  "aria-label" | "role"
+> & {
+  status: TaskStatusId;
+  /** The status's name, read in place of the pixel. */
+  "aria-label": string;
+};
+export function InboxItemStatusPixel({
+  children,
+  className,
+  render = <InboxItemHoverTarget />,
+  status,
+  ...props
+}: InboxItemStatusPixelProps) {
+  const { itemStatusPixel } = inboxItem();
+  const [pixel, setPixel] = useState<HTMLElement | null>(null);
+  useInboxItemStatusRoom(pixel);
+  const own = { "data-slot": "inbox-item-status-pixel", role: "img" };
+  const parts = withOwn(itemStatusPixel, own, className, render);
+  const defaultProps: SlotElementProps<"span"> = {
+    className: parts.className,
+    children: children ?? <TaskStatusIcon status={status} />,
+  };
+  return useRender<Record<string, unknown>, HTMLElement>({
+    defaultTagName: "span",
+    render: parts.render,
+    ref: setPixel,
+    props: mergeProps<"span">(defaultProps, props, own),
+  });
 }
 
 /**
