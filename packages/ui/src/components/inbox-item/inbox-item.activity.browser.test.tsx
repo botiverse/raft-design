@@ -1,6 +1,7 @@
 import "./inbox-item.test.css";
 import { afterAll, afterEach, beforeAll, expect, test } from "vite-plus/test";
 import { cleanup, render, screen } from "@testing-library/react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { Badge } from "../badge/badge";
 import { Button } from "../button/button";
 import { SidebarItemCount } from "../sidebar/sidebar-item";
@@ -21,6 +22,8 @@ import {
   InboxItemMetadata,
   InboxItemSender,
   InboxItemStatus,
+  InboxItemStatusPixel,
+  InboxItemStatusWord,
   InboxItemTimestamp,
   InboxItemTitle,
   InboxItemTrailing,
@@ -501,6 +504,7 @@ function StatusRow({
   actions,
   dir,
   count = "2",
+  statusParts,
 }: {
   width: number;
   word?: string;
@@ -511,6 +515,8 @@ function StatusRow({
   actions?: boolean;
   dir?: "rtl";
   count?: string;
+  /** In place of `InboxItemStatus`. */
+  statusParts?: ReactNode;
 }) {
   return (
     <div data-testid="frame" dir={dir} style={{ width }}>
@@ -527,9 +533,11 @@ function StatusRow({
               {message}
             </InboxItemBody>
             <InboxItemMarks data-testid="marks">
-              <InboxItemStatus id="status" status={status} data-testid="word">
-                {word}
-              </InboxItemStatus>
+              {statusParts ?? (
+                <InboxItemStatus id="status" status={status} data-testid="word">
+                  {word}
+                </InboxItemStatus>
+              )}
               <SidebarItemCount>{count}</SidebarItemCount>
             </InboxItemMarks>
           </InboxItemLine>
@@ -780,6 +788,98 @@ it("measures a hundred rows without writing a style once their widths are known"
   writes.disconnect();
   expect(records).toHaveLength(0);
   expect(styles()).toEqual(before);
+});
+
+// An app's status from the two parts: a tooltip of its own on the word, whose
+// visible word is read by a longer name, and that name on the pixel.
+function AppStatus({ word, pixel }: { word?: ReactElement; pixel?: ReactElement }) {
+  return (
+    <>
+      <Tooltip>
+        <TooltipTrigger
+          openOnLongPress
+          render={
+            <InboxItemStatusWord
+              id="status"
+              status="in-review"
+              data-testid="word"
+              render={word ?? <InboxItemHoverTarget />}
+            >
+              <span aria-hidden>Waiting on you</span>
+              <span className="sr-only">Waiting on you to review</span>
+            </InboxItemStatusWord>
+          }
+        />
+        <TooltipContent>Mira asked you to review the header bar</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger
+          openOnLongPress
+          render={
+            <InboxItemStatusPixel
+              status="in-review"
+              aria-label="Waiting on you to review"
+              render={pixel}
+            />
+          }
+        />
+        <TooltipContent>Mira asked you to review the pixel</TooltipContent>
+      </Tooltip>
+    </>
+  );
+}
+
+it("shows a status composed from InboxItemStatusWord and InboxItemStatusPixel by its pixel where its word has no room", async () => {
+  const { userEvent } = await import("vite-plus/test/browser/context");
+  // The same row and word as InboxItemStatus's: its pixel shows at 385px.
+  expect(wordFitsFrom()).toBeGreaterThan(385);
+  render(<StatusRow width={385} statusParts={<AppStatus />} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(true);
+  expect(afterSender()).toBeGreaterThanOrEqual(senderRoom());
+  expect(screen.getByRole("img", { name: "Waiting on you to review" })).toBe(statusPixel());
+  // The hidden word still names the trigger, by its longer name.
+  expect(screen.getByRole("button", { name: "Waiting on you to review" })).toBeTruthy();
+  // The pixel is its tooltip's trigger.
+  await userEvent.hover(statusPixel());
+  expect(await screen.findByText("Mira asked you to review the pixel")).toBeTruthy();
+  cleanup();
+
+  render(<StatusRow width={520} statusParts={<AppStatus />} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(false);
+  await userEvent.hover(screen.getByTestId("word"));
+  expect(await screen.findByText("Mira asked you to review the header bar")).toBeTruthy();
+});
+
+function Plain(props: ComponentProps<"span">) {
+  return <span {...props} />;
+}
+
+it("keeps the parts' own attributes and classes, and measures the line, when both render other elements", async () => {
+  // Elements that say otherwise: a class that would show the pixel or let the
+  // word shrink, attributes of their own. The parts' win, the rest stays.
+  const word = (
+    <span data-probe="word" data-inbox-item-status-word={undefined} className="shrink" />
+  );
+  const pixel = (
+    <Plain data-probe="pixel" data-slot="plain" role="presentation" className="inline-flex" />
+  );
+  render(<StatusRow width={385} statusParts={<AppStatus word={word} pixel={pixel} />} />);
+  await beforePaint();
+  const shown = screen.getByTestId("word");
+  expect(shown.getAttribute("data-probe")).toBe("word");
+  expect(shown.getAttribute("data-inbox-item-status-word")).toBe("");
+  expect(getComputedStyle(shown).flexShrink).toBe("0");
+  expect(statusPixel().getAttribute("data-probe")).toBe("pixel");
+  expect(statusPixel().getAttribute("role")).toBe("img");
+  expect(statusPixel().getAttribute("data-slot")).toBe("inbox-item-status-pixel");
+  expect(showsPixel()).toBe(true);
+  cleanup();
+
+  render(<StatusRow width={520} statusParts={<AppStatus word={word} pixel={pixel} />} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(false);
 });
 
 it("keeps a status as its word in a row with a trailing column, however narrow, even in another container", async () => {

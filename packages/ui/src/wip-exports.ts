@@ -99,13 +99,17 @@ export {
   InboxItemListHeading,
   InboxItemLocation,
   InboxItemStatus,
+  InboxItemStatusPixel,
+  InboxItemStatusWord,
 } from "./components/inbox-item/inbox-item";
 export type {
   InboxItemLineProps,
   InboxItemListGroupProps,
   InboxItemListHeadingProps,
   InboxItemLocationProps,
+  InboxItemStatusPixelProps,
   InboxItemStatusProps,
+  InboxItemStatusWordProps,
 } from "./components/inbox-item/inbox-item";
 
 // Loading rows for a list of InboxItem or ListRow rows, built from the real

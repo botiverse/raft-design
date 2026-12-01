@@ -562,6 +562,8 @@
       "InboxItemListHeading",
       "InboxItemLocation",
       "InboxItemStatus",
+      "InboxItemStatusPixel",
+      "InboxItemStatusWord",
       "InboxItemSkeleton",
       "InboxItemSkeletonList"
     ],
