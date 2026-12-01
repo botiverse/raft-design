@@ -101,9 +101,10 @@ export const inboxItem = tv({
       "*:not-data-[slot=inbox-item-marks]:min-w-0 *:not-data-[slot=inbox-item-marks]:flex-1",
       "*:data-[slot=inbox-item-marks]:empty:hidden",
     ],
-    // At most 60% of the line, cut at its end, so a long channel name leaves
-    // the message room. Set on the line's top, as tall as the line.
-    itemLocation: ["mr-1 inline-block max-w-[60%] truncate align-top", "text-foreground-hint"],
+    // Inline in the excerpt's line: it doesn't cut on its own, so a short name
+    // never loses letters while the message still has room; the line's one
+    // ellipsis ends what doesn't fit.
+    itemLocation: ["mr-1", "text-foreground-hint"],
     itemBody: [
       "col-span-full nth-[-n+2]:col-[1/2]",
       "line-clamp-2",
