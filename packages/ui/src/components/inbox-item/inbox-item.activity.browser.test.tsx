@@ -26,6 +26,7 @@ import {
   InboxItemTrailing,
   InboxItemTrigger,
 } from "./inbox-item";
+import { statusWordsNeed } from "./inbox-item-status-room";
 
 // The Activity row parts the Raft web app's Activity list needs: hover-revealed actions
 // (hidden at rest with a mouse, shown on hover / focus / active, at rest on a
@@ -499,6 +500,7 @@ function StatusRow({
   message = "Header bar is in, goldens recorded.",
   actions,
   dir,
+  count = "2",
 }: {
   width: number;
   word?: string;
@@ -508,6 +510,7 @@ function StatusRow({
   message?: string;
   actions?: boolean;
   dir?: "rtl";
+  count?: string;
 }) {
   return (
     <div data-testid="frame" dir={dir} style={{ width }}>
@@ -527,7 +530,7 @@ function StatusRow({
               <InboxItemStatus id="status" status={status} data-testid="word">
                 {word}
               </InboxItemStatus>
-              <SidebarItemCount>2</SidebarItemCount>
+              <SidebarItemCount>{count}</SidebarItemCount>
             </InboxItemMarks>
           </InboxItemLine>
           {actions ? (
@@ -550,6 +553,9 @@ const showsPixel = () => {
   expect(display("word") === "none").toBe(pixel);
   return pixel;
 };
+// A row just rendered decides at the end of the task that rendered it,
+// before its first frame is painted.
+const beforePaint = () => new Promise<void>((resolve) => queueMicrotask(resolve));
 const frames = () =>
   new Promise((resolve) =>
     requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))),
@@ -598,6 +604,7 @@ it("shows a status by its pixel where its word would leave the message only its 
   // A phone's row: "Waiting on you" and a count leave "#launch-week · Mira:…".
   expect(from).toBeGreaterThan(385);
   render(<StatusRow width={Math.floor(from) - 1} />);
+  await beforePaint();
   expect(showsPixel()).toBe(true);
   expect(afterSender()).toBeGreaterThanOrEqual(senderRoom());
   // The word still names the trigger when it isn't on screen.
@@ -605,6 +612,7 @@ it("shows a status by its pixel where its word would leave the message only its 
   cleanup();
 
   render(<StatusRow width={Math.ceil(from) + 1} />);
+  await beforePaint();
   expect(showsPixel()).toBe(false);
   expect(afterSender()).toBeGreaterThanOrEqual(senderRoom());
   cleanup();
@@ -613,6 +621,7 @@ it("shows a status by its pixel where its word would leave the message only its 
   const shorter = { status: "in-progress", word: "In progress" } as const;
   expect(wordFitsFrom(shorter)).toBeLessThan(Math.floor(from) - 1);
   render(<StatusRow width={Math.floor(from) - 1} {...shorter} />);
+  await beforePaint();
   expect(showsPixel()).toBe(false);
   expect(afterSender()).toBeGreaterThanOrEqual(senderRoom());
   cleanup();
@@ -626,9 +635,11 @@ it("shows a status by its pixel where its word would leave the message only its 
   } as const;
   const fromRtl = wordFitsFrom(hebrew);
   render(<StatusRow width={Math.floor(fromRtl) - 1} {...hebrew} />);
+  await beforePaint();
   expect(showsPixel()).toBe(true);
   cleanup();
   render(<StatusRow width={Math.ceil(fromRtl) + 1} {...hebrew} />);
+  await beforePaint();
   expect(showsPixel()).toBe(false);
 });
 
@@ -640,6 +651,7 @@ it("switches a status once, at one width, however slowly the row is resized acro
   // 1px at a time, from 25px below where the word fits to 25px past it.
   const widths = Array.from({ length: 51 }, (_, i) => Math.round(from) - 25 + i);
   render(<StatusRow width={widths[0]!} />);
+  await beforePaint();
   const frame = screen.getByTestId("frame");
   const line = screen.getByTestId("line");
   let switches = 0;
@@ -684,6 +696,7 @@ it("switches a status once, at one width, however slowly the row is resized acro
 it("decides again when the line's content changes at the same width", async () => {
   const width = Math.ceil(wordFitsFrom()) + 15;
   const { rerender } = render(<StatusRow width={width} />);
+  await beforePaint();
   expect(showsPixel()).toBe(false);
   rerender(<StatusRow width={width} channel="launch-week-retrospective" />);
   await expect.poll(showsPixel).toBe(true);
@@ -691,11 +704,47 @@ it("decides again when the line's content changes at the same width", async () =
   await expect.poll(showsPixel).toBe(false);
 });
 
+it("gives the same answer at a width whatever the status shows, when the line is cut right after the sender", async () => {
+  // A first word too long for the room after the sender: the line ends on the
+  // sender, which then draws the ellipsis in its own box.
+  const long = { message: "Internationalization-and-localization-review is done." } as const;
+  const from = wordFitsFrom(long);
+  const { rerender } = render(<StatusRow width={Math.ceil(from) + 2} {...long} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(false);
+  expect(afterSender()).toBeGreaterThanOrEqual(senderRoom());
+  // A change in the line measures it again, here with the word shown.
+  rerender(<StatusRow width={Math.ceil(from) + 2} {...long} count="3" />);
+  await frames();
+  expect(showsPixel()).toBe(false);
+  const frame = screen.getByTestId("frame");
+  frame.style.width = `${Math.floor(from) - 2}px`;
+  await frames();
+  expect(showsPixel()).toBe(true);
+  rerender(<StatusRow width={Math.floor(from) - 2} {...long} count="4" />);
+  await frames();
+  expect(showsPixel()).toBe(true);
+  // Back, and measured again with the pixel shown: the word again.
+  rerender(<StatusRow width={Math.ceil(from) + 2} {...long} count="5" />);
+  await frames();
+  expect(showsPixel()).toBe(false);
+  cleanup();
+
+  // Rows mounted at different widths share the threshold.
+  render(<StatusRow width={Math.floor(from) - 40} {...long} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(true);
+  screen.getByTestId("frame").style.width = `${Math.ceil(from) + 2}px`;
+  await frames();
+  expect(showsPixel()).toBe(false);
+});
+
 it("keeps a status as it is while the row's hover actions take their room", async () => {
   const { page } = await import("vite-plus/test/browser/context");
   // The word fits at rest, but not beside the 40px a hovered row's Done takes.
   const width = Math.ceil(wordFitsFrom()) + 10;
   render(<StatusRow width={width} actions />);
+  await beforePaint();
   expect(showsPixel()).toBe(false);
   const rest = rect("line").width;
   await page.getByTestId("row").hover();
@@ -703,6 +752,34 @@ it("keeps a status as it is while the row's hover actions take their room", asyn
   await frames();
   expect(rest - rect("line").width).toBeCloseTo(40, 0);
   expect(showsPixel()).toBe(false);
+});
+
+it("measures a hundred rows without writing a style once their widths are known", async () => {
+  const from = wordFitsFrom();
+  expect(from).toBeGreaterThan(385);
+  expect(from).toBeLessThan(520);
+  render(
+    <div>
+      {Array.from({ length: 100 }, (_, i) => (
+        <StatusRow key={i} width={i % 2 ? 385 : 520} />
+      ))}
+    </div>,
+  );
+  await beforePaint();
+  await frames();
+  const lines = screen.getAllByTestId("line");
+  // Half show their pixels, their words hidden.
+  expect(lines.filter((line) => line.hasAttribute("data-status-pixel"))).toHaveLength(50);
+  const styles = () =>
+    Array.from(document.body.querySelectorAll("*"), (el) => el.getAttribute("style"));
+  const before = styles();
+  const writes = new MutationObserver(() => {});
+  writes.observe(document.body, { attributes: true, subtree: true, attributeFilter: ["style"] });
+  for (const line of lines) expect(statusWordsNeed(line)).toBeGreaterThan(0);
+  const records = writes.takeRecords();
+  writes.disconnect();
+  expect(records).toHaveLength(0);
+  expect(styles()).toEqual(before);
 });
 
 it("keeps a status as its word in a row with a trailing column, however narrow, even in another container", async () => {
