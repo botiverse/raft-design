@@ -20,7 +20,7 @@ A question an agent asks through `question:ask` and the person answers in Raft. 
 - A question's `description`, when it has one, is a `foreground-hint` line under the bold question, over the buttons, for the same reason as on the card (B).
 - Button labels never end in "…". Other is the whole word, and pressing it expands an input in place, under the row. Other is answered from a `default` Send button at the input's end, and from Enter. While its input is open the option buttons stay pressable: pressing one answers with that option and closes the input.
 - Under the row, one line of `foreground-hint`: "Fixer is waiting for your answer · 7 days left". Someone who isn't the person asked sees the buttons disabled and "Waiting on Maya to answer".
-- Answered, the row is replaced by one line: a `read-mark` check, then "Maya answered **Fix all 4 on a branch**", the answer in bold. Nothing is left to press.
+- Answered, the row is replaced by one line: a `read-mark` check, then "Maya answered **Fix all 4 on a branch**", the answer in bold. Nothing is left to press. The question's `description` stays above it ([Rules](#rules)).
 
 **A confirm.** A question with one option asks the person to confirm one thing, not to choose: "Deploy to production?" with one option, "Deploy". It is not a list of one row. It is one bordered button with the option's label (`outline`, `md`, as the card's own submit), and it offers no Other: a way out of one option is not answering, which the person can already do by leaving it. In a card with other questions it is a choice like any other: pressing it chooses it, and until the card is sent it shows as pressed, a check before the label (pressed again, an optional one is taken back). When it is the card's only question it sits in the card's actions row and pressing it sends the answer. Either way, once the answer is sent the question is replaced like any other, "Maya answered **Deploy**", and no button is left ([Rules](#rules)). An agent asks for it with one option (`raft action prepare --help` has the example); `other` is refused on it (#proj-apps:#65, slock #14497).
 
@@ -28,7 +28,7 @@ A question an agent asks through `question:ask` and the person answers in Raft. 
 
 - No head icon, and no "Answer question(s)" line: the card is the question. With one question the title is that question; with several it is "Fixer has 3 questions".
 - Under the title, one description line: "Fixer is asking you · 7 days left"; for someone else, the time alone, "7 days left", and the card's action row says "Waiting on Maya to answer" under a header that says Waiting ([Cards in messages](./cards-in-messages.md#phases)).
-- Under each question, its `description`, in full, in `foreground-hint`: with one question, under the agent's note (`MessageActionCardHint`) and over the answer control; with several, under each question's row. Everyone who reads the card sees it before anyone answers: it is part of what is asked, and a person asked to approve something needs to see what it is before choosing (#proj-raft-ui:#341).
+- Under each question, its `description`, in full, in `foreground-hint`: with one question, under the agent's note (`MessageActionCardHint`) and over the answer control; with several, under each question's row. Everyone who reads the card sees it before anyone answers: it is part of what is asked, and a person asked to approve something needs to see what it is before choosing, and it stays in the record after ([Rules](#rules)) (#proj-raft-ui:#341).
 - The options sit directly in the card, not inside a box of their own, and no question gets an asterisk: a question that may be left unanswered says "(optional)", as an optional field does ([Forms](./forms.md#fields)).
 - "Choose an option first." appears only after the person presses submit without choosing. It is a correction, not an instruction: showing it before anyone has tried turns a question into a form that opens in a warning.
 
@@ -39,7 +39,8 @@ A question an agent asks through `question:ask` and the person answers in Raft. 
 - **Say how much time is left, in one unit.** From the card's `expiresAt`: "N days left" past a day, "N hours left" under it, "Less than an hour left" under the hour. Past the expiry the card takes its ended form (below).
 - **Answer in one place.** The card or the row is the question; nothing else restates its options. Two copies drift apart the moment one is answered.
 - **Undo is the card's 1.5 seconds.** After the person answers, the card's undo bar stays for a fixed 1.5 seconds before the answer goes to the agent, as on every card that asks ([Undo after an answer](./cards-in-messages.md#undo-after-an-answer)).
-- **Answering replaces the question.** Don't leave the options under the answer, greyed: an answered question is a record of what was decided, and a row of dead buttons invites a press that does nothing. The record keeps the answers, not the questions' descriptions.
+- **Answering replaces the question.** Don't leave the options under the answer, greyed: an answered question is a record of what was decided, and a row of dead buttons invites a press that does nothing.
+- **Keep each question's `description` in the record.** Answered, it stays where it was before the answer (B, C), over what was answered, in the card's content (folded, the card shows its record line): an approval's record says what was approved, and "Maya answered **Approve**" alone loses which version or items it was (#proj-raft-ui:#341).
 
 ## When it ends unanswered
 
