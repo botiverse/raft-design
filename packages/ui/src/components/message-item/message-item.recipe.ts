@@ -174,7 +174,7 @@ export const messageItem = tv({
     // Not part of the message's text: never selected or copied with it (the
     // body's **:select-text would win without the importance).
     trailing: [
-      "absolute end-0 bottom-0 z-raised flex h-lh items-center",
+      "absolute inset-e-0 bottom-0 z-raised flex h-lh items-center",
       "select-none! **:select-none!",
     ],
     body: [
@@ -191,9 +191,15 @@ export const messageItem = tv({
       "absolute z-control flex items-center",
       "opacity-(--mi-toolbar-opacity,0)",
       "[pointer-events:var(--mi-toolbar-pe,none)]",
-      // Half its height above the row: 36px (28px buttons, 4px inside) by touch,
-      // 42px (the control height) with a mouse on a desktop.
-      "top-[-18px] md:pointer-fine:top-[calc(-1*(var(--control-height)+8px)/2)] right-3 gap-1 overflow-visible rounded-container p-1",
+      // Its height, 36px (28px buttons, 4px inside) by touch and 42px (the
+      // control height) with a mouse on a desktop, times the lift: half on a
+      // full row, so it rides the top edge over the sender line; all of it on
+      // a continuation row, which has no header to cover, so it sits on the
+      // row with no gap and never covers its text; half again when that
+      // would be clipped (data-straddle, MessageItemToolbar).
+      "[--mi-toolbar-height:36px] md:pointer-fine:[--mi-toolbar-height:calc(var(--control-height)+8px)]",
+      "top-[calc(-1*var(--mi-toolbar-height)*var(--mi-toolbar-lift,0.5))] data-straddle:[--mi-toolbar-lift:0.5]",
+      "right-3 gap-1 overflow-visible rounded-container p-1",
       "bg-layer-popover ring-1 ring-line-seam ring-inset shadow-float",
     ],
     toolbarButton: [
@@ -208,7 +214,7 @@ export const messageItem = tv({
   },
   variants: {
     compact: {
-      true: { root: ["border-t-0"] },
+      true: { root: ["border-t-0", "[--mi-toolbar-lift:1]"] },
     },
   },
 });

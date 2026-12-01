@@ -67,6 +67,41 @@ function watch(toolbar: HTMLElement, row: HTMLElement) {
 }
 
 /**
+ * The nearest ancestor that clips vertically (a scroll area), or null when
+ * only the viewport does.
+ */
+function verticalClip(element: HTMLElement): HTMLElement | null {
+  const view = element.ownerDocument.defaultView;
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    const overflowY = view?.getComputedStyle(node).overflowY;
+    if (overflowY && overflowY !== "visible") return node;
+  }
+  return null;
+}
+
+/**
+ * On a continuation row the toolbar sits wholly above the row (the recipe's
+ * lift of 1), so it never covers the row's own text (message-item.md, "The
+ * hover toolbar"). Where that would put it past the top of the scroll area
+ * or the window (the row is the first one shown), it falls back to riding
+ * the row's top edge, half above it, like a full row: `data-straddle`.
+ *
+ * Read as the toolbar is about to show, in the same input task as the width,
+ * so the first frame that shows it is already placed. A full row always
+ * rides the edge and is not measured.
+ */
+function placeAboveContinuation(toolbar: HTMLElement, row: HTMLElement) {
+  if (row.dataset.compact !== "true") {
+    toolbar.removeAttribute("data-straddle");
+    return;
+  }
+  const clip = verticalClip(row);
+  const clipTop = clip ? clip.getBoundingClientRect().top + clip.clientTop : 0;
+  const fits = row.getBoundingClientRect().top - toolbar.offsetHeight >= clipTop;
+  toolbar.toggleAttribute("data-straddle", !fits);
+}
+
+/**
  * Tells the row how wide the toolbar is (`--mi-toolbar-width` on the row), so
  * the header can fade out its end under the toolbar while it shows: the
  * header keeps no room for the toolbar (message-item.md, "The hover
@@ -101,7 +136,10 @@ function watch(toolbar: HTMLElement, row: HTMLElement) {
 function measureWidthOnShow(toolbar: HTMLElement | null) {
   const row = toolbar?.closest<HTMLElement>("[data-message-item]");
   if (!toolbar || !row) return undefined;
-  const show = () => watch(toolbar, row);
+  const show = () => {
+    placeAboveContinuation(toolbar, row);
+    watch(toolbar, row);
+  };
   const pointerLeft = () => {
     if (!row.matches(":focus-within") && !hasOpenPopup(row)) unwatch(toolbar);
   };
