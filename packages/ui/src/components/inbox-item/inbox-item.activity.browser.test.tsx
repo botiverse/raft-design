@@ -386,7 +386,6 @@ it("draws a thread's place in hint on the excerpt's baseline, and keeps it hint 
   // An empty inline-block sits on its line's baseline: the place's text and
   // the message's share one, and the line keeps its 20px.
   expect(rect("location-baseline").top).toBe(rect("text-baseline").top);
-  expect(rect("location").top).toBe(rect("body").top);
   expect(rect("body").height).toBe(20);
   expect(rect("line").height).toBe(20);
   cleanup();
@@ -396,11 +395,19 @@ it("draws a thread's place in hint on the excerpt's baseline, and keeps it hint 
   expect(color("location")).toBe(color("hint"));
 });
 
-it("cuts a long place at 60% of the line, so the message keeps the rest", async () => {
+it("keeps the place whole: it doesn't cut on its own, the message follows it, and the line's one ellipsis ends the row", async () => {
+  render(<LocationRow />);
+  const location = getComputedStyle(screen.getByTestId("location"));
+  expect(location.display).toBe("inline");
+  expect(location.textOverflow).toBe("clip");
+  // "#launch-week ·" then 4px, then the sender: a narrow row with marks no
+  // longer cuts a short name and leaves the message only an ellipsis.
+  expect(rect("text-baseline").left).toBeGreaterThan(rect("location").right);
+  expect(rect("line").height).toBe(20);
+  cleanup();
+
   render(<LocationRow channel={"very-long-channel-name-".repeat(6)} />);
-  expect(rect("location").width).toBeLessThanOrEqual(rect("body").width * 0.6 + 1);
-  expect(rect("location").height).toBe(20);
-  expect(rect("text-baseline").left).toBeLessThan(rect("body").right);
+  expect(rect("body").height).toBe(20);
   expect(rect("line").height).toBe(20);
 });
 
