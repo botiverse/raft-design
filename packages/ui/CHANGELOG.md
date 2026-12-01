@@ -1,3 +1,18 @@
+## [0.109.3](https://github.com/botiverse/raft-design/compare/v0.109.2...v0.109.3) (2026-12-01)
+
+### Fixed
+
+- **MessageItem**: on a continuation row (no sender line), the hover toolbar sits wholly above the row, its bottom edge on the row's top edge, instead of over the first line of text; where there is no room above (the first row shown in a scroll area or the window) it rides the top edge as on a full row. A full row is unchanged. ([#1552](https://github.com/botiverse/raft-design/pull/1552), [#1553](https://github.com/botiverse/raft-design/pull/1553))
+  - Why: a continuation row has no header for the toolbar's lower half to cover, so it covered the end of the first line, and a link there could not be clicked while the row was hovered.
+  - Affects: the toolbar's `top` is its height times `--mi-toolbar-lift`: 0.5 on a full row, 1 on a compact row, 0.5 again with `data-straddle` when it would be clipped.
+  - Docs: https://raft-design.botiverse.build/components/message-item/
+
+### Design System
+
+- **A question's description shows on the card before anyone answers, and stays with the answer**: on a card answered in place and on the buttons row alike, the description sits under the question, before the options; once answered, the record keeps it next to the answer, and an answered card's time line says when. Components: MessageActionCard. ([#1548](https://github.com/botiverse/raft-design/pull/1548), [#1549](https://github.com/botiverse/raft-design/pull/1549), [#1550](https://github.com/botiverse/raft-design/pull/1550), [#1551](https://github.com/botiverse/raft-design/pull/1551))
+  - Why: the description is part of the question; a person approving something has to see what it is before choosing, and the record has to say what was approved.
+  - Docs: https://raft-design.botiverse.build/components/message-action-card/
+
 ## [0.109.2](https://github.com/botiverse/raft-design/compare/v0.109.1...v0.109.2) (2026-11-30)
 
 ### Fixed
