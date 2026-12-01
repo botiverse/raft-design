@@ -1,6 +1,6 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
 
 import type { SlotElementProps } from "../../lib/data-attributes";
@@ -9,6 +9,7 @@ import type { TaskStatusBadgeProps } from "../tasks/task-status-badge";
 import { TaskStatusIcon } from "../tasks/task-status-icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/tooltip";
 import { inboxItem } from "./inbox-item.recipe";
+import { useInboxItemStatusRoom } from "./inbox-item-status-room";
 
 const InboxItemDisabledContext = createContext(false);
 const InboxItemDensityContext = createContext<InboxItemDensity | undefined>(undefined);
@@ -335,10 +336,14 @@ export function InboxItemMarks({ className, render, ...props }: InboxItemMarksPr
 }
 
 /**
- * A task's status in `InboxItemMarks`: the chip with its word, and in a row with
- * `InboxItemLine` narrower than 360px only the chip's pixel, with the word in a
- * tooltip on it. It queries the container that row names, `inbox-item-row`, so
- * it is the row that is measured, not the window or any other container around it. Pass an `id` to name the word in the trigger's
+ * A task's status in `InboxItemMarks`: the chip with its word, or only the
+ * chip's pixel, with the word in a tooltip on it. In a row with
+ * `InboxItemLine` it shows the pixel in two cases. In a row narrower than
+ * 360px: a query on the container the row names, `inbox-item-row`, so it is
+ * the row that is measured, not the window or any other container around it.
+ * And when the word would leave the line's message less than the larger of
+ * its place and sender with 4em more, and 10rem: measured on the line
+ * (inbox-item-status-room.ts). Pass an `id` to name the word in the trigger's
  * `aria-labelledby`, as it isn't on screen there. In a row with a trailing
  * column it stays the chip with its word.
  */
@@ -348,18 +353,22 @@ export type InboxItemStatusProps = Omit<TaskStatusBadgeProps, "children" | "rend
 };
 export function InboxItemStatus({ children, className, status, ...props }: InboxItemStatusProps) {
   const { itemStatusWord, itemStatusPixel } = inboxItem();
+  const [pixel, setPixel] = useState<HTMLElement | null>(null);
+  useInboxItemStatusRoom(pixel);
   return (
     <>
       <TaskStatusBadge
         status={status}
         size="sm"
         className={itemStatusWord({ className })}
+        data-inbox-item-status-word=""
         {...props}
       >
         {children}
       </TaskStatusBadge>
       <Tooltip>
         <TooltipTrigger
+          ref={setPixel}
           render={<InboxItemHoverTarget className={itemStatusPixel()} />}
           role="img"
           aria-label={children}

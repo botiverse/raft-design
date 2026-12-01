@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, expect, test } from "vite-plus/test";
 import { cleanup, render, screen } from "@testing-library/react";
 import { Badge } from "../badge/badge";
 import { Button } from "../button/button";
+import { SidebarItemCount } from "../sidebar/sidebar-item";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/tooltip";
 import {
   InboxItem,
@@ -487,6 +488,222 @@ for (const [width, narrow] of [
     expect(screen.getByRole("button", { name: "In progress" })).toBeTruthy();
   });
 }
+
+// A phone's task row: its place and its sender, then a status and a count.
+function StatusRow({
+  width,
+  word = "Waiting on you",
+  status = "in-review",
+  channel = "launch-week",
+  sender = "Mira",
+  message = "Header bar is in, goldens recorded.",
+  actions,
+  dir,
+}: {
+  width: number;
+  word?: string;
+  status?: "in-review" | "in-progress";
+  channel?: string;
+  sender?: string;
+  message?: string;
+  actions?: boolean;
+  dir?: "rtl";
+}) {
+  return (
+    <div data-testid="frame" dir={dir} style={{ width }}>
+      <InboxItem density="compact" data-testid="row">
+        <InboxItemTrigger aria-labelledby="status" />
+        <InboxItemLeading>
+          <span className="block size-9 rounded-full bg-ink-10" />
+        </InboxItemLeading>
+        <InboxItemContent>
+          <InboxItemLine data-testid="line">
+            <InboxItemBody data-testid="body">
+              <InboxItemLocation data-testid="location">#{channel} ·</InboxItemLocation>
+              <InboxItemSender data-testid="sender">{sender}: </InboxItemSender>
+              {message}
+            </InboxItemBody>
+            <InboxItemMarks data-testid="marks">
+              <InboxItemStatus id="status" status={status} data-testid="word">
+                {word}
+              </InboxItemStatus>
+              <SidebarItemCount>2</SidebarItemCount>
+            </InboxItemMarks>
+          </InboxItemLine>
+          {actions ? (
+            <InboxItemActions reveal="hover" data-testid="actions">
+              <Button variant="ghost" size="icon-md" aria-label="Mark as Done">
+                D
+              </Button>
+            </InboxItemActions>
+          ) : null}
+        </InboxItemContent>
+      </InboxItem>
+    </div>
+  );
+}
+
+const statusPixel = () =>
+  screen.getByTestId("row").querySelector("[data-slot=inbox-item-status-pixel]") as HTMLElement;
+const showsPixel = () => {
+  const pixel = getComputedStyle(statusPixel()).display !== "none";
+  expect(display("word") === "none").toBe(pixel);
+  return pixel;
+};
+const frames = () =>
+  new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+// Read with the message on one line: a line cut after the sender draws its
+// ellipsis in the sender's box.
+function oneLine<T>(read: () => T): T {
+  const body = screen.getByTestId("body");
+  body.style.whiteSpace = "nowrap";
+  const value = read();
+  body.style.whiteSpace = "";
+  return value;
+}
+const fontSize = (id: string) => parseFloat(getComputedStyle(screen.getByTestId(id)).fontSize);
+// The message's room after its sender.
+const afterSender = () => oneLine(() => rect("body").right - rect("sender").right);
+// The place and the sender, from the place's start to the sender's end: its
+// right edge to the sender's left in a right-to-left row.
+const prefixWidth = () =>
+  oneLine(() =>
+    getComputedStyle(screen.getByTestId("body")).direction === "rtl"
+      ? rect("location").right - rect("sender").left
+      : rect("sender").right - rect("location").left,
+  );
+// The room the message keeps beside a status's word: its place, its sender and 4em.
+const senderRoom = () => 4 * fontSize("body");
+
+// The row width from which the word fits, from the row's own measures with the
+// word shown (a wide row): the row beside its line, the line's gap, the marks,
+// and the message's room (its place and sender and 4em, at least 10rem). Read
+// in the face the test runs in, so the threshold is the row's, not a guess.
+function wordFitsFrom(props: Partial<Parameters<typeof StatusRow>[0]> = {}) {
+  const { unmount } = render(<StatusRow width={900} {...props} />);
+  expect(showsPixel()).toBe(false);
+  const gap = parseFloat(getComputedStyle(screen.getByTestId("line")).columnGap);
+  const prefix = prefixWidth();
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const room = Math.max(prefix + senderRoom(), 10 * rem);
+  const from = rect("row").width - rect("line").width + gap + rect("marks").width + room;
+  unmount();
+  return from;
+}
+
+it("shows a status by its pixel where its word would leave the message only its place and sender", async () => {
+  const from = wordFitsFrom();
+  // A phone's row: "Waiting on you" and a count leave "#launch-week · Mira:…".
+  expect(from).toBeGreaterThan(385);
+  render(<StatusRow width={Math.floor(from) - 1} />);
+  expect(showsPixel()).toBe(true);
+  expect(afterSender()).toBeGreaterThanOrEqual(senderRoom());
+  // The word still names the trigger when it isn't on screen.
+  expect(screen.getByRole("button", { name: "Waiting on you" })).toBeTruthy();
+  cleanup();
+
+  render(<StatusRow width={Math.ceil(from) + 1} />);
+  expect(showsPixel()).toBe(false);
+  expect(afterSender()).toBeGreaterThanOrEqual(senderRoom());
+  cleanup();
+
+  // A shorter word leaves the message its room in the same row: it stays.
+  const shorter = { status: "in-progress", word: "In progress" } as const;
+  expect(wordFitsFrom(shorter)).toBeLessThan(Math.floor(from) - 1);
+  render(<StatusRow width={Math.floor(from) - 1} {...shorter} />);
+  expect(showsPixel()).toBe(false);
+  expect(afterSender()).toBeGreaterThanOrEqual(senderRoom());
+  cleanup();
+
+  // Right to left, the place and the sender are measured from the right.
+  const hebrew = {
+    dir: "rtl",
+    channel: "השקה",
+    sender: "מירה",
+    message: "סרגל הכותרת מוכן, צילומי ההשוואה נרשמו.",
+  } as const;
+  const fromRtl = wordFitsFrom(hebrew);
+  render(<StatusRow width={Math.floor(fromRtl) - 1} {...hebrew} />);
+  expect(showsPixel()).toBe(true);
+  cleanup();
+  render(<StatusRow width={Math.ceil(fromRtl) + 1} {...hebrew} />);
+  expect(showsPixel()).toBe(false);
+});
+
+it("switches a status once, at one width, however slowly the row is resized across it", async () => {
+  const from = wordFitsFrom();
+  const errors: string[] = [];
+  const onError = (event: ErrorEvent) => errors.push(event.message);
+  window.addEventListener("error", onError);
+  // 1px at a time, from 25px below where the word fits to 25px past it.
+  const widths = Array.from({ length: 51 }, (_, i) => Math.round(from) - 25 + i);
+  render(<StatusRow width={widths[0]!} />);
+  const frame = screen.getByTestId("frame");
+  const line = screen.getByTestId("line");
+  let switches = 0;
+  const observer = new MutationObserver(() => {
+    switches += 1;
+  });
+  observer.observe(line, { attributes: true, attributeFilter: ["data-status-pixel"] });
+  const pass = async (order: number[]) => {
+    const pixel = new Map<number, boolean>();
+    for (const width of order) {
+      frame.style.width = `${width}px`;
+      await frames();
+      const now = showsPixel();
+      // Each width has one answer, and it stays.
+      await frames();
+      expect(showsPixel()).toBe(now);
+      pixel.set(width, now);
+    }
+    return pixel;
+  };
+  const growing = await pass(widths);
+  const shrinking = await pass([...widths].reverse());
+  observer.disconnect();
+  window.removeEventListener("error", onError);
+  expect([...shrinking.entries()].sort(([a], [b]) => a - b)).toEqual([...growing.entries()]);
+  // Below one width the pixel, from it the word: the answer never alternates.
+  const first = widths.find((width) => !growing.get(width));
+  expect(first).toBeDefined();
+  for (const width of widths) expect(growing.get(width)).toBe(width < first!);
+  // It is the width where the message gets its room beside the word.
+  expect(Math.abs(first! - Math.ceil(from))).toBeLessThanOrEqual(1);
+  frame.style.width = `${first}px`;
+  await frames();
+  expect(showsPixel()).toBe(false);
+  expect(afterSender()).toBeGreaterThanOrEqual(senderRoom() - 0.01);
+  expect(afterSender()).toBeLessThan(senderRoom() + 2);
+  // The line switched it once each way, and no observer looped.
+  expect(switches).toBe(2);
+  expect(errors).toEqual([]);
+}, 30_000);
+
+it("decides again when the line's content changes at the same width", async () => {
+  const width = Math.ceil(wordFitsFrom()) + 15;
+  const { rerender } = render(<StatusRow width={width} />);
+  expect(showsPixel()).toBe(false);
+  rerender(<StatusRow width={width} channel="launch-week-retrospective" />);
+  await expect.poll(showsPixel).toBe(true);
+  rerender(<StatusRow width={width} />);
+  await expect.poll(showsPixel).toBe(false);
+});
+
+it("keeps a status as it is while the row's hover actions take their room", async () => {
+  const { page } = await import("vite-plus/test/browser/context");
+  // The word fits at rest, but not beside the 40px a hovered row's Done takes.
+  const width = Math.ceil(wordFitsFrom()) + 10;
+  render(<StatusRow width={width} actions />);
+  expect(showsPixel()).toBe(false);
+  const rest = rect("line").width;
+  await page.getByTestId("row").hover();
+  await expect.poll(() => opacity(screen.getByTestId("actions"))).toBe("1");
+  await frames();
+  expect(rest - rect("line").width).toBeCloseTo(40, 0);
+  expect(showsPixel()).toBe(false);
+});
 
 it("keeps a status as its word in a row with a trailing column, however narrow, even in another container", async () => {
   render(
