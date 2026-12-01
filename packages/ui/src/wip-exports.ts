@@ -97,12 +97,14 @@ export {
   InboxItemLine,
   InboxItemListGroup,
   InboxItemListHeading,
+  InboxItemLocation,
   InboxItemStatus,
 } from "./components/inbox-item/inbox-item";
 export type {
   InboxItemLineProps,
   InboxItemListGroupProps,
   InboxItemListHeadingProps,
+  InboxItemLocationProps,
   InboxItemStatusProps,
 } from "./components/inbox-item/inbox-item";
 

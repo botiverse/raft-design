@@ -15,8 +15,10 @@ import {
   InboxItemLine,
   InboxItemListGroup,
   InboxItemListHeading,
+  InboxItemLocation,
   InboxItemMarks,
   InboxItemMetadata,
+  InboxItemSender,
   InboxItemStatus,
   InboxItemTimestamp,
   InboxItemTitle,
@@ -344,6 +346,62 @@ it("lets an empty InboxItemMarks give the excerpt the whole line", async () => {
   );
   expect(display("marks")).toBe("none");
   expect(rect("body").right).toBe(rect("line").right);
+});
+
+// A thread's place before its excerpt, "#launch-week ·", in the one-line row.
+// A product may draw an unread row's message in foreground: the row here does
+// it with a class, and the place keeps its own hint.
+function LocationRow({ unread, channel = "launch-week" }: { unread?: boolean; channel?: string }) {
+  return (
+    <div className="w-[440px]">
+      <InboxItem density="compact" data-unread={unread || undefined}>
+        <InboxItemContent>
+          <InboxItemLine data-testid="line">
+            <InboxItemBody data-testid="body" className={unread ? "text-foreground" : undefined}>
+              <InboxItemLocation data-testid="location">
+                #{channel} ·<span data-testid="location-baseline" className="inline-block" />
+              </InboxItemLocation>
+              <InboxItemSender>Mira: </InboxItemSender>
+              <span data-testid="text-baseline" className="inline-block" />
+              {LONG}
+            </InboxItemBody>
+            <InboxItemMarks>
+              <span>3</span>
+            </InboxItemMarks>
+          </InboxItemLine>
+        </InboxItemContent>
+      </InboxItem>
+      <span data-testid="hint" className="text-foreground-hint" />
+      <span data-testid="foreground" className="text-foreground" />
+    </div>
+  );
+}
+
+const color = (id: string) => getComputedStyle(screen.getByTestId(id)).color;
+
+it("draws a thread's place in hint on the excerpt's baseline, and keeps it hint in an unread row", async () => {
+  render(<LocationRow />);
+  expect(color("location")).toBe(color("hint"));
+  expect(color("body")).not.toBe(color("hint"));
+  // An empty inline-block sits on its line's baseline: the place's text and
+  // the message's share one, and the line keeps its 20px.
+  expect(rect("location-baseline").top).toBe(rect("text-baseline").top);
+  expect(rect("location").top).toBe(rect("body").top);
+  expect(rect("body").height).toBe(20);
+  expect(rect("line").height).toBe(20);
+  cleanup();
+
+  render(<LocationRow unread />);
+  expect(color("body")).toBe(color("foreground"));
+  expect(color("location")).toBe(color("hint"));
+});
+
+it("cuts a long place at 60% of the line, so the message keeps the rest", async () => {
+  render(<LocationRow channel={"very-long-channel-name-".repeat(6)} />);
+  expect(rect("location").width).toBeLessThanOrEqual(rect("body").width * 0.6 + 1);
+  expect(rect("location").height).toBe(20);
+  expect(rect("text-baseline").left).toBeLessThan(rect("body").right);
+  expect(rect("line").height).toBe(20);
 });
 
 it("centres a hover-revealed Done on the row; the time and marks stay and move over by its width", async () => {
