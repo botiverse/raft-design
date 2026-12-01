@@ -561,6 +561,7 @@
       "InboxItemListGroup",
       "InboxItemListHeading",
       "InboxItemLocation",
+      "InboxItemPreview",
       "InboxItemStatus",
       "InboxItemSkeleton",
       "InboxItemSkeletonList"
