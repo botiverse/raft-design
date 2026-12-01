@@ -16,7 +16,12 @@ import {
   InboxItemTrigger,
   SidebarItemCount,
 } from "@botiverse/raft-ui";
-import { InboxItemLeadingBadge, InboxItemLine, InboxItemStatus } from "@botiverse/raft-ui/wip";
+import {
+  InboxItemLeadingBadge,
+  InboxItemLine,
+  InboxItemLocation,
+  InboxItemStatus,
+} from "@botiverse/raft-ui/wip";
 import { useCallback, useState } from "react";
 import type { MouseEvent } from "react";
 import { ThreadIcon } from "@botiverse/ricons";
@@ -57,7 +62,8 @@ export function ThreadRowsContent() {
           </InboxItemHeading>
           <InboxItemLine>
             <InboxItemBody>
-              #launch-week · <InboxItemSender>Mira: </InboxItemSender>
+              <InboxItemLocation>#launch-week ·</InboxItemLocation>
+              <InboxItemSender>Mira: </InboxItemSender>
               第二屏的按钮我改成了 Get started，你看下？
             </InboxItemBody>
             <InboxItemMarks>
@@ -89,7 +95,8 @@ export function ThreadRowsContent() {
           </InboxItemHeading>
           <InboxItemLine>
             <InboxItemBody>
-              #launch-room · <InboxItemSender>Volta: </InboxItemSender>
+              <InboxItemLocation>#launch-room ·</InboxItemLocation>
+              <InboxItemSender>Volta: </InboxItemSender>
               预览包测过了，等最后确认。
             </InboxItemBody>
           </InboxItemLine>
@@ -118,7 +125,8 @@ export function ThreadRowsContent() {
           </InboxItemHeading>
           <InboxItemLine>
             <InboxItemBody>
-              #launch-week · <InboxItemSender>Noor: </InboxItemSender>
+              <InboxItemLocation>#launch-week ·</InboxItemLocation>
+              <InboxItemSender>Noor: </InboxItemSender>
               Header bar is in, goldens recorded.
             </InboxItemBody>
             <InboxItemMarks>

@@ -560,6 +560,7 @@
       "InboxItemLine",
       "InboxItemListGroup",
       "InboxItemListHeading",
+      "InboxItemLocation",
       "InboxItemStatus",
       "InboxItemSkeleton",
       "InboxItemSkeletonList"

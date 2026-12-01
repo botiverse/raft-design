@@ -298,6 +298,24 @@ export function InboxItemLine({ className, render, ...props }: InboxItemLineProp
 }
 
 /**
+ * Where a thread or a task is, before its excerpt: "#launch-week ·", in hint.
+ * In `InboxItemBody`, before `InboxItemSender`.
+ */
+export type InboxItemLocationProps = useRender.ComponentProps<"span">;
+export function InboxItemLocation({ className, render, ...props }: InboxItemLocationProps) {
+  const { itemLocation } = inboxItem();
+  const defaultProps: SlotElementProps<"span"> = {
+    "data-slot": "inbox-item-location",
+    className: itemLocation({ className }),
+  };
+  return useRender({
+    defaultTagName: "span",
+    render,
+    props: mergeProps<"span">(defaultProps, props),
+  });
+}
+
+/**
  * Marks at the end of a line: a mention, muted, an unread count. At the end of
  * `InboxItemLine`, or a 20px line of its own in `InboxItemTrailing`, so it sits
  * beside the excerpt either way.

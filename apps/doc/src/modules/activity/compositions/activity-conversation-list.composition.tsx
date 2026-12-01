@@ -28,6 +28,7 @@ import {
   InboxItemLine,
   InboxItemListGroup,
   InboxItemListHeading,
+  InboxItemLocation,
   InboxItemStatus,
 } from "@botiverse/raft-ui/wip";
 import { useCallback, useState } from "react";
@@ -224,7 +225,9 @@ function ConversationRow({
         </InboxItemHeading>
         <InboxItemLine>
           <InboxItemBody>
-            {conversation.channel ? `#${conversation.channel} · ` : null}
+            {conversation.channel ? (
+              <InboxItemLocation>#{conversation.channel} ·</InboxItemLocation>
+            ) : null}
             {conversation.sender ? (
               <InboxItemSender>{conversation.sender}: </InboxItemSender>
             ) : null}
