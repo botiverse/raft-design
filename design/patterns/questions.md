@@ -17,6 +17,7 @@ A question an agent asks through `question:ask` and the person answers in Raft. 
 
 **C · One row of buttons.** Only when the card carries one question, it is a single choice, the server marked it `placement: "inline"`, it has no `pages`, it has at most 4 options, and no option label is wider than 32 columns, where a CJK or full-width character counts as 2 (not counting Other). These are the server's own inline limits (`questionAskPlacement`), so C never draws a question the server would have put in a sheet. A question that short is a decision the person can make without reading anything else, so it stays in the message: the question as the message's last line, in bold, then one `default` button per option and Other at the end.
 
+- A question's `description`, when it has one, is a `foreground-hint` line under the bold question, over the buttons, for the same reason as on the card (B).
 - Button labels never end in "…". Other is the whole word, and pressing it expands an input in place, under the row. Other is answered from a `default` Send button at the input's end, and from Enter. While its input is open the option buttons stay pressable: pressing one answers with that option and closes the input.
 - Under the row, one line of `foreground-hint`: "Fixer is waiting for your answer · 7 days left". Someone who isn't the person asked sees the buttons disabled and "Waiting on Maya to answer".
 - Answered, the row is replaced by one line: a `read-mark` check, then "Maya answered **Fix all 4 on a branch**", the answer in bold. Nothing is left to press.
@@ -27,6 +28,7 @@ A question an agent asks through `question:ask` and the person answers in Raft. 
 
 - No head icon, and no "Answer question(s)" line: the card is the question. With one question the title is that question; with several it is "Fixer has 3 questions".
 - Under the title, one description line: "Fixer is asking you · 7 days left"; for someone else, the time alone, "7 days left", and the card's action row says "Waiting on Maya to answer" under a header that says Waiting ([Cards in messages](./cards-in-messages.md#phases)).
+- Under each question, its `description`, in full, in `foreground-hint`: with one question, under the agent's note (`MessageActionCardHint`) and over the answer control; with several, under each question's row. Everyone who reads the card sees it before anyone answers: it is part of what is asked, and a person asked to approve something needs to see what it is before choosing (#proj-raft-ui:#341).
 - The options sit directly in the card, not inside a box of their own, and no question gets an asterisk: a question that may be left unanswered says "(optional)", as an optional field does ([Forms](./forms.md#fields)).
 - "Choose an option first." appears only after the person presses submit without choosing. It is a correction, not an instruction: showing it before anyone has tried turns a question into a form that opens in a warning.
 
@@ -37,7 +39,7 @@ A question an agent asks through `question:ask` and the person answers in Raft. 
 - **Say how much time is left, in one unit.** From the card's `expiresAt`: "N days left" past a day, "N hours left" under it, "Less than an hour left" under the hour. Past the expiry the card takes its ended form (below).
 - **Answer in one place.** The card or the row is the question; nothing else restates its options. Two copies drift apart the moment one is answered.
 - **Undo is the card's 1.5 seconds.** After the person answers, the card's undo bar stays for a fixed 1.5 seconds before the answer goes to the agent, as on every card that asks ([Undo after an answer](./cards-in-messages.md#undo-after-an-answer)).
-- **Answering replaces the question.** Don't leave the options under the answer, greyed: an answered question is a record of what was decided, and a row of dead buttons invites a press that does nothing.
+- **Answering replaces the question.** Don't leave the options under the answer, greyed: an answered question is a record of what was decided, and a row of dead buttons invites a press that does nothing. The record keeps the answers, not the questions' descriptions.
 
 ## When it ends unanswered
 
