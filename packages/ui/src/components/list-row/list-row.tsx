@@ -3,6 +3,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { ChevronRight } from "lucide-react";
 import type { SlotElementProps } from "../../lib/data-attributes";
 import type { RiskTone, RowTone } from "../../lib/row-tone";
+import { useTouchPress } from "../../lib/touch-press";
 import type { VariantProps } from "../../lib/tv";
 import { listRow } from "./list-row.recipe";
 
@@ -66,6 +67,12 @@ export type ListRowProps = useRender.ComponentProps<"button"> &
      *  display-only one takes `role="group"` and `aria-labelledby` the
      *  setting's title id; an interactive one, `aria-describedby` that id. */
     attached?: boolean;
+    /** Hold the press fill after the finger lifts: the row's action has been
+     *  chosen and the surface it sits in closes a moment later, so the tap
+     *  shows on the row it landed on (the message action sheet holds it 75ms
+     *  before it closes). Carries `data-pressing`, as a finger's press does
+     *  from touch-down (design/patterns/lists.md). */
+    pressed?: boolean;
   };
 
 /**
@@ -82,11 +89,13 @@ export function ListRow({
   interactive = true,
   cell = false,
   attached = false,
+  pressed = false,
   className,
   render,
   ...props
 }: ListRowProps) {
   const { root } = listRow({ variant, interactive, cell, attached });
+  const touch = useTouchPress(interactive);
   const defaultProps: SlotElementProps<"button"> = {
     "data-slot": "list-row",
     "data-variant": variant,
@@ -95,7 +104,9 @@ export function ListRow({
     "data-selected": selected ? "" : undefined,
     "data-attached": attached ? "" : undefined,
     "data-interactive": interactive ? "" : undefined,
+    "data-pressing": interactive && (pressed || touch.pressed) ? "" : undefined,
     className: root({ className }),
+    ...(interactive ? { onPointerDown: touch.onPointerDown } : {}),
     ...(interactive && !render ? { type: "button" } : {}),
   };
 

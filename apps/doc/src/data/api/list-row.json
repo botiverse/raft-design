@@ -38,6 +38,14 @@
         "from": "raft-ui"
       },
       {
+        "name": "pressed",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Hold the press fill after the finger lifts: the row's action has been chosen and the surface it sits in closes a moment later, so the tap shows on the row it landed on (the message action sheet holds it 75ms before it closes). Carries `data-pressing`, as a finger's press does from touch-down (design/patterns/lists.md).",
+        "from": "raft-ui"
+      },
+      {
         "name": "selected",
         "type": "boolean",
         "required": false,

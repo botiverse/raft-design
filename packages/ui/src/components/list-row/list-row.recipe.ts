@@ -185,6 +185,7 @@ export const listRow = tv({
         root: [
           "not-disabled:not-aria-disabled:not-data-selected:hover:overlay-subtle",
           "not-disabled:not-aria-disabled:not-data-selected:active:overlay-medium",
+          "not-disabled:not-aria-disabled:not-data-selected:data-pressing:overlay-medium",
           "not-data-selected:data-popup-open:overlay-subtle",
         ],
       },
