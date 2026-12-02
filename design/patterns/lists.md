@@ -126,6 +126,23 @@ A list ordered by time that people work through, such as Activity ([Raft Chat](.
 - **Keep actions shown at rest ink-outline small buttons**: on a touch screen, where `reveal="hover"` shows them at rest, and in rows that wait on the person, such as a notice in [NotificationCenter](../../packages/ui/src/components/notification-center/notification-center.md). With no hover fill around it, a frameless icon at rest reads as a mark, not a button (Jasper, 2026-11-05, #proj-raft-ui:b4d8d24f).
 - **On a touch screen, show no Mark as Done at rest on an Activity row, at any width.** Done is the row's left swipe and an item in its press-and-hold menu, on a phone and on a tablet alike; the row keeps the button for screen readers and keyboards, visually hidden, and shows it while it holds keyboard focus ([InboxItem](../../packages/ui/src/components/inbox-item/inbox-item.md#behavior)). A list that is mostly rows to clear reads as a column of buttons with one on every row, at any width, and the swipe and the menu reach Done on every touch screen (artin, 2026-11-30, #proj-mobile:#481; web follows (Kirby, #proj-raft-ui:295d143e)). With a mouse the hover-revealed ghost Done is unchanged.
 
+## An agent's two conversations
+
+An agent has two conversations with you: your private chat with it, which only the two of you see, and its Lounge, which everyone on the server can read and take part in. A list that lets you choose where something goes (the Forward picker, sending an Artifact to a conversation, a list that jumps to a conversation) shows them as two rows, each saying where it lands, drawn as the sidebar and the conversation's head draw them.
+
+| Row | Face | Name | Hint at the row's end |
+| --- | --- | --- | --- |
+| Private chat | The agent's face with the lock mark | The agent's name | "Private chat" |
+| Lounge | The agent's face with the sofa mark | "{Name}'s Lounge" | "Visible to everyone" |
+
+- **Say where it goes on the row, not after it is chosen.** On a phone a press on a row goes straight on to the note and Send, with nowhere left to warn. huxijin couldn't tell whether a forward to an agent went to the private chat or the Lounge (2026-12-02, #proj-chat:60474c8f): the row named the agent and nothing else.
+- **While Lounges are on, every agent's private chat says so**, not only the ones whose agent has a Lounge listed: a row that doesn't say would leave people guessing which kind it is. A person's direct message is unchanged; people have no Lounge.
+- **While Lounges are off for the person, show neither.** With no second place there is nothing to tell apart: no Lounge row, and the private chat is drawn as before, with no lock and no hint. When Lounges are turned on, the rows appear with no other change.
+- **Order them as the sidebar counts them.** In search the Lounge sits right after its agent's row, the private chat first; Recent lists each where it was last used.
+- **Name them the same way in words**: "{Name}'s Lounge" and "{Name} (private chat)" in "Send to …", a screen reader's label and the outcome toast. A Lounge's own channel name is a reserved slug and is never shown.
+- **Where a list only shows where something is**, not a choice of where to send it (an Activity row, a draft, a quote card, a saved message, a search hit), the Lounge carries its sofa mark and its title, and a private chat adds no lock: there is one place to show, not two to tell apart.
+- The mobile App follows the same rows and the same switch (Lagoon, #proj-chat:#58).
+
 ## Wide and narrow
 
 The shape, the content's 12px inside it, and the column's 20px margin are the same at every width on a touch screen; with a mouse on a desktop the content is 8px inside the shape and the margin 16px ([One edge](#one-edge)). On a phone the sidebar row grows to 44px for a finger, and its shape with it; the 2px between two rows stays. On a phone, too, the shape is 8px from both edges of the screen: the scrollbar overlays the list and takes no room ([Rules](#rules)).
