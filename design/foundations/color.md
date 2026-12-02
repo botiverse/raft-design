@@ -214,13 +214,15 @@ A soft tint (`*-soft`) is a highlight, never a sticker: it has no border.
 
 Selected text has its own token, `selection`. A selection has to show clearly where it starts and ends against the page, while the text on it stays easy to read; a menu row's highlight only has to mark one row. The two needs part in dark mode, so they don't share a value.
 
-| Mode | `selection` | Against the canvas | Selected text |
-| --- | --- | --- | --- |
-| Light | `brand-soft` | 1.14:1 | 16.5:1, APCA Lc 96 |
-| Dark | `brand` over the page at 22%, the wash of a commented passage ([Comment](../../packages/ui/src/components/comment/comment.md#highlights)) | 1.77:1 | 7.7:1, APCA Lc 80 |
+| Mode | `selection` | Against the canvas | `selection-foreground` | Selected text |
+| --- | --- | --- | --- | --- |
+| Light | `brand-soft` | 1.14:1 | `foreground` (ink) | 16.5:1, APCA Lc 96 |
+| Dark | `brand` over the page at 22%, the wash of a commented passage ([Comment](../../packages/ui/src/components/comment/comment.md#highlights)) | 1.77:1 | `currentcolor` | 7.7:1, APCA Lc 80 |
 
 - In dark mode `brand-soft` left a selection at 1.23:1 against the canvas, so it was hard to see what was selected. 30% would reach 2.25:1 but drop the selected text to Lc 74, under the Lc 75 that body text needs; 22% keeps both.
-- Paint `::selection` (Tailwind's `selection:` variant) with `selection` and leave the text its own color.
+- Selected text takes `selection-foreground`: ink in light mode, its own color in dark mode (`currentcolor`). The light fill is opaque and light, so text that was light on a dark surface (a toast, a tooltip, the drag preview, a label over an image) would vanish into it: a toast's text sat at 1.03:1 on its selection (Artea, 2026-12-02, #proj-raft-ui:#344). Ink on `brand-soft` is 16.5:1 on any surface. The dark wash is translucent, so each text keeps the contrast it had with its own surface, and a yellow sticker's ink stays ink.
+- raft-ui paints `::selection` once, for every element (`styles.css`), and an app adds no rule of its own. A surface with its own selection (the timeline, a comment) sets only the fill (`selection:bg-selection`). The selection color comes with the surface's mode: a highlight reads custom properties from the selected element, so a `.dark` or `.light` island follows its own mode.
+- Selected text in light mode loses its own color: a link, a muted note or code in a selection is ink. This is the price of one rule for every surface. A per-surface selection would be missed on the next dark surface, as it was on the toast.
 
 ### Hover overlays
 

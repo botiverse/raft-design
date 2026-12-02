@@ -47,6 +47,19 @@
    class, so it costs WebKit no ancestor dependency on unrelated elements. */
 @custom-variant keyboard (&:not(:where(:root[data-input-modality="pointer"] *)));
 
+/* Selected text (design/foundations/color.md#text-selection). One rule for every
+   surface: the fill is --selection, and the text takes --selection-foreground,
+   ink in light mode, its own color (currentcolor) in dark. A highlight takes
+   custom properties from the selected element, so a .dark or .light island
+   follows its own mode. Without the color, a toast's or tooltip's light text
+   sat on the light fill at 1.03:1 (Artea, 2026-12-02, #proj-raft-ui:#344). */
+@layer base {
+  ::selection {
+    background-color: var(--selection);
+    color: var(--selection-foreground);
+  }
+}
+
 @theme {
   --color-black: oklch(0 0 0);
   --color-white: oklch(1 0 0);
@@ -290,6 +303,7 @@
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
   --color-selection: var(--selection);
+  --color-selection-foreground: var(--selection-foreground);
   --color-brand-hover: var(--brand-hover);
   --color-brand-active: var(--brand-active);
   --color-you: var(--you);

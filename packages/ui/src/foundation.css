@@ -342,6 +342,11 @@
      over the page at 22%, the wash of a commented passage, because brand-soft
      left a selection almost the same as the page. */
   --selection: var(--brand-soft);
+  /* The color of selected text. Ink in light mode: the selection is a light
+     fill, so light text on a dark surface (a toast, a tooltip, an image) would
+     vanish into it. In dark mode the selection is a translucent wash and each
+     text keeps its own color (currentcolor). */
+  --selection-foreground: var(--foreground);
   --field-font-size: 16px;
   --field-font-weight: 400;
   --field-line-height: 24px;
@@ -652,6 +657,7 @@
   --elevation-sticker: 4px 4px 0 oklch(0 0 0);
   --focus-ring: 0 0 0 2px oklch(0.2213 0.0038 106.71), 0 0 0 4px oklch(0.9211 0.004 106.48);
   --selection: color-mix(in oklch, var(--brand-400) 22%, transparent);
+  --selection-foreground: currentcolor;
   --sticker-edge: oklch(0.9843 0.004 106.47 / 0.349);
   --presence-busy-soft: oklch(0.5501 0.0999 91.5 / 0.2);
   --read-mark: var(--presence-online);
@@ -742,6 +748,7 @@
     --elevation-sticker: 4px 4px 0 oklch(0 0 0);
     --focus-ring: 0 0 0 2px oklch(0.2213 0.0038 106.71), 0 0 0 4px oklch(0.9211 0.004 106.48);
     --selection: color-mix(in oklch, var(--brand-400) 22%, transparent);
+    --selection-foreground: currentcolor;
     --sticker-edge: oklch(0.9843 0.004 106.47 / 0.349);
     --presence-busy-soft: oklch(0.5501 0.0999 91.5 / 0.2);
     --read-mark: var(--presence-online);
