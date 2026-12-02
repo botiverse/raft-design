@@ -23,6 +23,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "./drawer";
+import { settleOverlay } from "../../lib/overlay-enter.test-settle";
 
 // A side drawer's DrawerBody with `unstable_scrollArea` (drawer.md, "Scrolling
 // in a ScrollArea"): a frame takes the body's place between the header and
@@ -39,7 +40,7 @@ async function setViewport(width: number, height: number) {
 }
 
 // The drawer slides in over 240ms, and the area measures in the next frame.
-const settle = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
+const settle = (ms = 400) => settleOverlay(ms);
 
 afterEach(cleanup);
 

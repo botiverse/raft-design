@@ -15,6 +15,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "./drawer";
+import { settleOverlay } from "../../lib/overlay-enter.test-settle";
 
 // A bottom sheet's DrawerBody scrolls by its own classes (drawer.md, Anatomy):
 // a body taller than the sheet's 82% of the window scrolls between the header
@@ -31,7 +32,7 @@ async function setViewport(width: number, height: number) {
 }
 
 // The sheet slides in over 240ms.
-const settle = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
+const settle = (ms = 400) => settleOverlay(ms);
 
 /** A real wheel turn over the middle of `element`, as the browser's own input. */
 async function wheelOver(element: Element, deltaY: number) {

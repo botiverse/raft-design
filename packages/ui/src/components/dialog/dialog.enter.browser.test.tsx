@@ -21,6 +21,7 @@ import { AlertDialog, AlertDialogContent, AlertDialogTitle } from "../alert-dial
 import { Drawer, DrawerContent, DrawerTitle } from "../drawer/drawer";
 import { Dialog, DialogBody, DialogClose, DialogHeader, DialogTitle } from "./dialog";
 import { DialogSheetContent } from "./dialog-sheet";
+import { settleOverlay } from "../../lib/overlay-enter.test-settle";
 
 const it = test.skipIf(typeof window === "undefined");
 
@@ -30,7 +31,7 @@ async function setViewport(width: number, height: number) {
 }
 
 // The sheet slides up over 240ms.
-const settle = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms));
+const settle = (ms = 500) => settleOverlay(ms);
 
 afterEach(cleanup);
 afterAll(async () => {

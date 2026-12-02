@@ -17,6 +17,7 @@ import { useLayoutEffect, useState } from "react";
 import type { ComponentProps } from "react";
 import { ThemeProvider } from "../../lib/theme/theme-provider";
 import { Drawer, DrawerBody, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle } from "./index";
+import { settleOverlay } from "../../lib/overlay-enter.test-settle";
 
 const it = test.skipIf(typeof window === "undefined");
 
@@ -33,7 +34,7 @@ async function emulateReducedMotion(on: boolean) {
 }
 
 // The drawer slides in over 240ms.
-const settle = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms));
+const settle = (ms = 500) => settleOverlay(ms);
 
 afterEach(cleanup);
 afterAll(async () => {
@@ -118,6 +119,8 @@ async function expectSlidesToSnapPoint() {
   render(<Sheet open snapPoints={SNAP_POINTS} rows={24} />);
   const first = popup()!.getBoundingClientRect().top;
   const tops = await framesFor(600);
+  // Where it rests, once the slide has ended.
+  await settle(0);
   const element = popup()!;
   const finalTop = element.getBoundingClientRect().top;
   const fullTop = window.innerHeight - element.offsetHeight;
