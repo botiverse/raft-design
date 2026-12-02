@@ -56,15 +56,15 @@ This table lists every place Raft vibrates. A surface not in it doesn't vibrate;
 | Wheel picker (`RaftChoicePicker`) | `tick` | The highlight lands on the next option |
 | Switch (`RaftSwitch`), iOS only | `tick` | The knob starts to move. On Android the switch doesn't vibrate ([Switches](#switches)) |
 | Tap a reaction | `tick` | The first frame of the emoji pill's pop (Artea, 2026-12-02, #proj-mobile:bed33cf8) |
-| Check a task done ([Completing a task](../patterns/tasks.md#completing-a-task)) | `tick` | The first frame of the title's strike-through (Artea, 2026-12-02, #proj-mobile:bed33cf8) |
+| Complete a task ([Completing a task](../patterns/tasks.md#completing-a-task)): its checkbox, or Done in the status menu on the phone, which has no checkbox | `tick` | The first frame of the title's strike-through; from the menu, as the menu closes and the row turns done. Other statuses don't vibrate (Artea, 2026-12-02; menu: Kirby, 2026-12-02, #proj-mobile:bed33cf8) |
 | Submit an Action Card ([MessageActionCard](../../packages/ui/src/components/message-action-card/message-action-card.md)) | `result(true)` | The server confirms and the card turns submitted, not the tap. A failure follows the row for an action refused after the finger has lifted (Artea, 2026-12-02, #proj-mobile:bed33cf8) |
-| Hold to dictate | `threshold` | The recording starts, as its waveform appears, and again when it ends, as the waveform stops: eyes aren't on the button while dictating, so the hand needs to know (Artea, 2026-12-02, #proj-mobile:bed33cf8). Sliding into the cancel or lock zone plays `threshold` as the zone changes color |
+| Hold to dictate | `threshold` | The recording starts, as its waveform appears, and again when it ends, as the waveform stops: eyes aren't on the button while dictating, so the hand needs to know (Artea, 2026-12-02, #proj-mobile:bed33cf8). The start is 150ms into the hold, waveform and haptic in the same frame; sound is kept from the press, so no words are lost. Released before 150ms is a stray touch: no waveform, no haptic, the sound dropped (Kirby, 2026-12-02). Sliding into the cancel or lock zone plays `threshold` as the zone changes color |
 | An action refused after the finger has lifted: a message that couldn't be sent, missing permission, a full quota, or a settings form the server refused | `result(false)` | The error appears. An error shown next to the button at once doesn't vibrate |
 | An agent's migration confirmed by the server | `result(true)` | The confirmation appears |
 
 ### Switches
 
-A switch follows each platform's own switch. On iOS the system switch ticks when it flips, and people who use it every day feel a silent switch as fake, so Raft's switch plays `tick` there. On Android, Material's switch doesn't vibrate, and neither does Raft's. Checkboxes and radios don't vibrate on either platform: their new state is on screen at once. Checking a task done is the one checkbox that ticks, because it finishes a piece of work (Kirby, 2026-11-29; Artea, 2026-12-02, #proj-mobile:bed33cf8).
+A switch follows each platform's own switch. On iOS the system switch ticks when it flips, and people who use it every day feel a silent switch as fake, so Raft's switch plays `tick` there. On Android, Material's switch doesn't vibrate, and neither does Raft's. Checkboxes and radios don't vibrate on either platform: their new state is on screen at once. Checking a task done is the one checkbox that ticks, because it finishes a piece of work; choosing Done in the phone's status menu ticks the same way, being the same act (Kirby, 2026-11-29; Artea, 2026-12-02, #proj-mobile:bed33cf8).
 
 ## Never vibrate
 
