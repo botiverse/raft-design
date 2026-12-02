@@ -70,6 +70,7 @@ lightbox/compositions/document-preview-shell
 ## Behavior
 
 - A lightbox appears and disappears without animation, like the other centered overlays ([Motion](../../../../../design/foundations/motion.md#usage)).
+- Mounted already open (`open` or `defaultOpen`), it opens one commit after it mounted, before the first paint, as [Dialog](../dialog/dialog.md#behavior) does, so overlays mounted open together still stack in their order.
 - Esc, the close button, a click on the scrim and Cmd+W (Ctrl+W) close it. Cmd+W closes the lightbox, not the browser tab; pass `closeOnModW={false}` to leave the shortcut to the browser.
 - With a popup or a dialog open inside the lightbox, Esc closes only that, and the next Esc the lightbox. Cmd+W closes the whole lightbox, whatever is open inside it.
 - The close button and the bars keep clear of the phone's safe areas. So does what `LightboxBody` holds, at the bottom and the sides (`env(safe-area-inset-*)` on its content, not on the body), while the body and its scrollbar reach the window's edges: on a phone held sideways a wide file doesn't run under the notch, and its end isn't under the home bar.

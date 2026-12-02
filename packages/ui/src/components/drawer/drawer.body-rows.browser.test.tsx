@@ -14,6 +14,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { ThemeProvider } from "../../lib/theme/theme-provider";
 import { ScrollArea } from "../scroll-area/scroll-area";
 import { Drawer, DrawerBody, DrawerContent, DrawerHeader, DrawerTitle } from "./index";
+import { settleOverlay } from "../../lib/overlay-enter.test-settle";
 
 const it = test.skipIf(typeof window === "undefined");
 
@@ -23,7 +24,7 @@ async function setViewport(width: number, height: number) {
 }
 
 // The drawer slides in, and a ScrollArea measures in the next frame.
-const settle = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms));
+const settle = (ms = 500) => settleOverlay(ms);
 
 afterEach(cleanup);
 afterAll(async () => {

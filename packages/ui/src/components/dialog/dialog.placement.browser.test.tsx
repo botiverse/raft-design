@@ -6,6 +6,7 @@ import { ThemeProvider } from "../../lib/theme/theme-provider";
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from "./dialog";
 import type { DialogContentProps } from "./dialog";
 import { DialogSheetContent } from "./dialog-sheet";
+import { settleOverlay } from "../../lib/overlay-enter.test-settle";
 
 // Where a dialog sits (dialog.md, "At the top" and "On a phone"): in the
 // middle by default; on a desktop and a tablet, with placement="top", centred
@@ -23,7 +24,7 @@ async function setViewport(width: number, height: number) {
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
 // A phone sheet slides up over 240ms; measure where it rests.
-const settle = () => new Promise((resolve) => setTimeout(resolve, 400));
+const settle = () => settleOverlay(400);
 
 afterEach(() => {
   cleanup();

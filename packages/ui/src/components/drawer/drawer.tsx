@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { cn } from "../../lib/cn";
 import { useHoldsFocusable } from "../../lib/holds-focusable";
+import { useOpenAfterMount } from "../../lib/use-open-after-mount";
 import { PopupSheetContext, PopupSheetReset } from "../../lib/popup-boundary";
 import type { PopupSheet } from "../../lib/popup-boundary";
 import type { StyledProps } from "../../lib/styled-props";
@@ -45,9 +46,14 @@ export function Drawer({
   modal = true,
   snapPoints,
   swipeDirection = "down",
+  open,
+  defaultOpen,
+  onOpenChange,
   children,
   ...props
 }: DrawerProps) {
+  // A drawer mounted open slides in too (drawer.md#behavior).
+  const openProps = useOpenAfterMount({ open, defaultOpen, onOpenChange });
   const hasSnapPoints = snapPoints != null && snapPoints.length > 0;
   const swipeAxis: DrawerConfig["swipeAxis"] =
     swipeDirection === "down" || swipeDirection === "up" ? "y" : "x";
@@ -62,6 +68,7 @@ export function Drawer({
         modal={modal}
         snapPoints={snapPoints}
         swipeDirection={swipeDirection}
+        {...openProps}
         {...props}
       >
         {withOverlayLayer("drawer", modal === true, children)}

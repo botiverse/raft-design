@@ -14,6 +14,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "./drawer";
+import { settleOverlay } from "../../lib/overlay-enter.test-settle";
 
 // A bottom sheet's body scrolls and the sheet is still swiped away (drawer.md,
 // Behavior). Base UI's drawer gives a touch to the scroller under the finger
@@ -25,7 +26,7 @@ import {
 
 const it = test.skipIf(typeof window === "undefined");
 
-const settle = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms));
+const settle = (ms = 500) => settleOverlay(ms);
 
 async function emulateTouch(enabled: boolean) {
   const { cdp } = await import("vite-plus/test/browser/context");

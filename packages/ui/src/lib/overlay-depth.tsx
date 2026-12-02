@@ -30,6 +30,10 @@ const OverlaySelfContext = createContext<{ kind: OverlayLayerKind; modal: boolea
 // tree is, so a surface opened over another from outside that one's tree (a
 // confirmation an app's dialog host opens over a dialog) still knows it is
 // stacked. Popovers, menus and toasts never join: they draw no scrim.
+// raft-ui's modal roots (Dialog, AlertDialog, Drawer, Lightbox) open one
+// commit after a mount with `open` true (lib/use-open-after-mount), so ones
+// mounted open together still join in tree order. A modal of an app's own that
+// joins here and opens at mount joins before them.
 type OpenEntry = { kind: OverlayLayerKind };
 let openOrder: readonly OpenEntry[] = [];
 const openOrderListeners = new Set<() => void>();

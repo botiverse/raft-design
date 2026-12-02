@@ -11,6 +11,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "./drawer";
+import { settleOverlay } from "../../lib/overlay-enter.test-settle";
 
 // Swipe to dismiss with a side drawer's DrawerBody in a ScrollArea (drawer.md,
 // "Scrolling in a ScrollArea"): Base UI's drawer tells a swipe toward its edge
@@ -21,7 +22,7 @@ import {
 
 const it = test.skipIf(typeof window === "undefined");
 
-const settle = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
+const settle = (ms = 400) => settleOverlay(ms);
 
 async function emulateTouch(enabled: boolean) {
   const { cdp } = await import("vite-plus/test/browser/context");

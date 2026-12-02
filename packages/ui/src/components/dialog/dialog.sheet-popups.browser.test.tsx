@@ -34,6 +34,7 @@ import {
   DialogTitle,
 } from "./dialog";
 import { DialogSheetContent } from "./dialog-sheet";
+import { settleOverlay } from "../../lib/overlay-enter.test-settle";
 
 // A popup opened in a sheet stays in the sheet, under its head, however
 // little room its field has there (dialog.md, "Popups in a sheet";
@@ -50,7 +51,7 @@ async function setViewport(width: number, height: number) {
 }
 
 // The sheet slides up over 240ms; measure where it rests.
-const settle = () => new Promise((resolve) => setTimeout(resolve, 400));
+const settle = () => settleOverlay(400);
 
 afterEach(cleanup);
 

@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from "./dialog";
 import { DialogCommit, DialogSheetContent } from "./dialog-sheet";
+import { settleOverlay } from "../../lib/overlay-enter.test-settle";
 
 // DialogBody with `unstable_scrollArea` (dialog.md, "Scrolling in a
 // ScrollArea"): a frame takes the body's place in the dialog and the body
@@ -39,7 +40,7 @@ async function setViewport(width: number, height: number) {
 }
 
 // The sheet slides up over 240ms, and the area measures in the next frame.
-const settle = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
+const settle = (ms = 400) => settleOverlay(ms);
 
 afterEach(cleanup);
 
