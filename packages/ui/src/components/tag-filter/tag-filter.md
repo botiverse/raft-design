@@ -43,7 +43,8 @@ tag-filter/compositions/toolbar
   - A number: at most that many, then `+N`.
   - `"none"`: every tag, and the group wraps onto more lines. Use it only where the toolbar can grow taller.
 - `clearable` (default `true`): the × at the group's end. Leave it on: clearing a filter of several values one tag at a time is slow. Turn it off only when the filter can't be empty.
-- `search`: a search row at the top of the list, for a list that can hold many values (people, places). With it, give `emptyLabel`.
+- `search`: a search row at the top of the list, for a list that can hold many values (people, places). With it, give `emptyLabel`. Opened with a mouse or the keyboard, typing goes straight to it, and Enter takes the first match; opened by a tap, it takes no focus, so the keyboard doesn't come up over the list. A list of a few fixed values (statuses, outcomes) has none.
+- `popupClassName`: the list's width, 240px (`w-60`) by default. Widen it for long names, such as a computer by code and name.
 
 ## States
 

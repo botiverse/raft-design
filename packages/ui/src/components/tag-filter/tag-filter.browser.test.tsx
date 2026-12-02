@@ -288,3 +288,37 @@ it("truncates the tag before the name when one tag doesn't fit (280px)", () => {
   expect(group.textContent).toContain("+2");
   expect(box(screen.getByRole("button", { name: "Remove Private chats" })).width).toBe(18);
 });
+
+const PEOPLE_SEARCH = { label: "Search people", placeholder: "Search" };
+function SearchFilter() {
+  const [value, setValue] = useState<string[]>(["Kirby"]);
+  return (
+    <ComboboxTagFilter
+      name="Assignee"
+      items={PEOPLE}
+      value={value}
+      onValueChange={setValue}
+      labelOf={same}
+      valueLabel={assigneeLabel}
+      clearFilterLabel="Clear Assignee"
+      clearLabel="Clear"
+      removeLabel={removeLabel}
+      search={PEOPLE_SEARCH}
+      testId="filter"
+    />
+  );
+}
+
+it("with a search, focuses it when opened by the mouse, and Enter takes the first match", async () => {
+  const { userEvent } = await import("vite-plus/test/browser/context");
+  render(
+    <ThemeProvider>
+      <SearchFilter />
+    </ThemeProvider>,
+  );
+  await userEvent.click(screen.getByTestId("filter-trigger"));
+  const search = await screen.findByRole("combobox", { name: "Search people" });
+  await waitFor(() => expect(document.activeElement).toBe(search));
+  await userEvent.keyboard("Ten{Enter}");
+  await waitFor(() => expect(screen.getByRole("button", { name: "Remove Tenny" })).toBeTruthy());
+});
