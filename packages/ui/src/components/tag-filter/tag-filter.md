@@ -60,10 +60,12 @@ tag-filter/compositions/groups
 
 An applied filter marks itself `data-active`, as FitToolbar asks of an applied item, so a scrolling group keeps it in view; the caller adds nothing.
 
-In a FitToolbar the filter is one toolbar item that gives way with the rest of the toolbar ([FitToolbar › Behavior](../fit-toolbar/fit-toolbar.md#behavior)). It doesn't measure its parent's room there: the toolbar does, and two measures of one room would disagree, as SegmentedControl's `iconsOnlyBelow` is off in a toolbar. It shows every tag the 320px cap holds, and folds into `+N` within that cap only.
+In a FitToolbar the filter gives way with the rest of the toolbar ([FitToolbar › Behavior](../fit-toolbar/fit-toolbar.md#behavior)). It doesn't measure its parent's room there: the toolbar does, and two measures of one room would disagree, as SegmentedControl's `iconsOnlyBelow` is off in a toolbar. It shows every tag the 320px cap holds, and folds into `+N` within that cap only.
 
 - `tagsOrder` (the `tags` step): its tags fold to the first one and `+N`, at least one tag kept.
 - `labelOrder` (the `label` step): its name hides and its icon stays. The trigger's accessible name and a tooltip keep the name and every value (`valueLabel`). A filter without an `icon` refuses this step, since nothing would be left to show.
+
+Its trigger and, once it is applied, its clear × are the toolbar's items: one or two per filter. The toolbar stays one Tab stop, and its arrow keys go through them in reading order, the trigger, then its clear ×, then the next item; an unset filter is its trigger alone. A tag's × is for a pointer and never a stop. After the clear × takes the filter's values out, focus goes to the trigger, which then holds the toolbar's Tab stop. An item the arrow keys reach under a scrolling group's fade comes into view. Before, the trigger and the clear × were Tab stops of their own inside the toolbar, and its arrow keys didn't reach them (slock's Tasks and search toolbars).
 
 A filter never moves into More: as [The toolbar over a list](../../../../../design/patterns/responsive.md#the-toolbar-over-a-list) says, the filters wrap to a line of their own that scrolls sideways. Put them in a `FitToolbarGroup` with `overflow="scroll"` in a toolbar with `wrap`, the sort on the first line.
 
@@ -93,13 +95,14 @@ tag-filter/compositions/in-fit-toolbar
 - Name the filter by what it filters, as a noun: Status, Assignee, Channel. Don't add the word Filter.
 - A tag says the value's name as the list does, or a short form of it through `tagLabelOf` (a computer's code) when the full name would crowd the toolbar. Keep the icon in the list; the tag carries text only.
 - A shortcut for the person viewing ("Me") is a plain first row, in an unlabelled first group followed by the separator, then the labelled People group. Its tag says the shortcut's own word (`labelOf` returns "Me"), never expanded to the person's name. Leave the person out of the People group, so the same person can't be two values and two tags.
-- Name a tag's × "Remove {value}", and the clear × "Clear {filter}".
+- Name a tag's × "Remove {value}", and the clear × "Clear {filter}": the clear ×'s name always says which filter it clears.
 - The caller writes every sentence, in its own language: the trigger's name once values are chosen (`valueLabel`, from the labels in order), each tag's × (`removeLabel`) and the clear × (`clearFilterLabel`). TagFilter joins no words itself, so a list takes the language's own mark: "Assignee: Kirby, Tenny" in English, the ideographic comma in Chinese (`Intl.ListFormat`, or the catalog's list pattern).
 
 ## Accessibility
 
 - The group is a `role="group"` named by the filter; the trigger, the tags' × and the clear × are siblings in it, not nested buttons.
-- Two Tab stops per filter: the trigger and the clear ×. A tag's × is for a pointer (`tabIndex=-1`); the keyboard takes a value out by unticking it in the list.
+- Two Tab stops per filter: the trigger and the clear ×. A tag's × is for a pointer (`tabIndex=-1`); the keyboard takes a value out by unticking it in the list. In a FitToolbar the trigger and the clear × are toolbar items instead, reached with the arrow keys, and the whole toolbar is one Tab stop ([In a FitToolbar](#in-a-fittoolbar)).
+- The clear × is named by `clearFilterLabel`, which must name the filter ("Clear Assignee", not "Clear"): in a toolbar of several filters, the arrow keys reach one clear × after another, and a screen reader reads only that name.
 - The trigger's name and tooltip list every chosen value, the folded ones included ("Assignee: Kirby, Tenny, Lagoon, Scout"); unset, it is the filter's name. `+N` is hidden from screen readers, since the trigger already names those values.
 - No live region: when the filter clears, focus is on the trigger, and its new name is what a screen reader reads.
 

@@ -315,6 +315,9 @@ function layOutLines(root: HTMLElement, elements: readonly HTMLElement[]) {
   }
 }
 
+/** A control the arrow keys pass over: it is for a pointer, and the keyboard reaches what it does another way. */
+export const POINTER_ONLY = "data-fit-pointer-only";
+
 /** What the arrow keys stop on: every control a person can reach, a segment each. */
 const STOP = [
   "button",
@@ -345,7 +348,8 @@ function lineOf(element: HTMLElement, root: HTMLElement) {
  * neither the browser's focus order nor Base UI's list follows (WCAG 2.4.3).
  * Leaves out what isn't shown (in More, a collapsed group's items), what is
  * disabled natively, hidden from assistive technology or `inert` (the first
- * line under an open search), or a popup's focus guard.
+ * line under an open search), a popup's focus guard, or a control for a
+ * pointer only (`data-fit-pointer-only`: a TagFilter tag's ×).
  */
 function readingOrder(root: HTMLElement): HTMLElement[] {
   const controls = Array.from(root.querySelectorAll<HTMLElement>(STOP)).filter(
@@ -353,6 +357,7 @@ function readingOrder(root: HTMLElement): HTMLElement[] {
       !control.matches(":disabled") &&
       control.closest("[aria-hidden=true], [inert]") === null &&
       !control.hasAttribute("data-base-ui-focus-guard") &&
+      !control.hasAttribute(POINTER_ONLY) &&
       control.getClientRects().length > 0,
   );
   const lines = new Map(controls.map((control) => [control, lineOf(control, root)]));
