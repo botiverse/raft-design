@@ -51,7 +51,7 @@ message-action-card/compositions/integration-actions
 
 不能操作这张卡片的人看不到按钮，所以由操作行说明谁能操作：`MessageActionCardActions` 里只放一个 `MessageActionCardActionsNote`，"Waiting on Martin to answer"（`helperText(..., { why: "audience", about: "request" })`），头部的状态只是一个中性的词 Waiting（`MessageActionCardStatus variant="muted"`）。名字是这个人完整的显示名，用 `MessageReferenceText variant="secondary"`，点开是这个人，和其他地方的名字一样；角色（Waiting on an admin to answer）是普通文字。每张卡片都写 "to answer"，确认和提问都一样：在读者看来，每张都在等那个人的回复，统一用一个动词，各类卡片就不会各找各的说法。说明从内容的起始边开始，名字很长时折行；这一行不为按钮留位置。卡片等着的那个人看到按钮，没有状态。
 
-它在等谁不写在状态里：在 390px 的卡片里，状态占它需要的宽度，名字很长时，标题只剩约 92px 宽。在操作行里（对这位读者来说本来是空的），名字有整张卡片的宽度，标题也保住自己的宽度（#proj-raft-ui:#338，2026-11-30）。
+它在等谁不写在状态里：在 390px 的卡片里，状态占它需要的宽度，以前长名字写在那里时，标题只剩约 92px 宽。在操作行里（对这位读者来说本来是空的），名字有整张卡片的宽度，标题也保住自己的宽度（#proj-raft-ui:#338，2026-11-30）。
 
 ```example
 message-action-card/compositions/waiting-on-someone
