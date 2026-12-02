@@ -57,15 +57,15 @@ Raft 里的一次震动只表示一件事：某件事生效了。长按被识别
 | 滚轮选择器（`RaftChoicePicker`） | `tick` | 高亮落到下一项 |
 | 开关（`RaftSwitch`），仅 iOS | `tick` | 圆钮开始移动。Android 上开关不震（[开关](#switches)） |
 | 点一个回应 | `tick` | 表情 pill 弹起的第一帧（Artea，2026-12-02，#proj-mobile:bed33cf8） |
-| 把任务勾为完成（[完成任务](../patterns/tasks.md#completing-a-task)） | `tick` | 标题划掉动画的第一帧（Artea，2026-12-02，#proj-mobile:bed33cf8） |
+| 完成任务（[完成任务](../patterns/tasks.md#completing-a-task)）：勾选框，或手机上没有勾选框时在状态菜单选「已完成」 | `tick` | 标题划掉动画的第一帧；从菜单选时，在菜单收起、任务行变成已完成的那一帧。选其他状态不震（Artea，2026-12-02；菜单：Kirby，2026-12-02，#proj-mobile:bed33cf8） |
 | 提交 Action Card（[MessageActionCard](../../packages/ui/src/components/message-action-card/message-action-card.md)） | `result(true)` | 服务器确认、卡片变成已提交的那一帧，不是点下去时。失败时按「手指离开后被拒绝的操作」那一行（Artea，2026-12-02，#proj-mobile:bed33cf8） |
-| 按住听写 | `threshold` | 录音开始、波形出现时，以及录音结束、波形停下时：听写时眼睛不在按钮上，所以得让手知道（Artea，2026-12-02，#proj-mobile:bed33cf8）。滑进取消或锁定区时，在该区变色的那一帧播放 `threshold` |
+| 按住听写 | `threshold` | 录音开始、波形出现时，以及录音结束、波形停下时：听写时眼睛不在按钮上，所以得让手知道（Artea，2026-12-02，#proj-mobile:bed33cf8）。两种听写方式都从按下就开始录音（按住不到 350ms 就松手，会进入锁定的连续听写），所以开始那一下在按下的那一帧，和波形一起出现；进入锁定时不再震。结束那一下在录音停下的那一帧：按住后松手，或锁定后再点一下停止。每次录音开始、结束各震一次，切换方式不震（Kirby，2026-12-02）。滑进取消或锁定区时，在该区变色的那一帧播放 `threshold` |
 | 手指离开后被拒绝的操作：消息没能发出、没有权限、额度已满，或服务器拒绝了一个设置表单 | `result(false)` | 错误出现。点完立刻在按钮旁边显示的错误不震 |
 | 服务器确认了 Agent 的迁移 | `result(true)` | 确认出现 |
 
 ### 开关 {#switches}
 
-开关跟着各平台自己的开关走。iOS 上系统开关拨动时会轻震一下，天天用它的人会觉得不震的开关是假的，所以 Raft 的开关在 iOS 上播放 `tick`。Android 上 Material 的开关不震，Raft 的也不震。复选框和单选按钮在两个平台上都不震：新状态立刻就显示在画面上。把任务勾为完成是唯一会震的复选框，因为它结束了一件工作（Kirby，2026-11-29；Artea，2026-12-02，#proj-mobile:bed33cf8）。
+开关跟着各平台自己的开关走。iOS 上系统开关拨动时会轻震一下，天天用它的人会觉得不震的开关是假的，所以 Raft 的开关在 iOS 上播放 `tick`。Android 上 Material 的开关不震，Raft 的也不震。复选框和单选按钮在两个平台上都不震：新状态立刻就显示在画面上。把任务勾为完成是唯一会震的复选框，因为它结束了一件工作；在手机的状态菜单里选「已完成」是同一件事，所以也一样震（Kirby，2026-11-29；Artea，2026-12-02，#proj-mobile:bed33cf8）。
 
 ## 永远不震 {#never-vibrate}
 
