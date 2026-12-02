@@ -19,6 +19,7 @@ catalog:
   vitest: 5.1.0
   vite-plus: 1.6.0
   tailwind-variants: ^4.0.2
+  # packages/ui pins @base-ui/react exactly (its TagFilter imports Base UI internals): change both together, or apps/doc installs two copies whose contexts don't match.
   "@base-ui/react": ^1.9.0
   "@base-ui/utils": ^0.5.0
   "@dnd-kit/core": ^6.3.1
