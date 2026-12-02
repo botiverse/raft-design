@@ -65,7 +65,7 @@
    Ink on a light fill there read as a hole in the surface (Artea, 2026-12-02,
    #proj-raft-ui:#344). Put it on the surface; its text inherits it. */
 @utility selection-on-dark {
-  --selection: color-mix(in oklch, var(--brand-400) 22%, transparent);
+  --selection: var(--selection-dark);
   --selection-foreground: currentcolor;
 }
 
