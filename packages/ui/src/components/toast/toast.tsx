@@ -55,7 +55,7 @@ const toastStyles = tv({
       "data-starting-style:opacity-0",
       "data-ending-style:opacity-0",
       "motion-reduce:transition-none",
-      "rounded-container bg-layer-hud text-foreground-on-hud",
+      "rounded-container bg-layer-hud text-foreground-on-hud selection-on-dark",
       "select-none",
       "shadow-float",
       "focus-visible:keyboard:outline-2 focus-visible:keyboard:outline-foreground",

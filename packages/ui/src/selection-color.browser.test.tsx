@@ -29,9 +29,14 @@ function Surfaces({ mode }: { mode: "light" | "dark" }) {
       <p data-testid="ink" className="text-foreground">
         Page
       </p>
-      <div className="bg-layer-hud">
+      <div className="bg-layer-hud selection-on-dark">
         <p data-testid="hud" className="text-foreground-on-hud">
           Toast
+        </p>
+      </div>
+      <div className="bg-layer-hud">
+        <p data-testid="dark-unmarked" className="text-foreground-on-hud">
+          Unmarked dark surface
         </p>
       </div>
       <p data-testid="link" className="text-foreground-link">
@@ -41,14 +46,23 @@ function Surfaces({ mode }: { mode: "light" | "dark" }) {
   );
 }
 
-it("paints selected text ink in light mode, on the HUD too", () => {
+it("paints selected text ink in light mode, on an unmarked dark surface too", () => {
   render(<Surfaces mode="light" />);
   const ink = getComputedStyle(screen.getByTestId("ink")).color;
-  for (const id of ["hud", "link"]) {
+  for (const id of ["dark-unmarked", "link"]) {
     const el = screen.getByTestId(id);
     expect(selectionColor(el), id).toBe(ink);
     expect(selectionFill(el), id).not.toBe("rgba(0, 0, 0, 0)");
   }
+});
+
+it("selects a marked dark surface in light mode as dark mode does", () => {
+  render(<Surfaces mode="light" />);
+  const hud = screen.getByTestId("hud");
+  const page = screen.getByTestId("ink");
+  // Its own light text on a translucent wash, not ink on the page's light fill.
+  expect(selectionToken(hud)).toBe("currentcolor");
+  expect(selectionFill(hud)).not.toBe(selectionFill(page));
 });
 
 it("keeps each text's own color in dark mode", () => {

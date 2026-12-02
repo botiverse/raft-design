@@ -41,7 +41,7 @@ const tooltip = tv({
       "data-ending-style:scale-[0.99] data-ending-style:opacity-0",
       "data-instant:transition-none",
       "motion-reduce:transition-none",
-      "rounded-chip bg-layer-hud text-foreground-on-hud",
+      "rounded-chip bg-layer-hud text-foreground-on-hud selection-on-dark",
       "select-none",
       "font-sans font-medium",
       "shadow-float",
