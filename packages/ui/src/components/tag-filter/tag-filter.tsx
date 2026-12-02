@@ -1,6 +1,15 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { ChevronDown, X } from "lucide-react";
-import { createContext, use, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  createContext,
+  use,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { ComponentPropsWithRef, ReactNode, RefObject } from "react";
 import type { StyledProps } from "../../lib/styled-props";
 import { chipRemoveBase } from "../../lib/chip-remove";
@@ -11,8 +20,11 @@ import {
   ComboboxChip,
   ComboboxChipRemove,
   ComboboxClear,
+  ComboboxCollection,
   ComboboxContent,
   ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxGroupLabel,
   ComboboxHeader,
   ComboboxInput,
   ComboboxInputGroup,
@@ -26,10 +38,12 @@ import {
   comboboxTagClasses,
   useComboboxHasValue,
 } from "../combobox/combobox";
+import { useFitItem, useInFitToolbar } from "../fit-toolbar/fit-toolbar";
 import {
   PickerTriggerButton,
   pickerTriggerButtonClassName,
 } from "../picker-trigger-button/picker-trigger-button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/tooltip";
 
 /**
  * A filter of several values that shows them as tags (Select › Filters;
@@ -52,6 +66,7 @@ const tagFilter = tv({
       // At most 320px by default; a caller's `max-w-*` replaces it (the cap
       // used to sit behind data-has-value, where no className reached it).
       "relative inline-flex min-w-0 max-w-80 shrink-0 items-center",
+      "data-fit-more:hidden",
       "data-has-value:h-control-small data-has-value:gap-1 data-has-value:rounded-control data-has-value:bg-info-soft data-has-value:pe-1",
       "data-wrap:data-has-value:h-auto data-wrap:data-has-value:min-h-control-small data-wrap:data-has-value:flex-wrap data-wrap:data-has-value:py-1",
     ],
@@ -69,14 +84,18 @@ const tagFilter = tv({
       "in-data-has-value:hover:before:bg-fill-medium in-data-has-value:active:before:bg-fill-medium in-data-has-value:data-popup-open:before:bg-fill-medium",
     ],
     more: [
-      "shrink-0 cursor-pointer select-none px-0.5",
+      // No padding at its end: its text ends where a tag's edge would, so the
+      // clear ×'s seam is as far from +N as from a tag.
+      "shrink-0 cursor-pointer select-none ps-0.5",
       // By touch it is part of the trigger's tap area.
       "pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']",
     ],
     clear: [
       ...chipRemoveBase,
       "relative size-6 ms-0.5 px-0 [&>svg]:size-3.5",
-      "before:absolute before:inset-s-[-3px] before:inset-y-1 before:w-px before:bg-line-seam before:content-['']",
+      // The seam sits as far from what is before it (a tag's edge, +N's
+      // text) as from the × glyph after it: 5px each side.
+      "before:absolute before:inset-s-[-1px] before:inset-y-1 before:w-px before:bg-line-seam before:content-['']",
       "pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']",
     ],
   },
@@ -294,8 +313,12 @@ export function fitTagCount({
  * `maxTagCount="responsive"`: measures, before paint and again on resize,
  * how many of the tags fit the group's room, so the first frame never shows
  * tags it then takes back. The tags are measured in a hidden copy of the row.
+ *
+ * In a FitToolbar (`ownCapOnly`) the room is the group's own cap alone, not
+ * its parent's width: the toolbar's items never shrink, and the toolbar folds
+ * the tags itself (its `tags` step), so two measures of one room never fight.
  */
-function useResponsiveTagCount(enabled: boolean, count: number) {
+function useResponsiveTagCount(enabled: boolean, count: number, ownCapOnly: boolean, key: string) {
   const rootRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(count);
@@ -305,9 +328,8 @@ function useResponsiveTagCount(enabled: boolean, count: number) {
     if (!enabled || !root || !ruler) return;
     const style = getComputedStyle(root);
     const gap = parseFloat(style.columnGap) || 0;
-    const parentRoom = root.parentElement
-      ? root.parentElement.clientWidth
-      : Number.POSITIVE_INFINITY;
+    const parentRoom =
+      !ownCapOnly && root.parentElement ? root.parentElement.clientWidth : Number.POSITIVE_INFINITY;
     // Only a length caps it: "none" or a percentage leaves the parent's room.
     const maxWidth = style.maxWidth.endsWith("px") ? parseFloat(style.maxWidth) : Number.NaN;
     const room = Math.min(
@@ -332,31 +354,58 @@ function useResponsiveTagCount(enabled: boolean, count: number) {
       return el ? outer(el) : 0;
     })();
     setFit(fitTagCount({ tags, room, fixed, more, gap }));
-  }, [enabled]);
+  }, [enabled, ownCapOnly]);
   useLayoutEffect(() => {
     measure();
-  }, [measure, count]);
+  }, [measure, count, key]);
   useLayoutEffect(() => {
     const parent = rootRef.current?.parentElement;
-    if (!enabled || !parent) return;
+    if (!enabled || ownCapOnly || !parent) return;
     const observer = new ResizeObserver(() => measure());
     observer.observe(parent);
     return () => observer.disconnect();
-  }, [enabled, measure]);
+  }, [enabled, ownCapOnly, measure]);
   return { rootRef, measureRef, fit: enabled ? Math.min(fit, count) : count };
 }
 
-export type ComboboxTagFilterProps<Value extends string> = {
+/** A group of the list (`groups`): its heading, if any, and its values. */
+export type ComboboxTagFilterGroup<Value extends string> = {
+  /** The group's heading; a group without one shows none (a first row of shortcuts: Me, Unassigned). */
+  label?: string;
+  items: readonly Value[];
+};
+
+type ComboboxTagFilterItemsProps<Value extends string> =
+  | {
+      /** Every value, in the list's order. */
+      items: readonly Value[];
+      groups?: never;
+    }
+  | {
+      /**
+       * The list in groups, instead of `items`: each group's values under its
+       * heading, a separator between groups. A group the search empties hides
+       * with its heading and its separator.
+       */
+      groups: readonly ComboboxTagFilterGroup<Value>[];
+      items?: never;
+    };
+
+export type ComboboxTagFilterProps<Value extends string> = ComboboxTagFilterItemsProps<Value> & {
   /** The filter's name: what the button says unset, the list's title and the group's name. */
   name: string;
-  /** A leading icon, 14px, `data-icon="inline-start"`. */
+  /** A leading icon, 14px, `data-icon="inline-start"`. In a FitToolbar, what stays once the name gives way (`labelOrder`). */
   icon?: ReactNode;
-  /** Every value, in the list's order. */
-  items: readonly Value[];
   value: Value[];
   onValueChange: (value: Value[]) => void;
-  /** A value's name, in the tags, the list and the trigger's name. */
+  /** A value's name, in the list, the search, the trigger's name and each tag's × and title. */
   labelOf: (value: Value) => string;
+  /**
+   * A shorter text for a value inside its tag alone (a computer's code). The
+   * tag's title, its ×'s name, the trigger's name and tooltip and the search
+   * keep `labelOf`'s full name. `labelOf` by default.
+   */
+  tagLabelOf?: (value: Value) => string;
   /** A row of the list; its name by default. */
   renderItem?: (value: Value) => ReactNode;
   /** `"responsive"` (default): as many tags as fit, then +N. A number: at most that many. None: every tag, and the group wraps. */
@@ -380,6 +429,17 @@ export type ComboboxTagFilterProps<Value extends string> = {
   removeLabel: (label: string) => string;
   /** The list's empty state, with a search. */
   emptyLabel?: string;
+  /** The list is open: with `onOpenChange`, the page keeps one filter's list open at a time. Uncontrolled by default. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** In a FitToolbar: when its tags fold to the first one and +N (the `tags` step). */
+  tagsOrder?: number;
+  /** In a FitToolbar: when its name gives way to its icon (the `label` step); the trigger's name and tooltip keep the name and every value. Needs an `icon`. */
+  labelOrder?: number;
+  /** In a FitToolbar: when it moves into More (the `more` step). */
+  moreOrder?: number;
+  /** In a FitToolbar: what it is in More's menu. */
+  moreItem?: ReactNode;
   className?: string;
   /** The list's width, `w-60` (240px) by default: wider for long names ("w-70" for computers by code and name). */
   popupClassName?: string;
@@ -393,14 +453,26 @@ export type ComboboxTagFilterProps<Value extends string> = {
  */
 const focusSearchUnlessTouch = (openType: string) => openType !== "touch" && openType !== "pen";
 
+/**
+ * The icon that stays once the name gives way: an svg or img straight in the
+ * trigger's content, never the chevron (in its own span) or a tag's ×.
+ */
+const TRIGGER_ICON =
+  "[data-slot=combobox-trigger-content] > svg, [data-slot=combobox-trigger-content] > img";
+
+/** Base UI's grouped items: each group keeps its place as its key. */
+type ListGroup<Value> = { key: string; label?: string; items: readonly Value[] };
+
 /** The ready-made filter: TagFilter's parts over a `multiple` Combobox, with `maxTagCount` and `clearable`. */
 export function ComboboxTagFilter<Value extends string>({
   name,
   icon,
   items,
+  groups,
   value,
   onValueChange,
   labelOf,
+  tagLabelOf,
   renderItem,
   maxTagCount = "responsive",
   clearable = true,
@@ -410,15 +482,27 @@ export function ComboboxTagFilter<Value extends string>({
   clearFilterLabel,
   removeLabel,
   emptyLabel,
+  open,
+  onOpenChange,
+  tagsOrder,
+  labelOrder,
+  moreOrder,
+  moreItem,
   className,
   popupClassName,
   testId,
 }: ComboboxTagFilterProps<Value>) {
+  const inFitToolbar = useInFitToolbar();
+  const fitItem = useFitItem({ tags: tagsOrder, label: labelOrder, more: moreOrder, moreItem });
+  const nameGone = inFitToolbar && fitItem.taken("label");
   const responsive = maxTagCount === "responsive";
   const wrap = maxTagCount === "none";
+  const tagLabel = tagLabelOf ?? labelOf;
   const { rootRef, measureRef, fit } = useResponsiveTagCount(
     responsive && value.length > 0,
     value.length,
+    inFitToolbar,
+    value.map(tagLabel).join("\u0000"),
   );
   const shown = responsive
     ? fit
@@ -426,6 +510,10 @@ export function ComboboxTagFilter<Value extends string>({
       ? Math.min(maxTagCount, value.length)
       : value.length;
   const hidden = value.length - shown;
+  // The toolbar's `tags` step shows the first tag and folds the rest into +N.
+  // It is CSS (`data-fit-tags`), so the toolbar measures it the moment it
+  // takes it; the +N of the fold is always there to measure.
+  const folds = inFitToolbar && value.length > 1;
   const valueLabel = value.length ? formatValueLabel(value.map(labelOf)) : name;
   const clear = useCallback(() => onValueChange([]), [onValueChange]);
   // The ruler takes its classes from the parts' own recipes, so it measures
@@ -433,31 +521,89 @@ export function ComboboxTagFilter<Value extends string>({
   const { trigger, more, clear: clearSlot } = tagFilter();
   const tagClasses = useMemo(() => comboboxTagClasses(), []);
   const handleValue = useCallback((next: Value[]) => onValueChange(next), [onValueChange]);
+  const handleOpenChange = useCallback((next: boolean) => onOpenChange?.(next), [onOpenChange]);
+  const listItems = useMemo<readonly Value[] | readonly ListGroup<Value>[]>(
+    () =>
+      groups
+        ? groups.map((group, index) => ({
+            key: group.label ?? `#${index}`,
+            label: group.label,
+            items: group.items,
+          }))
+        : (items ?? []),
+    [groups, items],
+  );
+  const renderOption = (v: Value) => (
+    <ComboboxItem key={v} value={v}>
+      {renderItem ? renderItem(v) : <span className="truncate">{labelOf(v)}</span>}
+      <ComboboxItemIndicator />
+    </ComboboxItem>
+  );
+  const triggerContent = (
+    <>
+      {icon}
+      <span className="min-w-0 truncate in-data-fit-label:hidden">{name}</span>
+    </>
+  );
+  const triggerProps = {
+    valueLabel,
+    "data-testid": testId ? `${testId}-trigger` : undefined,
+  };
   return (
     <Combobox<Value, true>
       multiple
-      items={items}
+      items={listItems as readonly Value[]}
       value={value}
       onValueChange={handleValue}
+      open={open}
+      onOpenChange={onOpenChange ? handleOpenChange : undefined}
       itemToStringLabel={labelOf}
       filter={search ? undefined : null}
       // With a search, Enter takes the first match, as typing then Enter did before.
       autoHighlight={Boolean(search)}
     >
-      <TagFilter ref={rootRef} name={name} wrap={wrap} className={className} data-testid={testId}>
-        <TagFilterTrigger
-          valueLabel={valueLabel}
-          data-testid={testId ? `${testId}-trigger` : undefined}
-        >
-          {icon}
-          <span className="min-w-0 truncate">{name}</span>
-        </TagFilterTrigger>
-        {value.slice(0, shown).map((v) => (
-          <TagFilterTag key={v} removeLabel={removeLabel(labelOf(v))}>
-            {labelOf(v)}
+      <TagFilter
+        ref={rootRef}
+        name={name}
+        wrap={wrap}
+        className={className}
+        data-testid={testId}
+        {...(inFitToolbar ? fitItem.props : undefined)}
+        data-fit-needs-icon={inFitToolbar ? TRIGGER_ICON : undefined}
+      >
+        {inFitToolbar ? (
+          // Once the name gives way, the trigger's name and a tooltip keep it
+          // and every value, as a FitToolbarPicker's label does.
+          <Tooltip disabled={!nameGone}>
+            <TooltipTrigger
+              render={
+                // Its tooltip replaces the native title while the name is gone.
+                <TagFilterTrigger {...triggerProps} {...(nameGone ? { title: undefined } : null)} />
+              }
+            >
+              {triggerContent}
+            </TooltipTrigger>
+            <TooltipContent>{valueLabel}</TooltipContent>
+          </Tooltip>
+        ) : (
+          <TagFilterTrigger {...triggerProps}>{triggerContent}</TagFilterTrigger>
+        )}
+        {value.slice(0, shown).map((v, index) => (
+          <TagFilterTag
+            key={v}
+            removeLabel={removeLabel(labelOf(v))}
+            title={tagLabelOf ? labelOf(v) : undefined}
+            className={inFitToolbar && index > 0 ? "in-data-fit-tags:hidden" : undefined}
+          >
+            {tagLabel(v)}
           </TagFilterTag>
         ))}
-        {hidden > 0 ? <TagFilterMore count={hidden} /> : null}
+        {hidden > 0 ? (
+          <TagFilterMore count={hidden} className={folds ? "in-data-fit-tags:hidden" : undefined} />
+        ) : null}
+        {folds ? (
+          <TagFilterMore count={value.length - 1} className="hidden in-data-fit-tags:block" />
+        ) : null}
         {clearable && value.length > 0 ? <TagFilterClear aria-label={clearFilterLabel} /> : null}
       </TagFilter>
       {responsive && value.length > 0 ? (
@@ -478,7 +624,7 @@ export function ComboboxTagFilter<Value extends string>({
           </span>
           {value.map((v) => (
             <span key={v} data-measure="tag" data-size="sm" className={tagClasses.chip}>
-              <span>{labelOf(v)}</span>
+              <span>{tagLabel(v)}</span>
               <span className={tagClasses.chipRemove} />
             </span>
           ))}
@@ -506,12 +652,25 @@ export function ComboboxTagFilter<Value extends string>({
           </ComboboxInputGroup>
         ) : null}
         <ComboboxList>
-          {(v: Value) => (
-            <ComboboxItem key={v} value={v}>
-              {renderItem ? renderItem(v) : <span className="truncate">{labelOf(v)}</span>}
-              <ComboboxItemIndicator />
-            </ComboboxItem>
-          )}
+          {groups
+            ? // Base UI drops a group the search empties, so its heading and
+              // the separator before it go with it: a separator only between
+              // the groups shown.
+              (group: ListGroup<Value>, index: number) => (
+                <Fragment key={group.key}>
+                  {index > 0 ? (
+                    <ComboboxSeparator
+                      data-slot="tag-filter-group-separator"
+                      className="-mx-1 my-1"
+                    />
+                  ) : null}
+                  <ComboboxGroup items={group.items}>
+                    {group.label ? <ComboboxGroupLabel>{group.label}</ComboboxGroupLabel> : null}
+                    <ComboboxCollection>{renderOption}</ComboboxCollection>
+                  </ComboboxGroup>
+                </Fragment>
+              )
+            : renderOption}
         </ComboboxList>
         {search && emptyLabel ? <ComboboxEmpty>{emptyLabel}</ComboboxEmpty> : null}
       </ComboboxContent>

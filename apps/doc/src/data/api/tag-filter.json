@@ -35,16 +35,23 @@
         "from": "raft-ui"
       },
       {
+        "name": "groups",
+        "type": "readonly ComboboxTagFilterGroup<Value>[]",
+        "required": false,
+        "description": "The list in groups, instead of `items`: each group's values under its heading, a separator between groups. A group the search empties hides with its heading and its separator.",
+        "from": "raft-ui"
+      },
+      {
         "name": "icon",
         "type": "ReactNode",
         "required": false,
-        "description": "A leading icon, 14px, `data-icon=\"inline-start\"`.",
+        "description": "A leading icon, 14px, `data-icon=\"inline-start\"`. In a FitToolbar, what stays once the name gives way (`labelOrder`).",
         "from": "raft-ui"
       },
       {
         "name": "items",
         "type": "readonly Value[]",
-        "required": true,
+        "required": false,
         "description": "Every value, in the list's order.",
         "from": "raft-ui"
       },
@@ -52,7 +59,14 @@
         "name": "labelOf",
         "type": "(value: Value) => string",
         "required": true,
-        "description": "A value's name, in the tags, the list and the trigger's name.",
+        "description": "A value's name, in the list, the search, the trigger's name and each tag's × and title.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "labelOrder",
+        "type": "number",
+        "required": false,
+        "description": "In a FitToolbar: when its name gives way to its icon (the `label` step); the trigger's name and tooltip keep the name and every value. Needs an `icon`.",
         "from": "raft-ui"
       },
       {
@@ -64,6 +78,20 @@
         "from": "raft-ui"
       },
       {
+        "name": "moreItem",
+        "type": "ReactNode",
+        "required": false,
+        "description": "In a FitToolbar: what it is in More's menu.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "moreOrder",
+        "type": "number",
+        "required": false,
+        "description": "In a FitToolbar: when it moves into More (the `more` step).",
+        "from": "raft-ui"
+      },
+      {
         "name": "name",
         "type": "string",
         "required": true,
@@ -71,9 +99,22 @@
         "from": "raft-ui"
       },
       {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "from": "raft-ui"
+      },
+      {
         "name": "onValueChange",
         "type": "(value: Value[]) => void",
         "required": true,
+        "from": "raft-ui"
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "The list is open: with `onOpenChange`, the page keeps one filter's list open at a time. Uncontrolled by default.",
         "from": "raft-ui"
       },
       {
@@ -102,6 +143,20 @@
         "type": "{ label: string; placeholder: string; }",
         "required": false,
         "description": "A search row in the list, for a list that can hold many values (people, places).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "tagLabelOf",
+        "type": "(value: Value) => string",
+        "required": false,
+        "description": "A shorter text for a value inside its tag alone (a computer's code). The tag's title, its ×'s name, the trigger's name and tooltip and the search keep `labelOf`'s full name. `labelOf` by default.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "tagsOrder",
+        "type": "number",
+        "required": false,
+        "description": "In a FitToolbar: when its tags fold to the first one and +N (the `tags` step).",
         "from": "raft-ui"
       },
       {

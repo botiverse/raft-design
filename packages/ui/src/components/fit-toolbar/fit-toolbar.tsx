@@ -45,13 +45,14 @@ import { fitToolbar } from "./fit-toolbar.recipe";
 
 /**
  * The ways an item gives way, each one step:
+ * - `tags`: a TagFilter shows its first tag alone, the rest folded into +N;
  * - `label`: its label hides and its icon stays (the label stays its accessible name);
  * - `more`: it moves into More;
  * - `collapse`: a group shows its one button instead of its items (a Filter button for its filters);
  * - `wrap`: a group moves to a line of its own, only in a toolbar that allows it;
  * - `plus`: a primary action shows as + alone (the label stays its accessible name).
  */
-export type FitStep = "label" | "more" | "collapse" | "wrap" | "plus";
+export type FitStep = "tags" | "label" | "more" | "collapse" | "wrap" | "plus";
 
 /**
  * When each of an item's steps comes, one order for the whole toolbar: lower
@@ -70,7 +71,7 @@ type Applied = {
 };
 
 const NONE: Applied = { items: new Map(), more: [], wrapping: false };
-const STEPS: readonly FitStep[] = ["label", "more", "collapse", "wrap", "plus"];
+const STEPS: readonly FitStep[] = ["tags", "label", "more", "collapse", "wrap", "plus"];
 const ID = "data-fit-id";
 const DECLARED = "data-fit-steps";
 const MORE_TRIGGER = "data-fit-more-trigger";
@@ -86,7 +87,13 @@ const PINNED_END = "[data-slot=fit-toolbar-group-end]";
 
 const stepAttribute = (step: FitStep) => `data-fit-${step}`;
 
-const hasIcon = (item: Element) => item.querySelector("svg, img") !== null;
+/**
+ * The item has an icon to show once its label gives way. `data-fit-needs-icon`
+ * may name where that icon is (a TagFilter's trigger, not its tags' ×),
+ * as a selector for the icon itself; empty, any svg or img in the item counts.
+ */
+const hasIcon = (item: Element) =>
+  item.querySelector(item.getAttribute(NEEDS_ICON) || "svg, img") !== null;
 
 /** The group has a `wrap` step it may take: the toolbar wraps and the page lets it. */
 function canWrap(group: HTMLElement, allowWrap: boolean) {
@@ -192,7 +199,7 @@ function measure(root: HTMLElement, allowWrap: boolean): Applied {
   queue.sort((a, b) => a.order - b.order || b.index - a.index);
 
   // Items of the same kind in one group change form at the same time: the
-  // same form step (`label`, `plus`) at the same number in one group is one
+  // same form step (`tags`, `label`, `plus`) at the same number in one group is one
   // step for all of them. A group already says its items are one kind, and a
   // row of filters half icons and half labels reads as broken (sindresorhus,
   // Tasks at 780px; Jasper, 2026-11-10).
@@ -200,7 +207,7 @@ function measure(root: HTMLElement, allowWrap: boolean): Applied {
   const byKind = new Map<string, { members: HTMLElement[]; step: FitStep }>();
   for (const { element, step, order } of queue) {
     const group =
-      step === "label" || step === "plus"
+      step === "tags" || step === "label" || step === "plus"
         ? element.parentElement?.closest<HTMLElement>("[data-slot=fit-toolbar-group]")
         : null;
     const kind = group ? `${group.getAttribute(ID)}|${step}|${order}` : undefined;

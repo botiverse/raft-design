@@ -8,6 +8,7 @@ export {
   fitTagCount,
 } from "./tag-filter";
 export type {
+  ComboboxTagFilterGroup,
   ComboboxTagFilterProps,
   TagFilterClearProps,
   TagFilterMoreProps,

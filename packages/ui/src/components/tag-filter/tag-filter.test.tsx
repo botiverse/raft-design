@@ -2,8 +2,9 @@
  * @vitest-environment jsdom
  */
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ComboboxTagFilter, fitTagCount } from "./tag-filter";
+import type { ComboboxTagFilterProps } from "./tag-filter";
 
 afterEach(() => {
   cleanup();
@@ -34,7 +35,7 @@ const assigneeLabel = (labels: readonly string[]) => `Assignee: ${labels.join(",
 
 function renderFilter(
   value: string[],
-  props: Partial<Parameters<typeof ComboboxTagFilter>[0]> = {},
+  props: Partial<Omit<ComboboxTagFilterProps<string>, "items" | "groups">> = {},
 ) {
   const onValueChange = vi.fn();
   render(
@@ -127,5 +128,131 @@ describe("ComboboxTagFilter's sentences", () => {
       `负责人：${zhList.format(["Kirby", "Tenny"])}`,
     );
     expect(screen.getByRole("button", { name: "清除负责人" })).toBeTruthy();
+  });
+});
+
+const EMPTY: string[] = [];
+const GROUPS = [
+  { items: ["me", "none"] },
+  { label: "People", items: ["Kirby", "Tenny"] },
+  { label: "Bots", items: ["Scout"] },
+] as const;
+const SHORTCUTS: Record<string, string> = { me: "Me", none: "Unassigned" };
+const shortcutLabel = (v: string) => SHORTCUTS[v] ?? v;
+
+describe("ComboboxTagFilter's groups", () => {
+  it("shows each group's heading, none for a group without one, and a separator between groups", () => {
+    render(
+      <ComboboxTagFilter
+        name="Assignee"
+        groups={GROUPS}
+        value={EMPTY}
+        onValueChange={onZhChange}
+        labelOf={shortcutLabel}
+        valueLabel={assigneeLabel}
+        clearFilterLabel="Clear Assignee"
+        clearLabel="Clear"
+        removeLabel={removeLabel}
+        open
+      />,
+    );
+    const list = screen.getByRole("listbox");
+    const headings = [...list.querySelectorAll('[data-slot="combobox-group-label"]')].map(
+      (el) => el.textContent,
+    );
+    expect(headings).toEqual(["People", "Bots"]);
+    expect(list.querySelectorAll('[data-slot="combobox-group"]')).toHaveLength(3);
+    expect(list.querySelectorAll('[data-slot="tag-filter-group-separator"]')).toHaveLength(2);
+    expect(screen.getAllByRole("option").map((el) => el.textContent)).toEqual([
+      "Me",
+      "Unassigned",
+      "Kirby",
+      "Tenny",
+      "Scout",
+    ]);
+  });
+
+  it("takes items or groups, never both", () => {
+    const both = () => (
+      // @ts-expect-error: `items` and `groups` exclude each other.
+      <ComboboxTagFilter
+        name="Assignee"
+        items={ITEMS}
+        groups={GROUPS}
+        value={EMPTY}
+        onValueChange={onZhChange}
+        labelOf={same}
+        valueLabel={assigneeLabel}
+        clearFilterLabel="Clear Assignee"
+        clearLabel="Clear"
+        removeLabel={removeLabel}
+      />
+    );
+    expect(typeof both).toBe("function");
+  });
+});
+
+const COMPUTERS: Record<string, string> = {
+  c1: "MBP-07 · Kirby's laptop",
+  c2: "BOX-12 · Build box",
+};
+const COMPUTER_IDS = Object.keys(COMPUTERS);
+const computerLabel = (v: string) => COMPUTERS[v]!;
+const computerCode = (v: string) => COMPUTERS[v]!.split(" · ")[0]!;
+const computerValueLabel = (labels: readonly string[]) => `Computer: ${labels.join(", ")}`;
+
+describe("ComboboxTagFilter's tagLabelOf", () => {
+  it("shows the short text in a tag, and the full name everywhere else", () => {
+    render(
+      <ComboboxTagFilter
+        name="Computer"
+        items={COMPUTER_IDS}
+        value={COMPUTER_IDS}
+        onValueChange={onZhChange}
+        labelOf={computerLabel}
+        tagLabelOf={computerCode}
+        valueLabel={computerValueLabel}
+        clearFilterLabel="Clear Computer"
+        clearLabel="Clear"
+        removeLabel={removeLabel}
+        maxTagCount={2}
+      />,
+    );
+    const tags = [...document.querySelectorAll('[data-slot="tag-filter-tag"]')];
+    expect(tags.map((tag) => tag.textContent)).toEqual(["MBP-07", "BOX-12"]);
+    expect(tags[0]!.getAttribute("title")).toBe("MBP-07 · Kirby's laptop");
+    expect(screen.getByRole("button", { name: "Remove MBP-07 · Kirby's laptop" })).toBeTruthy();
+    expect(screen.getByRole("combobox").getAttribute("aria-label")).toBe(
+      "Computer: MBP-07 · Kirby's laptop, BOX-12 · Build box",
+    );
+  });
+});
+
+describe("ComboboxTagFilter's open", () => {
+  it("opens and closes as the page says, and tells it when the person opens it", () => {
+    const onOpenChange = vi.fn();
+    const props = {
+      name: "Assignee",
+      items: ITEMS,
+      value: [] as string[],
+      onValueChange: onZhChange,
+      labelOf: same,
+      valueLabel: assigneeLabel,
+      clearFilterLabel: "Clear Assignee",
+      clearLabel: "Clear",
+      removeLabel,
+      onOpenChange,
+    };
+    const { rerender } = render(<ComboboxTagFilter {...props} open={false} />);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    act(() => {
+      fireEvent.click(screen.getByRole("combobox"));
+    });
+    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    rerender(<ComboboxTagFilter {...props} open />);
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    rerender(<ComboboxTagFilter {...props} open={false} />);
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 });
