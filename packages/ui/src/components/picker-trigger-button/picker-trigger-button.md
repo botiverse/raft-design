@@ -20,7 +20,8 @@ picker-trigger-button/compositions/select-filter
 
 | Situation                                                          | Use                                                                                                                                            |
 | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Filtering a list by one value or a few values                      | PickerTriggerButton, rendered as a `SelectTrigger` or `ComboboxTrigger`                                                                        |
+| Filtering a list by one value                                      | PickerTriggerButton, rendered as a `SelectTrigger` or `ComboboxTrigger`                                                                        |
+| Filtering a list by several values                                 | [TagFilter](../tag-filter/tag-filter.md), whose trigger is a PickerTriggerButton                                                               |
 | A filter people set seldom, by habit, that the button doesn't name | PickerTriggerButton that always says Filter, rendered as a `DropdownMenuTrigger`, with a [FilterChip](../filter-chip/filter-chip.md) beside it |
 | Picking a value in a form                                          | The select's own field ([Select](../select/select.md))                                                                                         |
 | A list of actions                                                  | A menu ([DropdownMenu](../dropdown-menu/dropdown-menu.md))                                                                                     |
