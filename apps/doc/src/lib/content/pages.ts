@@ -153,6 +153,7 @@ const ORDER: Partial<Record<SectionId, readonly string[]>> = {
     "shape",
     "elevation",
     "motion",
+    "haptics",
     "states",
     "iconography",
     "brand",
