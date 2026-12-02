@@ -77,6 +77,13 @@
         "from": "raft-ui"
       },
       {
+        "name": "popupClassName",
+        "type": "string",
+        "required": false,
+        "description": "The list's width, `w-60` (240px) by default: wider for long names (\"w-70\" for computers by code and name).",
+        "from": "raft-ui"
+      },
+      {
         "name": "removeLabel",
         "type": "(label: string) => string",
         "required": true,

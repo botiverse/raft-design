@@ -381,8 +381,17 @@ export type ComboboxTagFilterProps<Value extends string> = {
   /** The list's empty state, with a search. */
   emptyLabel?: string;
   className?: string;
+  /** The list's width, `w-60` (240px) by default: wider for long names ("w-70" for computers by code and name). */
+  popupClassName?: string;
   testId?: string;
 };
+
+/**
+ * With a mouse or the keyboard, typing goes straight to the search; opened by
+ * a tap, the list takes no focus, so the phone's keyboard doesn't come up over
+ * it (Kirby, #proj-chat:#62: the log's filters did this before TagFilter).
+ */
+const focusSearchUnlessTouch = (openType: string) => openType !== "touch" && openType !== "pen";
 
 /** The ready-made filter: TagFilter's parts over a `multiple` Combobox, with `maxTagCount` and `clearable`. */
 export function ComboboxTagFilter<Value extends string>({
@@ -402,6 +411,7 @@ export function ComboboxTagFilter<Value extends string>({
   removeLabel,
   emptyLabel,
   className,
+  popupClassName,
   testId,
 }: ComboboxTagFilterProps<Value>) {
   const responsive = maxTagCount === "responsive";
@@ -431,6 +441,8 @@ export function ComboboxTagFilter<Value extends string>({
       onValueChange={handleValue}
       itemToStringLabel={labelOf}
       filter={search ? undefined : null}
+      // With a search, Enter takes the first match, as typing then Enter did before.
+      autoHighlight={Boolean(search)}
     >
       <TagFilter ref={rootRef} name={name} wrap={wrap} className={className} data-testid={testId}>
         <TagFilterTrigger
@@ -476,7 +488,13 @@ export function ComboboxTagFilter<Value extends string>({
           {clearable ? <span data-measure="fixed" className={clearSlot()} /> : null}
         </div>
       ) : null}
-      <ComboboxContent align="start" side="bottom" anchor={rootRef} className="w-60">
+      <ComboboxContent
+        align="start"
+        side="bottom"
+        anchor={rootRef}
+        initialFocus={search ? focusSearchUnlessTouch : false}
+        className={cn("w-60", popupClassName)}
+      >
         <ComboboxHeader>
           <ComboboxLabel>{name}</ComboboxLabel>
           {value.length ? <ComboboxClear onClick={clear}>{clearLabel}</ComboboxClear> : null}
