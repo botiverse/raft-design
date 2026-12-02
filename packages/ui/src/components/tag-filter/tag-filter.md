@@ -31,20 +31,43 @@ tag-filter/compositions/toolbar
 - `TagFilterTrigger`: the filter's name and its optional 14px icon; the button that opens the list. Unset it carries the chevron; applied it doesn't. Required.
 - `TagFilterTag`: one value, a 24px tag with a 18px ×. One per value shown.
 - `TagFilterMore`: `+N`, the values that don't fit. It opens the list as the trigger does.
-- `TagFilterClear`: the × at the group's end that clears the filter, after a 1px seam. Only with `clearable`.
-- The list: the combobox popup, anchored to the group's start. A header with the filter's name and Clear, an optional search, and the values with a check on each chosen one.
+- `TagFilterClear`: the × at the group's end that clears the filter, after a 1px seam. The seam is as far from what comes before it, a tag's edge or `+N`'s text, as from the × after it. Only with `clearable`.
+- The list: the combobox popup, anchored to the group's start. A header with the filter's name and Clear, an optional search, and the values with a check on each chosen one, in groups when `groups` is given.
 
 `ComboboxTagFilter` puts these together over a `multiple` [Combobox](../combobox/combobox.md); use the parts yourself only for a structure it doesn't cover.
 
 ## Options
 
 - `maxTagCount`: how many tags show.
-  - `"responsive"` (default): as many as fit the group's room, then `+N`. The group is at most 320px wide, or what its parent gives it if less; set a `max-w-*` on it for another cap.
+  - `"responsive"` (default): as many as fit the group's room, then `+N`. The group is at most 320px wide, or what its parent gives it if less (outside a FitToolbar, which measures the room itself); set a `max-w-*` on it for another cap.
   - A number: at most that many, then `+N`.
   - `"none"`: every tag, and the group wraps onto more lines. Use it only where the toolbar can grow taller.
 - `clearable` (default `true`): the × at the group's end. Leave it on: clearing a filter of several values one tag at a time is slow. Turn it off only when the filter can't be empty.
 - `search`: a search row at the top of the list, for a list that can hold many values (people, places). With it, give `emptyLabel`. Opened with a mouse or the keyboard, typing goes straight to it, and Enter takes the first match; opened by a tap, it takes no focus, so the keyboard doesn't come up over the list. A list of a few fixed values (statuses, outcomes) has none.
 - `popupClassName`: the list's width, 240px (`w-60`) by default. Widen it for long names, such as a computer by code and name.
+- `groups`, instead of `items`: the list in groups, each `{ label?, items }`. A group's values sit under its heading (`ComboboxGroupLabel`), with a separator between groups; a group without a `label` shows no heading. The type takes one or the other, never both. When the search leaves a group with nothing, its heading and the separator before it go too, so no line is left on its own.
+- `tagLabelOf`: a shorter text for a value inside its tag alone, such as a computer's code. Everything else keeps `labelOf`'s full name: the tag's title, its ×'s name, the trigger's name and tooltip, and the search. The ruler measures the short text, since that is what the tag shows.
+- `open` and `onOpenChange`: the list's open state, for a page that keeps one filter's list open at a time. Uncontrolled by default.
+- `tagsOrder` and `labelOrder`: its steps in a [FitToolbar](../fit-toolbar/fit-toolbar.md) (below).
+
+```example
+tag-filter/compositions/groups
+```
+
+## In a FitToolbar
+
+In a FitToolbar the filter is one toolbar item that gives way with the rest of the toolbar ([FitToolbar › Behavior](../fit-toolbar/fit-toolbar.md#behavior)). It doesn't measure its parent's room there: the toolbar does, and two measures of one room would disagree, as SegmentedControl's `iconsOnlyBelow` is off in a toolbar. It shows every tag the 320px cap holds, and folds into `+N` within that cap only.
+
+- `tagsOrder` (the `tags` step): its tags fold to the first one and `+N`, at least one tag kept.
+- `labelOrder` (the `label` step): its name hides and its icon stays. The trigger's accessible name and a tooltip keep the name and every value (`valueLabel`). A filter without an `icon` refuses this step, since nothing would be left to show.
+
+A filter never moves into More: as [The toolbar over a list](../../../../../design/patterns/responsive.md#the-toolbar-over-a-list) says, the filters wrap to a line of their own that scrolls sideways. Put them in a `FitToolbarGroup` with `overflow="scroll"` in a toolbar with `wrap`, the sort on the first line.
+
+Give `tags` and `label` the numbers of [The toolbar over a list](../../../../../design/patterns/responsive.md#the-toolbar-over-a-list): a filter's own tags fold first, then its name becomes its icon. At the same number `tags` comes before `label`, and the filters of one `FitToolbarGroup` with the same number fold and unfold together. Items in a FitToolbar don't shrink; truncation happens only within the 320px cap, the tag first, then the name (0.111.2's rule).
+
+```example
+tag-filter/compositions/in-fit-toolbar
+```
 
 ## States
 
@@ -64,7 +87,8 @@ tag-filter/compositions/toolbar
 ## Content
 
 - Name the filter by what it filters, as a noun: Status, Assignee, Channel. Don't add the word Filter.
-- A tag says the value's name as the list does. Keep the icon in the list; the tag carries text only.
+- A tag says the value's name as the list does, or a short form of it through `tagLabelOf` (a computer's code) when the full name would crowd the toolbar. Keep the icon in the list; the tag carries text only.
+- A shortcut for the person viewing ("Me") is a plain first row, in an unlabelled first group followed by the separator, then the labelled People group. Its tag says the shortcut's own word (`labelOf` returns "Me"), never expanded to the person's name. Leave the person out of the People group, so the same person can't be two values and two tags.
 - Name a tag's × "Remove {value}", and the clear × "Clear {filter}".
 - The caller writes every sentence, in its own language: the trigger's name once values are chosen (`valueLabel`, from the labels in order), each tag's × (`removeLabel`) and the clear × (`clearFilterLabel`). TagFilter joins no words itself, so a list takes the language's own mark: "Assignee: Kirby, Tenny" in English, the ideographic comma in Chinese (`Intl.ListFormat`, or the catalog's list pattern).
 
