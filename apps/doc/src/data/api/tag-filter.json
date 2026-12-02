@@ -214,7 +214,7 @@
   {
     "name": "TagFilterClear",
     "entry": "@botiverse/raft-ui/wip",
-    "description": "`clearable`: the × at the group's end that clears the whole filter. A Tab stop; focus then goes to the trigger.",
+    "description": "`clearable`: the × at the group's end that clears the whole filter. A Tab stop, or in a FitToolbar one of its items; focus then goes to the trigger.",
     "native": true,
     "props": [
       {

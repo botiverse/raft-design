@@ -1,4 +1,7 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
+import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
+import { CompositeListContext } from "@base-ui/react/internals/composite";
+import type { CompositeListContextValue } from "@base-ui/react/internals/composite";
 import { ChevronDown, X } from "lucide-react";
 import {
   Fragment,
@@ -38,7 +41,7 @@ import {
   comboboxTagClasses,
   useComboboxHasValue,
 } from "../combobox/combobox";
-import { useFitItem, useInFitToolbar } from "../fit-toolbar/fit-toolbar";
+import { POINTER_ONLY, useFitItem, useInFitToolbar } from "../fit-toolbar/fit-toolbar";
 import {
   PickerTriggerButton,
   pickerTriggerButtonClassName,
@@ -104,6 +107,12 @@ type TagFilterContextValue = {
   triggerRef: RefObject<HTMLButtonElement | null>;
   /** Called by a tag's × and the clear ×: after the commit that removes them, focus goes to the trigger. */
   refocusTrigger: () => void;
+  /**
+   * The FitToolbar's list of items, read outside the group: Base UI's Chips
+   * starts a list of its own for the tags, and the trigger and the clear ×
+   * must register with the toolbar's, not with it.
+   */
+  toolbarList: CompositeListContextValue<unknown>;
 };
 const TagFilterContext = createContext<TagFilterContextValue | null>(null);
 
@@ -120,14 +129,16 @@ export function TagFilter({ className, name, wrap = false, children, ...props }:
   const triggerRef = useRef<HTMLButtonElement>(null);
   const refocusRef = useRef(false);
   const { root } = tagFilter();
+  const toolbarList = use(CompositeListContext);
   const contextValue = useMemo(
     () => ({
       triggerRef,
       refocusTrigger: () => {
         refocusRef.current = true;
       },
+      toolbarList,
     }),
-    [],
+    [toolbarList],
   );
   // A × removes itself, and Base UI then focuses the combobox's input, which
   // this filter doesn't have: focus would fall to the page. After the commit
@@ -158,6 +169,17 @@ export function TagFilter({ className, name, wrap = false, children, ...props }:
   );
 }
 
+/** Registers a toolbar item with the FitToolbar's list, past the Chips' own list around it. */
+function ToolbarItem({
+  list,
+  children,
+}: {
+  list: CompositeListContextValue<unknown> | undefined;
+  children: ReactNode;
+}) {
+  return list ? <CompositeListContext value={list}>{children}</CompositeListContext> : children;
+}
+
 export type TagFilterTriggerProps = StyledProps<BaseCombobox.Trigger.Props> & {
   /**
    * The trigger's accessible name: the filter's name unset ("Runtime"),
@@ -177,6 +199,7 @@ export function TagFilterTrigger({
 }: TagFilterTriggerProps) {
   const context = use(TagFilterContext);
   const hasValue = useComboboxHasValue();
+  const inFitToolbar = useInFitToolbar();
   const { trigger } = tagFilter();
   const render = useMemo(
     () => (
@@ -188,21 +211,37 @@ export function TagFilterTrigger({
     ),
     [className, context?.triggerRef, trigger],
   );
-  return (
-    <ComboboxTrigger
-      render={render}
-      // The group carries the applied fill; the trigger inside it stays clear.
-      data-has-value={undefined}
-      aria-label={valueLabel}
-      title={hasValue ? valueLabel : undefined}
-      {...props}
-    >
+  const content = (
+    <>
       {children}
       {hasValue ? null : (
         <span data-picker-trigger-indicator="">
           <ChevronDown aria-hidden />
         </span>
       )}
+    </>
+  );
+  const own = {
+    render,
+    // The group carries the applied fill; the trigger inside it stays clear.
+    "data-has-value": undefined,
+    "aria-label": valueLabel,
+    title: hasValue ? valueLabel : undefined,
+  };
+  // In a FitToolbar the trigger is one of its items, as a FitToolbarPicker
+  // is: the toolbar stays one Tab stop and its arrow keys reach it.
+  if (inFitToolbar) {
+    return (
+      <ToolbarItem list={context?.toolbarList}>
+        <BaseToolbar.Button {...props} render={<ComboboxTrigger {...own} />}>
+          {content}
+        </BaseToolbar.Button>
+      </ToolbarItem>
+    );
+  }
+  return (
+    <ComboboxTrigger {...own} {...props}>
+      {content}
     </ComboboxTrigger>
   );
 }
@@ -215,6 +254,7 @@ export type TagFilterTagProps = Omit<ComponentPropsWithRef<typeof ComboboxChip>,
 /** One value: a 24px ComboboxChip with its ×, for a pointer only (the keyboard unticks it in the list). */
 export function TagFilterTag({ children, className, removeLabel, ...props }: TagFilterTagProps) {
   const context = use(TagFilterContext);
+  const inFitToolbar = useInFitToolbar();
   const handleRemove = useCallback(() => {
     context?.refocusTrigger();
   }, [context]);
@@ -227,7 +267,12 @@ export function TagFilterTag({ children, className, removeLabel, ...props }: Tag
       {...props}
     >
       <span className="min-w-0 truncate">{children}</span>
-      <ComboboxChipRemove tabIndex={-1} aria-label={removeLabel} onClick={handleRemove} />
+      <ComboboxChipRemove
+        tabIndex={-1}
+        aria-label={removeLabel}
+        onClick={handleRemove}
+        {...(inFitToolbar ? { [POINTER_ONLY]: "" } : null)}
+      />
     </ComboboxChip>
   );
 }
@@ -254,9 +299,13 @@ export function TagFilterMore({ className, count, ...props }: TagFilterMoreProps
 
 export type TagFilterClearProps = StyledProps<BaseCombobox.Clear.Props>;
 
-/** `clearable`: the × at the group's end that clears the whole filter. A Tab stop; focus then goes to the trigger. */
+/**
+ * `clearable`: the × at the group's end that clears the whole filter. A Tab
+ * stop, or in a FitToolbar one of its items; focus then goes to the trigger.
+ */
 export function TagFilterClear({ className, onClick, ...props }: TagFilterClearProps) {
   const context = use(TagFilterContext);
+  const inFitToolbar = useInFitToolbar();
   const { clear } = tagFilter();
   const handleClick = useCallback(
     (event: Parameters<NonNullable<BaseCombobox.Clear.Props["onClick"]>>[0]) => {
@@ -265,6 +314,25 @@ export function TagFilterClear({ className, onClick, ...props }: TagFilterClearP
     },
     [context, onClick],
   );
+  if (inFitToolbar) {
+    // The toolbar's item after the trigger: the toolbar gives it its tabIndex.
+    return (
+      <ToolbarItem list={context?.toolbarList}>
+        <BaseToolbar.Button
+          render={
+            <ComboboxClear
+              data-slot="tag-filter-clear"
+              className={clear({ className })}
+              onClick={handleClick}
+              {...props}
+            />
+          }
+        >
+          <X aria-hidden />
+        </BaseToolbar.Button>
+      </ToolbarItem>
+    );
+  }
   return (
     <ComboboxClear
       // The filter's second Tab stop (Base UI's Clear is out of the Tab order by default).
