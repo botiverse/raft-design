@@ -353,6 +353,34 @@ function readingOrder(root: HTMLElement): HTMLElement[] {
   return controls.sort((a, b) => lines.get(a)! - lines.get(b)!);
 }
 
+/** The two forms of a collapsing group: its items, and the one control it shows collapsed (`collapsed`). */
+const GROUP_ITEMS = "data-slot=fit-toolbar-group-items";
+const GROUP_COLLAPSED = "data-slot=fit-toolbar-group-collapsed";
+
+/**
+ * Where focus goes when the focused control's group changes form under it:
+ * a segment of the scope collapsing goes to the Select that replaces it, the
+ * same item of the toolbar, and that Select expanding goes to the chosen
+ * segment (or the first shown). Null when the control isn't in a collapsing
+ * group, or the other form has nothing to focus.
+ */
+function counterpartOf(control: HTMLElement, root: HTMLElement): HTMLElement | null {
+  const side = control.closest<HTMLElement>(`[${GROUP_ITEMS}], [${GROUP_COLLAPSED}]`);
+  const group = side?.parentElement;
+  if (!side || !group || !root.contains(group)) return null;
+  const other = side.matches(`[${GROUP_ITEMS}]`) ? GROUP_COLLAPSED : GROUP_ITEMS;
+  const target = Array.from(group.children).find((child) => child.matches(`[${other}]`));
+  if (!target) return null;
+  const shown = readingOrder(root).filter((candidate) => target.contains(candidate));
+  return (
+    shown.find((candidate) =>
+      candidate.matches("[aria-checked=true], [aria-selected=true], [aria-pressed=true]"),
+    ) ??
+    shown[0] ??
+    null
+  );
+}
+
 /**
  * A text field keeps the arrow keys while its caret has somewhere to go, as
  * in Base UI's composite: only at its start or end does an arrow leave it.
@@ -573,6 +601,9 @@ export function FitToolbar({ className, wrap = false, ref, children, ...props }:
 
   // The focused item moving into More (or hidden by any other step) would
   // drop focus to the page: it goes to More instead, where the item now is.
+  // A focused segment whose group collapses goes to the group's one control
+  // (the scope's Select) instead, and back to the chosen segment when the
+  // group expands under that control (`counterpartOf`).
   const lastFocused = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
     if (!element) return;
@@ -597,10 +628,15 @@ export function FitToolbar({ className, wrap = false, ref, children, ...props }:
     const doc = ownerDocument(current);
     const active = doc.activeElement;
     if (active !== last && active !== doc.body && active !== null) return;
+    lastFocused.current = null;
+    const counterpart = counterpartOf(last, current);
+    if (counterpart) {
+      counterpart.focus();
+      return;
+    }
     const more = Array.from(current.querySelectorAll<HTMLElement>(`[${MORE_TRIGGER}]`)).find(
       (trigger) => trigger.getClientRects().length > 0,
     );
-    lastFocused.current = null;
     more?.focus();
   }, [applied]);
 
@@ -623,6 +659,11 @@ export function FitToolbar({ className, wrap = false, ref, children, ...props }:
     if (!current) return;
     const shown = readingOrder(current);
     if (shown.length === 0 || shown.some((control) => control.tabIndex >= 0)) return;
+    // Focus just moved to a shown control (a collapsed segment's Select):
+    // Base UI moves its stop there as it takes focus, which is where the
+    // person is.
+    const active = ownerDocument(current).activeElement;
+    if (shown.some((control) => control === active || control.contains(active))) return;
     entered.current = false;
     setRenumbered((count) => count + 1);
   }, [applied]);

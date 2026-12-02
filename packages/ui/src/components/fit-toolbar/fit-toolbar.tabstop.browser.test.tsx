@@ -76,10 +76,15 @@ function ScopeSelect() {
   );
 }
 
-function AppsBar({ add, counts }: { add: boolean; counts: boolean }) {
+function AppsBar({ add, counts, lead }: { add: boolean; counts: boolean; lead: boolean }) {
   const [scope, setScope] = useState("yours");
   return (
     <FitToolbar aria-label="Apps" wrap className="gap-2" data-testid="bar">
+      {lead ? (
+        <FitToolbarGroup firstLine className="gap-2">
+          <FitToolbarButton data-testid="lead">Lead</FitToolbarButton>
+        </FitToolbarGroup>
+      ) : null}
       <FitToolbarGroup firstLine className="gap-2" collapseOrder={5} collapsed={<ScopeSelect />}>
         <SegmentedControl value={scope} onValueChange={setScope} aria-label="Whose apps">
           <SegmentedControlItem value="yours" data-testid="yours">
@@ -116,10 +121,13 @@ function Page({
   width,
   add = true,
   counts = false,
+  lead = false,
 }: {
   width: number;
   add?: boolean;
   counts?: boolean;
+  /** A control before the scope, so the Select isn't the toolbar's first. */
+  lead?: boolean;
 }) {
   return (
     <ThemeProvider mode="light">
@@ -127,7 +135,7 @@ function Page({
         before
       </button>
       <div style={{ width }} data-testid="region">
-        <AppsBar add={add} counts={counts} />
+        <AppsBar add={add} counts={counts} lead={lead} />
       </div>
       <button type="button" data-testid="after">
         after
@@ -243,4 +251,101 @@ it("a shown control holding the Tab stop keeps it when the scope collapses", asy
   expect(collapsed()).toBe(true);
   // The search still holds the stop: it is shown, and it is where the person was.
   expect(expectOneShownStop().dataset.testid).toBe("search");
+});
+
+// The focused segment's group collapsing into its Select hid the focused
+// element, and focus fell to the page mid-walk (slock's Apps at 420px, a late
+// data load collapsing the scope under the arrow keys, #triage:#741). Focus
+// goes to the Select that replaces it, the same Tab stop, and back to the
+// chosen segment when the toolbar widens under the Select.
+
+it("a focused segment whose scope collapses as the region narrows hands focus to the Select", async () => {
+  await viewport();
+  const { rerender } = render(<Page width={1000} add />);
+  await settle();
+  const { userEvent } = await import("vite-plus/test/browser/context");
+  await tabIn();
+  await userEvent.keyboard("{ArrowRight}");
+  expect(focused()).toBe("discover");
+
+  rerender(<Page width={NARROW} add />);
+  await settle();
+  expect(collapsed()).toBe(true);
+  expect(focused()).toBe("scope-select");
+  expect(expectOneShownStop().dataset.testid).toBe("scope-select");
+  // The walk goes on from the Select.
+  await userEvent.keyboard("{ArrowRight}");
+  expect(focused()).toBe("search");
+});
+
+it("a focused segment whose scope collapses when its counts arrive hands focus to the Select", async () => {
+  await viewport();
+  const { rerender } = render(<Page width={SNUG} />);
+  await settle();
+  await tabIn();
+  expect(focused()).toBe("yours");
+
+  rerender(<Page width={SNUG} counts />);
+  await settle();
+  expect(collapsed()).toBe(true);
+  expect(focused()).toBe("scope-select");
+  expect(expectOneShownStop().dataset.testid).toBe("scope-select");
+});
+
+it("the Select that took focus from a collapsing segment keeps the Tab stop, not the toolbar's first control", async () => {
+  await viewport();
+  const { rerender } = render(<Page width={1000} add lead />);
+  await settle();
+  const { userEvent } = await import("vite-plus/test/browser/context");
+  await tabIn();
+  expect(focused()).toBe("lead");
+  await userEvent.keyboard("{ArrowRight}");
+  expect(focused()).toBe("yours");
+
+  rerender(<Page width={NARROW} add lead />);
+  await settle();
+  expect(collapsed()).toBe(true);
+  expect(focused()).toBe("scope-select");
+  expect(expectOneShownStop().dataset.testid).toBe("scope-select");
+  // Out of the toolbar and back: it returns where the person was.
+  await userEvent.keyboard("{Tab}");
+  expect(focused()).toBe("after");
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  expect(focused()).toBe("scope-select");
+});
+
+it("the focused Select whose scope expands as the region widens hands focus to the chosen segment", async () => {
+  await viewport();
+  const { rerender } = render(<Page width={1000} add />);
+  await settle();
+  const { userEvent } = await import("vite-plus/test/browser/context");
+  await tabIn();
+  // Choose Discover, so the chosen segment isn't the first.
+  await userEvent.keyboard("{ArrowRight} ");
+  expect(focused()).toBe("discover");
+  expect(el("discover").getAttribute("aria-checked")).toBe("true");
+
+  rerender(<Page width={NARROW} add />);
+  await settle();
+  expect(focused()).toBe("scope-select");
+
+  rerender(<Page width={1000} add />);
+  await settle();
+  expect(collapsed()).toBe(false);
+  expect(focused()).toBe("discover");
+  expect(expectOneShownStop().dataset.testid).toBe("discover");
+});
+
+it("the scope collapsing while focus is outside the toolbar leaves focus there", async () => {
+  await viewport();
+  const { rerender } = render(<Page width={1000} add />);
+  await settle();
+  await tabIn();
+  expect(focused()).toBe("yours");
+  act(() => el("after").focus());
+
+  rerender(<Page width={NARROW} add />);
+  await settle();
+  expect(collapsed()).toBe(true);
+  expect(focused()).toBe("after");
 });
