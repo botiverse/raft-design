@@ -48,9 +48,10 @@ import {
 const tagFilter = tv({
   slots: {
     root: [
-      "relative inline-flex min-w-0 max-w-full shrink-0 items-center",
+      // At most 320px by default; a caller's `max-w-*` replaces it (the cap
+      // used to sit behind data-has-value, where no className reached it).
+      "relative inline-flex min-w-0 max-w-80 shrink-0 items-center",
       "data-has-value:h-control-small data-has-value:gap-1 data-has-value:rounded-control data-has-value:bg-info-soft data-has-value:pe-1",
-      "data-has-value:max-w-80",
       "data-wrap:data-has-value:h-auto data-wrap:data-has-value:min-h-control-small data-wrap:data-has-value:flex-wrap data-wrap:data-has-value:py-1",
     ],
     trigger: [
