@@ -48,7 +48,7 @@ tag-filter/compositions/toolbar
 - `groups`, instead of `items`: the list in groups, each `{ label?, items }`. A group's values sit under its heading (`ComboboxGroupLabel`), with a separator between groups; a group without a `label` shows no heading. The type takes one or the other, never both. When the search leaves a group with nothing, its heading and the separator before it go too, so no line is left on its own.
 - `tagLabelOf`: a shorter text for a value inside its tag alone, such as a computer's code. Everything else keeps `labelOf`'s full name: the tag's title, its ×'s name, the trigger's name and tooltip, and the search. The ruler measures the short text, since that is what the tag shows.
 - `open` and `onOpenChange`: the list's open state, for a page that keeps one filter's list open at a time. Uncontrolled by default.
-- `tagsOrder`, `labelOrder`, `moreOrder` and `moreItem`: its steps in a [FitToolbar](../fit-toolbar/fit-toolbar.md) (below).
+- `tagsOrder` and `labelOrder`: its steps in a [FitToolbar](../fit-toolbar/fit-toolbar.md) (below).
 
 ```example
 tag-filter/compositions/groups
@@ -60,7 +60,8 @@ In a FitToolbar the filter is one toolbar item that gives way with the rest of t
 
 - `tagsOrder` (the `tags` step): its tags fold to the first one and `+N`, at least one tag kept.
 - `labelOrder` (the `label` step): its name hides and its icon stays. The trigger's accessible name and a tooltip keep the name and every value (`valueLabel`). A filter without an `icon` refuses this step, since nothing would be left to show.
-- `moreOrder` and `moreItem` (the `more` step): it moves into More, as `moreItem`.
+
+A filter never moves into More: as [The toolbar over a list](../../../../../design/patterns/responsive.md#the-toolbar-over-a-list) says, the filters wrap to a line of their own that scrolls sideways. Put them in a `FitToolbarGroup` with `overflow="scroll"` in a toolbar with `wrap`, the sort on the first line.
 
 Give `tags` and `label` the numbers of [The toolbar over a list](../../../../../design/patterns/responsive.md#the-toolbar-over-a-list): a filter's own tags fold first, then its name becomes its icon. At the same number `tags` comes before `label`, and the filters of one `FitToolbarGroup` with the same number fold and unfold together. Items in a FitToolbar don't shrink; truncation happens only within the 320px cap, the tag first, then the name (0.111.2's rule).
 

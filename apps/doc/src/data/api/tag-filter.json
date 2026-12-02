@@ -78,20 +78,6 @@
         "from": "raft-ui"
       },
       {
-        "name": "moreItem",
-        "type": "ReactNode",
-        "required": false,
-        "description": "In a FitToolbar: what it is in More's menu.",
-        "from": "raft-ui"
-      },
-      {
-        "name": "moreOrder",
-        "type": "number",
-        "required": false,
-        "description": "In a FitToolbar: when it moves into More (the `more` step).",
-        "from": "raft-ui"
-      },
-      {
         "name": "name",
         "type": "string",
         "required": true,

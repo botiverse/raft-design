@@ -66,7 +66,6 @@ const tagFilter = tv({
       // At most 320px by default; a caller's `max-w-*` replaces it (the cap
       // used to sit behind data-has-value, where no className reached it).
       "relative inline-flex min-w-0 max-w-80 shrink-0 items-center",
-      "data-fit-more:hidden",
       "data-has-value:h-control-small data-has-value:gap-1 data-has-value:rounded-control data-has-value:bg-info-soft data-has-value:pe-1",
       "data-wrap:data-has-value:h-auto data-wrap:data-has-value:min-h-control-small data-wrap:data-has-value:flex-wrap data-wrap:data-has-value:py-1",
     ],
@@ -436,10 +435,6 @@ export type ComboboxTagFilterProps<Value extends string> = ComboboxTagFilterItem
   tagsOrder?: number;
   /** In a FitToolbar: when its name gives way to its icon (the `label` step); the trigger's name and tooltip keep the name and every value. Needs an `icon`. */
   labelOrder?: number;
-  /** In a FitToolbar: when it moves into More (the `more` step). */
-  moreOrder?: number;
-  /** In a FitToolbar: what it is in More's menu. */
-  moreItem?: ReactNode;
   className?: string;
   /** The list's width, `w-60` (240px) by default: wider for long names ("w-70" for computers by code and name). */
   popupClassName?: string;
@@ -486,14 +481,12 @@ export function ComboboxTagFilter<Value extends string>({
   onOpenChange,
   tagsOrder,
   labelOrder,
-  moreOrder,
-  moreItem,
   className,
   popupClassName,
   testId,
 }: ComboboxTagFilterProps<Value>) {
   const inFitToolbar = useInFitToolbar();
-  const fitItem = useFitItem({ tags: tagsOrder, label: labelOrder, more: moreOrder, moreItem });
+  const fitItem = useFitItem({ tags: tagsOrder, label: labelOrder });
   const nameGone = inFitToolbar && fitItem.taken("label");
   const responsive = maxTagCount === "responsive";
   const wrap = maxTagCount === "none";
@@ -526,7 +519,7 @@ export function ComboboxTagFilter<Value extends string>({
     () =>
       groups
         ? groups.map((group, index) => ({
-            key: group.label ?? `#${index}`,
+            key: String(index),
             label: group.label,
             items: group.items,
           }))

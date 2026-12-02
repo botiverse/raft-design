@@ -31,8 +31,8 @@ export function TagFilterInFitToolbarContent() {
   );
   return (
     <div className="w-full max-w-2xl min-w-60 resize-x overflow-hidden rounded-container border border-line-seam p-3">
-      <FitToolbar aria-label="Tasks" className="gap-2">
-        <FitToolbarGroup firstLine className="gap-2">
+      <FitToolbar aria-label="Tasks" wrap className="gap-2">
+        <FitToolbarGroup overflow="scroll" wrapOrder={30} className="gap-2">
           <ComboboxTagFilter
             name="Status"
             valueLabel={statusLabel}

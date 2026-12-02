@@ -137,6 +137,10 @@ const GROUPS = [
   { label: "People", items: ["Kirby", "Tenny"] },
   { label: "Bots", items: ["Scout"] },
 ] as const;
+const SAME_HEADING = [
+  { label: "People", items: ["Kirby"] },
+  { label: "People", items: ["Scout"] },
+] as const;
 const SHORTCUTS: Record<string, string> = { me: "Me", none: "Unassigned" };
 const shortcutLabel = (v: string) => SHORTCUTS[v] ?? v;
 
@@ -170,6 +174,32 @@ describe("ComboboxTagFilter's groups", () => {
       "Tenny",
       "Scout",
     ]);
+  });
+
+  it("keys each group by its place, so two groups with one heading both show", () => {
+    const errors: unknown[] = [];
+    const original = console.error;
+    console.error = (...args: unknown[]) => errors.push(args);
+    try {
+      render(
+        <ComboboxTagFilter
+          name="Assignee"
+          groups={SAME_HEADING}
+          value={EMPTY}
+          onValueChange={onZhChange}
+          labelOf={same}
+          valueLabel={assigneeLabel}
+          clearFilterLabel="Clear Assignee"
+          clearLabel="Clear"
+          removeLabel={removeLabel}
+          open
+        />,
+      );
+    } finally {
+      console.error = original;
+    }
+    expect(screen.getAllByRole("option").map((el) => el.textContent)).toEqual(["Kirby", "Scout"]);
+    expect(errors.filter((args) => String(args).includes("same key"))).toHaveLength(0);
   });
 
   it("takes items or groups, never both", () => {
