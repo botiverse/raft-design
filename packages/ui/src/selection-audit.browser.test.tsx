@@ -101,10 +101,14 @@ function pairs(tokens: Set<string>): Pair[] {
   return [...out.values()];
 }
 
-const canvas = document.createElement("canvas");
-canvas.width = canvas.height = 1;
-const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+let ctx: CanvasRenderingContext2D | null = null;
 function rgba(css: string): Rgba {
+  if (!ctx) {
+    // Made on first use: CI runs this file in Node, where the test is skipped and there is no document.
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  }
   ctx.clearRect(0, 0, 1, 1);
   ctx.fillStyle = css;
   ctx.fillRect(0, 0, 1, 1);
