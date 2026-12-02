@@ -57,7 +57,7 @@ tag-filter/compositions/toolbar
 - Choosing a value in the list adds its tag at the end; tags keep the order the values were chosen in. The list stays open while people choose.
 - A tag's × takes that one value out. The clear × takes them all out, and the filter is unset again.
 - After a × removes itself, focus goes to the trigger, never to the page or to the next filter. The trigger's new name says what is left.
-- With `maxTagCount="responsive"`, tags fold into `+N` before the name is cut, and one tag always shows. The count is measured before the first paint and again when the row resizes, so no frame shows tags that are then taken back.
+- With `maxTagCount="responsive"`, tags fold into `+N` before the name is cut, and one tag always shows. When even that one doesn't fit beside the name, the tag gives way first: its label truncates down to a letter, an ellipsis and its ×, and only then the name truncates, so the filter keeps saying what it is ("Destinations [Private c… ×] +2" in a 280px column). The count is measured before the first paint and again when the row resizes, so no frame shows tags that are then taken back.
 - On a touch screen, each × and `+N` has a hit area of at least 24px; `+N` counts as part of the trigger ([Accessibility › Hit targets](../../../../../design/foundations/accessibility.md#hit-targets)).
 
 ## Content

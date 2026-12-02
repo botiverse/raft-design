@@ -4,6 +4,7 @@ import { createContext, use, useCallback, useLayoutEffect, useMemo, useRef, useS
 import type { ComponentPropsWithRef, ReactNode, RefObject } from "react";
 import type { StyledProps } from "../../lib/styled-props";
 import { chipRemoveBase } from "../../lib/chip-remove";
+import { cn } from "../../lib/cn";
 import { tv } from "../../lib/tv";
 import {
   Combobox,
@@ -55,7 +56,10 @@ const tagFilter = tv({
       "data-wrap:data-has-value:h-auto data-wrap:data-has-value:min-h-control-small data-wrap:data-has-value:flex-wrap data-wrap:data-has-value:py-1",
     ],
     trigger: [
-      "in-data-has-value:min-w-0 in-data-has-value:shrink in-data-has-value:bg-transparent in-data-has-value:text-foreground in-data-has-value:inset-ring-0",
+      // The name gives way last: the tags shrink first (to an ellipsis and
+      // their ×), and only when they can't, the name truncates (Kirby,
+      // #proj-chat:#62: at 280px both were cut, "Destinati… [Private ch… ×]").
+      "in-data-has-value:min-w-0 in-data-has-value:shrink-[0.00001] in-data-has-value:bg-transparent in-data-has-value:text-foreground in-data-has-value:inset-ring-0",
       // Inside the group the name hovers, presses and shows its list open
       // with the medium overlay on a rounded box 2px inside the group's
       // edge, not on the button's own box, which the group's edge would cut
@@ -188,13 +192,19 @@ export type TagFilterTagProps = Omit<ComponentPropsWithRef<typeof ComboboxChip>,
 };
 
 /** One value: a 24px ComboboxChip with its ×, for a pointer only (the keyboard unticks it in the list). */
-export function TagFilterTag({ children, removeLabel, ...props }: TagFilterTagProps) {
+export function TagFilterTag({ children, className, removeLabel, ...props }: TagFilterTagProps) {
   const context = use(TagFilterContext);
   const handleRemove = useCallback(() => {
     context?.refocusTrigger();
   }, [context]);
   return (
-    <ComboboxChip size="sm" data-slot="tag-filter-tag" {...props}>
+    // At least room for a letter, the ellipsis and its ×: a tag gives way before the name does.
+    <ComboboxChip
+      size="sm"
+      data-slot="tag-filter-tag"
+      className={cn("min-w-14", className)}
+      {...props}
+    >
       <span className="min-w-0 truncate">{children}</span>
       <ComboboxChipRemove tabIndex={-1} aria-label={removeLabel} onClick={handleRemove} />
     </ComboboxChip>
