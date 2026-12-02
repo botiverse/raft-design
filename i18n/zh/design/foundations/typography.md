@@ -1,7 +1,7 @@
 ---
 title: 字体排印
 summary: 两种字体，字号阶梯以及每种字号和字重的用途，文字颜色的三个层级，字体度量 token，以及大小写规则。
-sourceHash: 4f507b4a
+sourceHash: 9742c9e1
 ---
 
 # 字体排印
@@ -64,6 +64,13 @@ Raft 用两种字体，各管一件事：Space Grotesk 写人说的话，Space M
 - 消息列标题末尾的 `#channel-name` 用 sans，样式为 `text-headline`、字重 400、`foreground-hint`：它属于标题的一部分。
 - Space Grotesk 里没有的文字，sans 字体族先试 Arial 和 Helvetica Neue，再试中日韩字体。这样西里尔字母不会落到字母占位很宽的中日韩字体里。把 `system-ui` 放在各语言专用的中日韩字体族之后，免得操作系统替换掉这些字体族选定的字形。
 - sans 字体族的中文回退依次为 PingFang SC、Hiragino Sans GB、Microsoft YaHei、Noto Sans SC 和 Noto Sans CJK SC（Linux 发行版安装它时用的名字），然后是系统字体。在 `lang="zh-TW"`（以及 `zh-HK`、`zh-MO` 和 `zh-Hant`）下回退到 PingFang TC、Microsoft JhengHei 和 Noto Sans TC；在 `lang="ja"` 下回退到 Hiragino Sans、Yu Gothic UI、Meiryo 和 Noto Sans JP；在 `lang="ko"` 下回退到 Apple SD Gothic Neo、Malgun Gothic 和 Noto Sans KR。
+
+### 中日韩文字与拉丁字母混排 {#mixed-cjk-and-latin}
+
+- **混排文字的间隔由浏览器来加。** raft-ui 在根元素上设置 `text-autospace: normal`，所以凡是中文、日文或韩文与拉丁字母或数字相接的地方，浏览器都会画出一个小间隔（1/8 em）：一句中文提到 Raft，前后不打空格，读起来也像打了空格。我们显示的文字很多是人和 Agent 写的，他们的消息、名字和标题常常不带空格；界面文案可以自带空格，但别人写的文字只能在渲染时加间隔。Chromium 的初始值是 `no-autospace`，所以必须由根元素来设置（stdrc，2026-11-30，#proj-raft-ui:a84026d4）。
+- 这个间隔是画出来的，不是打出来的：复制出来的文字和原来的字符完全一样；已经有空格的地方，不会再多加一个。在中文和拉丁字母之间加了空格的译文，可以保留这些空格。
+- 代码、`kbd`、`samp` 和 `pre` 关掉它（`no-autospace`）：代码是逐字复制的，所以显示的字符要和它实际有的完全一致。
+- 不支持 `text-autospace` 的浏览器按原样显示文字，也就是以前所有浏览器的显示方式。
 
 ## 用法 {#usage}
 

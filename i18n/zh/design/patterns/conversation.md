@@ -1,7 +1,7 @@
 ---
 title: 对话
 summary: 消息和事件行组成的时间线，一条消息能放什么，消息的操作、提及、消息输入框、消息列，以及对话中的搜索。
-sourceHash: 3cba2232
+sourceHash: 8118bd73
 ---
 
 # 对话
@@ -59,7 +59,7 @@ conversation-panel/compositions/conversation-panel
 - 菜单第一行是快捷回应，回应和操作之间有一条分隔线。菜单里没有日期和时间那一行（artin，2026-11-04，#triage:530f8c36）。
 - 触屏上不显示悬停工具栏：没有悬停，而且长按会打开菜单。
 - 在触屏上，轻点消息会打开它的消息列，双击会以一条栏的形式打开快捷回应（[触屏上的轻点](../foundations/states.md#taps-on-a-touch-screen)）。在消息列里，轻点不做任何事；双击和菜单照旧。在桌面端，点击或双击消息都不做任何事（双击会选中一个词）：打开消息列的是工具栏和回复数。由 stdrc 于 2026-10-29 决定：Slack 和 Raft 的手机网页本来就是轻点打开消息列，而在 Telegram、iMessage 和 Messenger 里，双击表示「回应」；双击打开那条栏而不是直接回应，误触的双击就不会发出任何东西。选择消息期间，轻点或点击一条消息会切换它的选中状态，而不是打开消息列（[选中多项时的工具栏](../components/overview.md#toolbar-for-selected-items)）。
-- 悬停从不让消息移动：工具栏浮在这一行的右上角，标题栏不给它留位置，也不重新排版。在窄栏里，工具栏出现时，长发送者行的末尾在它下面淡出；平时整行都在（[MessageItem](../../packages/ui/src/components/message-item/message-item.md#behavior)）。
+- 悬停从不让消息移动：工具栏浮在这一行的右上角，标题栏不给它留位置，也不重新排版。接续行没有可以盖住的标题栏，所以工具栏放在它上方，从不盖住它的文字；在列表顶部，上方没有空间，它就和完整行的工具栏一样，跨在这一行的上边缘。在窄栏里，工具栏出现时，长发送者行的末尾在它下面淡出；平时整行都在（[MessageItem](../../packages/ui/src/components/message-item/message-item.md#behavior)）。
 - 要对多条消息操作（转发、复制），在菜单里选 Select message；选中多项时的工具栏出现在对话底部（[用现有部件搭建](../components/overview.md#toolbar-for-selected-items)）。
 
 ```example
@@ -147,6 +147,7 @@ thread-panel/thread-panel
 - 末尾在视野中时，条目到来也让它留在视野中：时间线跟随最新内容。
 - 这个人往上滚动之后，让他正在读的内容留在原处：新条目加在下面，不移动视野里的任何东西。在 Back to bottom 胶囊里用这条时间线自己的词说到了多少条："3 new messages"、"3 new steps"（[MessageList](../../packages/ui/src/components/message-list/message-list.md#jump-controls)）；末尾重新进入视野后，再次跟随。
 - 每个条目在更新前后保持是同一个元素，用条目本身作为 key，绝不用它在列表里的位置，这样为了不超过上限而丢掉最旧条目的时间线，不会动到其余的条目，也不会动到读者的位置。根据最新条目的变化来跟随，而不是根据条目数：到达上限后，条目不断到来，数量却保持不变。
+- 在顶部，代表更早条目的那一行（「Loading older messages…」，然后是「Beginning of messages」或历史记录上限提示）在所有状态下都是同一个高度，所以从一种换成另一种时什么都不会移动。列表靠把滚动位置移动相应的差值，让读者的条目留在原处，所以加载行曾比替换它的提示高 4px，每个读到开头附近的对话，在历史记录到头时都跳了 4px（Kirby，2026-12-02，#triage:#740）。加载行采用提示的行高。历史记录上限的标签片仍然更高，是一个已知的、待修正的例外。
 
 ### 浮动控件 {#floating-controls}
 

@@ -1,7 +1,7 @@
 ---
 title: 层级
 summary: 哪些东西会浮起并投下阴影，哪些控件浮在对话之上却不带阴影，通话窗，弹出层如何定位，所有层的命名顺序，以及焦点环。
-sourceHash: c17cf67d
+sourceHash: 6f3ac711
 ---
 
 # 层级
@@ -119,6 +119,7 @@ raft-ui 会自动处理这件事，依据的是表面打开的先后顺序，而
 - 轻提示在所有表面之上，包括图片查看器，这样在图片查看器里完成的操作的回执（「链接已复制。」）能被看到。模态表面打开时，只显示它引起的轻提示，并且不带操作（[Toast](../../packages/ui/src/components/toast/toast.md#where-it-appears)）。
 - 轻提示之上只有拖动时拿起的副本，拿起的副本之上什么也没有。应用自己的表面如果用 100 或 1000，就会挡住报告在它里面完成了什么的轻提示，或者挡住拖过它上方的项。
 - 要判断一个节点是否在这些层里（在弹出层面板里的一次按下，并不在打开它的那个区域里面），用 `isInsideOverlay(node)`（[Popover](../../packages/ui/src/components/popover/popover.md#inside-an-overlay)）。
+- 应用自己的、必须和这些浮层一起叠放的层，比如一个看不见的遮罩，用来在外面点击时关闭应用自己的菜单，要渲染在 `useOverlayPortalNode()` 里：它和在同一位置打开的 raft-ui 浮层是同一个父元素，所以 DOM 顺序会把它放在 Base UI 放那个浮层的位置（[Popover](../../packages/ui/src/components/popover/popover.md#a-layer-of-your-own)）。
 - 不要给这些层设置你自己的 z-index。用 raft-ui 的组件，它会在顺序里占好自己的位置；应用自己的模态表面用 `z-dialog`，从另一棵 React 树打开时用 `z-dialog-layer`。
 
 ### 保留的例外 {#kept-exceptions}

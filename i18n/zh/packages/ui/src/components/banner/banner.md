@@ -1,7 +1,7 @@
 ---
 title: Banner
 summary: 对话框或表单里一条浅色底的提示，让人在操作前先读到；作为 PanelNotice 时，是某个面板里出错时铺在面板标题栏下方的一整条。
-sourceHash: 7d1677c0
+sourceHash: 5a7a185a
 ---
 
 # Banner
@@ -118,7 +118,7 @@ banner/compositions/close
 - 不加圆角，不加细线。它上下各由一条接缝线（`line-seam`）封住；上面那条属于面板标题栏。
 - 左右两边与面板的边距对齐（[间距](../../../../../design/foundations/spacing.md#layout-widths)）。
 - 文字前面用意图对应的图标，和横幅一样（[变体](#variants)），不要用说明提示类别的状态灯。`PanelNotice` 保持图标的尺寸，并让它对齐第一行的中线（[引导文字的标记](../../../../../design/foundations/alignment.md#a-mark-that-leads-text)）。
-- 在 `PanelNoticeContent` 里只写一条消息，最多 2 行（半粗体 `text-callout`）。
+- 在 `PanelNoticeContent` 里只写一条消息，最多 2 行（半粗体 `text-callout`）。这个限制针对的是你写的那句话。系统给出的原因（Agent 为什么启动不了）完整显示在你那句话下面，同在这个 `PanelNoticeContent` 里，不限行数：多长都折行显示，因为这正是对方修复问题所需要的，在手机上也一样。不要为了放下很长的原因改用 `Banner`：一个面板标题栏下的每条提示都是 `PanelNotice`。
 - 把操作放在 `PanelNoticeActions` 里，位于右侧，对齐第一行文字的中线：一个小图标按钮（Copy details）或一个文字按钮（View logs）。32px 的按钮不会让这一条变高。
 - 需要修复的情况保留默认的 `status="warning"`；`destructive` 只用于无法撤销的情况。
 
