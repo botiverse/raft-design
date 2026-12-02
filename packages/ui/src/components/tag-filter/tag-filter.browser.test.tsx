@@ -32,10 +32,12 @@ function Filter({
   value: initial,
   width,
   maxTagCount,
+  className,
 }: {
   value: string[];
   width?: string;
   maxTagCount?: "responsive" | number | "none";
+  className?: string;
 }) {
   const [value, setValue] = useState(initial);
   return (
@@ -52,6 +54,7 @@ function Filter({
         clearLabel="Clear"
         removeLabel={removeLabel}
         maxTagCount={maxTagCount}
+        className={className}
         testId="filter"
       />
       <PickerTriggerButton data-testid="button">Status</PickerTriggerButton>
@@ -224,4 +227,25 @@ it("draws the name's hover inside the group, rounded and 2px from its edge", asy
   expect(before.left).toBe("2px");
   expect(parseFloat(before.borderTopRightRadius)).toBeGreaterThan(0);
   expect(parseFloat(before.borderBottomRightRadius)).toBeGreaterThan(0);
+});
+
+it("is at most 320px by default, and a caller's max-w-* replaces the cap", () => {
+  const { unmount } = render(
+    <ThemeProvider>
+      <Filter value={ALL} width="900px" />
+    </ThemeProvider>,
+  );
+  const capped = screen.getByTestId("filter");
+  expect(box(capped).width).toBeLessThanOrEqual(320);
+  const cappedTags = capped.querySelectorAll('[data-slot="tag-filter-tag"]').length;
+  expect(cappedTags).toBeLessThan(PEOPLE.length);
+  unmount();
+  render(
+    <ThemeProvider>
+      <Filter value={ALL} width="900px" className="max-w-full" />
+    </ThemeProvider>,
+  );
+  const wide = screen.getByTestId("filter");
+  expect(wide.querySelectorAll('[data-slot="tag-filter-tag"]').length).toBe(PEOPLE.length);
+  expect(wide.textContent).not.toContain("+");
 });
