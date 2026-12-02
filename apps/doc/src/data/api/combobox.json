@@ -291,6 +291,14 @@
     "native": true,
     "props": [
       {
+        "name": "size",
+        "type": "\"sm\" | \"md\"",
+        "required": false,
+        "default": "\"md\"",
+        "description": "`md` (default): the tag in a Combobox field. `sm`: the 24px tag of a filter (TagFilter).",
+        "from": "raft-ui"
+      },
+      {
         "name": "render",
         "type": "ReactElement | ((props, state) => ReactElement)",
         "required": false,

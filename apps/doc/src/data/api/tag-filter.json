@@ -1,0 +1,264 @@
+[
+  {
+    "name": "ComboboxTagFilter",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The ready-made filter: TagFilter's parts over a `multiple` Combobox, with `maxTagCount` and `clearable`.",
+    "native": false,
+    "props": [
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "A × at the group's end that clears the filter.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "clearFilterLabel",
+        "type": "string",
+        "required": true,
+        "description": "Names the clear ×: \"Clear Assignee\".",
+        "from": "raft-ui"
+      },
+      {
+        "name": "clearLabel",
+        "type": "string",
+        "required": true,
+        "description": "What the list's Clear button says: \"Clear\".",
+        "from": "raft-ui"
+      },
+      {
+        "name": "emptyLabel",
+        "type": "string",
+        "required": false,
+        "description": "The list's empty state, with a search.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A leading icon, 14px, `data-icon=\"inline-start\"`.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "items",
+        "type": "readonly Value[]",
+        "required": true,
+        "description": "Every value, in the list's order.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "labelOf",
+        "type": "(value: Value) => string",
+        "required": true,
+        "description": "A value's name, in the tags, the list and the trigger's name.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "maxTagCount",
+        "type": "number | \"none\" | \"responsive\"",
+        "required": false,
+        "default": "\"responsive\"",
+        "description": "`\"responsive\"` (default): as many tags as fit, then +N. A number: at most that many. None: every tag, and the group wraps.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "description": "The filter's name: what the button says unset, the list's title and the group's name.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: Value[]) => void",
+        "required": true,
+        "from": "raft-ui"
+      },
+      {
+        "name": "removeLabel",
+        "type": "(label: string) => string",
+        "required": true,
+        "description": "Names a tag's ×: (label) => \"Remove {label}\".",
+        "from": "raft-ui"
+      },
+      {
+        "name": "renderItem",
+        "type": "(value: Value) => ReactNode",
+        "required": false,
+        "description": "A row of the list; its name by default.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "search",
+        "type": "{ label: string; placeholder: string; }",
+        "required": false,
+        "description": "A search row in the list, for a list that can hold many values (people, places).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "testId",
+        "type": "string",
+        "required": false,
+        "from": "raft-ui"
+      },
+      {
+        "name": "value",
+        "type": "Value[]",
+        "required": true,
+        "from": "raft-ui"
+      },
+      {
+        "name": "valueLabel",
+        "type": "(labels: readonly string[]) => string",
+        "required": true,
+        "description": "The trigger's name and tooltip once values are chosen, from their labels in order: \"Assignee: Kirby, Tenny\" (in Chinese, with the ideographic comma). The caller writes the sentence, in its language and with its list mark (Intl.ListFormat or the catalog); unset the trigger's name is `name`.",
+        "from": "raft-ui"
+      }
+    ]
+  },
+  {
+    "name": "TagFilter",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The filter's group: the trigger, the tags, +N and the clear ×. Inside a `Combobox` with `multiple`.",
+    "native": true,
+    "props": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "description": "The filter's name: the group's accessible name.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "wrap",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Tags that don't fit wrap onto more lines (no `maxTagCount`), instead of folding into +N.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "TagFilterClear",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "`clearable`: the × at the group's end that clears the whole filter. A Tab stop; focus then goes to the trigger.",
+    "native": true,
+    "props": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the component should ignore user interaction.",
+        "from": "base-ui"
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the component should remain mounted in the DOM when not visible.",
+        "from": "base-ui"
+      },
+      {
+        "name": "nativeButton",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop. Set to `false` if the rendered element is not a button (for example, `<div>`).",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "TagFilterMore",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "`+N`: the tags that don't fit. It opens the list as the trigger does; hidden from screen readers, whose trigger names every value.",
+    "native": true,
+    "props": [
+      {
+        "name": "count",
+        "type": "number",
+        "required": true,
+        "from": "raft-ui"
+      }
+    ]
+  },
+  {
+    "name": "TagFilterTag",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "One value: a 24px ComboboxChip with its ×, for a pointer only (the keyboard unticks it in the list).",
+    "native": true,
+    "props": [
+      {
+        "name": "removeLabel",
+        "type": "string",
+        "required": true,
+        "description": "Names the tag's ×: \"Remove Codex\".",
+        "from": "raft-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "TagFilterTrigger",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The filter's name, the button that opens the list. Unset it carries the chevron.",
+    "native": true,
+    "props": [
+      {
+        "name": "valueLabel",
+        "type": "string",
+        "required": false,
+        "description": "The trigger's accessible name: the filter's name unset (\"Runtime\"), with every chosen value applied (\"Runtime: Claude Code, Codex\"), which is also its tooltip. A combobox takes no name from its text, so pass it unset too.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the component should ignore user interaction.",
+        "from": "base-ui"
+      },
+      {
+        "name": "nativeButton",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop. Set to `false` if the rendered element is not a button (for example, `<div>`).",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  }
+]

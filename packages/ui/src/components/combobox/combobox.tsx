@@ -130,8 +130,19 @@ const combobox = tv({
       "[&>:not([data-slot=combobox-chip-remove])]:min-w-0 [&>:not([data-slot=combobox-chip-remove])]:truncate",
       "h-control-embedded gap-1.5 rounded-chip bg-fill-muted pr-0.5 pl-2",
       "text-footnote font-semibold text-foreground",
+      // sm: a 24px tag, as in a filter (TagFilter): on the page, with an edge.
+      "data-[size=sm]:h-6 data-[size=sm]:gap-1 data-[size=sm]:pr-[3px] data-[size=sm]:pl-2",
+      "data-[size=sm]:bg-layer-canvas data-[size=sm]:text-caption data-[size=sm]:ring-1 data-[size=sm]:ring-line-seam",
     ],
-    chipRemove: [...chipRemoveBase, "size-[calc(var(--control-embedded-size)-4px)]"],
+    chipRemove: [
+      ...chipRemoveBase,
+      "size-[calc(var(--control-embedded-size)-4px)]",
+      // In a 24px tag the × is 18px, 3px inside each edge, so its hover fill
+      // never touches the tag's edge (Artea, 2026-12-02, #proj-raft-ui:#346).
+      // By touch its tap area grows to 24px without changing how it looks.
+      "in-data-[size=sm]:size-[18px] in-data-[size=sm]:rounded-sticker in-data-[size=sm]:[&>svg]:size-3",
+      "relative pointer-coarse:in-data-[size=sm]:after:absolute pointer-coarse:in-data-[size=sm]:after:inset-[-3px] pointer-coarse:in-data-[size=sm]:after:content-['']",
+    ],
   },
   variants: {
     inputOwner: {
@@ -159,6 +170,11 @@ type ComboboxContextValue = {
 };
 
 const ComboboxContext = createContext<ComboboxContextValue>({ hasValue: false, visible: false });
+
+/** Whether the Combobox around holds a value: for parts built on it elsewhere in raft-ui (TagFilter). */
+export function useComboboxHasValue() {
+  return use(ComboboxContext).hasValue;
+}
 const ComboboxInputOwnerContext = createContext<"control" | "group">("group");
 const ComboboxInputValueContext = createContext<unknown>(undefined);
 
@@ -677,9 +693,22 @@ export function ComboboxChips({ className, ...props }: ComboboxChipsProps) {
   );
 }
 
-export type ComboboxChipProps = StyledProps<BaseCombobox.Chip.Props>;
+/**
+ * The classes of a tag, its × and the trigger's count, for a part that must
+ * measure them without rendering Base UI's parts (TagFilter's ruler). Not
+ * exported from the package.
+ */
+export function comboboxTagClasses() {
+  const { chip, chipRemove, triggerCount } = combobox();
+  return { chip: chip(), chipRemove: chipRemove(), triggerCount: triggerCount() };
+}
 
-export function ComboboxChip({ className, ref, title, ...props }: ComboboxChipProps) {
+export type ComboboxChipProps = StyledProps<BaseCombobox.Chip.Props> & {
+  /** `md` (default): the tag in a Combobox field. `sm`: the 24px tag of a filter (TagFilter). */
+  size?: "md" | "sm";
+};
+
+export function ComboboxChip({ className, ref, title, size = "md", ...props }: ComboboxChipProps) {
   const { chip } = combobox();
   const overflowRef = useOverflowTitle(ref, title);
   return (
@@ -687,6 +716,7 @@ export function ComboboxChip({ className, ref, title, ...props }: ComboboxChipPr
       ref={overflowRef}
       title={title}
       data-slot="combobox-chip"
+      data-size={size}
       className={chip({ className })}
       {...props}
     />

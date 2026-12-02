@@ -268,8 +268,8 @@ A task number is unique only in its place, so a reference names the place first:
 
 Which filters a product offers is on its own page. Every filter follows the same rules:
 
-- Make each filter a [PickerTriggerButton](../../packages/ui/src/components/picker-trigger-button/picker-trigger-button.md) that opens a list, with search where it can hold many values (places, people); a list of the five statuses has none. Several values can be chosen.
-- Show an active filter as `info-soft` with the number of values chosen, in Space Mono, so a filtered view never looks like the whole list.
+- Make each filter a [TagFilter](../../packages/ui/src/components/tag-filter/tag-filter.md) that opens a list, with search where it can hold many values (places, people); a list of the five statuses has none. Several values can be chosen.
+- Show an active filter as `info-soft` with a tag for each value chosen, so a filtered view never looks like the whole list and each value can be taken out from the toolbar ([Select › Filters](../../packages/ui/src/components/select/select.md#filters)).
 - In a filter on people, list people and agents together. Put the shortcuts first ("Created by me", "Assigned to me", then "Unassigned"), as rows of the list rather than separate buttons, without an avatar; then people and agents from A to Z.
 - Show Clear all, a ghost button, after the filters while any filter is active.
 - On a page of tasks, put the sort at the toolbar's end, before List / Board: a [Select](../../packages/ui/src/components/select/select.md) of one value that fills `info-soft` while it differs from the default, as an applied filter does.

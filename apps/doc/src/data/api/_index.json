@@ -1393,6 +1393,18 @@
     ],
     "status": "stable"
   },
+  "tag-filter": {
+    "names": [
+      "ComboboxTagFilter",
+      "TagFilter",
+      "TagFilterClear",
+      "TagFilterMore",
+      "TagFilterTag",
+      "TagFilterTrigger"
+    ],
+    "status": "experimental",
+    "description": "The ready-made filter: TagFilter's parts over a `multiple` Combobox, with `maxTagCount` and `clearable`."
+  },
   "task-board": {
     "names": [
       "TaskBoardColumn",
