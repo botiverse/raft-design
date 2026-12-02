@@ -286,3 +286,45 @@ describe("ComboboxTagFilter's open", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
   });
 });
+
+const HANDLES: Record<string, string> = { Kirby: "kirby-bot", Tenny: "tenny", Lagoon: "lagoon" };
+const byNameAndHandle = (v: string) => `${v} ${HANDLES[v] ?? ""}`;
+const SEARCH_ROW = { label: "Search people", placeholder: "Search" };
+
+describe("ComboboxTagFilter's search text, disabled and active", () => {
+  it("matches what searchTextOf gives, a handle as well as the name", () => {
+    renderFilter(EMPTY, { searchTextOf: byNameAndHandle, search: SEARCH_ROW, open: true });
+    fireEvent.change(screen.getByRole("combobox", { name: "Search people" }), {
+      target: { value: "bot" },
+    });
+    expect(screen.getAllByRole("option").map((el) => el.textContent)).toEqual(["Kirby"]);
+  });
+
+  it("matches labelOf without searchTextOf", () => {
+    renderFilter(EMPTY, { search: SEARCH_ROW, open: true });
+    fireEvent.change(screen.getByRole("combobox", { name: "Search people" }), {
+      target: { value: "bot" },
+    });
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
+  });
+
+  it("disabled, its trigger can't open the list", () => {
+    renderFilter(EMPTY, { disabled: true });
+    const trigger = screen.getByRole("combobox", { name: "Assignee" });
+    expect(
+      trigger.hasAttribute("disabled") ||
+        trigger.getAttribute("aria-disabled") === "true" ||
+        trigger.hasAttribute("data-disabled"),
+    ).toBe(true);
+    fireEvent.click(trigger);
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("marks itself active while it has a value, for a scrolling toolbar", () => {
+    renderFilter(["Kirby"]);
+    expect(screen.getByRole("group", { name: "Assignee" }).hasAttribute("data-active")).toBe(true);
+    cleanup();
+    renderFilter(EMPTY);
+    expect(screen.getByRole("group", { name: "Assignee" }).hasAttribute("data-active")).toBe(false);
+  });
+});
