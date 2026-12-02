@@ -249,3 +249,42 @@ it("is at most 320px by default, and a caller's max-w-* replaces the cap", () =>
   expect(wide.querySelectorAll('[data-slot="tag-filter-tag"]').length).toBe(PEOPLE.length);
   expect(wide.textContent).not.toContain("+");
 });
+
+// When even one tag doesn't fit beside the name, the tag gives way, not the
+// name: at 280px (the Forward dialog's column), "Destinations [Private c… ×] +2".
+const KINDS = ["Private chats", "Channels", "Lounges"] as const;
+const KINDS_VALUE = [...KINDS];
+const noop = () => {};
+const destinationsLabel = (labels: readonly string[]) => `Destinations: ${labels.join(", ")}`;
+it("truncates the tag before the name when one tag doesn't fit (280px)", () => {
+  render(
+    <ThemeProvider>
+      <div data-testid="row" style={{ width: 280 }}>
+        <ComboboxTagFilter
+          name="Destinations"
+          icon={<User aria-hidden data-icon="inline-start" />}
+          items={KINDS}
+          value={KINDS_VALUE}
+          onValueChange={noop}
+          labelOf={same}
+          valueLabel={destinationsLabel}
+          clearFilterLabel="Clear filter"
+          clearLabel="Clear"
+          removeLabel={removeLabel}
+          className="max-w-full"
+          testId="filter"
+        />
+      </div>
+    </ThemeProvider>,
+  );
+  const group = screen.getByTestId("filter");
+  expect(box(group).right).toBeLessThanOrEqual(box(screen.getByTestId("row")).right);
+  const name = screen.getByTestId("filter-trigger").querySelector("span.truncate")!;
+  expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth);
+  const tags = group.querySelectorAll('[data-slot="tag-filter-tag"]');
+  expect(tags.length).toBe(1);
+  const label = tags[0]!.querySelector("span.truncate")!;
+  expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+  expect(group.textContent).toContain("+2");
+  expect(box(screen.getByRole("button", { name: "Remove Private chats" })).width).toBe(18);
+});
