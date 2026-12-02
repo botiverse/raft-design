@@ -7,6 +7,7 @@ import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { cn } from "../../lib/cn";
 import type { SlotElementProps } from "../../lib/data-attributes";
 import { headEdgePull } from "../../lib/head-edges";
+import { useOpenAfterMount } from "../../lib/use-open-after-mount";
 import { OverlayLayer, useStackedOnKind } from "../../lib/overlay-depth";
 import { PopupSheetReset } from "../../lib/popup-boundary";
 import { tv } from "../../lib/tv";
@@ -186,18 +187,15 @@ export function Lightbox<Payload = unknown>({
     [onOpenChange, open],
   );
 
+  // Opens a commit after mount as Dialog, AlertDialog and Drawer do, so
+  // surfaces mounted open together keep the order they open in (lib/overlay-depth).
+  const openProps = useOpenAfterMount({ open, defaultOpen, onOpenChange: handleOpenChange });
+
   const modWClose =
     closeOnModW && effectiveOpen ? <LightboxModWClose dialogRef={dialogRef} /> : null;
 
   return (
-    <Dialog.Root
-      actionsRef={dialogRef}
-      defaultOpen={defaultOpen}
-      modal={modal}
-      onOpenChange={handleOpenChange}
-      open={open}
-      {...props}
-    >
+    <Dialog.Root actionsRef={dialogRef} modal={modal} {...openProps} {...props}>
       {modWClose}
       {/* The lightbox draws its scrim in every mode, so it is a modal surface
           for what opens from it, and stacks on the one it opens from

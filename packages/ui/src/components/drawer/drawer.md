@@ -79,7 +79,7 @@ In a drawer from the right, `DrawerBody` scrolls natively, so on Windows, and on
 ## Behavior
 
 - A drawer slides in from its edge with `ease-slide`. It is the only overlay that moves, because the slide shows where it came from ([Motion](../../../../../design/foundations/motion.md#usage)).
-- It slides in however it was mounted: opened after it mounted, or mounted already open (`open` or `defaultOpen`, a lazy or conditional mount, a fresh `key`). Base UI plays the enter only when `open` turns true after the root mounted, so `Drawer` mounts closed and opens one commit later, before the first paint; otherwise it would show at once, and with snap points at its full height before dropping to its snap point (#proj-frontend:#121).
+- It slides in however it was mounted: opened after it mounted, or mounted already open (`open` or `defaultOpen`, a lazy or conditional mount, a fresh `key`). Base UI plays the enter only when `open` turns true after the root mounted, so `Drawer` mounts closed and opens one commit later, before the first paint; otherwise it would show at once, and with snap points at its full height before dropping to its snap point (#proj-frontend:#121). [Dialog](../dialog/dialog.md#behavior), [AlertDialog](../alert-dialog/alert-dialog.md#behavior) and [Lightbox](../lightbox/lightbox.md#behavior) wait the same commit, so surfaces mounted open together still stack in their order.
 - A modal drawer puts the same scrim as a dialog over the rest of the page: the page can't be used while the drawer is open, and the scrim says so. A click on the scrim closes it. A bottom sheet has the scrim too.
 - Swiping toward its edge dismisses a drawer.
 - A drawer opened from a drawer stacks on top of it, and the one below steps back.

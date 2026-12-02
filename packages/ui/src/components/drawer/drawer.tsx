@@ -2,9 +2,10 @@ import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { X } from "lucide-react";
-import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { cn } from "../../lib/cn";
 import { useHoldsFocusable } from "../../lib/holds-focusable";
+import { useOpenAfterMount } from "../../lib/use-open-after-mount";
 import { PopupSheetContext, PopupSheetReset } from "../../lib/popup-boundary";
 import type { PopupSheet } from "../../lib/popup-boundary";
 import type { StyledProps } from "../../lib/styled-props";
@@ -41,42 +42,6 @@ function useDrawerConfig() {
 
 export type DrawerProps = DrawerPrimitive.Root.Props;
 
-/**
- * Base UI plays a drawer's enter transition only when `open` turns true after
- * its root mounted (its `animateInitialOpen` isn't exposed). A drawer that
- * mounts open would show at once, with no slide-in and no scrim fade, and with
- * snap points at Full until its snap point applies (#proj-frontend:#121). So
- * the root mounts closed and opens in a layout effect: one commit later,
- * before the first paint, as a drawer opened after it mounted.
- */
-function useOpenAfterMount({
-  open,
-  defaultOpen,
-  onOpenChange,
-}: Pick<DrawerProps, "open" | "defaultOpen" | "onOpenChange">) {
-  const [held, setHeld] = useState(() => (open ?? defaultOpen) === true);
-  // `defaultOpen` can't reach Base UI, which would open at mount, so a drawer
-  // mounted with it keeps its open state here and passes it as `open`, until
-  // the caller passes an `open` of its own.
-  const [ownsOpen] = useState(() => open === undefined && defaultOpen === true);
-  const [ownOpen, setOwnOpen] = useState(true);
-  const handleOpenChange = useCallback<NonNullable<DrawerProps["onOpenChange"]>>(
-    (nextOpen, eventDetails) => {
-      onOpenChange?.(nextOpen, eventDetails);
-      if (!eventDetails.isCanceled) setOwnOpen(nextOpen);
-    },
-    [onOpenChange],
-  );
-
-  // oxlint-disable-next-line react/set-state-in-effect -- the second commit is the point: it turns `open` true after mount
-  useLayoutEffect(() => setHeld(false), []);
-
-  if (ownsOpen && open === undefined) {
-    return { open: !held && ownOpen, defaultOpen: undefined, onOpenChange: handleOpenChange };
-  }
-  return { open: held ? false : open, defaultOpen, onOpenChange };
-}
-
 export function Drawer({
   modal = true,
   snapPoints,
@@ -87,6 +52,7 @@ export function Drawer({
   children,
   ...props
 }: DrawerProps) {
+  // A drawer mounted open slides in too (drawer.md#behavior).
   const openProps = useOpenAfterMount({ open, defaultOpen, onOpenChange });
   const hasSnapPoints = snapPoints != null && snapPoints.length > 0;
   const swipeAxis: DrawerConfig["swipeAxis"] =

@@ -54,6 +54,7 @@ Deleting something large, such as an agent or a server, also asks for its name t
 ## Behavior
 
 - It appears and disappears without animation, over the scrim, like every centered dialog ([Dialog](../dialog/dialog.md#behavior)).
+- Mounted already open (`open` or `defaultOpen`), it opens one commit after it mounted, before the first paint, as [Dialog](../dialog/dialog.md#behavior), [Drawer](../drawer/drawer.md#behavior) and [Lightbox](../lightbox/lightbox.md#behavior) do, so a confirmation mounted open together with one of them still stacks in its order over them (#proj-frontend:#121).
 - Esc and Cancel close it without acting.
 
 ## Content

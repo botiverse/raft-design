@@ -23,6 +23,7 @@ import { useScrollAreaContainer } from "../scroll-area/use-scroll-area-container
 import type { ScrollAreaProps } from "../scroll-area/types";
 import { headEdgePull } from "../../lib/head-edges";
 import { useHoldsFocusable } from "../../lib/holds-focusable";
+import { useOpenAfterMount } from "../../lib/use-open-after-mount";
 import { stackedActions, useStackedActions } from "../../lib/stacked-actions";
 import { tv } from "../../lib/tv";
 import type { StyledProps } from "../../lib/styled-props";
@@ -195,9 +196,11 @@ const dialog = tv({
 
 export type DialogProps = BaseDialog.Root.Props;
 
-export function Dialog({ children, ...props }: DialogProps) {
+export function Dialog({ open, defaultOpen, onOpenChange, children, ...props }: DialogProps) {
+  // A phone sheet mounted open slides up too (dialog.md#on-a-phone).
+  const openProps = useOpenAfterMount({ open, defaultOpen, onOpenChange });
   return (
-    <BaseDialog.Root data-slot="dialog" {...props}>
+    <BaseDialog.Root data-slot="dialog" {...openProps} {...props}>
       {withOverlayLayer("dialog", props.modal !== false, children)}
     </BaseDialog.Root>
   );

@@ -12,6 +12,7 @@ import type { HelperTextSlotProps } from "../../lib/helper-text";
 import { useThemeScopeProps } from "../../lib/theme/theme-scope";
 import { usePortalContainerProps } from "../../lib/portal-container";
 import { useStackedOnKind, withOverlayLayer } from "../../lib/overlay-depth";
+import { useOpenAfterMount } from "../../lib/use-open-after-mount";
 import { Button } from "../button/index";
 import { DialogSheetReset } from "../dialog/dialog-sheet-context";
 import type { ButtonProps } from "../button/index";
@@ -58,9 +59,18 @@ const alertDialog = tv({
 
 export type AlertDialogProps = BaseDialog.Root.Props;
 
-export function AlertDialog({ children, ...props }: AlertDialogProps) {
+export function AlertDialog({
+  open,
+  defaultOpen,
+  onOpenChange,
+  children,
+  ...props
+}: AlertDialogProps) {
+  // Opens a commit after mount as Dialog and Drawer do, so surfaces mounted
+  // open together keep the order they open in (lib/overlay-depth).
+  const openProps = useOpenAfterMount({ open, defaultOpen, onOpenChange });
   return (
-    <BaseDialog.Root data-slot="alert-dialog" {...props}>
+    <BaseDialog.Root data-slot="alert-dialog" {...openProps} {...props}>
       {withOverlayLayer("dialog", props.modal !== false, children)}
     </BaseDialog.Root>
   );
