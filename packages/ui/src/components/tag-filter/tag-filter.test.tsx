@@ -290,6 +290,12 @@ describe("ComboboxTagFilter's open", () => {
 const HANDLES: Record<string, string> = { Kirby: "kirby-bot", Tenny: "tenny", Lagoon: "lagoon" };
 const byNameAndHandle = (v: string) => `${v} ${HANDLES[v] ?? ""}`;
 const SEARCH_ROW = { label: "Search people", placeholder: "Search" };
+const ACCENTED: Record<string, string> = {
+  Kirby: "Kirby José",
+  Tenny: "Tenny tenny",
+  Lagoon: "Lagoon",
+};
+const accented = (v: string) => ACCENTED[v] ?? v;
 
 describe("ComboboxTagFilter's search text, disabled and active", () => {
   it("matches what searchTextOf gives, a handle as well as the name", () => {
@@ -298,6 +304,15 @@ describe("ComboboxTagFilter's search text, disabled and active", () => {
       target: { value: "bot" },
     });
     expect(screen.getAllByRole("option").map((el) => el.textContent)).toEqual(["Kirby"]);
+  });
+
+  it("matches searchTextOf as the default search does: accents and punctuation ignored", () => {
+    renderFilter(EMPTY, { searchTextOf: accented, search: SEARCH_ROW, open: true });
+    const search = screen.getByRole("combobox", { name: "Search people" });
+    fireEvent.change(search, { target: { value: "jose" } });
+    expect(screen.getAllByRole("option").map((el) => el.textContent)).toEqual(["Kirby"]);
+    fireEvent.change(search, { target: { value: "@tenny" } });
+    expect(screen.getAllByRole("option").map((el) => el.textContent)).toEqual(["Tenny"]);
   });
 
   it("matches labelOf without searchTextOf", () => {

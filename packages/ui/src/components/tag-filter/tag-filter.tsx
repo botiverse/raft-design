@@ -551,11 +551,14 @@ export function ComboboxTagFilter<Value extends string>({
       <span className="min-w-0 truncate in-data-fit-label:hidden">{name}</span>
     </>
   );
+  // With searchTextOf the search matches it the way Base UI's default does
+  // (Intl.Collator, accents and punctuation ignored: "jose" finds José,
+  // "@kirby" finds kirby), so every filter on a page searches alike.
+  const collator = BaseCombobox.useFilter();
   const searchFilter = useMemo(() => {
     if (!searchTextOf) return undefined;
-    return (item: Value, query: string) =>
-      searchTextOf(item).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
-  }, [searchTextOf]);
+    return (item: Value, query: string) => collator.contains(item, query, searchTextOf);
+  }, [collator, searchTextOf]);
   const triggerProps = {
     valueLabel,
     "data-testid": testId ? `${testId}-trigger` : undefined,
