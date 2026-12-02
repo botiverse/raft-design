@@ -146,6 +146,7 @@ A conversation grows at its bottom while people read it, and so does every other
 - While the end is in view, keep it in view as entries arrive: the timeline follows the newest.
 - Once the person has scrolled up, keep what they are reading where it is: a new entry adds below and moves nothing in view. Say how many arrived in the Back to bottom pill, in the timeline's own word: "3 new messages", "3 new steps" ([MessageList](../../packages/ui/src/components/message-list/message-list.md#jump-controls)), and follow again once the end is back in view.
 - Keep each entry the same element across updates, keyed by the entry and never by its place in the list, so a timeline that drops its oldest entries to stay within a limit leaves the rest of it, and the reader's place, alone. Follow on the newest entry changing, not on the count: at the limit the count stays the same while entries keep arriving.
+- At the top, the row that stands for older entries ("Loading older messages…", then "Beginning of messages" or the history-limit notice) is one height in all its states, so swapping one for another moves nothing. The list keeps the reader's entries where they are by moving the scroll position by any difference, so a loading line 4px taller than the notice that replaced it moved every conversation read near its start by 4px when its history ran out (Kirby, 2026-12-02, #triage:#740). The loading line takes the notice's line height. The history-limit chip is still taller and is a known exception to fix.
 
 ### Floating controls
 
