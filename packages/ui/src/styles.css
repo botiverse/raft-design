@@ -60,6 +60,15 @@
   }
 }
 
+/* A dark surface in light mode (the HUD, a label over an image) selects as
+   dark mode does: brand over the surface at 22%, the text its own light color.
+   Ink on a light fill there read as a hole in the surface (Artea, 2026-12-02,
+   #proj-raft-ui:#344). Put it on the surface; its text inherits it. */
+@utility selection-on-dark {
+  --selection: color-mix(in oklch, var(--brand-400) 22%, transparent);
+  --selection-foreground: currentcolor;
+}
+
 @theme {
   --color-black: oklch(0 0 0);
   --color-white: oklch(1 0 0);

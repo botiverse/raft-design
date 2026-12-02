@@ -11,7 +11,7 @@ export const paneDropOverlay = tv({
     chip: [
       "rounded-control px-2.5 py-1",
       "text-callout font-medium",
-      "bg-layer-hud text-foreground-on-hud shadow-float",
+      "bg-layer-hud text-foreground-on-hud shadow-float selection-on-dark",
     ],
   },
   variants: {
