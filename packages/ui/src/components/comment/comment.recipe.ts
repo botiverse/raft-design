@@ -43,7 +43,7 @@ export const comment = tv({
       "selection:bg-selection",
     ],
     marker: [
-      "relative inline-flex h-6 shrink-0 items-center gap-1 align-top whitespace-nowrap",
+      "relative inline-flex h-6 shrink-0 items-center gap-1 align-top whitespace-nowrap select-none",
       "rounded-chip border border-line-hairline py-0 ps-[3px] pe-1.5",
       "font-mono text-mono-meta font-bold tabular-nums text-foreground",
       "bg-layer-card",

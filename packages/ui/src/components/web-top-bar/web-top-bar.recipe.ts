@@ -30,7 +30,7 @@ export const webTopBar = tv({
       "grid grid-cols-[1fr_auto_1fr] items-center",
       "h-[calc(var(--frame-item-height)+2*var(--header-air))] shrink-0",
       "border-b border-line-seam",
-      "bg-layer-frame text-foreground-on-frame frame-decor-top",
+      "bg-layer-frame text-foreground-on-frame frame-decor-top select-none",
     ],
     start: [
       "flex items-center justify-start pe-2",

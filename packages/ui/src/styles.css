@@ -48,11 +48,13 @@
 @custom-variant keyboard (&:not(:where(:root[data-input-modality="pointer"] *)));
 
 /* Selected text (design/foundations/color.md#text-selection). One rule for every
-   surface: the fill is --selection, and the text takes --selection-foreground,
-   ink in light mode, its own color (currentcolor) in dark. A highlight takes
-   custom properties from the selected element, so a .dark or .light island
-   follows its own mode. Without the color, a toast's or tooltip's light text
-   sat on the light fill at 1.03:1 (Artea, 2026-12-02, #proj-raft-ui:#344). */
+   surface: the fill is --selection, which shows on the surface it is on, and
+   the text takes --selection-foreground, the strongest text of the surface's
+   tone: ink on a light surface, the light foreground on a dark one. A
+   highlight takes custom properties from the selected element, so a .dark or
+   .light island follows its own mode. Text that kept its own color vanished
+   on a light fill (a toast's, 1.03:1) or lost contrast under the dark wash (a
+   hint, 3.5:1) (Artea, 2026-12-02, #proj-raft-ui:#344, #345). */
 @layer base {
   ::selection {
     background-color: var(--selection);
@@ -61,12 +63,21 @@
 }
 
 /* A dark surface in light mode (the HUD, a label over an image) selects as
-   dark mode does: brand over the surface at 22%, the text its own light color.
-   Ink on a light fill there read as a hole in the surface (Artea, 2026-12-02,
-   #proj-raft-ui:#344). Put it on the surface; its text inherits it. */
+   dark mode does: brand over the surface at 22%, the text the surface's light
+   type. Ink on a light fill there read as a hole in the surface (Artea,
+   2026-12-02, #proj-raft-ui:#344). Put it on the surface; its text inherits it. */
 @utility selection-on-dark {
   --selection: var(--selection-dark);
-  --selection-foreground: currentcolor;
+  --selection-foreground: var(--foreground-on-hud);
+}
+
+/* A surface in the selection's own yellow (a search hit, a mention of you):
+   the yellow wash of dark mode doesn't show on it, so there it is ink at 10%
+   (selection-brand), and its text stays ink. In light mode the page's
+   selection already shows on it. */
+@utility selection-on-brand {
+  --selection: var(--selection-brand);
+  --selection-foreground: var(--sticker-ink);
 }
 
 @theme {

@@ -18,7 +18,7 @@ const mobileNav = tv({
       "min-h-[calc(var(--mobile-nav-height)+var(--mobile-nav-pb))] pb-(--mobile-nav-pb)",
     ],
     item: [
-      "relative inline-flex shrink-0 items-center outline-none",
+      "relative inline-flex shrink-0 items-center outline-none select-none",
       "disabled:pointer-events-none disabled:opacity-45",
       "[&_svg]:shrink-0",
       "isolate min-w-0 flex-col justify-start gap-[7px] border-0 px-0 pt-1 pb-0",

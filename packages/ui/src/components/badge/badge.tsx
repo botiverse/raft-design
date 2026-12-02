@@ -6,7 +6,7 @@ import type { VariantProps } from "../../lib/tv";
 export const badge = tv({
   slots: {
     root: [
-      "inline-flex h-[22px] w-fit min-w-0 max-w-full shrink-0 items-center gap-1 overflow-hidden whitespace-nowrap rounded-chip px-1.5",
+      "inline-flex h-[22px] w-fit min-w-0 max-w-full shrink-0 items-center gap-1 overflow-hidden whitespace-nowrap rounded-chip px-1.5 select-none",
       "font-sans text-caption font-semibold normal-case tracking-normal",
       "[&_svg]:size-3.5 [&_svg]:shrink-0 **:data-[slot='spinner']:size-3 **:data-[slot='spinner']:text-xs",
       "*:data-[slot=status]:lead-dot",

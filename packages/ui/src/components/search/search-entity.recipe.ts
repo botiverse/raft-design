@@ -14,7 +14,7 @@ export const searchEntity = tv({
       listCell,
       listCellStates,
       "disabled:cursor-default",
-      "data-[selected=true]:before:bg-brand-soft",
+      "data-[selected=true]:before:bg-brand-soft data-[selected=true]:selection-on-brand",
       listCellFocus,
     ],
     entityLeading: ["relative flex shrink-0"],
