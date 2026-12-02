@@ -33,7 +33,7 @@ const listRowSkeleton = tv({
 
 export type ListRowSkeletonProps = Omit<
   ListRowProps,
-  "tone" | "selected" | "interactive" | "children"
+  "tone" | "selected" | "interactive" | "pressed" | "children"
 > & {
   /**
    * A leading block: 35px for an avatar or tile in a `default` row, 20px for
