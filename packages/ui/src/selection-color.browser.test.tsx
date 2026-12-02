@@ -4,15 +4,14 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { ThemeProvider } from "./lib/theme/theme-provider";
 
 // Selected text is readable on every surface
-// (design/foundations/color.md#text-selection). In light mode the selection is
-// a light fill and its text is ink, so the light text of a toast or a tooltip
-// (`foreground-on-hud`) doesn't vanish into it: it sat at 1.03:1 before
-// (#proj-raft-ui:#344). In dark mode the wash is translucent and each text
-// keeps its own color. Real styles only: jsdom has no ::selection.
-//
-// Dark mode is read from the token the element resolves (`currentcolor`), not
-// from getComputedStyle(el, "::selection").color: Chromium paints currentcolor
-// as the element's own color but reports some other element's color for it.
+// (design/foundations/color.md#text-selection): it takes the strongest text of
+// its surface's tone. In light mode the selection is a light fill and its text
+// is ink, so the light text of a toast or a tooltip (`foreground-on-hud`)
+// doesn't vanish into it: it sat at 1.03:1 before (#proj-raft-ui:#344). In dark
+// mode the wash lightens what is under it, so the text is the light foreground,
+// not its own color: a hint fell to 3.5:1 (#proj-raft-ui:#345). Real styles
+// only: jsdom has no ::selection. selection-audit.browser.test.tsx measures
+// every recipe in every theme.
 
 const it = test.skipIf(typeof window === "undefined");
 
@@ -60,16 +59,18 @@ it("selects a marked dark surface in light mode as dark mode does", () => {
   render(<Surfaces mode="light" />);
   const hud = screen.getByTestId("hud");
   const page = screen.getByTestId("ink");
-  // Its own light text on a translucent wash, not ink on the page's light fill.
-  expect(selectionToken(hud)).toBe("currentcolor");
+  // The surface's light type on a translucent wash, not ink on the page's light fill.
+  expect(selectionColor(hud)).toBe(getComputedStyle(hud).color);
   expect(selectionFill(hud)).not.toBe(selectionFill(page));
 });
 
-it("keeps each text's own color in dark mode", () => {
+it("paints selected text the light foreground in dark mode, whatever its own color", () => {
   render(<Surfaces mode="dark" />);
-  for (const id of ["ink", "hud", "link"]) {
+  const ink = getComputedStyle(screen.getByTestId("ink")).color;
+  for (const id of ["ink", "link"]) {
     const el = screen.getByTestId(id);
-    expect(selectionToken(el), id).toBe("currentcolor");
+    expect(selectionToken(el), id).not.toBe("currentcolor");
+    expect(selectionColor(el), id).toBe(ink);
     expect(selectionFill(el), id).not.toBe("rgba(0, 0, 0, 0)");
   }
 });
@@ -84,5 +85,8 @@ it("follows a dark island inside a light page", () => {
       </div>
     </ThemeProvider>,
   );
-  expect(selectionToken(screen.getByTestId("island"))).toBe("currentcolor");
+  // The island's own light foreground, not the page's ink.
+  const island = screen.getByTestId("island");
+  expect(selectionToken(island)).not.toBe("currentcolor");
+  expect(selectionColor(island)).not.toBe(getComputedStyle(document.body).color);
 });

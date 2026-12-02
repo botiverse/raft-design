@@ -69,7 +69,7 @@ const tabs = tv({
           "h-control-small justify-center gap-1.5 rounded-control border-[1.5px] border-transparent px-3",
           "after:inset-x-0 after:-inset-y-1.5",
           "hover:bg-fill-medium active:bg-fill-medium",
-          "data-active:border-sticker-ink data-active:bg-selected data-active:font-bold data-active:text-sticker-ink data-active:ring-[1.5px] data-active:ring-sticker-edge",
+          "select-none data-active:border-sticker-ink data-active:bg-selected data-active:font-bold data-active:text-sticker-ink data-active:ring-[1.5px] data-active:ring-sticker-edge",
           // The ring outside the sticker, over the 2px gap: the focused tab
           // is raised above its neighbours.
           "focus-visible:z-raised focus-visible:shadow-focus",

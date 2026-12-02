@@ -18,7 +18,7 @@ export const sidebarItemRecipe = tv({
     // 10px top and bottom centres one 24px line in 44, so a wrapping row
     // starts its first line where a one-line row's sits.
     sidebarItem: [
-      "group/sidebar-item flex w-full items-center text-left",
+      "group/sidebar-item flex w-full items-center text-left select-none",
       listCell,
       "h-(--row-height) gap-2 rounded-none border-0 py-0",
       // A long sidebar (hundreds of channels) laid out every row on each
@@ -91,7 +91,7 @@ export const sidebarItemRecipe = tv({
       "has-[svg]:px-0",
       "[&_svg]:shrink-0 [&_svg]:translate-y-0",
       "size-5 min-w-5 rounded-sticker border-0 p-0",
-      "bg-you text-sticker-ink inset-ring inset-ring-sticker-ink ring ring-sticker-edge",
+      "select-none bg-you text-sticker-ink inset-ring inset-ring-sticker-ink ring ring-sticker-edge",
       "[&_svg]:size-[13px] [&_svg]:stroke-2",
     ],
     sidebarItemMetaIcon: [

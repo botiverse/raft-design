@@ -30,7 +30,7 @@ const composerSuggestionList = tv({
       "px-2.5 pt-2 pb-1 font-sans text-caption font-bold text-foreground-hint",
     ],
     item: [
-      "flex w-full items-center text-left",
+      "flex w-full items-center text-left select-none",
       "min-h-option cursor-pointer gap-2.5 rounded-chip px-2.5 py-1",
       "font-sans text-callout font-medium text-foreground",
       "hover:bg-brand-soft data-[highlighted=true]:bg-brand-soft",

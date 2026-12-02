@@ -109,7 +109,7 @@ export const messageReference = tv({
           ...inlineChip,
           "[--message-reference-em:1em]",
           "text-sticker-ink no-underline",
-          "bg-you inset-ring inset-ring-sticker-ink",
+          "bg-you inset-ring inset-ring-sticker-ink selection-on-brand",
           "hover:overlay-sticker-medium active:overlay-sticker-medium",
         ],
       },

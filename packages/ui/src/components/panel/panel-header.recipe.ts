@@ -85,7 +85,7 @@ export const panelHeader = tv({
     {
       slots: ["sectionHeader"],
       class: [
-        "max-md:bg-layer-frame max-md:text-foreground-on-frame",
+        "max-md:bg-layer-frame max-md:text-foreground-on-frame max-md:select-none",
         "max-md:*:data-[slot=panel-header-icon]:hidden",
         "max-md:**:data-[slot=panel-title]:text-foreground-on-frame",
         "max-md:**:data-[slot=panel-title-trigger]:text-foreground-on-frame",

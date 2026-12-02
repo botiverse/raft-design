@@ -13,7 +13,7 @@ export const sidebarRecipe = tv({
       "flex items-center",
       "h-(--shell-header-height,var(--header-height)) shrink-0 gap-2 border-b border-line-seam px-(--column-margin)",
       "bg-layer-sidebar text-foreground",
-      "max-md:bg-layer-frame max-md:text-foreground-on-frame",
+      "max-md:bg-layer-frame max-md:text-foreground-on-frame max-md:select-none",
       headEdgePull,
       "[@media(max-height:600px)]:h-(--header-height-short)",
     ],

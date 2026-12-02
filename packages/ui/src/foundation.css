@@ -338,19 +338,28 @@
      empties it while the root carries data-input-modality="pointer", which
      installInputModality sets after a click or a tap. */
   --focus-ring: 0 0 0 2px oklch(1 0 0), 0 0 0 4px oklch(0.1813 0.005 17.62);
-  /* Selected text (::selection). brand-soft in light mode; in dark mode brand
-     over the page at 22%, the wash of a commented passage, because brand-soft
-     left a selection almost the same as the page. */
-  --selection: var(--brand-soft);
+  /* Selected text (::selection). In light mode brand mixed into the page at 62%,
+     opaque: the least that still shows (OKLab ΔE ≥ 5) on every light surface, a
+     highlight's soft yellow, a commented passage and a search hit's yellow
+     included; brand-soft was the color of those and a selection on them didn't
+     show. In dark mode brand over the surface at 22% (selection-dark). */
+  --selection: color-mix(in oklab, var(--brand-400) 62%, var(--layer-canvas));
   /* The selection of a dark surface: brand over it at 22%. Dark mode's
      selection, and a dark surface's in light mode (selection-on-dark), so the
      two can't drift apart. */
   --selection-dark: color-mix(in oklch, var(--brand-400) 22%, transparent);
-  /* The color of selected text. Ink in light mode: the selection is a light
-     fill, so light text on a dark surface (a toast, a tooltip, an image) would
-     vanish into it. In dark mode the selection is a translucent wash and each
-     text keeps its own color (currentcolor). */
+  /* The color of selected text: the strongest text of the mode, ink in light
+     mode and the light foreground in dark mode. A light fill swallows light text
+     (a toast's sat at 1.03:1), and the dark wash lightens what is under it, so
+     text that kept its own color lost contrast: a hint fell from 6.2:1 to 3.5:1,
+     a link to 3.7:1. The strongest text keeps 5.8:1 or more on every surface. */
   --selection-foreground: var(--foreground);
+  /* The selection of a surface in the selection's own yellow (a search hit, a
+     mention of you, a yellow sticker in dark mode): in light mode the page's
+     selection, which shows on them; in dark mode ink over the yellow at 10%
+     (sticker-medium), because the 22% yellow wash doesn't show on yellow. Its
+     text is ink (selection-on-brand). */
+  --selection-brand: var(--selection);
   --field-font-size: 16px;
   --field-font-weight: 400;
   --field-line-height: 24px;
@@ -661,7 +670,8 @@
   --elevation-sticker: 4px 4px 0 oklch(0 0 0);
   --focus-ring: 0 0 0 2px oklch(0.2213 0.0038 106.71), 0 0 0 4px oklch(0.9211 0.004 106.48);
   --selection: var(--selection-dark);
-  --selection-foreground: currentcolor;
+  --selection-foreground: var(--foreground);
+  --selection-brand: var(--sticker-medium);
   --sticker-edge: oklch(0.9843 0.004 106.47 / 0.349);
   --presence-busy-soft: oklch(0.5501 0.0999 91.5 / 0.2);
   --read-mark: var(--presence-online);
@@ -752,7 +762,8 @@
     --elevation-sticker: 4px 4px 0 oklch(0 0 0);
     --focus-ring: 0 0 0 2px oklch(0.2213 0.0038 106.71), 0 0 0 4px oklch(0.9211 0.004 106.48);
     --selection: var(--selection-dark);
-    --selection-foreground: currentcolor;
+    --selection-foreground: var(--foreground);
+    --selection-brand: var(--sticker-medium);
     --sticker-edge: oklch(0.9843 0.004 106.47 / 0.349);
     --presence-busy-soft: oklch(0.5501 0.0999 91.5 / 0.2);
     --read-mark: var(--presence-online);

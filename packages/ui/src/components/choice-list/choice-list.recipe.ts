@@ -17,7 +17,7 @@ export const choiceList = tv({
       "font-sans text-caption font-bold text-foreground-hint",
     ],
     item: [
-      "col-span-2 flex min-w-0 items-start gap-2.5 rounded-chip px-2.5",
+      "col-span-2 flex min-w-0 items-start gap-2.5 rounded-chip px-2.5 select-none",
       "min-h-option py-option-inset",
       "pointer-coarse:min-h-11 pointer-coarse:py-[calc((--spacing(11)-1lh)/2)]",
       "text-left font-sans text-subhead",
