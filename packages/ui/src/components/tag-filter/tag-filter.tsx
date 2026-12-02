@@ -60,7 +60,7 @@ const tagFilter = tv({
       // edge, not on the button's own box, which the group's edge would cut
       // square on one side (Kirby, #proj-raft-ui:#346).
       "in-data-has-value:isolate in-data-has-value:hover:bg-transparent in-data-has-value:active:bg-transparent",
-      "in-data-has-value:before:absolute in-data-has-value:before:inset-0.5 in-data-has-value:before:-z-10 in-data-has-value:before:rounded-[calc(var(--radius-control)-2px)] in-data-has-value:before:content-['']",
+      "in-data-has-value:before:absolute in-data-has-value:before:inset-0.5 in-data-has-value:before:z-below in-data-has-value:before:rounded-[calc(var(--radius-control)-2px)] in-data-has-value:before:content-['']",
       "in-data-has-value:hover:before:bg-fill-medium in-data-has-value:active:before:bg-fill-medium in-data-has-value:data-popup-open:before:bg-fill-medium",
     ],
     more: [
