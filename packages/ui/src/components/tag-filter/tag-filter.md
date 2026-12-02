@@ -44,6 +44,8 @@ tag-filter/compositions/toolbar
   - `"none"`: every tag, and the group wraps onto more lines. Use it only where the toolbar can grow taller.
 - `clearable` (default `true`): the × at the group's end. Leave it on: clearing a filter of several values one tag at a time is slow. Turn it off only when the filter can't be empty.
 - `search`: a search row at the top of the list, for a list that can hold many values (people, places). With it, give `emptyLabel`. Opened with a mouse or the keyboard, typing goes straight to it, and Enter takes the first match; opened by a tap, it takes no focus, so the keyboard doesn't come up over the list. A list of a few fixed values (statuses, outcomes) has none.
+- `searchTextOf`: what the search matches for a value, `labelOf` by default. Give people their display name and handle, so a search for either finds them; give a "Me" row its own word with the person's name and handle, so a search for yourself finds it.
+- `disabled`: the filter can't open yet, while its values load: the trigger takes PickerTriggerButton's disabled look. An empty list that opens is more confusing than a button that waits.
 - `popupClassName`: the list's width, 240px (`w-60`) by default. Widen it for long names, such as a computer by code and name.
 - `groups`, instead of `items`: the list in groups, each `{ label?, items }`. A group's values sit under its heading (`ComboboxGroupLabel`), with a separator between groups; a group without a `label` shows no heading. The type takes one or the other, never both. When the search leaves a group with nothing, its heading and the separator before it go too, so no line is left on its own.
 - `tagLabelOf`: a shorter text for a value inside its tag alone, such as a computer's code. Everything else keeps `labelOf`'s full name: the tag's title, its ×'s name, the trigger's name and tooltip, and the search. The ruler measures the short text, since that is what the tag shows.
@@ -55,6 +57,8 @@ tag-filter/compositions/groups
 ```
 
 ## In a FitToolbar
+
+An applied filter marks itself `data-active`, as FitToolbar asks of an applied item, so a scrolling group keeps it in view; the caller adds nothing.
 
 In a FitToolbar the filter is one toolbar item that gives way with the rest of the toolbar ([FitToolbar › Behavior](../fit-toolbar/fit-toolbar.md#behavior)). It doesn't measure its parent's room there: the toolbar does, and two measures of one room would disagree, as SegmentedControl's `iconsOnlyBelow` is off in a toolbar. It shows every tag the 320px cap holds, and folds into `+N` within that cap only.
 

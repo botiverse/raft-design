@@ -28,6 +28,14 @@
         "from": "raft-ui"
       },
       {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "The filter can't be opened yet (its values are still loading): the trigger takes PickerTriggerButton's disabled look.",
+        "from": "raft-ui"
+      },
+      {
         "name": "emptyLabel",
         "type": "string",
         "required": false,
@@ -129,6 +137,13 @@
         "type": "{ label: string; placeholder: string; }",
         "required": false,
         "description": "A search row in the list, for a list that can hold many values (people, places).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "searchTextOf",
+        "type": "(value: Value) => string",
+        "required": false,
+        "description": "What the search matches for a value, `labelOf` by default: a person's display name and handle (\"Kirby kirby\"), or a \"Me\" row's own word with the person's name and handle, so searching for yourself finds it.",
         "from": "raft-ui"
       },
       {

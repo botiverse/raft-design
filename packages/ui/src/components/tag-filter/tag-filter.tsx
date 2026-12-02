@@ -145,6 +145,9 @@ export function TagFilter({ className, name, wrap = false, children, ...props }:
         aria-label={name}
         data-slot="tag-filter"
         data-has-value={hasValue ? "" : undefined}
+        // An applied filter marks itself active, as FitToolbar's items do, so
+        // a scrolling toolbar keeps it in view (FitToolbar › Behavior).
+        data-active={hasValue ? "" : undefined}
         data-wrap={wrap ? "" : undefined}
         className={root({ className })}
         {...props}
@@ -400,6 +403,14 @@ export type ComboboxTagFilterProps<Value extends string> = ComboboxTagFilterItem
   /** A value's name, in the list, the search, the trigger's name and each tag's × and title. */
   labelOf: (value: Value) => string;
   /**
+   * What the search matches for a value, `labelOf` by default: a person's
+   * display name and handle ("Kirby kirby"), or a "Me" row's own word with
+   * the person's name and handle, so searching for yourself finds it.
+   */
+  searchTextOf?: (value: Value) => string;
+  /** The filter can't be opened yet (its values are still loading): the trigger takes PickerTriggerButton's disabled look. */
+  disabled?: boolean;
+  /**
    * A shorter text for a value inside its tag alone (a computer's code). The
    * tag's title, its ×'s name, the trigger's name and tooltip and the search
    * keep `labelOf`'s full name. `labelOf` by default.
@@ -467,6 +478,8 @@ export function ComboboxTagFilter<Value extends string>({
   value,
   onValueChange,
   labelOf,
+  searchTextOf,
+  disabled = false,
   tagLabelOf,
   renderItem,
   maxTagCount = "responsive",
@@ -538,6 +551,14 @@ export function ComboboxTagFilter<Value extends string>({
       <span className="min-w-0 truncate in-data-fit-label:hidden">{name}</span>
     </>
   );
+  // With searchTextOf the search matches it the way Base UI's default does
+  // (Intl.Collator, accents and punctuation ignored: "jose" finds José,
+  // "@kirby" finds kirby), so every filter on a page searches alike.
+  const collator = BaseCombobox.useFilter();
+  const searchFilter = useMemo(() => {
+    if (!searchTextOf) return undefined;
+    return (item: Value, query: string) => collator.contains(item, query, searchTextOf);
+  }, [collator, searchTextOf]);
   const triggerProps = {
     valueLabel,
     "data-testid": testId ? `${testId}-trigger` : undefined,
@@ -551,7 +572,8 @@ export function ComboboxTagFilter<Value extends string>({
       open={open}
       onOpenChange={onOpenChange ? handleOpenChange : undefined}
       itemToStringLabel={labelOf}
-      filter={search ? undefined : null}
+      filter={search ? searchFilter : null}
+      disabled={disabled}
       // With a search, Enter takes the first match, as typing then Enter did before.
       autoHighlight={Boolean(search)}
     >
