@@ -65,6 +65,7 @@ tag-filter/compositions/toolbar
 - Name the filter by what it filters, as a noun: Status, Assignee, Channel. Don't add the word Filter.
 - A tag says the value's name as the list does. Keep the icon in the list; the tag carries text only.
 - Name a tag's × "Remove {value}", and the clear × "Clear {filter}".
+- The caller writes every sentence, in its own language: the trigger's name once values are chosen (`valueLabel`, from the labels in order), each tag's × (`removeLabel`) and the clear × (`clearFilterLabel`). TagFilter joins no words itself, so a list takes the language's own mark: "Assignee: Kirby, Tenny" in English, the ideographic comma in Chinese (`Intl.ListFormat`, or the catalog's list pattern).
 
 ## Accessibility
 

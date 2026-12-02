@@ -693,6 +693,16 @@ export function ComboboxChips({ className, ...props }: ComboboxChipsProps) {
   );
 }
 
+/**
+ * The classes of a tag, its × and the trigger's count, for a part that must
+ * measure them without rendering Base UI's parts (TagFilter's ruler). Not
+ * exported from the package.
+ */
+export function comboboxTagClasses() {
+  const { chip, chipRemove, triggerCount } = combobox();
+  return { chip: chip(), chipRemove: chipRemove(), triggerCount: triggerCount() };
+}
+
 export type ComboboxChipProps = StyledProps<BaseCombobox.Chip.Props> & {
   /** `md` (default): the tag in a Combobox field. `sm`: the 24px tag of a filter (TagFilter). */
   size?: "md" | "sm";

@@ -22,6 +22,7 @@ const ONE = ["Kirby"];
 const NONE: string[] = [];
 const same = (v: string) => v;
 const removeLabel = (label: string) => `Remove ${label}`;
+const assigneeLabel = (labels: readonly string[]) => `Assignee: ${labels.join(", ")}`;
 
 afterEach(() => {
   cleanup();
@@ -41,6 +42,8 @@ function Filter({
     <div data-testid="row" className="flex min-w-0 items-center gap-2" style={{ width }}>
       <ComboboxTagFilter
         name="Assignee"
+        valueLabel={assigneeLabel}
+        clearFilterLabel="Clear Assignee"
         icon={<User aria-hidden data-icon="inline-start" />}
         items={PEOPLE}
         value={value}
@@ -182,4 +185,43 @@ it("keeps focus on the trigger when a tag's × removes one of several values", a
   await userEvent.click(screen.getByRole("button", { name: "Remove Kirby" }));
   await waitFor(() => expect(screen.queryByRole("button", { name: "Remove Kirby" })).toBeNull());
   expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Assignee: Tenny" }));
+});
+
+// The ruler measures with the parts' own classes: what it measures is what
+// renders, so a change to the tag or the button can't make the fit wrong.
+for (const mode of MODES) {
+  it(`measures in its ruler the widths the parts render at (${mode})`, () => {
+    render(
+      <ThemeProvider mode={mode}>
+        <Filter value={TWO} />
+      </ThemeProvider>,
+    );
+    const group = screen.getByTestId("filter");
+    const ruler = document.querySelector('[data-slot="tag-filter-ruler"]')!;
+    const width = (el: Element) => el.getBoundingClientRect().width;
+    const tags = [...group.querySelectorAll('[data-slot="tag-filter-tag"]')].map(width);
+    const measured = [...ruler.querySelectorAll("[data-measure=tag]")].map(width);
+    expect(measured).toEqual(tags);
+    const fixed = ruler.querySelectorAll("[data-measure=fixed]");
+    expect(width(fixed[0]!)).toBe(width(screen.getByTestId("filter-trigger")));
+    expect(width(fixed[1]!)).toBe(width(screen.getByRole("button", { name: "Clear Assignee" })));
+  });
+}
+
+it("draws the name's hover inside the group, rounded and 2px from its edge", async () => {
+  const { userEvent } = await import("vite-plus/test/browser/context");
+  render(
+    <ThemeProvider>
+      <Filter value={TWO} />
+    </ThemeProvider>,
+  );
+  const trigger = screen.getByTestId("filter-trigger");
+  await userEvent.hover(trigger);
+  expect(getComputedStyle(trigger).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  const before = getComputedStyle(trigger, "::before");
+  expect(before.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+  expect(before.top).toBe("2px");
+  expect(before.left).toBe("2px");
+  expect(parseFloat(before.borderTopRightRadius)).toBeGreaterThan(0);
+  expect(parseFloat(before.borderBottomRightRadius)).toBeGreaterThan(0);
 });

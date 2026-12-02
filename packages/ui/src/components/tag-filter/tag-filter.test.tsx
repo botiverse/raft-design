@@ -30,6 +30,7 @@ describe("fitTagCount", () => {
 const ITEMS = ["Kirby", "Tenny", "Lagoon"] as const;
 const same = (v: string) => v;
 const removeLabel = (label: string) => `Remove ${label}`;
+const assigneeLabel = (labels: readonly string[]) => `Assignee: ${labels.join(", ")}`;
 
 function renderFilter(
   value: string[],
@@ -39,6 +40,8 @@ function renderFilter(
   render(
     <ComboboxTagFilter
       name="Assignee"
+      valueLabel={assigneeLabel}
+      clearFilterLabel="Clear Assignee"
       items={ITEMS}
       value={value}
       onValueChange={onValueChange}
@@ -95,5 +98,34 @@ describe("ComboboxTagFilter", () => {
   it("without clearable, has no clear ×", () => {
     renderFilter(["Kirby"], { clearable: false });
     expect(screen.queryByRole("button", { name: "Clear Assignee" })).toBeNull();
+  });
+});
+
+const zhList = new Intl.ListFormat("zh", { type: "unit" });
+const zhValueLabel = (labels: readonly string[]) => `负责人：${zhList.format(labels)}`;
+const zhRemoveLabel = (label: string) => `移除 ${label}`;
+const onZhChange = vi.fn();
+const ZH_VALUE = ["Kirby", "Tenny"];
+
+describe("ComboboxTagFilter's sentences", () => {
+  it("takes the trigger's name and the clear ×'s name from the caller, in its language", () => {
+    render(
+      <ComboboxTagFilter
+        name="负责人"
+        items={ITEMS}
+        value={ZH_VALUE}
+        onValueChange={onZhChange}
+        labelOf={same}
+        valueLabel={zhValueLabel}
+        clearFilterLabel="清除负责人"
+        clearLabel="清除"
+        removeLabel={zhRemoveLabel}
+        maxTagCount={2}
+      />,
+    );
+    expect(screen.getByRole("combobox").getAttribute("aria-label")).toBe(
+      `负责人：${zhList.format(["Kirby", "Tenny"])}`,
+    );
+    expect(screen.getByRole("button", { name: "清除负责人" })).toBeTruthy();
   });
 });

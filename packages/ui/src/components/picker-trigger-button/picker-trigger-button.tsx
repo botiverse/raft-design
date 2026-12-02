@@ -33,6 +33,11 @@ const pickerTriggerButton = tv({
   ],
 });
 
+/** The button's classes, for a part that measures it without rendering it (TagFilter's ruler). Not exported from the package. */
+export function pickerTriggerButtonClassName(className?: string) {
+  return pickerTriggerButton({ className });
+}
+
 export type PickerTriggerButtonProps = StyledProps<BaseButton.Props> & DataAttributes;
 
 export function PickerTriggerButton({

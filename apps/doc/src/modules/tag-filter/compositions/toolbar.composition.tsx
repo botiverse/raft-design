@@ -8,6 +8,10 @@ const PEOPLE = ["Kirby", "Tenny", "Lagoon", "Scout", "Artea", "huxijin"] as cons
 const CHANNELS = ["proj-chat", "proj-raft-ui", "triage", "proj-mobile"] as const;
 const same = (v: string) => v;
 const removeLabel = (label: string) => `Remove ${label}`;
+const listFormat = new Intl.ListFormat("en", { type: "unit" });
+const statusLabel = (labels: readonly string[]) => `Status: ${listFormat.format(labels)}`;
+const assigneeLabel = (labels: readonly string[]) => `Assignee: ${listFormat.format(labels)}`;
+const channelValueLabel = (labels: readonly string[]) => `Channel: ${listFormat.format(labels)}`;
 const channelLabel = (c: string) => `#${c}`;
 const PEOPLE_SEARCH = { label: "Search people", placeholder: "Search" };
 
@@ -25,6 +29,8 @@ export function TagFilterToolbarContent() {
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       <ComboboxTagFilter
         name="Status"
+        valueLabel={statusLabel}
+        clearFilterLabel="Clear Status"
         icon={<CircleDot aria-hidden data-icon="inline-start" />}
         items={STATUSES}
         value={status}
@@ -36,6 +42,8 @@ export function TagFilterToolbarContent() {
       />
       <ComboboxTagFilter
         name="Assignee"
+        valueLabel={assigneeLabel}
+        clearFilterLabel="Clear Assignee"
         icon={<User aria-hidden data-icon="inline-start" />}
         items={PEOPLE}
         value={people}
@@ -50,6 +58,8 @@ export function TagFilterToolbarContent() {
       />
       <ComboboxTagFilter
         name="Channel"
+        valueLabel={channelValueLabel}
+        clearFilterLabel="Clear Channel"
         icon={<Hash aria-hidden data-icon="inline-start" />}
         items={CHANNELS}
         value={channels}

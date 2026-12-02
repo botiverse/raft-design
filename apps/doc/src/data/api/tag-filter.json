@@ -14,10 +14,17 @@
         "from": "raft-ui"
       },
       {
+        "name": "clearFilterLabel",
+        "type": "string",
+        "required": true,
+        "description": "Names the clear ×: \"Clear Assignee\".",
+        "from": "raft-ui"
+      },
+      {
         "name": "clearLabel",
         "type": "string",
         "required": true,
-        "description": "What the list's Clear and the clear × say: \"Clear\".",
+        "description": "What the list's Clear button says: \"Clear\".",
         "from": "raft-ui"
       },
       {
@@ -100,6 +107,13 @@
         "name": "value",
         "type": "Value[]",
         "required": true,
+        "from": "raft-ui"
+      },
+      {
+        "name": "valueLabel",
+        "type": "(labels: readonly string[]) => string",
+        "required": true,
+        "description": "The trigger's name and tooltip once values are chosen, from their labels in order: \"Assignee: Kirby, Tenny\" (in Chinese, with the ideographic comma). The caller writes the sentence, in its language and with its list mark (Intl.ListFormat or the catalog); unset the trigger's name is `name`.",
         "from": "raft-ui"
       }
     ]

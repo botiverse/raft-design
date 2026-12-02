@@ -22,9 +22,13 @@ import {
   ComboboxSeparator,
   ComboboxTrigger,
   ComboboxTriggerCount,
+  comboboxTagClasses,
   useComboboxHasValue,
 } from "../combobox/combobox";
-import { PickerTriggerButton } from "../picker-trigger-button/picker-trigger-button";
+import {
+  PickerTriggerButton,
+  pickerTriggerButtonClassName,
+} from "../picker-trigger-button/picker-trigger-button";
 
 /**
  * A filter of several values that shows them as tags (Select › Filters;
@@ -51,7 +55,13 @@ const tagFilter = tv({
     ],
     trigger: [
       "in-data-has-value:min-w-0 in-data-has-value:shrink in-data-has-value:bg-transparent in-data-has-value:text-foreground in-data-has-value:inset-ring-0",
-      "in-data-has-value:hover:overlay-medium",
+      // Inside the group the name hovers, presses and shows its list open
+      // with the medium overlay on a rounded box 2px inside the group's
+      // edge, not on the button's own box, which the group's edge would cut
+      // square on one side (Kirby, #proj-raft-ui:#346).
+      "in-data-has-value:isolate in-data-has-value:hover:bg-transparent in-data-has-value:active:bg-transparent",
+      "in-data-has-value:before:absolute in-data-has-value:before:inset-0.5 in-data-has-value:before:-z-10 in-data-has-value:before:rounded-[calc(var(--radius-control)-2px)] in-data-has-value:before:content-['']",
+      "in-data-has-value:hover:before:bg-fill-medium in-data-has-value:active:before:bg-fill-medium in-data-has-value:data-popup-open:before:bg-fill-medium",
     ],
     more: [
       "shrink-0 cursor-pointer select-none px-0.5",
@@ -293,15 +303,23 @@ function useResponsiveTagCount(enabled: boolean, count: number) {
       parentRoom,
       Number.isFinite(maxWidth) ? maxWidth : Number.POSITIVE_INFINITY,
     );
-    const tags = [...ruler.querySelectorAll<HTMLElement>("[data-measure=tag]")].map(
-      (el) => el.getBoundingClientRect().width,
-    );
+    const outer = (el: HTMLElement) => {
+      const m = getComputedStyle(el);
+      return (
+        el.getBoundingClientRect().width +
+        (parseFloat(m.marginInlineStart) || 0) +
+        (parseFloat(m.marginInlineEnd) || 0)
+      );
+    };
+    const tags = [...ruler.querySelectorAll<HTMLElement>("[data-measure=tag]")].map(outer);
     const fixedEls = [...ruler.querySelectorAll<HTMLElement>("[data-measure=fixed]")];
     const fixed =
-      fixedEls.reduce((sum, el) => sum + el.getBoundingClientRect().width + gap, 0) +
+      fixedEls.reduce((sum, el) => sum + outer(el) + gap, 0) +
       (parseFloat(style.paddingInlineEnd) || 0);
-    const more =
-      ruler.querySelector<HTMLElement>("[data-measure=more]")?.getBoundingClientRect().width ?? 0;
+    const more = (() => {
+      const el = ruler.querySelector<HTMLElement>("[data-measure=more]");
+      return el ? outer(el) : 0;
+    })();
     setFit(fitTagCount({ tags, room, fixed, more, gap }));
   }, [enabled]);
   useLayoutEffect(() => {
@@ -336,8 +354,17 @@ export type ComboboxTagFilterProps<Value extends string> = {
   clearable?: boolean;
   /** A search row in the list, for a list that can hold many values (people, places). */
   search?: { label: string; placeholder: string };
-  /** What the list's Clear and the clear × say: "Clear". */
+  /** What the list's Clear button says: "Clear". */
   clearLabel: string;
+  /**
+   * The trigger's name and tooltip once values are chosen, from their labels
+   * in order: "Assignee: Kirby, Tenny" (in Chinese, with the ideographic comma).
+   * The caller writes the sentence, in its language and with its list mark
+   * (Intl.ListFormat or the catalog); unset the trigger's name is `name`.
+   */
+  valueLabel: (labels: readonly string[]) => string;
+  /** Names the clear ×: "Clear Assignee". */
+  clearFilterLabel: string;
   /** Names a tag's ×: (label) => "Remove {label}". */
   removeLabel: (label: string) => string;
   /** The list's empty state, with a search. */
@@ -359,6 +386,8 @@ export function ComboboxTagFilter<Value extends string>({
   clearable = true,
   search,
   clearLabel,
+  valueLabel: formatValueLabel,
+  clearFilterLabel,
   removeLabel,
   emptyLabel,
   className,
@@ -376,9 +405,12 @@ export function ComboboxTagFilter<Value extends string>({
       ? Math.min(maxTagCount, value.length)
       : value.length;
   const hidden = value.length - shown;
-  const all = value.map(labelOf).join(", ");
-  const valueLabel = value.length ? `${name}: ${all}` : name;
+  const valueLabel = value.length ? formatValueLabel(value.map(labelOf)) : name;
   const clear = useCallback(() => onValueChange([]), [onValueChange]);
+  // The ruler takes its classes from the parts' own recipes, so it measures
+  // what renders: one copy of the styles (Kirby, #proj-raft-ui:#346).
+  const { trigger, more, clear: clearSlot } = tagFilter();
+  const tagClasses = useMemo(() => comboboxTagClasses(), []);
   const handleValue = useCallback((next: Value[]) => onValueChange(next), [onValueChange]);
   return (
     <Combobox<Value, true>
@@ -403,39 +435,34 @@ export function ComboboxTagFilter<Value extends string>({
           </TagFilterTag>
         ))}
         {hidden > 0 ? <TagFilterMore count={hidden} /> : null}
-        {clearable && value.length > 0 ? (
-          <TagFilterClear aria-label={`${clearLabel} ${name}`} />
-        ) : null}
+        {clearable && value.length > 0 ? <TagFilterClear aria-label={clearFilterLabel} /> : null}
       </TagFilter>
       {responsive && value.length > 0 ? (
         // The ruler: the same parts, off-screen, to measure before paint.
         <div
           ref={measureRef}
           aria-hidden
-          className="pointer-events-none invisible fixed left-[-9999px] top-0 flex gap-1"
+          className="pointer-events-none invisible fixed left-[-9999px] top-0 flex w-max gap-1"
           data-slot="tag-filter-ruler"
         >
           <span
             data-measure="fixed"
-            className="inline-flex h-control-small items-center gap-1.5 px-2.5 font-sans text-control font-semibold [&_svg]:size-3.5"
+            data-has-value=""
+            className={pickerTriggerButtonClassName(trigger())}
           >
             {icon}
-            {name}
+            <span>{name}</span>
           </span>
           {value.map((v) => (
-            <span
-              key={v}
-              data-measure="tag"
-              className="inline-flex h-6 items-center gap-1 rounded-chip pr-[3px] pl-2 text-caption font-semibold"
-            >
+            <span key={v} data-measure="tag" data-size="sm" className={tagClasses.chip}>
               <span>{labelOf(v)}</span>
-              <span className="size-[18px]" />
+              <span className={tagClasses.chipRemove} />
             </span>
           ))}
-          <span data-measure="more" className="px-0.5 font-mono text-mono-meta">
-            +{value.length}
+          <span data-measure="more" className={more()}>
+            <span className={tagClasses.triggerCount}>+{value.length}</span>
           </span>
-          {clearable ? <span data-measure="fixed" className="ms-0.5 size-6" /> : null}
+          {clearable ? <span data-measure="fixed" className={clearSlot()} /> : null}
         </div>
       ) : null}
       <ComboboxContent align="start" side="bottom" anchor={rootRef} className="w-60">
