@@ -2,6 +2,12 @@ import "./list-row.test.css";
 import { afterEach, beforeEach, expect, test } from "vite-plus/test";
 import { cleanup, render, screen } from "@testing-library/react";
 import { ThemeProvider } from "../../lib/theme/theme-provider";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "../context-menu";
 import { ListRow, ListRowBody, ListRowGroup, ListRowTitle } from "./list-row";
 
 // A finger's press shows on touch-down (design/patterns/lists.md#rules): the
@@ -147,4 +153,56 @@ it("`pressed` holds the press fill with no finger on the row", async () => {
   const fill = await settled(() => shapeFill(row("copy")));
   expect(row("copy").hasAttribute("data-pressing")).toBe(true);
   expect(fill).not.toBe(TRANSPARENT);
+});
+
+it("a long press that opens the row's menu shows the hover fill while the menu is open, not the press", async () => {
+  render(
+    <ThemeProvider>
+      <div style={{ width: 360 }}>
+        <div className="flex flex-col gap-0.5 py-2">
+          <ContextMenu>
+            <ContextMenuTrigger
+              render={
+                <ListRow variant="entry" action cell data-testid="menu-row">
+                  <ListRowBody>
+                    <ListRowTitle>#launch-week</ListRowTitle>
+                  </ListRowBody>
+                </ListRow>
+              }
+            />
+            <ContextMenuContent>
+              <ContextMenuItem>Mark as read</ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+          {/* The fills to compare with: a row with its menu open, and a pressed one. */}
+          <ListRow variant="entry" action cell data-popup-open="" data-testid="hover-ref">
+            <ListRowBody>
+              <ListRowTitle>Reference: menu open</ListRowTitle>
+            </ListRowBody>
+          </ListRow>
+          <ListRow variant="entry" action cell pressed data-testid="press-ref">
+            <ListRowBody>
+              <ListRowTitle>Reference: pressed</ListRowTitle>
+            </ListRowBody>
+          </ListRow>
+        </div>
+      </div>
+    </ThemeProvider>,
+  );
+  const row = screen.getByTestId("menu-row");
+  const hover = await settled(() => shapeFill(screen.getByTestId("hover-ref")));
+  const press = await settled(() => shapeFill(screen.getByTestId("press-ref")));
+  expect(hover).not.toBe(press);
+  const box = row.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  await touch("touchStart", x, y);
+  await frame();
+  expect(shapeFill(row), "pressed on touch-down").toBe(press);
+  // Base UI opens a context menu after a 500ms long press.
+  await wait(650);
+  expect(await screen.findByText("Mark as read")).toBeTruthy();
+  expect(row.hasAttribute("data-popup-open")).toBe(true);
+  expect(shapeFill(row), "the finger is still down, the menu is open").toBe(hover);
+  await touch("touchEnd", x, y);
 });

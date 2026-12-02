@@ -318,7 +318,7 @@ describe("ListRow", () => {
       expect(fills).toEqual([
         "not-disabled:not-aria-disabled:not-data-selected:hover:overlay-subtle",
         "not-disabled:not-aria-disabled:not-data-selected:active:overlay-medium",
-        "not-disabled:not-aria-disabled:not-data-selected:data-pressing:overlay-medium",
+        "not-disabled:not-aria-disabled:not-data-selected:not-data-popup-open:data-pressing:overlay-medium",
         "not-data-selected:data-popup-open:overlay-subtle",
       ]);
       expect(
