@@ -1,7 +1,7 @@
 ---
 title: Popover
 summary: 在人点击的元素旁边打开的小面板，用于少量输入，比如一个选项、一个输入框和一个按钮。
-sourceHash: ad87ac21
+sourceHash: 9b39c04d
 ---
 
 # Popover
@@ -37,6 +37,7 @@ sourceHash: ad87ac21
 - `PopoverPortal`、`PopoverViewport` 和 `PopoverPopup`：更底层的部件。`PopoverPopup` 是不带定位的面板表面。
 - `isInsideOverlay(node)`：一个节点是否在 raft-ui 的浮层里，这个弹出层或其他任何浮层；`closestOverlay(node)`：那个浮层的 portal 容器（[在浮层里](#inside-an-overlay)）。
 - `PortalContainerProvider` 和 `usePortalContainer()`：provider 下面的每个 raft-ui 浮层渲染在哪里，用于应用里画在另一个窗口里的部分（[在另一个窗口里渲染](#rendering-in-another-window)）。
+- `useOverlayPortalNode()`：在树里这个位置打开的浮层会渲染进的那个元素，用于应用自己的、必须和 raft-ui 的浮层一起叠放的层（[你自己的层](#a-layer-of-your-own)）。
 
 ## 行为 {#behavior}
 
@@ -94,6 +95,19 @@ createPortal(
 - 在第二个窗口里发出的轻提示，只有通过子树里它自己的 `ToastProvider`，才会显示在那个窗口里（[Toast](../toast/toast.md#toasts-in-another-window)）。
 - `usePortalContainer()` 返回 provider 的容器（没有 provider 时为 `undefined`），用于必须遵守同一条规则的应用自己的 portal：`createPortal(node, usePortalContainer() ?? document.body)`。
 - 第二个窗口的文档需要自己的一份 raft-ui 样式（`styles.css`，加上主题），和任何文档一样：浮层带着它的主题类（`light` 或 `dark`），不带样式表。
+
+### 你自己的层 {#a-layer-of-your-own}
+
+应用自己画在页面上方的层，比如一个看不见的遮罩，在外部点击时关闭一个自己拼出来的菜单，只有和 raft-ui 的浮层在同一个父元素里时，才会和它们正确叠放。浮层共用同一个 z-index，所以由 DOM 顺序决定哪个画在上面。在对话框里，Base UI 把在那里打开的菜单放进对话框的 portal，但 `createPortal(backdrop, document.body)` 会落在对话框之后，盖在对话框和菜单上面，菜单就点不到了（Scout，2026-11-30，#proj-raft-ui:759af4e3；#triage:#711）。改为把这一层渲染在 `useOverlayPortalNode()` 里：
+
+```tsx
+const node = useOverlayPortalNode();
+return node && createPortal(<div className="fixed inset-0 z-popup" onPointerDown={close} />, node);
+```
+
+- 它返回在同一位置打开的 raft-ui 浮层会渲染进的那个元素：在 Popover、菜单、选择列表、组合框、通知中心、对话框、警告对话框、抽屉或图片查看器里，是那个浮层的 portal 容器；否则是 `PortalContainerProvider` 的容器（还不存在时为 `null`）；再否则是 `document.body`。
+- 它和 Base UI 一样，根据 React 树判断，而不是根据 DOM：从对话框的元素里 `createPortal` 出去的内容，仍在对话框里面。工具提示、预览卡片和轻提示不算：Base UI 也不会把在它们里面打开的浮层放进它们的 portal。
+- 只有通过 raft-ui 渲染的浮层才算。直接用 `@base-ui/react` 渲染的浮层，它察觉不到。
 
 ## 内容 {#content}
 

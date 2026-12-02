@@ -1,7 +1,7 @@
 ---
 title: Combobox
 summary: 由部件组成、可以搜索的值列表，用于带搜索的筛选器，以及从许多值里选几个、显示成标签片。
-sourceHash: 6f9402a3
+sourceHash: 53c3b707
 ---
 
 # Combobox
@@ -78,6 +78,7 @@ combobox/compositions/inline-list
 - 已选的值变成 `fill-muted` 上的标签片，末尾带一个移除按钮。输入接在最后一个标签片后面。
 - 标签片距输入框外边缘 6px，与下一个标签片相隔 6px，所以它在桌面端高 22px、在手机上高 32px，标签片换行之前输入框保持控件高度。它和所有标签片一样用 `radius-chip`；它的移除按钮用 `radius-sticker`，缩进标签片 2px，焦点环画在按钮里面，因为画在外面会被标签片裁掉。输入框里的清除按钮距输入框末端 6px，用 `radius-chip`（[形状](../../../../../design/foundations/shape.md#inside-a-frame)）。
 - 把标签片的文字放在单独的元素里（一个 `<span>`）：值太长时在那里截断，宽度不超过输入框，完整文字作为标签片的 `title`，移除按钮保持可见（[表单](../../../../../design/patterns/forms.md#long-values-in-fields)）。
+- 值太长、输入框放不下时，在人没有往里输入的时候以省略号结尾，完整文字作为输入框的 `title`（[表单](../../../../../design/patterns/forms.md#long-values-in-fields)）。输入时，它像任何输入框一样滚动，没有 `title`。
 - 选项的高度随内容：一行是 36px，每多一行只增加那一行自身的高度，文字上下的空间不变（[表单](../../../../../design/patterns/forms.md#option-height)）。
 - 长选项按需要换成多行。列表随之变宽，最宽 24rem（如果输入框更宽，就到输入框的宽度），永远不超过屏幕宽度减去两边各 8px。
 - 列表留在它打开的那一侧，并缩小到那一侧的空间、在里面滚动，只要那里放得下五个选项（`--popup-list-min-height`）。只有空间比这小时，它才翻到另一侧；只有两侧都放不下五个选项时，它才在它的输入框旁边打开（[层级](../../../../../design/foundations/elevation.md#popups)）。
