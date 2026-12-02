@@ -13,6 +13,7 @@ Controls and cards sit flat on the page. Only things that float above it for a m
 - **No shadow on controls and cards.** A control is marked by its ink border, not a shadow, even where it floats over content. The two exceptions are things that leave their place for a moment: the lifted copy of anything dragged and the open comment card.
 - **One soft shadow for everything that floats.**
 - **The hard sticker shadow is for brand illustration only.**
+- **Notices and bars that float aren't text to select.** A toast, a tooltip and the selection toolbar are `select-none`: they are not the page's content, and a sweep of the page (⌘A, a drag to its end) took a toast in with it, painted it as selected and woke selection add-ons over it (Artea, Kirby, 2026-12-02, #proj-raft-ui:#344). A toast is mounted at the end of the page, so any selection running to the end reaches it. A notice with something to keep gives it a Copy button, as an error's trace ID does. A menu or a dialog holds content and fields people copy from, so they keep their text.
 
 ## Tokens
 

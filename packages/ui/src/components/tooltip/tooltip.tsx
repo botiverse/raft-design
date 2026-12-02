@@ -42,6 +42,7 @@ const tooltip = tv({
       "data-instant:transition-none",
       "motion-reduce:transition-none",
       "rounded-chip bg-layer-hud text-foreground-on-hud",
+      "select-none",
       "font-sans font-medium",
       "shadow-float",
       "has-data-[slot=kbd]:py-1 has-data-[slot=kbd]:pr-2.5",

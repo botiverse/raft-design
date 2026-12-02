@@ -33,6 +33,7 @@ export const selectionToolbar = tv({
       "*:data-selection-toolbar-item:first:ml-[calc((var(--bar-button-size)-var(--bar-icon-size))/2)]",
       "md:pointer-fine:*:data-selection-toolbar-item:first:ml-[calc((var(--control-height)-var(--control-icon-size))/2)]",
       "rounded-container bg-layer-popover ring-1 ring-line-seam shadow-float",
+      "select-none",
       "**:data-[slot=button]:after:inset-x-[-1.5px] md:pointer-fine:**:data-[slot=button]:after:inset-x-[-3px]",
       "*:data-[slot=button]:first:after:-left-[(var(--header-air)+1.5px)] *:data-[slot=button]:last:after:-right-[(var(--header-air)+1.5px)]",
     ],
