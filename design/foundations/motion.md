@@ -52,5 +52,6 @@ motion
 
 - [States](./states.md): the hover tiers.
 - [Drag and drop](../patterns/drag-and-drop.md): the drop and cancel glide.
+- [Haptics](./haptics.md): the vibrations that land on the same frame as an animation.
 - [Working agents](../people-and-agents/working-agents.md#motion): how working agents are shown without animation.
 - [Brand](./brand.md): where brand illustration is allowed.
