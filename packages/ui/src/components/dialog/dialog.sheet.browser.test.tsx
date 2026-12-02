@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from "./dialog";
 import { DialogCommit, DialogSheetContent } from "./dialog-sheet";
+import { settleOverlay } from "../../lib/overlay-enter.test-settle";
 
 // Dialog on a phone (dialog.md, "On a phone"): below 768px a dialog with
 // several fields, a long list or steps (DialogSheetContent) is a sheet docked
@@ -34,7 +35,7 @@ async function setWidth(width: number, height = 844) {
 }
 
 // The sheet slides up over 240ms; measure where it rests.
-const settle = () => new Promise((resolve) => setTimeout(resolve, 400));
+const settle = () => settleOverlay(400);
 
 afterEach(cleanup);
 

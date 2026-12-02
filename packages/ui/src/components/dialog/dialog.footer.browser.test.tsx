@@ -1,6 +1,6 @@
 import "./dialog.test.css";
 import { afterAll, afterEach, expect, test } from "vite-plus/test";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { ThemeProvider } from "../../lib/theme/theme-provider";
 import { Button } from "../button/index";
 import { TextLink } from "../text-link/index";
@@ -180,31 +180,57 @@ function focusName() {
 }
 
 /**
+ * Focuses the body's field once the dialog has placed its initial focus. Base
+ * UI places it a frame after the dialog opens, on the first control; a field
+ * focused before that loses focus to it mid-test on a slow host.
+ */
+async function focusBefore() {
+  await waitFor(() =>
+    expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true),
+  );
+  screen.getByRole("textbox", { name: "Before" }).focus();
+}
+
+/**
+ * One Tab (Shift+Tab going back). A Tab past the last control lands on Base
+ * UI's focus guard, which moves focus to the first control a frame later:
+ * wait for that, or a slow host reads the guard.
+ */
+async function tab(backward = false) {
+  const { userEvent } = await context();
+  await userEvent.tab({ shift: backward });
+  await waitFor(() =>
+    expect(
+      document.activeElement?.hasAttribute("data-base-ui-focus-guard"),
+      "focus stayed on a focus guard",
+    ).toBe(false),
+  );
+}
+
+/**
  * Tabs twice around the dialog's focus loop, forward or backward, from where
  * focus is, and checks that each control comes once a loop in markup order
  * (reversed going back) and that the trap wraps.
  */
 async function expectFocusLoop(controls: string[], backward = false) {
-  const { userEvent } = await context();
   const order = backward ? [...controls].reverse() : controls;
   // One step first, so the loop starts from where the keyboard's focus is.
-  await userEvent.tab({ shift: backward });
+  await tab(backward);
   const from = order.indexOf(focusName());
   expect(from).toBeGreaterThanOrEqual(0);
   const seen: string[] = [];
   for (let i = 0; i < order.length * 2; i += 1) {
-    await userEvent.tab({ shift: backward });
+    await tab(backward);
     seen.push(focusName());
   }
   expect(seen).toEqual(seen.map((_, i) => order[(from + 1 + i) % order.length]));
 }
 
 async function tabOrder(count: number) {
-  const { userEvent } = await context();
-  screen.getByRole("textbox", { name: "Before" }).focus();
+  await focusBefore();
   const names: string[] = [];
   for (let i = 0; i < count; i += 1) {
-    await userEvent.tab();
+    await tab();
     names.push(document.activeElement?.textContent ?? "");
   }
   return names;
@@ -315,9 +341,9 @@ it("stacked, with an ×: Tab and Shift+Tab reach every control once a loop, and 
   expect(screen.getByTestId("footer").hasAttribute("data-stacked")).toBe(true);
   const controls = ["Close", "Before", "Cancel", LONG_COMMIT];
 
-  screen.getByRole("textbox", { name: "Before" }).focus();
+  await focusBefore();
   await expectFocusLoop(controls);
-  screen.getByRole("textbox", { name: "Before" }).focus();
+  await focusBefore();
   await expectFocusLoop(controls, true);
 });
 

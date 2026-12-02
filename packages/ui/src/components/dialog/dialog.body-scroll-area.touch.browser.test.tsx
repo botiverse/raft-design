@@ -4,6 +4,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { ThemeProvider } from "../../lib/theme/theme-provider";
 import { Dialog, DialogBody, DialogClose, DialogHeader, DialogTitle } from "./dialog";
 import { DialogSheetContent } from "./dialog-sheet";
+import { settleOverlay } from "../../lib/overlay-enter.test-settle";
 
 // A finger on DialogBody in a phone sheet, with `unstable_scrollArea` (dialog.md, "Scrolling in
 // a ScrollArea"): a drag along a line wider than the body scrolls the body sideways, as the
@@ -14,7 +15,7 @@ import { DialogSheetContent } from "./dialog-sheet";
 const it = test.skipIf(typeof window === "undefined");
 
 // The sheet slides up over 240ms, and the area measures in the next frame.
-const settle = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
+const settle = (ms = 400) => settleOverlay(ms);
 
 async function emulateTouch(enabled: boolean) {
   const { cdp } = await import("vite-plus/test/browser/context");
