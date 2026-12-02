@@ -75,7 +75,7 @@
     "typecheck:tsrs": "tsrs --noEmit"
   },
   "dependencies": {
-    "@base-ui/react": "catalog:",
+    "@base-ui/react": "1.9.0",
     "@botiverse/lint": "catalog:",
     "@botiverse/ricons": "workspace:^",
     "@dnd-kit/core": "catalog:",

@@ -1,5 +1,13 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
+// Base UI's internals, on purpose: Combobox.Chips (the TagFilter group) opens
+// a composite list of its own for the tags, so in a FitToolbar the trigger
+// and the clear × would register there instead of with the toolbar's list,
+// each a Tab stop of its own and out of the toolbar's roving focus. TagFilter
+// reads the toolbar's list outside Chips and gives it back to those two.
+// Guarded in CI by tag-filter.toolbar.test.tsx ("registers its trigger and
+// clear × with the toolbar…" and "moves with the arrow keys…"); raft-ui pins
+// @base-ui/react to an exact version for this import.
 import { CompositeListContext } from "@base-ui/react/internals/composite";
 import type { CompositeListContextValue } from "@base-ui/react/internals/composite";
 import { ChevronDown, X } from "lucide-react";
