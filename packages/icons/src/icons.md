@@ -131,7 +131,7 @@ They are drawn on Lucide's grid: a 24px `svg`, lines of 2, round ends and joins,
 icons/unfollow-artifact-sizes
 ```
 
-- The join icons are Lucide's `hash`, `PrivateIcon` and Lucide's `git-branch`, full size and in place, the plus in the bottom-right corner (16 to 22). Where the glyph reaches that corner its strokes stop short of the mark, as Lucide's `calendar-plus` cuts its corner: the solid lock's body stops 1.6 short (its keyhole is clear of the corner) and `hash`'s lower bar 1.6, but `hash`'s right-hand slant ends 0.9 from the mark (Artea, 2026-10-28). `git-branch` leaves the corner empty and needs no cut.
+- The join icons are Lucide's `hash`, `PrivateIcon` and Lucide's `git-branch`, full size and in place, the plus in the bottom-right corner (16 to 22). Where the glyph reaches that corner its strokes stop short of the mark, as Lucide's `calendar-plus` cuts its corner: the solid lock's body stops at 13, 2 short of the plus's stroke edge, since a filled body has no stroke of its own to leave the gap (its keyhole is clear of the corner) and `hash`'s lower bar 1.6, but `hash`'s right-hand slant ends 0.9 from the mark (Artea, 2026-10-28). `git-branch` leaves the corner empty and needs no cut.
 
 `AddCommentIcon` puts a plus in the same corner, 1.6 from the bubble: it is `CommentIcon` at 24px, its bubble cut short of the plus. It has no minus pair.
 
