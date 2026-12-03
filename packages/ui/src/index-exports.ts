@@ -1104,6 +1104,7 @@ export type {
 export {
   MessageEmbed,
   MessageEmbedContent,
+  MessageEmbedCover,
   MessageEmbedFooter,
   MessageEmbedHeader,
   messageCard,
@@ -1111,6 +1112,7 @@ export {
 } from "./components/message-embed/index";
 export type {
   MessageEmbedContentProps,
+  MessageEmbedCoverProps,
   MessageEmbedFooterProps,
   MessageEmbedHeaderProps,
   MessageEmbedProps,

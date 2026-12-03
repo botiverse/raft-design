@@ -9,7 +9,7 @@
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "The whole card opens something (a link or a button in it covers the card): it hovers with the subtle tier and presses with the medium tier, like a file card. Off for a card that only shows content.",
+        "description": "The whole card opens something (a link or a button in it covers the card): it hovers with the subtle tier and presses with the medium tier, like a file card, over each MessageEmbedCover in it too. Off for a card that only shows content.",
         "from": "raft-ui"
       },
       {
@@ -30,6 +30,20 @@
   },
   {
     "name": "MessageEmbedContent",
+    "entry": "@botiverse/raft-ui",
+    "native": true,
+    "props": [
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "MessageEmbedCover",
     "entry": "@botiverse/raft-ui",
     "native": true,
     "props": [

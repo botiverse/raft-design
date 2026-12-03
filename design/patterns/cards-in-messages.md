@@ -63,7 +63,7 @@ A card has one of two widths, set with `MessageEmbed`'s `size`, and never a widt
 
 - The title is `text-subhead`, bold, in ink, up to 2 lines and then an ellipsis (`messageCard`'s `title`). Every card's title is the same size, so none outranks the message it sits in, and two cards side by side line up.
 - The title opens the item: put the link in it. Its link keeps the title's ink and is underlined on hover, like a sender's name.
-- A card with no buttons opens as a whole (`MessageEmbed interactive`): it hovers and presses like a file card, and its title's link covers it.
+- A card with no buttons opens as a whole (`MessageEmbed interactive`): it hovers and presses like a file card, and its title's link covers it. Its picture (a screenshot, a cover) is a `MessageEmbedCover`, so the hover and the press step over the picture too, not only the rows around it ([Media in a pressable card](../foundations/states.md#hover-and-press)).
 
 ### State and details
 
