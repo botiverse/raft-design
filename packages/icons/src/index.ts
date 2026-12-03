@@ -20,5 +20,5 @@ export {
   ThreadIcon,
 } from "./conversation-icons";
 export type { ConversationIconProps } from "./conversation-icons";
-export { ArtifactIcon } from "./object-icons";
+export { ArtifactIcon, PrivateIcon } from "./object-icons";
 export type { ObjectIconProps } from "./object-icons";
