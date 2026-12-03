@@ -404,6 +404,101 @@ it("a meta line is a description line's height and ink, never lighter, and cut w
   expect(meta("cassini").hasAttribute("title")).toBe(false);
 });
 
+// A 240px list leaves its rows' text about 184px: "Claude Code · Codex ·
+// Kimi" and "4 agents · RAM 69%" fit it each, not side by side.
+const GROUPED_ITEMS: ChoiceListItem[] = [
+  { value: "plain", label: "plain", meta: "Claude Code · Codex · Kimi · 4 agents · RAM 69%" },
+  { value: "fits", label: "fits", meta: { groups: [["CC"], ["3 agents", "RAM 6%"]] } },
+  {
+    value: "wraps",
+    label: "wraps",
+    meta: {
+      groups: [
+        ["Claude Code", "Codex", "Kimi"],
+        ["4 agents", "RAM 69%"],
+      ],
+    },
+  },
+  {
+    value: "long",
+    label: "long",
+    meta: {
+      groups: [["4 agents", "RAM 69% used", "Disk 22% used", "Low disk: 1.8 GB free"]],
+    },
+  },
+];
+
+it("a meta line in groups moves a group whole to the next line, with no dot to start it", () => {
+  render(
+    <div style={{ width: 240 }}>
+      <ChoiceList
+        aria-label="Target computer"
+        searchLabel="Search computers"
+        clearSearchLabel="Clear search"
+        items={GROUPED_ITEMS}
+        value={null}
+        onValueChange={ignore}
+      />
+    </div>,
+  );
+  const meta = (name: string) =>
+    row(name).querySelector("[data-slot=choice-list-meta]") as HTMLElement;
+  const lineHeight = meta("plain").getBoundingClientRect().height;
+  const box = (el: Element) => el.getBoundingClientRect();
+  const groups = (name: string) => [
+    ...meta(name).querySelectorAll<HTMLElement>("[data-slot=choice-list-meta-group]"),
+  ];
+  const facts = (name: string) => [
+    ...meta(name).querySelectorAll<HTMLElement>("[data-slot=choice-list-meta-fact]"),
+  ];
+  const dot = (group: HTMLElement) => group.firstElementChild as HTMLElement;
+  // What a person sees of an element inside the line, which clips its start.
+  const seen = (el: HTMLElement) => {
+    const line = box(meta("plain"));
+    const rect = box(el);
+    return Math.min(rect.right, line.right) - Math.max(rect.left, line.left);
+  };
+
+  // A plain line is still one line, cut at its end.
+  expect(meta("plain").scrollWidth).toBeGreaterThan(meta("plain").clientWidth);
+  expect(getComputedStyle(meta("plain")).textOverflow).toBe("ellipsis");
+
+  // Groups that fit share one line, a dot between them and none before the first.
+  expect(box(meta("fits")).height).toBeCloseTo(lineHeight, 0);
+  const [first, second] = groups("fits");
+  expect(box(first!).top).toBeCloseTo(box(second!).top, 0);
+  expect(seen(dot(first!))).toBeLessThanOrEqual(0.5);
+  expect(seen(dot(second!))).toBeGreaterThan(2);
+
+  // The next group doesn't fit: it moves whole to the next line, starting with
+  // its first fact, not a dot, and the line takes two lines' height.
+  expect(box(meta("wraps")).height).toBeCloseTo(lineHeight * 2, 0);
+  const [runtimes, info] = groups("wraps");
+  expect(box(info!).top).toBeGreaterThanOrEqual(box(runtimes!).bottom - 0.5);
+  expect(seen(dot(info!))).toBeLessThanOrEqual(0.5);
+  expect(box(facts("wraps")[3]!).left).toBeCloseTo(box(meta("wraps")).left, 0);
+
+  // A group wider than the row breaks between facts, never inside one: each
+  // fact stays one line, and none runs past the row's end.
+  expect(box(meta("long")).height).toBeGreaterThanOrEqual(lineHeight * 2 - 0.5);
+  for (const name of ["fits", "wraps", "long"]) {
+    for (const fact of facts(name)) {
+      // One rect per text run, all on one line.
+      const runs = [...fact.getClientRects()].map((rect) => Math.round(rect.top));
+      expect(new Set(runs).size, fact.textContent ?? "").toBe(1);
+      expect(box(fact).right).toBeLessThanOrEqual(box(meta(name)).right + 0.5);
+    }
+  }
+  const tops = facts("long").map((fact) => Math.round(box(fact).top));
+  expect(new Set(tops).size).toBeGreaterThan(1);
+  // A broken group's next line starts with a fact; the dot ends the line before.
+  const wrapped = facts("long").find((fact) => Math.round(box(fact).top) !== tops[0])!;
+  expect(box(wrapped).left).toBeCloseTo(box(meta("long")).left, 0);
+  expect(wrapped.textContent?.startsWith("·")).toBe(false);
+  // No title: nothing is cut.
+  expect(meta("wraps").hasAttribute("title")).toBe(false);
+});
+
 it("on a touch screen a one-line row is 44px and its action keeps a 44px target", async () => {
   await useCoarsePointer();
   expect(matchMedia("(pointer: coarse)").matches).toBe(true);

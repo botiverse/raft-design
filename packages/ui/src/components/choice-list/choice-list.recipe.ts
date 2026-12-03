@@ -35,6 +35,15 @@ export const choiceList = tv({
       "block truncate font-sans text-footnote font-normal text-foreground-muted",
       "in-data-disabled:text-foreground-disabled",
     ],
+    metaGrouped: [
+      "block overflow-x-clip font-sans text-footnote font-normal text-foreground-muted",
+      "in-data-disabled:text-foreground-disabled",
+    ],
+    metaGroups: ["ms-[-0.65em] flex flex-wrap items-center"],
+    metaGroup: ["flex min-w-0 items-center"],
+    metaSeparator: ["w-[0.65em] shrink-0 text-center"],
+    metaFacts: ["min-w-0"],
+    metaFact: ["whitespace-nowrap"],
     action: [
       "relative z-raised col-start-2 flex h-lh items-center self-start pr-1",
       "mt-option-inset pointer-coarse:mt-[calc((--spacing(11)-1lh)/2)]",
