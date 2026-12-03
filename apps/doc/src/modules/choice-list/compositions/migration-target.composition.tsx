@@ -33,7 +33,16 @@ const COMPUTERS = [
   {
     value: "studio-mac",
     label: "Studio Mac",
-    meta: ["Claude Max · 5h 72% left · this week 40% left", "120 GB free · 3 agents"],
+    meta: [
+      "Claude Max · 5h 72% left · this week 40% left",
+      // Every fact here is compared, so the line wraps by groups instead of cutting.
+      {
+        groups: [
+          ["Claude Code", "Codex"],
+          ["3 agents", "RAM 62% used", "Disk 40% used"],
+        ],
+      },
+    ],
     action: (
       <ComputerDetails
         name="Studio Mac"
@@ -48,7 +57,7 @@ const COMPUTERS = [
       <>
         Claude Max · 5h <span className="text-warning-strong">used up</span> · this week 12% left
       </>,
-      "48 GB free · 9 agents",
+      { groups: [["Claude Code"], ["9 agents", "RAM 81% used", "Disk 76% used"]] },
     ],
     action: (
       <ComputerDetails

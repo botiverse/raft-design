@@ -1,3 +1,12 @@
+## Unreleased
+
+### Added
+
+- **ChoiceList**: a meta line can be given in groups, `{ groups: [marks, ["4 agents", "RAM 69% used", "Disk 22% used"]] }`, for a row where people compare every fact. The groups share one line while they fit; when the next one doesn't, the whole group moves to the next line, with no " · " at that line's start and no ellipsis. A group is a node or an array of facts, drawn with " · " between them; a group wider than the row on its own breaks only between facts. A plain line still stays on one line, cut at its end with its text as its title. New types `ChoiceListMetaGroups` and `ChoiceListMetaLine`.
+  - Why: a meta line is cut at its end on a narrow row, and rows that are chosen by comparing every fact (a computer's runtimes, agents, memory and disk) lost the facts people compare to the cut; apps worked around it with their own wrapping layout.
+  - Affects: a line in groups counts as one of a row's two lines and adds one line's height (`text-footnote`'s) for each extra line it wraps to; the " · " before each group is 0.65em wide, as wide as the text " · " between facts.
+  - Docs: https://raft-design.botiverse.build/components/choice-list/
+
 ## [0.109.3](https://github.com/botiverse/raft-design/compare/v0.109.2...v0.109.3) (2026-12-01)
 
 ### Fixed

@@ -418,6 +418,84 @@ test("a radio is described by its description lines, then its meta lines", () =>
   );
 });
 
+const GROUPED_META_ITEMS: ChoiceListItem[] = [
+  {
+    value: "a",
+    label: "atlas",
+    meta: {
+      groups: [
+        <span key="marks" data-testid="marks">
+          CC
+        </span>,
+        ["4 agents", null, "RAM 69% used", "", "Disk 22% used"],
+      ],
+    },
+  },
+  {
+    value: "b",
+    label: "borealis",
+    description: h("Moves in one step"),
+    meta: [{ groups: [["3 agents", "RAM 12% used"]] }, "dropped"],
+  },
+  { value: "c", label: "cassini", meta: [{ groups: [null, [false, ""], []] }, "8 GB free"] },
+];
+
+test("a meta line in groups wraps by groups: each fact whole, no cut, one line of the two", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  render(<Single items={GROUPED_META_ITEMS} />);
+  const [atlas, borealis, cassini] = document.querySelectorAll("[data-slot=choice-list-item]");
+  const line = atlas!.querySelector("[data-slot=choice-list-meta]")!;
+  expect(line.hasAttribute("data-grouped")).toBe(true);
+  // Wraps rather than cuts, so it is clipped only at its start (the dots) and has no title.
+  expect(line.className.split(/\s+/)).toEqual(
+    expect.arrayContaining(["overflow-x-clip", "text-footnote", "text-foreground-muted"]),
+  );
+  expect(line.className.split(/\s+/)).not.toContain("truncate");
+  expect(line.firstElementChild!.className.split(/\s+/)).toEqual(
+    expect.arrayContaining(["ms-[-0.65em]", "flex", "flex-wrap"]),
+  );
+  const groups = [...line.querySelectorAll("[data-slot=choice-list-meta-group]")];
+  expect(groups).toHaveLength(2);
+  expect(groups[0]!.contains(screen.getByTestId("marks"))).toBe(true);
+  // The facts the caller gave, the empty ones left out, each one a whole that never breaks.
+  const facts = [...groups[1]!.querySelectorAll("[data-slot=choice-list-meta-fact]")];
+  expect(facts.map((fact) => fact.textContent)).toEqual([
+    "4 agents\u00a0·",
+    "RAM 69% used\u00a0·",
+    "Disk 22% used",
+  ]);
+  for (const fact of facts) expect(fact.className.split(/\s+/)).toContain("whitespace-nowrap");
+  // Each group starts with its dot, the first one hidden from a screen reader too.
+  const dots = groups.map((group) => group.firstElementChild!);
+  expect(dots.map((dot) => dot.textContent)).toEqual(["·", "·"]);
+  expect(dots.map((dot) => dot.getAttribute("aria-hidden"))).toEqual(["true", null]);
+
+  // A line in groups is one of the row's two lines: after the description it is the second.
+  expect(
+    [
+      ...borealis!.querySelectorAll(
+        "[data-slot^=choice-list-description],[data-slot=choice-list-meta]",
+      ),
+    ].map((el) => el.textContent),
+  ).toEqual(["Moves in one step", "·3 agents\u00a0· RAM 12% used"]);
+  // A line whose groups have nothing to show isn't drawn, and leaves its place to the next.
+  expect(
+    [...cassini!.querySelectorAll("[data-slot=choice-list-meta]")].map((el) => [
+      el.hasAttribute("data-grouped"),
+      el.textContent,
+    ]),
+  ).toEqual([[false, "8 GB free"]]);
+  warn.mockRestore();
+});
+
+test("a radio is described by its meta line in groups", () => {
+  render(<Single items={GROUPED_META_ITEMS} />);
+  const ids = screen.getByRole("radio", { name: "atlas" }).getAttribute("aria-describedby") ?? "";
+  expect(ids).toMatch(/-meta$/);
+  const described = document.getElementById(ids)!;
+  expect(described.contains(document.querySelector("[data-grouped]"))).toBe(true);
+});
+
 test("a disabled row can't be chosen and marks its row", () => {
   render(<Single items={WITH_DISABLED_ITEMS} />);
   const radio = screen.getByRole("radio", { name: "xenon" });
