@@ -48,7 +48,7 @@ The rule is `fitTabs`, a pure function the bar runs on what it measures, so it i
 
 ## All tabs
 
-- It lists every tab of the pane with its icon and name, the front one checked, then, after a divider, the merged tabs. Choosing one brings it to the front, back into the bar. Its heading counts the pane's own tabs; its name counts every tab it lists.
+- It lists every tab of the pane with its icon and name, the front one checked, then, after a divider, the merged tabs, and after another, the squeezed tabs. Choosing one brings it to the front, back into the bar (a squeezed one goes to `onValueChange`, for the app to restore with). Its heading counts the pane's own tabs; its name counts every tab it lists.
 - A hidden tab with something new puts one attention dot on the button, and its own count or dot on its item.
 - In a `compact` bar (`density="compact"`, a pane under 280px) every tab shows its title alone, the front one too, and the button shows the count and its chevron, never a bare chevron. Its name stays its tooltip and accessible name.
 
@@ -66,7 +66,7 @@ Other panes' tabs join a bar after a divider in two cases, and each has its own 
 tab-bar/compositions/merged
 ```
 
-- **Squeezed** (`squeezed`, each `Tab` with `squeezed`): while this pane is maximized, every other pane's tabs, dimmed. The pane's own tabs are fitted first, exactly as in a bar with none, and the squeezed tabs get only the room they leave, never the reverse: the maximized pane is what the person works in. In that room the same width rule holds (names in full, the longest giving way first) down to 56px, the icon and the ×'s room; then the last ones move into All tabs, whole, listed after a divider below the bar's own and merged tabs, and the divider in the bar goes with the last of them. All tabs' room comes off the bar before the own tabs are fitted again. They never come to the front and have no ×; a tab's `menu` still opens on a right-click, so any tab has its menu. Choosing one, in the bar or in All tabs, comes to `onValueChange`, for the app to restore the layout with and show it in its own pane.
+- **Squeezed** (`squeezed`, each `Tab` with `squeezed`): while this pane is maximized, every other pane's tabs, dimmed. The pane's own tabs are fitted first, exactly as in a bar with none, and the squeezed tabs get only the room they leave, never the reverse: the maximized pane is what the person works in. In that room the same width rule holds (names in full, the longest giving way first) down to 56px, the floor every tab has; then the last ones move into All tabs, whole, listed after a divider below the bar's own and merged tabs, and the divider in the bar goes with the last of them. All tabs' room comes off the bar before the own tabs are fitted again: that button's width is all the own tabs ever give up for the squeezed ones. As for the own tabs, once All tabs shows it goes only when the squeezed tabs fit with 6px to spare. They never come to the front and have no ×; a tab's `menu` still opens on a right-click, so any tab has its menu. Choosing one, in the bar or in All tabs, comes to `onValueChange`, for the app to restore the layout with and show it in its own pane.
 - Maximize shows while `onToggleMaximize` is given; while `maximized` it is pressed and named Restore, an icon like Maximize, never a labelled button. `onEmptyDoubleClick` runs on a double click on the bar's empty part.
 
 ```example
@@ -90,4 +90,4 @@ tab-bar/compositions/maximized
 - Keep the bar's end to +, Maximize and, only when needed, All tabs. Never a ⋯.
 - Fit the tabs by the width rule only; never cap the number of tabs or close one for the person.
 - Show All tabs only when every tab is at its least width and they still don't fit, or, while maximized, when the squeezed tabs don't fit at 56px in the room the pane's own tabs leave.
-- Never narrow a maximized pane's own tabs for its squeezed ones.
+- Never narrow a maximized pane's own tabs for its squeezed ones beyond All tabs' own room.

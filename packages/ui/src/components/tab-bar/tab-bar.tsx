@@ -28,8 +28,8 @@ import { PanelAction, PanelToggleAction } from "../panel/index";
 import { Status } from "../status/index";
 import { Tabs, TabsList } from "../tabs/index";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/index";
-import { createFitGuard, fitSqueezedTabs, fitTabs, tabCap } from "./fit-tabs";
-import type { FitTab, FitTabsResult } from "./fit-tabs";
+import { createFitGuard, fitBar, tabCap } from "./fit-tabs";
+import type { FitTab } from "./fit-tabs";
 import { TabBarContext, tabLabel } from "./tab-bar-context";
 import type { TabBarItem, TabBarState } from "./tab-bar-context";
 import { tabBar } from "./tab-bar.recipe";
@@ -220,7 +220,7 @@ function Tip({ label, children }: { label: ReactNode; children: ReactElement }) 
   );
 }
 
-/** The fit on screen: All tabs shown, the tabs it hides, and the order of the bar's tabs (its own, then its merged ones). */
+/** The fit on screen: All tabs shown, the tabs it hides, and the order of the bar's tabs (its own, then its merged, then its squeezed ones). */
 type Fit = { overflow: boolean; hidden: string[]; order: string[] };
 
 const NO_FIT: Fit = { overflow: false, hidden: [], order: [] };
@@ -244,7 +244,7 @@ function outerWidth(element: HTMLElement) {
 }
 
 /**
- * Measures the bar, fits its tabs (`fitTabs`) and applies the result to the
+ * Measures the bar, fits its tabs (`fitBar`) and applies the result to the
  * tabs' inline widths. The measurement never depends on the last fit's
  * output: every tab is measured whole, unshrunk and uncapped.
  */
@@ -319,21 +319,19 @@ function measureAndFit(
   const base = areaWidth + (overflowShown ? reserve : 0);
   const room = base + 8 - padding - fixed - gap * extras.length;
   // The bar's own tabs first, as in a bar with nothing squeezed; the squeezed tabs get what they leave.
-  const squeezedIn = (ownFit: FitTabsResult, roomNow: number) => {
-    if (ownFit.overflow)
-      return { widths: squeezed.map(() => null), hidden: squeezed.map((_, i) => i) };
-    const used =
-      tabs.reduce((total, tab, i) => total + (ownFit.widths[i] ?? tab.natural), 0) +
-      gap * Math.max(0, tabs.length - 1);
-    return fitSqueezedTabs({ natural: squeezedNatural, room: roomNow - used, gap });
-  };
-  let fit = fitTabs({ tabs, room, gap, reserve, overflowShown, holdOverflow });
-  let rest = squeezedIn(fit, room);
-  if (!fit.overflow && rest.hidden.length) {
-    // All tabs shows for the squeezed tabs it takes: its room comes off the bar first, then the own tabs fit again.
-    fit = fitTabs({ tabs, room: room - reserve, gap, reserve: 0, overflowShown, holdOverflow });
-    rest = squeezedIn(fit, room - reserve);
-  }
+  const {
+    overflow,
+    own: fit,
+    squeezed: rest,
+  } = fitBar({
+    tabs,
+    squeezed: squeezedNatural,
+    room,
+    gap,
+    reserve,
+    overflowShown,
+    holdOverflow,
+  });
   own.forEach((slot, i) => {
     const width = fit.widths[i];
     slot.style.maxWidth = width == null ? "" : `${width}px`;
@@ -362,7 +360,7 @@ function measureAndFit(
     mergedDivider.style.display = "none";
 
   return {
-    overflow: fit.overflow || rest.hidden.length > 0,
+    overflow,
     hidden: [
       ...fit.hidden.map((i) => own[i]!.dataset.tabValue ?? ""),
       ...rest.hidden.map((i) => squeezed[i]!.dataset.tabValue ?? ""),

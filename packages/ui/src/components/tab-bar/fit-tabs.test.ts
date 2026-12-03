@@ -3,6 +3,7 @@ import {
   TAB_FIT_HYSTERESIS,
   TAB_FLOOR,
   createFitGuard,
+  fitBar,
   fitSqueezedTabs,
   fitTabs,
   tabCap,
@@ -255,6 +256,66 @@ describe("fitSqueezedTabs: a maximized pane's squeezed tabs get only what its ow
     expect(hidden).toEqual([5, 6, 7, 8, 9, 10, 11, 12]);
     expect(widths.slice(0, 5).every((width) => width === TAB_FLOOR + 2)).toBe(true);
     expect(fitSqueezedTabs({ natural, room: -40, gap: GAP }).hidden).toHaveLength(13);
+  });
+});
+
+describe("fitBar: a maximized pane's own tabs, then its squeezed ones in what they leave", () => {
+  // One own tab, whole at 190, and three squeezed tabs that fit just above the floor: 1px each to spare, 3px in all.
+  const own: FitTab[] = [{ natural: 190, front: true }];
+  const squeezed = [120, 120, 120];
+  const room = 190 + 3 * (GAP + TAB_FLOOR) + 3;
+  const bar = (overflowShown: boolean, holdOverflow = false) =>
+    fitBar({ tabs: own, squeezed, room, gap: GAP, reserve: RESERVE, overflowShown, holdOverflow });
+
+  test("the squeezed tabs fit just above the floor: no All tabs, the own tab whole", () => {
+    expect(bar(false)).toEqual({
+      overflow: false,
+      own: { overflow: false, widths: [null], hidden: [] },
+      squeezed: { widths: [TAB_FLOOR + 1, TAB_FLOOR + 1, TAB_FLOOR + 1], hidden: [] },
+    });
+  });
+
+  test("once All tabs shows, it stays until the squeezed tabs fit with the spare", () => {
+    expect(3).toBeLessThan(TAB_FIT_HYSTERESIS);
+    const shown = bar(true);
+    expect(shown.overflow).toBe(true);
+    // All tabs' room comes off the bar: the own tab stays whole, the squeezed tabs go into the list.
+    expect(shown.own).toEqual({ overflow: false, widths: [null], hidden: [] });
+    expect(shown.squeezed.hidden).toEqual([0, 1, 2]);
+  });
+
+  test("the guard's hold keeps All tabs for the squeezed tabs too, even with one own tab", () => {
+    expect(bar(false, true).overflow).toBe(true);
+  });
+
+  test("own tabs that don't fit send every squeezed tab into All tabs, never the reverse", () => {
+    const many: FitTab[] = Array.from({ length: 6 }, () => ({ natural: 190 }));
+    const result = fitBar({
+      tabs: many,
+      squeezed,
+      room: 400,
+      gap: GAP,
+      reserve: RESERVE,
+      overflowShown: false,
+    });
+    expect(result.overflow).toBe(true);
+    expect(result.squeezed.hidden).toEqual([0, 1, 2]);
+    expect(result.own).toEqual(
+      fitTabs({ tabs: many, room: 400, gap: GAP, reserve: RESERVE, overflowShown: false }),
+    );
+  });
+
+  test("with nothing squeezed it is fitTabs", () => {
+    for (const overflowShown of [false, true]) {
+      const input: FitTabsInput = {
+        tabs: own,
+        room: 100,
+        gap: GAP,
+        reserve: RESERVE,
+        overflowShown,
+      };
+      expect(fitBar({ ...input, squeezed: [] }).own).toEqual(fitTabs(input));
+    }
   });
 });
 

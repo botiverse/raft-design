@@ -204,8 +204,8 @@ export type FitSqueezedResult = {
  * what its own tabs leave (tab-bar.md, "Merged and squeezed tabs"): the
  * pane's own tabs are fitted first, as in a bar with none, and these get
  * only the rest. Names in full where they fit; else the longest give way
- * first, down to the floor (their icon and the ×'s room); then the last ones
- * move into All tabs, whole.
+ * first, down to the floor every tab has; then the last ones move into All
+ * tabs, whole.
  */
 export function fitSqueezedTabs({ natural, room, gap }: FitSqueezedInput): FitSqueezedResult {
   const mins = natural.map((width) => Math.min(width, TAB_FLOOR));
@@ -217,6 +217,50 @@ export function fitSqueezedTabs({ natural, room, gap }: FitSqueezedInput): FitSq
     for (let i = 0; i < count; i += 1) widths[i] = Math.max(mins[i]!, Math.min(natural[i]!, level));
   }
   return { widths, hidden: natural.map((_, i) => i).slice(count) };
+}
+
+export type FitBarInput = FitTabsInput & {
+  /** What each of a maximized pane's squeezed tabs needs with its name in full, in px; none if it isn't maximized. */
+  squeezed: readonly number[];
+};
+
+export type FitBarResult = {
+  /** Whether All tabs is needed, for the bar's own tabs or for its squeezed ones. */
+  overflow: boolean;
+  /** The bar's own (and merged) tabs. */
+  own: FitTabsResult;
+  /** Its squeezed tabs, in the room the own tabs leave. */
+  squeezed: FitSqueezedResult;
+};
+
+/**
+ * A whole bar's fit: its own tabs (`fitTabs`), then its squeezed ones in what
+ * they leave (`fitSqueezedTabs`), never the reverse. Should the squeezed tabs
+ * need All tabs, its room comes off the bar and the own tabs fit again: that
+ * button's width is all they give up. All tabs keeps the own tabs' hysteresis
+ * and hold for the squeezed ones too, so a bar on the edge can't show and hide
+ * it in turn.
+ */
+export function fitBar(input: FitBarInput): FitBarResult {
+  const { tabs, room, gap, reserve, overflowShown, holdOverflow = false } = input;
+  const natural = input.squeezed;
+  const squeezedIn = (own: FitTabsResult, roomNow: number): FitSqueezedResult => {
+    if (own.overflow) return { widths: natural.map(() => null), hidden: natural.map((_, i) => i) };
+    const used =
+      tabs.reduce((total, tab, i) => total + (own.widths[i] ?? tab.natural), 0) +
+      gap * Math.max(0, tabs.length - 1);
+    return fitSqueezedTabs({ natural, room: roomNow - used, gap });
+  };
+  const own = fitTabs(input);
+  const spare = overflowShown ? TAB_FIT_HYSTERESIS : 0;
+  const squeezedOverflow =
+    natural.length > 0 && (holdOverflow || squeezedIn(own, room - spare).hidden.length > 0);
+  if (own.overflow || !squeezedOverflow) {
+    return { overflow: own.overflow, own, squeezed: squeezedIn(own, room) };
+  }
+  // With no spare: All tabs shows either way.
+  const refit = fitTabs({ tabs, room: room - reserve, gap, reserve: 0, overflowShown: false });
+  return { overflow: true, own: refit, squeezed: squeezedIn(refit, room - reserve) };
 }
 
 /**

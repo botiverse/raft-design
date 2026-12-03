@@ -71,6 +71,11 @@ it("a maximized pane's own tab keeps the width it has with nothing squeezed; the
       document.querySelector<HTMLElement>(`[data-slot=tab][data-tab-value="${site}"]`)!.style
         .display !== "none",
   );
+  // Some fit in the room left, the rest are in All tabs (the last ones go first).
+  expect(shown.length).toBeGreaterThan(0);
+  expect(shown.length).toBeLessThan(SITES.length);
+  expect(shown).toEqual(SITES.slice(0, shown.length));
+  expect(document.querySelector("[data-tab-overflow]")).not.toBeNull();
   // The dimmed tabs shrink first: none is wider than the pane's own, none is under the floor.
   for (const site of shown) {
     expect(slotWidth(site)).toBeLessThanOrEqual(slotWidth("own"));

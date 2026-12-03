@@ -639,6 +639,36 @@ describe("TabBar", () => {
       ).toBe("none");
     });
 
+    test("All tabs lists the squeezed tabs last, after a divider, a wrapped one too; choosing one goes to the app", async () => {
+      function OtherPaneTab({ id }: { id: string }) {
+        return <Tab value={id} source="object" icon={ICON} title="Read from a store" squeezed />;
+      }
+      const onValueChange = vi.fn();
+      renderFull({
+        maximized: true,
+        onValueChange,
+        squeezed: (
+          <>
+            <Tab value="g" source="object" icon={ICON} title="Tasks" squeezed />
+            <OtherPaneTab id="h" />
+          </>
+        ),
+      });
+      const button = document.querySelector<HTMLElement>("[data-tab-overflow]")!;
+      expect(button.getAttribute("aria-label")).toMatch(/^All tabs \(5\)/);
+      expect(slotOf("h").style.display).toBe("none");
+      fireEvent.click(button);
+      await settle();
+      const lines = [
+        ...document.querySelectorAll<HTMLElement>(
+          "[role=menuitemradio], [data-tab-overflow-divider]",
+        ),
+      ].map((line) => line.getAttribute("aria-label") ?? "divider");
+      expect(lines.slice(-3)).toEqual(["divider", "Tasks", "Read from a store"]);
+      fireEvent.click(screen.getByRole("menuitemradio", { name: "Read from a store" }));
+      expect(onValueChange).toHaveBeenCalledWith("h");
+    });
+
     test("in a compact bar All tabs shows its count, its name still its accessible name", () => {
       renderFull({ density: "compact" });
       const button = document.querySelector<HTMLElement>("[data-tab-overflow]");

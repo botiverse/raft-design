@@ -128,8 +128,9 @@ export type TabProps = Omit<ComponentPropsWithRef<"span">, "title" | "children">
      * Another pane's tab while the bar's pane is maximized (the bar's
      * `squeezed`, after its divider): dimmed, no ×, given only the room the
      * bar's own tabs leave (then listed in All tabs), never the front tab;
-     * choosing it is the app's, to restore with. Its `menu` still opens. A tab merged into the bar in a narrow
-     * window is not squeezed: it is a whole tab, in the bar's `merged`.
+     * choosing it is the app's, to restore with. Its `menu` still opens. A
+     * tab merged into the bar in a narrow window is not squeezed: it is a
+     * whole tab, in the bar's `merged`.
      */
     squeezed?: boolean;
     /**
@@ -313,8 +314,8 @@ export function Tab(props: TabProps) {
   const registry = bar?.registry;
   const label = tabLabel({ title, prefix, source, pageTitle });
   useLayoutEffect(() => {
-    if (!registry || squeezed) return;
-    const item = { value, label, icon, unread, unreadDot, merged };
+    if (!registry) return;
+    const item = { value, label, icon, unread, unreadDot, merged, squeezed: !!squeezed };
     registry.set(value, item);
     return () => {
       if (registry.get(value) === item) registry.delete(value);
