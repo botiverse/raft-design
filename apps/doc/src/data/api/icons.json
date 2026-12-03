@@ -37,7 +37,7 @@
   {
     "name": "JoinPrivateChannelIcon",
     "entry": "@botiverse/ricons",
-    "description": "Join a private channel: PrivateIcon (the solid lock), its body cut 1.6 short of a plus in the bottom-right corner.",
+    "description": "Join a private channel: PrivateIcon (the solid lock), its body stepped around the plus, 2 clear of its stroke edge and clear of the keyhole in the bottom-right corner.",
     "native": true,
     "props": []
   },
