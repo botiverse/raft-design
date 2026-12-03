@@ -71,8 +71,8 @@ import {
   getNeededEnd,
   getOverscannedRange,
   getVerticalRange,
+  hasNoLayout,
   haveSameKeys,
-  isHiddenByDisplayNone,
 } from "./utils/range";
 import { ResizeObserverWrapper } from "./resize-observer/ResizeObserverWrapper";
 import { getResizeObserverDelegate } from "./resize-observer/resize-observer-delegate";
@@ -300,6 +300,11 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
       committed.items === items ||
       committed.sessionId !== sessionId
     ) {
+      return null;
+    }
+    // No layout (hidden, or out of the document): its offset reads 0, which is not where the view is. Nothing is
+    // kept in place; the rows are where they were, and whoever shows it again puts its offset back.
+    if (hasNoLayout(listEl)) {
       return null;
     }
     return findItemsAnchor({
@@ -917,6 +922,14 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
     },
   );
   /**
+   * The list has no layout (hidden with `display: none`, or out of the document): its rows measure 0, which is
+   * no size of theirs. Nothing is measured then; the rows report their sizes again once it is shown.
+   */
+  const isListWithoutLayout = useEventCallback((): boolean => {
+    const listEl = listElRef.current;
+    return listEl != null && hasNoLayout(listEl);
+  });
+  /**
    * Measures the mounted rows in flow from layout, synchronously, and writes the sizes that changed into
    * the Fenwick tree and the key -> offset cache, and the first row's top margin when the first row is
    * mounted (`leadingMarginRef`). Reads everything first (`measureRowSpans`), then writes: no layout is
@@ -941,7 +954,13 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
     } => {
       const resizes: AppliedResize[] = [];
       const visibleItemsEl = getVisibleItemsEl();
-      if (!virtual || ignoreItemResize || !itemResizable || !isHTMLElement(visibleItemsEl)) {
+      if (
+        !virtual ||
+        ignoreItemResize ||
+        !itemResizable ||
+        !isHTMLElement(visibleItemsEl) ||
+        isListWithoutLayout()
+      ) {
         return { resizes, leadingMarginDelta: 0 };
       }
       const rows = getFlowRows();
@@ -1342,6 +1361,10 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
     if (ignoreItemResize) {
       return;
     }
+    // Hidden or detached: kept for when it shows again (its rows resize back then, and are measured).
+    if (isListWithoutLayout()) {
+      return;
+    }
     /*
      * The row at the view's top, before these sizes are applied. Rows before it end at or above the view's
      * top (nothing of them is in view), so a change in their size can only move the rows in view; it is
@@ -1514,23 +1537,31 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
     syncViewport,
     compensationYRef,
   });
+  /** Whether the list's last resize found it with no layout (`hasNoLayout`). */
+  const listWithoutLayoutRef = useRef(false);
   /**
    * The list's own resize: stores its height and width and updates the range. Skipped while the
-   * list is hidden with `display: none`. It writes no CSS variable on the list: one would be
-   * inherited by every row, and restyle them all on every frame of a window resize.
+   * list has no layout (hidden with `display: none`, or out of the document). Shown again, the range
+   * is updated even at the same size: one updated meanwhile (its items changed) read the offset as 0,
+   * and the offset put back may be the one the list kept, which scrolls nothing. It writes no CSS
+   * variable on the list: one would be inherited by every row, and restyle them all on every frame of
+   * a window resize.
    */
   const handleListResize = useEventCallback((listEl: HTMLElement, deferRender: boolean) => {
-    if (isHiddenByDisplayNone(listEl)) {
+    if (hasNoLayout(listEl)) {
+      listWithoutLayoutRef.current = true;
       return;
     }
+    const shownAgain = listWithoutLayoutRef.current;
+    listWithoutLayoutRef.current = false;
     const height = listEl.offsetHeight;
     const width = listEl.offsetWidth;
     const viewport = viewportRef.current;
-    if (renderCol == null && renderItemWithCols == null) {
-      if (height === viewport.listHeight) {
-        return;
-      }
-    } else if (height === viewport.listHeight && width === viewport.listWidth) {
+    const sameSize =
+      renderCol == null && renderItemWithCols == null
+        ? height === viewport.listHeight
+        : height === viewport.listHeight && width === viewport.listWidth;
+    if (sameSize && !shownAgain) {
       return;
     }
     viewport.listHeight = height;

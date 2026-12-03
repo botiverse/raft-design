@@ -47,7 +47,7 @@ Its styles are plain CSS, `styles/virtual-list.css`, which `styles.css` includes
 - Set `itemMinSize` to the shortest row's height or less: to fill the view, the list counts rows not measured yet at that size, so a larger value leaves the end of the view empty.
 - While the person scrolls, rows are mounted ahead of the view (a viewport's worth above it at a time when scrolling up, a row or two below it), and the rows the view has passed stay mounted for a while, so most scroll frames mount and unmount nothing. After a jump only the rows in view are mounted, until the person scrolls.
 - Rows are laid out in normal block flow, so their margins collapse as the CSS says: between neighboring rows, and a child's margin through a row with no border or padding of its own. The list measures the space each row takes, so rows need no `display: flow-root` or `gap`.
-- A list hidden with `display: none`, on itself or an ancestor (an inline style, the `hidden` attribute, a class), keeps the size it had rather than measuring 0, and measures again when it shows: a background tab's list comes back as it was.
+- A list with no layout keeps the size it had and its rows' sizes rather than measuring 0, and measures again when it shows: a background tab's list comes back as it was. That is a list hidden with `display: none`, on itself or an ancestor (an inline style, the `hidden` attribute, a class), or a list out of the document (a body detached until it shows again). Items that change meanwhile move nothing: `keepAnchorOnItemsChange` keeps no row in place, as the list's offset reads 0 then, and whoever shows the list again puts its offset back; the list then mounts the rows for that offset.
 
 ```example
 virtual-list/compositions/margins

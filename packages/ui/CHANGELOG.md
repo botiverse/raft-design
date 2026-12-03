@@ -7,6 +7,12 @@
   - Affects: a line in groups counts as one of a row's two lines and adds one line's height (`text-footnote`'s) for each extra line it wraps to; the " · " before each group is 0.65em wide, as wide as the text " · " between facts.
   - Docs: https://raft-design.botiverse.build/components/choice-list/
 
+### Fixed
+
+- **VirtualList**: a list with no layout, hidden with `display: none` or out of the document (a body detached until it shows again), measures nothing and keeps no row in place: its rows' 0 sizes are not written, `keepAnchorOnItemsChange` anchors no row for items that change meanwhile, and shown again the list mounts the rows for where the view is, even at the same size. Shown again with its offset put back, the row at the view's top is where it was.
+  - Why: the list took its rows' 0 sizes for theirs, so shown again it scrolled the regrown rows away and the view landed hundreds of pixels off; items that changed meanwhile were anchored to its offset as read then (0), which undid the offset put back on the way in.
+  - Docs: https://raft-design.botiverse.build/components/virtual-list/#heights
+
 ## [0.109.3](https://github.com/botiverse/raft-design/compare/v0.109.2...v0.109.3) (2026-12-01)
 
 ### Fixed
