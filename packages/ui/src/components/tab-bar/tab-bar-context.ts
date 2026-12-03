@@ -18,6 +18,8 @@ export type TabBarItem = {
   unreadDot?: boolean;
   /** A tab of the bar's `merged` slot: listed after the divider. */
   merged?: boolean;
+  /** A tab of the bar's `squeezed` slot (another pane's, while this one is maximized): listed last, after a divider. */
+  squeezed?: boolean;
 };
 
 /**

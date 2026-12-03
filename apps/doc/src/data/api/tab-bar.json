@@ -94,7 +94,7 @@
         "name": "squeezed",
         "type": "ReactNode",
         "required": false,
-        "description": "Every other pane's tabs while this one is maximized, after a divider (`Tab` with `squeezed`): dimmed, outside the fit and All tabs, never in front. Choosing one comes to `onValueChange`, for the app to restore the layout with.",
+        "description": "Every other pane's tabs while this one is maximized, after a divider (`Tab` with `squeezed`): dimmed, never in front, given only the room the bar's own tabs leave (they give way first, then move into All tabs, after a divider). Choosing one comes to `onValueChange`, for the app to restore the layout with.",
         "from": "raft-ui"
       },
       {

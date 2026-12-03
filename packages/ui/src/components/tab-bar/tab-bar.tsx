@@ -28,7 +28,7 @@ import { PanelAction, PanelToggleAction } from "../panel/index";
 import { Status } from "../status/index";
 import { Tabs, TabsList } from "../tabs/index";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/index";
-import { createFitGuard, fitTabs, tabCap } from "./fit-tabs";
+import { createFitGuard, fitBar, tabCap } from "./fit-tabs";
 import type { FitTab } from "./fit-tabs";
 import { TabBarContext, tabLabel } from "./tab-bar-context";
 import type { TabBarItem, TabBarState } from "./tab-bar-context";
@@ -55,17 +55,20 @@ type TabLikeProps = {
   children?: ReactNode;
 };
 
+/** Which of the bar's slots a tab is in: its `children`, `merged` or `squeezed`. */
+type TabGroup = "own" | "merged" | "squeezed";
+
 /**
  * All tabs' lines, from the bar's children: every element with a string
  * `value` and `title` (a `Tab`, or a component that passes a Tab's props on),
  * in order, through fragments and arrays.
  */
-function tabItems(children: ReactNode, merged = false, items: TabBarItem[] = []) {
+function tabItems(children: ReactNode, group: TabGroup = "own", items: TabBarItem[] = []) {
   Children.forEach(children, (child) => {
     if (!isValidElement<TabLikeProps>(child)) return;
     const props = child.props;
     if (child.type === Fragment) {
-      tabItems(props.children, merged, items);
+      tabItems(props.children, group, items);
       return;
     }
     if (typeof props.value !== "string" || typeof props.title !== "string") return;
@@ -81,7 +84,8 @@ function tabItems(children: ReactNode, merged = false, items: TabBarItem[] = [])
       icon: props.icon,
       unread: props.unread,
       unreadDot: props.unreadDot,
-      merged,
+      merged: group === "merged",
+      squeezed: group === "squeezed",
     });
   });
   return items;
@@ -171,8 +175,9 @@ export type TabBarProps = Omit<ComponentPropsWithRef<"div">, "children" | "onDou
     merged?: ReactNode;
     /**
      * Every other pane's tabs while this one is maximized, after a divider
-     * (`Tab` with `squeezed`): dimmed, outside the fit and All tabs, never in
-     * front. Choosing one comes to `onValueChange`, for the app to restore
+     * (`Tab` with `squeezed`): dimmed, never in front, given only the room the
+     * bar's own tabs leave (they give way first, then move into All tabs, after
+     * a divider). Choosing one comes to `onValueChange`, for the app to restore
      * the layout with.
      */
     squeezed?: ReactNode;
@@ -215,7 +220,7 @@ function Tip({ label, children }: { label: ReactNode; children: ReactElement }) 
   );
 }
 
-/** The fit on screen: All tabs shown, the tabs it hides, and the order of the bar's tabs (its own, then its merged ones). */
+/** The fit on screen: All tabs shown, the tabs it hides, and the order of the bar's tabs (its own, then its merged, then its squeezed ones). */
 type Fit = { overflow: boolean; hidden: string[]; order: string[] };
 
 const NO_FIT: Fit = { overflow: false, hidden: [], order: [] };
@@ -239,7 +244,7 @@ function outerWidth(element: HTMLElement) {
 }
 
 /**
- * Measures the bar, fits its tabs (`fitTabs`) and applies the result to the
+ * Measures the bar, fits its tabs (`fitBar`) and applies the result to the
  * tabs' inline widths. The measurement never depends on the last fit's
  * output: every tab is measured whole, unshrunk and uncapped.
  */
@@ -255,10 +260,14 @@ function measureAndFit(
   const areaWidth = area.clientWidth - areaPadding;
   if (!list) return NO_FIT;
   const slots = [...list.querySelectorAll<HTMLElement>("[data-slot=tab]")];
-  // Its own and its merged tabs are fitted alike, in order; only a maximized pane's squeezed tabs stay out.
+  // Its own and its merged tabs are fitted alike, in order; a maximized pane's squeezed tabs get what they leave.
   const own = slots.filter((slot) => slot.dataset.squeezed === undefined);
   const mergedDivider = list.querySelector<HTMLElement>("[data-slot=tab-bar-divider][data-merged]");
   if (mergedDivider) mergedDivider.style.display = "";
+  const squeezedDivider = list.querySelector<HTMLElement>(
+    "[data-slot=tab-bar-divider][data-squeezed]",
+  );
+  if (squeezedDivider) squeezedDivider.style.display = "";
   const squeezed = slots.filter((slot) => slot.dataset.squeezed !== undefined);
   for (const slot of slots) {
     slot.style.display = "";
@@ -284,9 +293,7 @@ function measureAndFit(
     slot.style.flexShrink = "0";
     if (slot.dataset.pinned === undefined) slot.style.maxWidth = "none";
   }
-  const fixed =
-    squeezed.reduce((total, slot) => total + slot.offsetWidth, 0) +
-    extras.reduce((total, extra) => total + outerWidth(extra), 0);
+  const fixed = extras.reduce((total, extra) => total + outerWidth(extra), 0);
   const tabs: FitTab[] = own.map((slot) => {
     const pinned = slot.dataset.pinned !== undefined;
     const titleOnly = slot.dataset.fit === "title";
@@ -298,6 +305,9 @@ function measureAndFit(
       natural: pinned ? slot.offsetWidth : naturalWidth(slot, tabCap({ titleOnly })),
     };
   });
+  const squeezedNatural = squeezed.map((slot) =>
+    naturalWidth(slot, tabCap({ titleOnly: slot.dataset.fit === "title" })),
+  );
   list.style.width = previous.width;
   list.style.maxWidth = previous.maxWidth;
   for (const slot of slots) {
@@ -307,13 +317,33 @@ function measureAndFit(
 
   // The room with no All tabs button. The list is 8px wider than the area: the room it keeps for focus rings.
   const base = areaWidth + (overflowShown ? reserve : 0);
-  const room = base + 8 - padding - fixed - gap * (squeezed.length + extras.length);
-  const fit = fitTabs({ tabs, room, gap, reserve, overflowShown, holdOverflow });
+  const room = base + 8 - padding - fixed - gap * extras.length;
+  // The bar's own tabs first, as in a bar with nothing squeezed; the squeezed tabs get what they leave.
+  const {
+    overflow,
+    own: fit,
+    squeezed: rest,
+  } = fitBar({
+    tabs,
+    squeezed: squeezedNatural,
+    room,
+    gap,
+    reserve,
+    overflowShown,
+    holdOverflow,
+  });
   own.forEach((slot, i) => {
     const width = fit.widths[i];
     slot.style.maxWidth = width == null ? "" : `${width}px`;
     if (fit.hidden.includes(i)) slot.style.display = "none";
   });
+  squeezed.forEach((slot, i) => {
+    const width = rest.widths[i];
+    slot.style.maxWidth = width == null ? "" : `${width}px`;
+    if (rest.hidden.includes(i)) slot.style.display = "none";
+  });
+  if (squeezedDivider && squeezed.length && rest.hidden.length === squeezed.length)
+    squeezedDivider.style.display = "none";
   // A task's place squeezed to a stub ("#…") says nothing: it goes, and the number and title keep the room.
   area.querySelectorAll<HTMLElement>("[data-tab-reference-place]").forEach((place) => {
     if (place.scrollWidth > place.clientWidth + 1 && place.clientWidth < 44)
@@ -330,9 +360,12 @@ function measureAndFit(
     mergedDivider.style.display = "none";
 
   return {
-    overflow: fit.overflow,
-    hidden: fit.hidden.map((i) => own[i]!.dataset.tabValue ?? ""),
-    order: own.map((slot) => slot.dataset.tabValue ?? ""),
+    overflow,
+    hidden: [
+      ...fit.hidden.map((i) => own[i]!.dataset.tabValue ?? ""),
+      ...rest.hidden.map((i) => squeezed[i]!.dataset.tabValue ?? ""),
+    ],
+    order: [...own, ...squeezed].map((slot) => slot.dataset.tabValue ?? ""),
   };
 }
 
@@ -375,13 +408,14 @@ export function TabBar({
   const areaRef = useRef<HTMLDivElement | null>(null);
   const [fit, setFit] = useState<Fit>(NO_FIT);
   const allTabs = listedTabs(
-    [...tabItems(children), ...tabItems(merged, true)],
+    [...tabItems(children), ...tabItems(merged, "merged"), ...tabItems(squeezed, "squeezed")],
     registry,
     fit.order,
   );
-  // All tabs lists the bar's own tabs, then, after a divider, its merged ones.
-  const ownTabs = allTabs.filter((item) => !item.merged);
+  // All tabs lists the bar's own tabs, then, after a divider, its merged ones, then, after another, the squeezed ones.
+  const ownTabs = allTabs.filter((item) => !item.merged && !item.squeezed);
   const mergedTabs = allTabs.filter((item) => item.merged);
+  const squeezedTabs = allTabs.filter((item) => item.squeezed);
   const [line, setLine] = useState<number | null>(null);
   const overflowWidth = useRef(0);
   const [guard] = useState(() => createFitGuard());
@@ -590,6 +624,10 @@ export function TabBar({
                 <DropdownMenuSeparator data-tab-overflow-divider="" />
               ) : null}
               {mergedTabs.map(listItem)}
+              {(ownTabs.length || mergedTabs.length) && squeezedTabs.length ? (
+                <DropdownMenuSeparator data-tab-overflow-divider="" />
+              ) : null}
+              {squeezedTabs.map(listItem)}
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>
