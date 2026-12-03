@@ -1,3 +1,12 @@
+## Unreleased
+
+### Changed
+
+- **`PrivateIcon` is a solid lock** ([Icons › Private](https://raft-design.botiverse.build/components/icons/#private)): the body filled, a classic keyhole cut through it, the shackle 2 wide. `JoinPrivateChannelIcon` is drawn on it. It is the one filled icon in the set.
+  - Why: among outline icons the one solid icon reads as closed, which is what private means; it also stays apart from the Lounge's sofa at 12px.
+  - Affects: every place that draws `PrivateIcon` or `JoinPrivateChannelIcon`. The icon is one filled path with no stroke, so a `strokeWidth` passed to it changes nothing.
+  - Docs: https://raft-design.botiverse.build/components/icons/#private
+
 ## 0.3.0 (2026-12-03)
 
 ### Added
