@@ -12,6 +12,12 @@ export const messageEmbed = tv({
       "rounded-container border border-line-hairline bg-layer-card",
       "outline-none focus-visible:shadow-focus",
       "data-[interactive=true]:hover:overlay-subtle data-[interactive=true]:active:overlay-medium",
+      // The tier is the card's background, under its content, so text and
+      // icons keep their ink; a cover is opaque and would hide it, so the
+      // card lays the same tier over each cover too (MessageEmbedCover), in
+      // the same state. A cover in a card nested in this one would take this
+      // card's tier too; no card nests another this way.
+      "data-[interactive=true]:hover:**:data-[slot=message-embed-cover]:before:overlay-subtle data-[interactive=true]:active:**:data-[slot=message-embed-cover]:before:overlay-medium",
       // The content runs to the frame's edges (a cover, an excerpt), so where
       // it is the frame's first or last part it takes the frame's inner
       // corner, the radius less the 1px border, and is clipped to it: square,
@@ -25,6 +31,17 @@ export const messageEmbed = tv({
     ],
     header: ["min-w-0", "px-3 py-2"],
     content: ["min-w-0"],
+    // A picture in the card (a screenshot, a cover image, a page's first
+    // lines drawn as one): an interactive card lays its hover and press tier
+    // over it. The tier is the cover's ::before, so it paints over the media
+    // in flow and under anything positioned laid on the cover (a badge, a
+    // button), which keeps its ink. The cover takes no pointer: positioned,
+    // it would paint over the title link that covers the card (its ::after)
+    // and take the click, so a control laid on it sets pointer-events-auto.
+    cover: [
+      "relative pointer-events-none",
+      "before:pointer-events-none before:absolute before:inset-0",
+    ],
     footer: ["min-w-0", "px-3 py-2"],
   },
   variants: {

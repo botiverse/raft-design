@@ -48,6 +48,17 @@ export function MessageEmbedContent({ className, render, ...props }: DivProps) {
   });
 }
 
+export function MessageEmbedCover({ className, render, ...props }: DivProps) {
+  const { cover } = messageEmbed();
+
+  return useRender({
+    defaultTagName: "div",
+    render,
+    props: mergeProps<"div">({ className: cover({ className }) }, props),
+    state: { slot: "message-embed-cover" },
+  });
+}
+
 export function MessageEmbedFooter({ className, render, ...props }: DivProps) {
   const { footer } = messageEmbed();
 
@@ -63,7 +74,8 @@ export type MessageEmbedProps = DivProps & {
   /**
    * The whole card opens something (a link or a button in it covers the card):
    * it hovers with the subtle tier and presses with the medium tier, like a
-   * file card. Off for a card that only shows content.
+   * file card, over each MessageEmbedCover in it too. Off for a card that only
+   * shows content.
    * @default false
    */
   interactive?: boolean;
@@ -77,4 +89,5 @@ export type MessageEmbedProps = DivProps & {
 };
 export type MessageEmbedHeaderProps = DivProps;
 export type MessageEmbedContentProps = DivProps;
+export type MessageEmbedCoverProps = DivProps;
 export type MessageEmbedFooterProps = DivProps;

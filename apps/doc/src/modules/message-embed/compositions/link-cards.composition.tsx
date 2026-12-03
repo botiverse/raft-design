@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import {
   MessageEmbed,
   MessageEmbedContent,
+  MessageEmbedCover,
   MessageEmbedFooter,
   MessageEmbedHeader,
   PanelAction,
@@ -16,11 +17,14 @@ export function MessageEmbedLinkCardsComposition() {
       {/* Opens one thing, so it is an item card. Opens as a whole: the title link's ::after covers the card, so the card is interactive. */}
       <MessageEmbed size="item" interactive className="relative">
         <MessageEmbedContent>
-          <img
-            src={MESSAGE_FIXTURE_IMAGE_SRC}
-            alt=""
-            className="block aspect-16/10 max-h-48 w-full border-b border-line-hairline object-cover object-top"
-          />
+          {/* The cover takes the card's hover and press tier on top: opaque, it would hide the card's own. */}
+          <MessageEmbedCover>
+            <img
+              src={MESSAGE_FIXTURE_IMAGE_SRC}
+              alt=""
+              className="block aspect-16/10 max-h-48 w-full border-b border-line-hairline object-cover object-top"
+            />
+          </MessageEmbedCover>
         </MessageEmbedContent>
         <MessageEmbedHeader className="flex min-w-0 items-start gap-2">
           <div className="grid min-w-0 flex-1 gap-0.5">
