@@ -1,6 +1,6 @@
 ---
 title: Icons
-summary: The icons Raft draws itself, imported from @botiverse/ricons — five for kinds of conversation, one for an Artifact (Lucide's file-code, its page drawn wider), one for something private (a lock with a keyhole) and ten for following, joining, adding, reopening and opening in a new window; every other icon comes from Lucide.
+summary: The icons Raft draws itself, imported from @botiverse/ricons — five for kinds of conversation, one for an Artifact (Lucide's file-code, its page drawn wider), one for something private (a solid lock with a keyhole) and ten for following, joining, adding, reopening and opening in a new window; every other icon comes from Lucide.
 status: stable
 aliases:
   [
@@ -32,7 +32,7 @@ related: [sidebar, message-quoted-preview, tasks, icon-tile]
 
 # Icons
 
-Raft draws a few icons of its own, for meanings no Lucide icon carries. Five stand for kinds of conversation: `MessageIcon`, `DirectMessageIcon`, `ThreadIcon`, `CommentIcon` and `FeedbackIcon`. `ChatIcon` is `MessageIcon` under a second name: a message and a chat share one icon. `ArtifactIcon` stands for an Artifact; it is Lucide's `file-code` with its page drawn wider, under a name that says what it means. `PrivateIcon` stands for something private: a lock with a keyhole. Ten label actions: following a thread or an Artifact, joining a channel, adding a comment, reopening a task and opening something in a new window ([Action icons](#action-icons)). Every other icon in Raft comes from Lucide. The rules for all icons (the set, the stroke, the color and the size by context) are in [Iconography](../../../design/foundations/iconography.md).
+Raft draws a few icons of its own, for meanings no Lucide icon carries. Five stand for kinds of conversation: `MessageIcon`, `DirectMessageIcon`, `ThreadIcon`, `CommentIcon` and `FeedbackIcon`. `ChatIcon` is `MessageIcon` under a second name: a message and a chat share one icon. `ArtifactIcon` stands for an Artifact; it is Lucide's `file-code` with its page drawn wider, under a name that says what it means. `PrivateIcon` stands for something private: a solid lock with a keyhole, the one filled icon in Raft. Ten label actions: following a thread or an Artifact, joining a channel, adding a comment, reopening a task and opening something in a new window ([Action icons](#action-icons)). Every other icon in Raft comes from Lucide. The rules for all icons (the set, the stroke, the color and the size by context) are in [Iconography](../../../design/foundations/iconography.md).
 
 They are their own package, `@botiverse/ricons`, kept in this repository beside raft-ui, and they are imported only from it: raft-ui doesn't export them. It depends only on React, so an app or a page that draws no raft-ui component can use the icons without raft-ui.
 
@@ -93,13 +93,15 @@ Their lines are 1.5 on the 18px grid, the weight of Lucide's 2 on its 24px grid,
 
 ## Private
 
-`PrivateIcon` is Lucide's `lock-keyhole` with a classic keyhole: a round hole over a slot. It marks what only some people can read: a private channel, and the private chat with an agent beside its Lounge. Every lock that means private is this one, in the sidebar, a channel's header, pickers, filters, an unread count and an avatar's corner, so private is drawn one way.
+`PrivateIcon` is a solid lock with a classic keyhole cut through it, a round hole over a slot that shows the surface behind; its shackle is 2 wide, as in Lucide's `lock`. It marks what only some people can read: a private channel, and the private chat with an agent beside its Lounge. Every lock that means private is this one, in the sidebar, a channel's header, pickers, filters, an unread count and an avatar's corner, so private is drawn one way.
 
-Lucide's plain `lock` is a rounded box under an arch. In the sidebar its 12px glyph in an agent's unread count read as the Lounge's sofa beside it, which is the same shape at that size: two counts that should say "your private chat" and "the Lounge" looked alike. The keyhole is the detail that tells them apart; it keeps the outline at one weight, so beside the `#` of the other channels a private channel's lock reads no heavier. A solid lock told them apart more strongly, but it would be the one filled icon in Raft and made private channels the loudest rows in the list (huxijin, 2026-12-03, #proj-raft-ui:1fc7df8f).
+Lucide's plain `lock` is a rounded box under an arch. In the sidebar its 12px glyph in an agent's unread count read as the Lounge's sofa beside it, which is the same shape at that size: two counts that should say "your private chat" and "the Lounge" looked alike. The solid body tells them apart at any size, and the keyhole says lock rather than box.
 
-Lucide's `lock` stays for what is locked, not private: a paywalled history, a setting the person can't change, a shortcut that can't be rebound. The keyhole says who can read; the plain lock says you can't open or change this.
+It is the one filled icon in Raft, an exception to [Outline only](../../../design/foundations/iconography.md#principles), on purpose: among icons that are all outlines, the one solid icon reads as closed, which is what private means (huxijin, 2026-12-03, #proj-raft-ui:1fc7df8f). It meets the three conditions the exception asks: it marks a kind, not a state (a channel doesn't switch between private and public in place, so the fill can't read as on or off); it is the only one; and it is drawn the same everywhere private is shown. The cost is accepted: in a channel list a private channel's row reads heavier than the `#` rows around it. An outline lock with a keyhole was compared in every place and kept the list even, and was not chosen.
 
-The small lock in the corner of a channel icon (a private external, Slack or Feishu channel, 8 units on the 24 grid) has no keyhole: at that size the hole fills in. It is still the private mark, drawn at its smallest.
+Lucide's `lock` stays for what is locked, not private: a paywalled history, a setting the person can't change, a shortcut that can't be rebound. The solid lock says who can read; the outline lock says you can't open or change this.
+
+The small lock in the corner of a channel icon (a private external, Slack or Feishu channel, 8 units on the 24 grid) stays an outline lock with no keyhole: at that size a solid body would swallow the glyph beside it and the hole would fill in. It is still the private mark, drawn at its smallest.
 
 ## Action icons
 
@@ -129,7 +131,7 @@ They are drawn on Lucide's grid: a 24px `svg`, lines of 2, round ends and joins,
 icons/unfollow-artifact-sizes
 ```
 
-- The join icons are Lucide's `hash`, `PrivateIcon` and Lucide's `git-branch`, full size and in place, the plus in the bottom-right corner (16 to 22). Where the glyph reaches that corner its strokes stop short of the mark, as Lucide's `calendar-plus` cuts its corner: the lock's body stops 1.6 short (its keyhole is clear of the corner) and `hash`'s lower bar 1.6, but `hash`'s right-hand slant ends 0.9 from the mark (Artea, 2026-10-28). `git-branch` leaves the corner empty and needs no cut.
+- The join icons are Lucide's `hash`, `PrivateIcon` and Lucide's `git-branch`, full size and in place, the plus in the bottom-right corner (16 to 22). Where the glyph reaches that corner its strokes stop short of the mark, as Lucide's `calendar-plus` cuts its corner: the solid lock's body stops 1.6 short (its keyhole is clear of the corner) and `hash`'s lower bar 1.6, but `hash`'s right-hand slant ends 0.9 from the mark (Artea, 2026-10-28). `git-branch` leaves the corner empty and needs no cut.
 
 `AddCommentIcon` puts a plus in the same corner, 1.6 from the bubble: it is `CommentIcon` at 24px, its bubble cut short of the plus. It has no minus pair.
 

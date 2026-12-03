@@ -17,13 +17,13 @@ Raft's icons are Lucide icons, from `lucide-react`, at a stroke of 2. An icon in
 ## Meanings
 
 - **One meaning per icon on a screen.** Two different things or actions on one screen never share an icon. When a new one would take an icon already there, give one of them another.
-- **One icon per concept.** Take one Lucide drawing for a concept and use it everywhere, not its variants: `clock`, not `clock-3`; `settings`, not `settings-2`; `lock`, not `lock-keyhole`.
+- **One icon per concept.** Take one Lucide drawing for a concept and use it everywhere, not its variants: `clock`, not `clock-3`; `settings`, not `settings-2`. Something private is ricons' `PrivateIcon` everywhere ([Icons › Private](../../packages/icons/src/icons.md#private)); Lucide's `lock` means locked.
 - **More is `ellipsis` in a row of actions, `ellipsis-vertical` for an object's menu.** The horizontal ⋯ ends a horizontal toolbar or action row, its dots carrying on the row of actions beside it: the message hover toolbar, a selection toolbar. The vertical ⋮ opens one object's menu, at the trailing end of a panel header, a card or a list row.
 - **Back is `arrow-left`, not a chevron**, and Forward `arrow-right` ([Alignment](./alignment.md#the-ends-of-a-header)). A chevron pages through a set, such as the previous and next image, or opens and closes a section.
 - **Success is `circle-check`; an error or a warning is `triangle-alert`**, as [Banner](../../packages/ui/src/components/banner/banner.md) and [Toast](../../packages/ui/src/components/toast/toast.md) draw them. Not `circle-check-big` or `circle-alert`.
 - **Reopen is not restart.** `rotate-ccw` means restart or reset, so Reopen task has its own icon, `ReopenTaskIcon` ([Icons](../../packages/icons/src/icons.md#action-icons)).
 - **No box with an arrow.** Lucide's `external-link` and `square-arrow-out-up-right` read as leaving Raft, so Raft doesn't use them: a link that leaves Raft ends in `arrow-up-right` ([Links that leave Raft](../patterns/navigation.md#links-that-leave-raft)), and Open in new window, which opens a Raft window of its own and stays in Raft, has its own icon, `OpenInNewWindowIcon` ([Icons](../../packages/icons/src/icons.md#action-icons)) (Jasper, Kirby, 2026-11-24, #proj-raft-ui:#302).
-- **Outline only.** Don't fill an icon to show a state, such as saved: a toggle shows the action it offers (`bookmark-minus` to remove from Saved). A media player's Play and Pause are the exception.
+- **Outline only.** Don't fill an icon to show a state, such as saved: a toggle shows the action it offers (`bookmark-minus` to remove from Saved). A media player's Play and Pause are the exception, and so is the mark of something private: `PrivateIcon` is the one filled icon, a solid lock, because among outlines the one solid icon reads as closed (huxijin, 2026-12-03). A filled icon is allowed only when it marks a kind and never a state, is the only icon drawn that way, and is the same wherever its meaning is shown ([Icons › Private](../../packages/icons/src/icons.md#private)).
 
 ## One meaning, one icon
 

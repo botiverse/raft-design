@@ -44,10 +44,13 @@ export function ArtifactIcon(props: ObjectIconProps) {
 }
 
 /**
- * Private: Lucide's lock-keyhole with a classic keyhole, a round hole over a slot (x 12, y 13.5
- * to 19). Every lock in Raft is this one: a private channel, the private chat with an agent.
- * Lucide's plain lock (a rounded box under an arch) read as the Lounge's sofa at 12px beside it;
- * the keyhole is what tells them apart (huxijin, 2026-12-03, #proj-raft-ui:1fc7df8f).
+ * Private: a solid lock with a classic keyhole cut through it (a round hole over a slot), the
+ * shackle 2 wide like Lucide's lock. The one filled icon in Raft: every other icon is an outline,
+ * so this one alone reads as closed (Iconography › Outline only, the exception for private).
+ * Every lock that means private is this one: a private channel, the private chat with an agent.
+ * Lucide's plain lock read as the Lounge's sofa at 12px beside it (huxijin, 2026-12-03,
+ * #proj-raft-ui:1fc7df8f). One filled path: the keyhole runs the other way round, so the
+ * nonzero fill leaves it open and the surface shows through it.
  */
 export function PrivateIcon(props: ObjectIconProps) {
   return (
@@ -58,17 +61,11 @@ export function PrivateIcon(props: ObjectIconProps) {
       viewBox="0 0 24 24"
       aria-hidden="true"
       focusable="false"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
+      fill="currentColor"
+      stroke="none"
       {...props}
     >
-      <rect x="3" y="10" width="18" height="12" rx="2" />
-      <path d="M7 10V7a5 5 0 0 1 10 0v3" />
-      <circle cx="12" cy="15" r="1.5" />
-      <path d="M12 16.5V19" />
+      <path d="M6 9V7a6 6 0 0 1 12 0v2h-2V7a4 4 0 0 0-8 0v2ZM5 9h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3ZM11 16.73V19a1 1 0 0 0 2 0v-2.27A2 2 0 1 0 11 16.73Z" />
     </svg>
   );
 }

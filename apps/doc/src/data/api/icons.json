@@ -37,7 +37,7 @@
   {
     "name": "JoinPrivateChannelIcon",
     "entry": "@botiverse/ricons",
-    "description": "Join a private channel: PrivateIcon (the keyhole lock), its body cut short of a plus in the bottom-right corner.",
+    "description": "Join a private channel: PrivateIcon (the solid lock), its body cut 1.6 short of a plus in the bottom-right corner.",
     "native": true,
     "props": []
   },
@@ -118,7 +118,7 @@
   {
     "name": "PrivateIcon",
     "entry": "@botiverse/ricons",
-    "description": "Private: Lucide's lock-keyhole with a classic keyhole, a round hole over a slot (x 12, y 13.5 to 19). Every lock in Raft is this one: a private channel, the private chat with an agent. Lucide's plain lock (a rounded box under an arch) read as the Lounge's sofa at 12px beside it; the keyhole is what tells them apart (huxijin, 2026-12-03, #proj-raft-ui:1fc7df8f).",
+    "description": "Private: a solid lock with a classic keyhole cut through it (a round hole over a slot), the shackle 2 wide like Lucide's lock. The one filled icon in Raft: every other icon is an outline, so this one alone reads as closed (Iconography › Outline only, the exception for private). Every lock that means private is this one: a private channel, the private chat with an agent. Lucide's plain lock read as the Lounge's sofa at 12px beside it (huxijin, 2026-12-03, #proj-raft-ui:1fc7df8f). One filled path: the keyhole runs the other way round, so the nonzero fill leaves it open and the surface shows through it.",
     "native": true,
     "props": []
   }

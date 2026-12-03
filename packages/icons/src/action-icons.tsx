@@ -90,7 +90,7 @@ export function JoinChannelIcon(props: ActionIconProps) {
   );
 }
 
-/** Join a private channel: PrivateIcon (the keyhole lock), its body cut short of a plus in the bottom-right corner. */
+/** Join a private channel: PrivateIcon (the solid lock), its body cut 1.6 short of a plus in the bottom-right corner. */
 export function JoinPrivateChannelIcon(props: ActionIconProps) {
   return (
     <svg
@@ -107,10 +107,11 @@ export function JoinPrivateChannelIcon(props: ActionIconProps) {
       strokeWidth={2}
       {...props}
     >
-      <path d="M21 12.4V12a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9.4" />
-      <path d="M7 10V7a5 5 0 0 1 10 0v3" />
-      <circle cx="12" cy="15" r="1.5" />
-      <path d="M12 16.5V19" />
+      <path
+        d="M6 9V7a6 6 0 0 1 12 0v2h-2V7a4 4 0 0 0-8 0v2ZM5 9h14a3 3 0 0 1 3 3v2.4h-7.6V23H5a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3ZM11 16.73V19a1 1 0 0 0 2 0v-2.27A2 2 0 1 0 11 16.73Z"
+        fill="currentColor"
+        stroke="none"
+      />
       <path d="M19 16v6" />
       <path d="M16 19h6" />
     </svg>
