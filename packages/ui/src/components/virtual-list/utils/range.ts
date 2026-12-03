@@ -218,13 +218,17 @@ export function haveSameKeys(a: string[], b: string[]): boolean {
 }
 
 /**
- * Whether `el` or one of its ancestors is hidden with `display: none`, so that it measures 0 though
- * it has a size when shown: an inline `display: none`, the `hidden` attribute (a background tab of the
- * app's tabs shell), or a stylesheet's rule (a class such as Tailwind's `hidden`). The first two are
- * read off the elements; the computed style is read only for an element with no box, as a shown
- * element always has one, so a list on screen pays for no style lookup.
+ * Whether `el` has no layout, so that it measures 0 though it has a size when shown: it is out of the
+ * document (the tabs shell's body of a channel not on screen, detached until it shows again), or it or
+ * one of its ancestors is hidden with `display: none`: an inline `display: none`, the `hidden` attribute
+ * (a background tab of the app's tabs shell), or a stylesheet's rule (a class such as Tailwind's
+ * `hidden`). The attribute and the inline style are read off the elements; the computed style is read only for an element
+ * with no box, as a shown element always has one, so a list on screen pays for no style lookup.
  */
-export function isHiddenByDisplayNone(el: HTMLElement): boolean {
+export function hasNoLayout(el: HTMLElement): boolean {
+  if (!el.isConnected) {
+    return true;
+  }
   for (let current: HTMLElement | null = el; current !== null; current = current.parentElement) {
     if (current.hidden || current.style.display === "none") {
       return true;

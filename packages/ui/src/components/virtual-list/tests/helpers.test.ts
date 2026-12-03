@@ -4,12 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { FenwickTree } from "../utils/fenwick-tree";
 import { findItemsAnchor, getAnchoredRange } from "../utils/items-anchor";
 import { px } from "../utils/range";
-import {
-  getHorizontalRange,
-  getVerticalRange,
-  haveSameKeys,
-  isHiddenByDisplayNone,
-} from "../utils/range";
+import { getHorizontalRange, getVerticalRange, hasNoLayout, haveSameKeys } from "../utils/range";
 
 const rows = (count: number, size: number) => new FenwickTree(count, size);
 
@@ -112,15 +107,15 @@ describe("haveSameKeys", () => {
   });
 });
 
-describe("isHiddenByDisplayNone", () => {
+describe("hasNoLayout", () => {
   it("looks for an inline display: none on the element and its ancestors", () => {
     const outer = document.createElement("div");
     const inner = document.createElement("div");
     outer.append(inner);
     document.body.append(outer);
-    expect(isHiddenByDisplayNone(inner)).toBe(false);
+    expect(hasNoLayout(inner)).toBe(false);
     outer.style.display = "none";
-    expect(isHiddenByDisplayNone(inner)).toBe(true);
+    expect(hasNoLayout(inner)).toBe(true);
     outer.remove();
   });
 
@@ -130,19 +125,30 @@ describe("isHiddenByDisplayNone", () => {
     outer.append(inner);
     document.body.append(outer);
     outer.hidden = true;
-    expect(isHiddenByDisplayNone(inner)).toBe(true);
+    expect(hasNoLayout(inner)).toBe(true);
     outer.hidden = false;
-    expect(isHiddenByDisplayNone(inner)).toBe(false);
+    expect(hasNoLayout(inner)).toBe(false);
 
     const style = document.createElement("style");
     style.textContent = ".gone { display: none; }";
     document.head.append(style);
     outer.className = "gone";
-    expect(isHiddenByDisplayNone(inner)).toBe(true);
+    expect(hasNoLayout(inner)).toBe(true);
     outer.className = "";
-    expect(isHiddenByDisplayNone(inner)).toBe(false);
+    expect(hasNoLayout(inner)).toBe(false);
     style.remove();
     outer.remove();
+  });
+
+  it("counts an element out of the document as having no layout", () => {
+    const outer = document.createElement("div");
+    const inner = document.createElement("div");
+    outer.append(inner);
+    expect(hasNoLayout(inner)).toBe(true);
+    document.body.append(outer);
+    expect(hasNoLayout(inner)).toBe(false);
+    outer.remove();
+    expect(hasNoLayout(inner)).toBe(true);
   });
 });
 
