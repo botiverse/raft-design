@@ -208,12 +208,13 @@ raft-ui 尚未实现：这个示例显示的是 [0042](../decisions/0042-tasks-a
 - 永远不要让列表横向滚动（stdrc，2026-11-10，#wg-task-v2:8a7ae237：标题太长就换行；横向滚动没有意义）。列表只上下滚动。长标题换成多行，比一行还长的单词可以在任意位置断开，和表格里的文字一样（[Table](../../packages/ui/src/components/table/table.md#behavior)）。行变窄时，它的各部分按列表自己的宽度让位，从不按窗口的宽度（[按所在区域的宽度切换](./responsive.md#switch-on-the-regions-width)）：引用只保留编号，它的地方移到行的末端；状态只显示像素点（[列表](./lists.md#wide-and-narrow)）；末端的各部分作为一组换到第二行，靠右。只有看板横向滚动。
 - 每个分区的行（或 All 的行）放在一个框里，`layer-card`，`line-hairline` 边框，`radius-container`，行之间用细线，和消息下面的列表一样（[紧凑列表的行](#rows-in-a-compact-list)）。一行从头到尾是：选择复选框；引用（`#design:#25`，用 Space Mono 和 `foreground-hint`；手机上是 `#25`，地方放在行的末端）；`text-callout` 的标题；然后末端是负责人（头像和名字，对本人显示 "You"）、状态标签和任务上次推进以来的时间，时间用 Space Mono。分配给这个人的任务那个分区不显示负责人：每一行都会是这个人自己。
 - Todo 或 In progress 的任务 3 天没有任何推进时，时间用 `warning-strong` 显示，并用文字写进这一行的无障碍名称（"no update for 3 days"）。颜色标出可能卡住的任务，又不给行多加文字；无障碍名称让这层意思不只靠颜色表达（[无障碍](../foundations/accessibility.md#principles)）。
-- 悬停和按下时铺满整行，分别是 `overlay-subtle` 和 `overlay-medium`，选择复选框也包括在内：复选框在填充里面，占一个 20px 的槽位，触屏上离行的起始端 12px，用鼠标时 8px，引用在它后面 8px 开始。填充停在复选框那里，就会把一行切成两半（stdrc，2026-11-10，#wg-task-v2:8a7ae237：整行变灰，复选框落在灰色上），而且在每种列表里，开头的复选框都在行的形状里面（[列表](./lists.md#one-edge)）。
+- 悬停和按下时铺满整行，分别是 `overlay-subtle` 和 `overlay-medium`，选择复选框也包括在内：复选框在填充里面，占一个 20px 的槽位，触屏上离行的起始端 12px，用鼠标时 8px，引用在它后面 8px 开始（触屏上只在选择时才有这个槽位：[选择任务](#selecting-tasks)）。填充停在复选框那里，就会把一行切成两半（stdrc，2026-11-10，#wg-task-v2:8a7ae237：整行变灰，复选框落在灰色上），而且在每种列表里，开头的复选框都在行的形状里面（[列表](./lists.md#one-edge)）。
 - 点击行上复选框以外的任何地方都打开任务；复选框只负责选中。打开着的任务那一行显示 `fill-cell-selected`，并带 `aria-current`。
 
 #### 选择任务 {#selecting-tasks}
 
 - 用鼠标时，悬停和键盘焦点会让一行显示它的选择复选框；有任务被选中后，每一行都显示复选框，直到选择结束。触屏上没有悬停：长按（500ms，移动不超过 10px）选中这一行并开始选择，因为行没有长按菜单（[选中多项时的工具栏](../components/overview.md#toolbar-for-selected-items)）。
+- 触屏上，只在选择时，以及对已选中的行，才给行留出选择复选框的槽位。不在选择时触屏不显示复选框，留着槽位就是每个引用前 40px 的空白：所以行从它的内边距开始（在页面的框里是 12px），和手机 App 的行一样；开始选择的那次长按把槽位和复选框一起带出来（#proj-mobile:#535）。用鼠标时每一行都保留槽位，这样悬停或键盘焦点让复选框出现时，什么都不会移动。
 - 选择期间，点击或轻点一行会选中它或取消选中，而不是打开它。按住 Shift 点击，选中从上次点选的那一行到这一行之间的所有行；按住 ⌘ 或 Ctrl 点击，像点它的复选框一样选中一行；在列表里或焦点不在任何地方时，⌘A 或 Ctrl+A 选中当前标签页和筛选下的所有任务，包括还没加载的行，但从不包括收起的栏里的卡片；Esc 结束选择（按 Esc 的先后顺序见[打开的任务](#the-open-task)）。
 - 在看板上，按住 ⌘ 或 Ctrl 点击选中卡片，拖动一张选中的卡片会移动所有选中的卡片。
 - 用浮在页面底部的 [SelectionToolbar](../../packages/ui/src/components/selection-toolbar/selection-toolbar.md) 处理选中的任务，也就是消息用的那一个（stdrc，2026-11-10，#wg-task-v2:8a7ae237）：数量；有任务会被跳过时的提示（"2 will be skipped"）；然后是 Status、Assignee（先是 Unassigned，然后是人和 Agent：列出任务可以取的值，和 Create task from message 里一样，从不放「Clear assignee」这类操作）、Nudge；然后是作为 `secondary` 操作的 Follow 和 Delete、More 和 ×。Status 和 Assignee 的菜单向上打开，Delete 先确认（[确认](./feedback.md#confirming)）。这个人不能修改的任务会被跳过，而不是因此拒绝其余的任务；结果会说明跳过了多少个。
