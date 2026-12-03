@@ -7,6 +7,7 @@ import {
   DirectMessageIcon,
   FeedbackIcon,
   MessageIcon,
+  PrivateIcon,
   ThreadIcon,
 } from "@botiverse/ricons";
 
@@ -44,6 +45,9 @@ export function IconsComposition() {
       </IconGridItem>
       <IconGridItem label="Artifact">
         <ArtifactIcon className="size-[18px] text-foreground" />
+      </IconGridItem>
+      <IconGridItem label="Private">
+        <PrivateIcon className="size-[18px] text-foreground" />
       </IconGridItem>
       <IconGridItem label="Todo">
         <TaskStatusIcon status="todo" className="size-[18px] text-foreground" />

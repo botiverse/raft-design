@@ -1,3 +1,16 @@
+## Unreleased
+
+### Added
+
+- **`PrivateIcon`: something private** ([Icons › Private](https://raft-design.botiverse.build/components/icons/#private)). Lucide's `lock-keyhole` with a classic keyhole, a round hole over a slot, on Lucide's grid (24, lines of 2).
+  - Why: Lucide's plain `lock` read as the Lounge's sofa at 12px in an agent's unread counts; the keyhole tells them apart.
+  - Affects: every lock that means private (a private channel, the private chat with an agent) draws `PrivateIcon` in place of Lucide's `Lock`. A lock that means locked (a paywall, a setting you can't change) keeps Lucide's `Lock`.
+  - Docs: https://raft-design.botiverse.build/components/icons/#private
+
+### Changed
+
+- **`JoinPrivateChannelIcon` is drawn on `PrivateIcon`**: the keyhole lock, its body cut short of the plus as before.
+
 ## 0.2.0 (2026-11-23)
 
 ### Breaking Changes

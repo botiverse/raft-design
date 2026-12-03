@@ -531,7 +531,8 @@
       "FeedbackIcon",
       "MessageIcon",
       "ThreadIcon",
-      "ArtifactIcon"
+      "ArtifactIcon",
+      "PrivateIcon"
     ],
     "status": "stable",
     "description": "Add a comment: CommentIcon at 24, its bubble cut short of a plus in the bottom-right corner."
