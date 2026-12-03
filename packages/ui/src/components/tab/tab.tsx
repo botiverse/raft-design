@@ -126,9 +126,9 @@ export type TabProps = Omit<ComponentPropsWithRef<"span">, "title" | "children">
     shift?: number;
     /**
      * Another pane's tab while the bar's pane is maximized (the bar's
-     * `squeezed`, after its divider): dimmed, no ×, left out of the fit and
-     * All tabs, never the front tab; choosing it is the app's, to restore
-     * with. Its `menu` still opens. A tab merged into the bar in a narrow
+     * `squeezed`, after its divider): dimmed, no ×, given only the room the
+     * bar's own tabs leave (then listed in All tabs), never the front tab;
+     * choosing it is the app's, to restore with. Its `menu` still opens. A tab merged into the bar in a narrow
      * window is not squeezed: it is a whole tab, in the bar's `merged`.
      */
     squeezed?: boolean;

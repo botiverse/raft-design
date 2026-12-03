@@ -183,6 +183,42 @@ export function fitTabs({
   };
 }
 
+export type FitSqueezedInput = {
+  /** What each squeezed tab needs with its name in full, in px, already capped at its widest. */
+  natural: readonly number[];
+  /** The room the pane's own tabs leave, with a gap before each squeezed tab. */
+  room: number;
+  /** The gap between two tabs. */
+  gap: number;
+};
+
+export type FitSqueezedResult = {
+  /** Each squeezed tab's width cap in px, or `null` to leave it at its natural width. */
+  widths: (number | null)[];
+  /** Indexes of the squeezed tabs that moved into All tabs, the last ones first to go. */
+  hidden: number[];
+};
+
+/**
+ * Fits a maximized pane's squeezed tabs (every other pane's, dimmed) into
+ * what its own tabs leave (tab-bar.md, "Merged and squeezed tabs"): the
+ * pane's own tabs are fitted first, as in a bar with none, and these get
+ * only the rest. Names in full where they fit; else the longest give way
+ * first, down to the floor (their icon and the ×'s room); then the last ones
+ * move into All tabs, whole.
+ */
+export function fitSqueezedTabs({ natural, room, gap }: FitSqueezedInput): FitSqueezedResult {
+  const mins = natural.map((width) => Math.min(width, TAB_FLOOR));
+  let count = natural.length;
+  while (count > 0 && sum(mins.slice(0, count)) + gap * count > room) count -= 1;
+  const widths: (number | null)[] = natural.map(() => null);
+  const level = waterLevel(natural.slice(0, count), mins.slice(0, count), room - gap * count);
+  if (level !== Infinity) {
+    for (let i = 0; i < count; i += 1) widths[i] = Math.max(mins[i]!, Math.min(natural[i]!, level));
+  }
+  return { widths, hidden: natural.map((_, i) => i).slice(count) };
+}
+
 /**
  * Guards the fit against chasing its own output: a layout whose result
  * changes the room it measures would show and hide All tabs on every frame.

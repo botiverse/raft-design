@@ -1,7 +1,7 @@
 ---
 title: TabBar
 summary: 一格的第一行：它的标签页，右边只有 + 和最大化（最大化时是「还原」），标签页放不下时多一个「全部标签」；标签页的宽度按一条规则排。
-sourceHash: 2493face
+sourceHash: e57e7a39
 ---
 
 # TabBar
@@ -23,7 +23,7 @@ tab-bar/compositions/preview
 ## 结构 {#anatomy}
 
 - 标签区：`Tabs` › `TabsList`，以 `label` 命名，里面是 `children`（这一格的标签页，固定的在最前；工作区的标签页眼下不固定任何一个，[标签页与分栏](../../../../../design/patterns/tabs-and-panes.md#one-kind-of-tab)），窄窗口里后面是一条分隔线和 `merged` 的标签页，这一格最大化时后面是一条分隔线和 `squeezed` 的标签页（[并入和被挤掉的标签页](#merged-and-squeezed-tabs)）。`value` 等于标签栏 `value` 的那个标签页在前面；标签栏的 `density` 作用到每个标签页。
-- 全部标签：一个 ghost Button，打开列出 `children` 里全部标签页、再一条分隔线和 `merged` 里全部标签页的 [DropdownMenu](../dropdown-menu/dropdown-menu.md)，前面那个打勾。只在标签页放不下时出现。
+- 全部标签：一个 ghost Button，打开列出 `children` 里全部标签页、再一条分隔线和 `merged` 里全部标签页、再一条分隔线和 `squeezed` 里全部标签页的 [DropdownMenu](../dropdown-menu/dropdown-menu.md)，前面那个打勾。只在标签页放不下时出现。
 - +（`onNewTab`）和最大化（`onToggleMaximize`）：带提示的 [PanelAction](../panel/panel.md)。最大化是 `PanelToggleAction`：`maximized` 时是按下状态，图标换成 `minimize-2`，名叫「还原」，和面板的展开与还原一样。
 - 插入线：有标签页拖进这个标签栏时显示：落在它自己的标签页之间（`insertAt`），或者并入的标签页之间（`mergedInsertAt`）。
 
@@ -62,7 +62,7 @@ tab-bar/compositions/narrow
 tab-bar/compositions/merged
 ```
 
-- **被挤掉**（`squeezed`，每个 `Tab` 带 `squeezed`）：这一格最大化时，其他所有格的标签页，变淡。它们不参与排列，也不进「全部标签」，从不到前面，没有 ×；标签页的 `menu` 仍然右键就打开，所以每个标签页都有它的菜单。选中其中一个会传给 `onValueChange`，由 App 还原布局，并在它自己那格里显示它。
+- **被挤掉**（`squeezed`，每个 `Tab` 带 `squeezed`）：这一格最大化时，其他所有格的标签页，变淡。这一格自己的标签页先排，和没有被挤掉的标签页时完全一样，被挤掉的只拿它们剩下的地方，从不反过来：最大化的这一格才是人在用的。在剩下的地方里还是同一条宽度规则（名字先完整显示，最长的先让），最窄到 56px，即图标加 × 的位置；再放不下，就把最后的几个整个收进「全部标签」，列在自己的和并入的标签页之后、一条分隔线后面，最后一个收走时标签栏里那条分隔线也一起去掉。「全部标签」的位置先从标签栏里扣掉，再重新排这一格自己的标签页。它们从不到前面，没有 ×；标签页的 `menu` 仍然右键就打开，所以每个标签页都有它的菜单。选中其中一个（在标签栏里或在「全部标签」里）会传给 `onValueChange`，由 App 还原布局，并在它自己那格里显示它。
 - 传了 `onToggleMaximize` 才显示最大化；`maximized` 时它是按下状态，名叫「还原」，和最大化一样只有图标，不是带字的按钮。双击标签栏空白处时运行 `onEmptyDoubleClick`。
 
 ```example
@@ -85,4 +85,5 @@ tab-bar/compositions/maximized
 
 - 标签栏右边只放 +、最大化，以及只在需要时出现的「全部标签」。从不放 ⋯。
 - 标签页的宽度只按这条规则排；从不限制标签页数量，也不替人关掉标签页。
-- 只在所有标签页都到最窄还放不下时显示「全部标签」。
+- 只在所有标签页都到最窄还放不下时显示「全部标签」，或者最大化时，被挤掉的标签页在这一格自己的标签页剩下的地方里按 56px 也放不下时。
+- 从不为了被挤掉的标签页把最大化那一格自己的标签页排窄。

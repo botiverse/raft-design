@@ -3,6 +3,7 @@ import {
   TAB_FIT_HYSTERESIS,
   TAB_FLOOR,
   createFitGuard,
+  fitSqueezedTabs,
   fitTabs,
   tabCap,
   waterLevel,
@@ -225,6 +226,35 @@ describe("fitTabs: All tabs", () => {
       expect(fit(six, room, first).overflow).toBe(first);
       shown = first;
     }
+  });
+});
+
+describe("fitSqueezedTabs: a maximized pane's squeezed tabs get only what its own tabs leave", () => {
+  test("names in full where they fit", () => {
+    expect(fitSqueezedTabs({ natural: [100, 140], room: 260, gap: GAP })).toEqual({
+      widths: [null, null],
+      hidden: [],
+    });
+  });
+
+  test("the longest give way first, down to the floor", () => {
+    // 2 + 100 + 2 + 140 = 244 in 200: the level with min(100, L) + min(140, L) <= 196 is 98.
+    expect(fitSqueezedTabs({ natural: [100, 140], room: 200, gap: GAP })).toEqual({
+      widths: [98, 98],
+      hidden: [],
+    });
+    expect(fitSqueezedTabs({ natural: [100, 140], room: 2 * (GAP + TAB_FLOOR), gap: GAP })).toEqual(
+      { widths: [TAB_FLOOR, TAB_FLOOR], hidden: [] },
+    );
+  });
+
+  test("then the last ones move into All tabs, whole; with no room, all of them", () => {
+    const natural = Array.from({ length: 13 }, () => 120);
+    const room = 5 * (GAP + TAB_FLOOR) + 10;
+    const { widths, hidden } = fitSqueezedTabs({ natural, room, gap: GAP });
+    expect(hidden).toEqual([5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(widths.slice(0, 5).every((width) => width === TAB_FLOOR + 2)).toBe(true);
+    expect(fitSqueezedTabs({ natural, room: -40, gap: GAP }).hidden).toHaveLength(13);
   });
 });
 

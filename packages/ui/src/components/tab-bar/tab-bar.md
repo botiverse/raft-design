@@ -27,7 +27,7 @@ tab-bar/compositions/preview
 ## Anatomy
 
 - The tab area: `Tabs` › `TabsList`, named by `label`, holding the `children` (the pane's tabs, pinned ones first; the workspace tabs pin none for now, [Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#one-kind-of-tab)), then a divider and the `merged` tabs in a narrow window, or a divider and the `squeezed` tabs while the pane is maximized ([Merged and squeezed tabs](#merged-and-squeezed-tabs)). The tab whose `value` is the bar's `value` is in front; the bar's `density` reaches every tab.
-- All tabs: a ghost Button opening a [DropdownMenu](../dropdown-menu/dropdown-menu.md) of every tab in `children`, then a divider and every tab in `merged`, the front one checked. Only while the tabs don't fit.
+- All tabs: a ghost Button opening a [DropdownMenu](../dropdown-menu/dropdown-menu.md) of every tab in `children`, then a divider and every tab in `merged`, then a divider and every tab in `squeezed`, the front one checked. Only while the tabs don't fit.
 - The + button (`onNewTab`) and Maximize (`onToggleMaximize`): [PanelAction](../panel/panel.md)s with tooltips. Maximize is a `PanelToggleAction`: pressed while `maximized`, with `minimize-2` and the name Restore, as a panel's Expand and its Restore are.
 - The insertion line, while a tab is dropped into the bar: among its own tabs (`insertAt`) or its merged ones (`mergedInsertAt`).
 
@@ -66,7 +66,7 @@ Other panes' tabs join a bar after a divider in two cases, and each has its own 
 tab-bar/compositions/merged
 ```
 
-- **Squeezed** (`squeezed`, each `Tab` with `squeezed`): while this pane is maximized, every other pane's tabs, dimmed. They stay outside the fit and All tabs, never come to the front, and have no ×; a tab's `menu` still opens on a right-click, so any tab has its menu. Choosing one comes to `onValueChange`, for the app to restore the layout with and show it in its own pane.
+- **Squeezed** (`squeezed`, each `Tab` with `squeezed`): while this pane is maximized, every other pane's tabs, dimmed. The pane's own tabs are fitted first, exactly as in a bar with none, and the squeezed tabs get only the room they leave, never the reverse: the maximized pane is what the person works in. In that room the same width rule holds (names in full, the longest giving way first) down to 56px, the icon and the ×'s room; then the last ones move into All tabs, whole, listed after a divider below the bar's own and merged tabs, and the divider in the bar goes with the last of them. All tabs' room comes off the bar before the own tabs are fitted again. They never come to the front and have no ×; a tab's `menu` still opens on a right-click, so any tab has its menu. Choosing one, in the bar or in All tabs, comes to `onValueChange`, for the app to restore the layout with and show it in its own pane.
 - Maximize shows while `onToggleMaximize` is given; while `maximized` it is pressed and named Restore, an icon like Maximize, never a labelled button. `onEmptyDoubleClick` runs on a double click on the bar's empty part.
 
 ```example
@@ -89,4 +89,5 @@ tab-bar/compositions/maximized
 
 - Keep the bar's end to +, Maximize and, only when needed, All tabs. Never a ⋯.
 - Fit the tabs by the width rule only; never cap the number of tabs or close one for the person.
-- Show All tabs only when every tab is at its least width and they still don't fit.
+- Show All tabs only when every tab is at its least width and they still don't fit, or, while maximized, when the squeezed tabs don't fit at 56px in the room the pane's own tabs leave.
+- Never narrow a maximized pane's own tabs for its squeezed ones.

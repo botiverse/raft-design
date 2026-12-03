@@ -216,8 +216,8 @@ describe("TabBar", () => {
     expect(slotOf("m2").hasAttribute("data-drag-origin")).toBe(true);
   });
 
-  test("a maximized pane's squeezed tabs stay as they were: outside the fit, never in front, no ×", () => {
-    layOut(400, 190);
+  test("a maximized pane's squeezed tabs get the room its own tabs leave: never in front, no ×", () => {
+    layOut(500, 190);
     const onClose = vi.fn();
     render(
       <TabBar
@@ -235,9 +235,10 @@ describe("TabBar", () => {
     );
     expect(slotOf("g").hasAttribute("data-merged")).toBe(false);
     expect(slotOf("g").hasAttribute("data-front")).toBe(false);
-    // Its width is its own: only the bar's tabs were fitted (400 + 8 - 190 for it, between two).
-    expect(slotOf("g").style.maxWidth).toBe("");
-    expect(slotOf("a").style.maxWidth).toBe("109px");
+    // The bar's own tabs first, whole (2 × 190 in 500 + 8); the squeezed tab gives way to what is left.
+    expect(slotOf("a").style.maxWidth).toBe("");
+    expect(slotOf("b").style.maxWidth).toBe("");
+    expect(slotOf("g").style.maxWidth).toBe("128px");
     expect(screen.queryByRole("button", { name: "Close Tasks" })).toBeNull();
     vi.restoreAllMocks();
   });
@@ -624,13 +625,18 @@ describe("TabBar", () => {
       ).toBe("none");
     });
 
-    test("a maximized pane's squeezed tabs are not in All tabs", () => {
+    test("a maximized pane's squeezed tabs with no room left move into All tabs, the bar's own tabs first", () => {
       renderFull({
         maximized: true,
         squeezed: <Tab value="g" source="object" icon={ICON} title="Tasks" squeezed />,
       });
       const button = document.querySelector<HTMLElement>("[data-tab-overflow]");
-      expect(button?.getAttribute("aria-label")).toMatch(/^All tabs \(3\)/);
+      expect(button?.getAttribute("aria-label")).toMatch(/^All tabs \(4\)/);
+      expect(slotOf("g").style.display).toBe("none");
+      expect(
+        document.querySelector<HTMLElement>("[data-slot=tab-bar-divider][data-squeezed]")!.style
+          .display,
+      ).toBe("none");
     });
 
     test("in a compact bar All tabs shows its count, its name still its accessible name", () => {
