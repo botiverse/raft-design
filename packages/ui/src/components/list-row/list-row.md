@@ -35,6 +35,7 @@ list-row/compositions/conversations
   - `ListRowTop`: `ListRowTitle`, then the time in `ListRowMeta`.
   - `ListRowSubtitle`: data about the row's subject, under the title: an agent's description, a person's role, a channel's topic, an app's byline. Optional.
   - `ListRowBottom`: the preview in `ListRowDescription`, then at most one badge.
+  - A second `ListRowBottom`: one more line for a live state that changes while the row is on screen, such as what a running Worker did last ("Last output 24m ago (files) · last action 40s ago (Bash)"). Optional. Three lines of text is the most a row holds: a fact that does not tell whether the thing is moving or stuck (a process's CPU and memory, a machine's load) goes in the detail the row opens, not on another line (Kirby, 2026-12-04, slock #18277).
 - Trailing: a setting's `ListRowValue` and `ListRowChevron`, or a [Switch](../switch/switch.md). Optional.
 - `ListRowGroup`: an inset group that wraps rows in a card. Optional. A section can hold more than one ([More than one group in a section](#more-than-one-group-in-a-section)).
 - `ListRowSkeleton`: a row that stands in for a `ListRow` while the list loads ([Loading](#loading)). Optional; experimental, from `@botiverse/raft-ui/wip`.
