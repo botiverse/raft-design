@@ -31,7 +31,7 @@ list-row/compositions/conversations
   - `ListRowTop`：`ListRowTitle`，然后是 `ListRowMeta` 里的时间。
   - `ListRowSubtitle`：关于这一行所指对象的数据，放在标题下面：Agent 的描述、人的角色、频道的话题、应用的署名。可选。
   - `ListRowBottom`：`ListRowDescription` 里的预览，然后最多一个徽标。
-  - 第二个 `ListRowBottom`：再加一行，放这一行在屏幕上时会变的实时状态，比如一个运行中的 Worker 最近做了什么（「上次产出在 24 分钟前（文件）· 上次操作在 40 秒前（Bash）」）。可选。每个列表行最多三行文字：说明不了它在动还是卡住的事实（进程的 CPU 和内存、机器的负载）放进这一行打开的详情里，不再加一行（Kirby，2026-12-04，slock #18277）。
+  - 第二个 `ListRowBottom`：再加一行，放这一行在屏幕上时会变的实时状态，比如一个运行中的 Worker 最近做了什么（「上次产出在 24 分钟前（文件）· 上次操作在 40 秒前（Bash）」）。可选。每个列表行最多三行文字：说明不了它在动还是卡住的事实（进程的 CPU 和内存、机器的负载）放进这一行打开的详情里，不再加一行（Kirby，2026-12-04，slock #18277）。所以有实时状态这一行的，不放 `ListRowSubtitle`。列表加载时，它的 `ListRowSkeleton` 按两行画：实时状态这一行随这一行的数据一起出现。
 - 尾部：设置项的 `ListRowValue` 和 `ListRowChevron`，或一个 [Switch](../switch/switch.md)。可选。
 - `ListRowGroup`：内嵌分组，把若干行包在一张卡片里。可选。一个分区里可以有不止一个（[一个分区里的多个分组](#more-than-one-group-in-a-section)）。
 - `ListRowSkeleton`：列表加载时代替 `ListRow` 的行（[加载中](#loading)）。可选；实验性，来自 `@botiverse/raft-ui/wip`。
