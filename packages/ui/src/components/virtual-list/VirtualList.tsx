@@ -262,6 +262,12 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
   const pendingScrollTaskRafRef = useRef<number | null>(null);
   /** The window the pending scroll task's frame and timer were asked of: the list's own. */
   const pendingScrollTaskViewRef = useRef<Window | null>(null);
+  /**
+   * The list's `scrollTop` as the list itself last left it: after a jump, a replay, a compensation or an
+   * anchor restore (`noteOwnScrollTop`). A scroll event elsewhere while a task is pending is a scroll the
+   * list didn't write (`isForeignScroll`).
+   */
+  const ownScrollTopRef = useRef<number | null>(null);
   const wheelScrollingRef = useRef(false);
   /** Whether the view last moved up (see `updateRange`). */
   const scrollingUpRef = useRef(false);
@@ -365,6 +371,24 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
       pendingScrollTaskRafRef.current = null;
     }
     pendingScrollTaskRef.current = null;
+  }, []);
+  const noteOwnScrollTop = useCallback(() => {
+    const listEl = listElRef.current;
+    ownScrollTopRef.current = listEl == null ? null : listEl.scrollTop;
+  }, []);
+  /**
+   * Whether the list is at `scrollTop` because something other than the list scrolled it: the person
+   * (touch, the scrollbar, a key the browser handles), or a script (`scrollTop =`, `scrollIntoView`, find
+   * in page). The end coming up to meet the view is not: rows below it that shrank clamp `scrollTop` to
+   * the new end.
+   */
+  const isForeignScroll = useCallback((listEl: HTMLElement, scrollTop: number) => {
+    const own = ownScrollTopRef.current;
+    if (own === null || Math.abs(scrollTop - own) <= 1) {
+      return false;
+    }
+    const clamped = scrollTop < own && scrollTop >= listEl.scrollHeight - listEl.clientHeight - 1;
+    return !clamped;
   }, []);
   // A new session resets the list while rendering.
   useMemo(() => {
@@ -829,6 +853,7 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
   const scrollToPosition = useEventCallback(
     (left: number | undefined, top: number | undefined, behavior: ScrollBehavior) => {
       listElRef.current?.scrollTo({ left, top, behavior } as ScrollToOptions);
+      noteOwnScrollTop();
     },
   );
   /**
@@ -919,6 +944,7 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
         listElRef.current?.scrollTo({ left: 0, top: targetTop, behavior });
         updateRange("listScroll", true, null);
       }
+      noteOwnScrollTop();
     },
   );
   /**
@@ -1080,6 +1106,7 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
         listEl.scrollTo({ left: listEl.scrollLeft, top: target, behavior: "instant" });
       }
       viewportRef.current.scrollTop = listEl.scrollTop;
+      noteOwnScrollTop();
       if ((!moved && !sizesChanged && measured) || remaining <= 0) {
         return;
       }
@@ -1158,6 +1185,7 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
           maxScrollTop: listEl.scrollHeight - listEl.clientHeight,
         });
         listEl.scrollTo({ left: 0, top: Math.round(top), behavior });
+        noteOwnScrollTop();
         updateRange("listScroll", true, null);
         return;
       }
@@ -1166,7 +1194,9 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
   );
   const scrollTo = useEventCallback(
     (options: VirtualListScrollToOptions | number, topIfNumber?: number) => {
+      // A newer jump stops an older one: a pending task replayed after it would undo it.
       if (typeof options == "number") {
+        clearPendingScrollTask();
         scrollToPosition(options, topIfNumber, "instant");
         return;
       }
@@ -1183,6 +1213,7 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
         align,
       } = options;
       if (left !== undefined || top !== undefined) {
+        clearPendingScrollTask();
         scrollToPosition(left, top, behavior);
       } else if (align !== undefined && (index !== undefined || key !== undefined)) {
         const alignIndex = index ?? keyToIndexRef.current.get(key!);
@@ -1243,6 +1274,7 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
       } else if (task.type === "custom") {
         task.task();
       }
+      noteOwnScrollTop();
     }
   });
   /**
@@ -1289,6 +1321,7 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
       listEl.scrollBy(0, diff);
     }
     viewportRef.current.scrollTop = listEl.scrollTop;
+    noteOwnScrollTop();
   });
   useLayoutEffect(() => {
     if (pendingItemsAnchor !== null && !sessionChangedRef.current) {
@@ -1455,6 +1488,7 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
       const viewport = viewportRef.current;
       viewport.scrollTop = listEl.scrollTop;
       viewport.scrollLeft = listEl.scrollLeft;
+      noteOwnScrollTop();
       // After the change is scrolled away: the consumer reads where the view ends up.
       if (pendingTask?.type === undefined && contentMoved) {
         onContentResize?.();
@@ -1477,11 +1511,17 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
   });
   /**
    * Ignores scroll events while a flush of the iOS compensation suppresses them; otherwise updates
-   * the range (replaying a pending task) and calls `onScroll`.
+   * the range (replaying a pending task) and calls `onScroll`. A scroll the list didn't write ends a
+   * pending task instead of replaying it: replayed, the jump would take back the person's own scroll
+   * (or a script's) before `onScroll` sees it, as when a follower of the end re-pins for a row that
+   * grew just as the person scrolls up.
    */
   const handleListScroll = useEventCallback((event: ListScrollEvent) => {
     const scrollTop = event.target.scrollTop;
     if (!isScrollSuppressedWithForceRestore(scrollTop)) {
+      if (pendingScrollTaskRef.current !== null && isForeignScroll(event.target, scrollTop)) {
+        clearPendingScrollTask();
+      }
       if (!wheelScrollingRef.current) {
         updateRange(
           "listScroll",
@@ -1512,6 +1552,8 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
             return;
           }
           wheelEvent.preventDefault();
+          // The person's scroll, written by the list: it ends a pending jump, as their own scroll would.
+          clearPendingScrollTask();
           listEl.scrollTop += deltaY;
           listEl.scrollLeft += deltaX;
           syncViewport();
