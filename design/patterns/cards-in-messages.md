@@ -1,6 +1,6 @@
 ---
 title: Cards in messages
-summary: How every card in a message and every item popover is drawn from one set of recipes — one frame with a 12px inset, two widths, a source row, a 2-line title, a row of state and details, and one row of at most two buttons at the bottom end — so changing one card changes them all; how a card with a preview says its title once at the top and its details in one line at the foot; and how a card that asks for something lives and ends: its phases, who can act, an outcome with one tone each, the folded record line, one primary button and a 1.5s undo.
+summary: How every card in a message and every item popover is drawn from one set of recipes — one frame with a 12px inset, two widths, a source row, a 2-line title, a row of state and details, and one row of at most two buttons at the bottom end — so changing one card changes them all; how a card with a preview says its title once at the top and its details in one line at the foot; and how a card that asks for something lives and ends: its phases, who can act, an outcome with one tone each, the folded record line, one primary button and a 1.5s undo; and how a card whose state people share draws an operation on its way, a refusal, a conflict and a locked stage, all drawn by the host, never the author.
 ---
 
 # Cards in messages
@@ -196,6 +196,92 @@ It is drawn on [MessageActionCard](../../packages/ui/src/components/message-acti
 ### Icons
 
 The header icon says what kind of thing the card asks for, from the one table of meanings that cards, menus and settings share ([One meaning, one icon](../foundations/iconography.md#one-meaning-one-icon)). Two kinds of card that ask for different things don't share an icon.
+
+## Shared state in a card
+
+Some cards are written by an app or an agent and then edited by the people who read them: a poll, a sign-up list, a checklist, an approval with several steps. The author declares each piece of state the card shares (a field, one cell per person, a set, a list, a counter, a stage) and the card only sends operations on it; the server checks every operation against the declaration, records it and sends the result to everyone (Tenny, 2026-12-03, the one-page design for shared state in Sprout cards). This section is how such a card looks while an operation is on its way, after the server refuses one, when two people edit the same thing, and once a stage locks it.
+
+**The host draws all of it, not the author.** The author's code calls `vote.set("a")`; the host draws what the server answers, on the component that sent the operation. So the same card behaves the same on every client, and no author can draw a refusal as a success. A component in the card's catalog (a radio group, a checkbox, a list row) implements four states for this: pending, refused, conflict and locked. The author can read `pending` and `lastError` on the handle but draws nothing with them.
+
+### An operation on its way
+
+- **Show the new value at once.** Most operations succeed, so the value changes in place the moment it is pressed, before the server answers.
+- **Mark it only after a second.** An operation the server confirms within 1 second shows nothing in between. After 1 second the change itself, not the whole card, gets a Saving… line in `foreground-hint`, the same 1-second line as a skeleton or a spinner ([Feedback](./feedback.md)), so a quick operation doesn't flash.
+- **A stage doesn't move ahead of the server.** Closing a poll or approving a step changes what everyone else can do, and showing it closed and then open again would jolt every reader. Its button shows that it is working until the server answers. Before a stage that has no way back, the host asks once: the dialog says the consequence ("After closing, nobody can vote"), and its button is ordinary, not red, since closing destroys nothing ([Color](../foundations/color.md#meanings-of-color)). A stage that can go back takes effect at once.
+
+| State | At once | Not confirmed after 1s | Refused by a rule | Not delivered |
+| --- | --- | --- | --- | --- |
+| Field | The new value in place | Saving… under it | The value goes back; text the person typed stays in the input | The value goes back; Retry |
+| One cell per person (a vote, a sign-up) | Their choice selected; the totals count it | Saving… beside their choice | Back to their previous choice, totals with it | The same, with Retry |
+| Set (several choices, tags) | That option toggles | Saving… beside it | Only that option goes back | The same, with Retry |
+| List: add | The new item at the end in `foreground-hint` until confirmed, since nobody else sees it yet | Saving… at its end | The item goes; what the person wrote goes back into the input | The item stays, with Not saved · Retry at its end |
+| List: edit, move | Changed or moved in place | Saving… at its end | Back to its content or place | The same, with Retry |
+| List: remove | Gone at once; a Removed · Undo row in its place, and the removal is sent after 5 seconds | — | The item comes back | The item comes back, with Retry |
+| Counter | The number changes | Not marked: the number is small and a mark crowds it | The number goes back | The same, with Retry |
+| Stage | Not ahead of the server: the button works | The button keeps working | The button comes back | The button comes back, with Retry |
+
+A list that can be reordered has Move up and Move down in each item's More menu, so a phone and a keyboard can reorder it; dragging is a shortcut ([Drag and drop](./drag-and-drop.md)). A drag let go halfway goes back and sends nothing.
+
+### Refused
+
+- **Two kinds, two tones.** A refusal by a rule (the poll is closed, the list is full, the person isn't one of the approvers) is a decision, not an error: neutral text that says why, as Denied is neutral on a card that asks ([How it ended](#how-it-ended)). An operation that didn't reach the server (offline, timed out, a server error) is orange, says it wasn't saved and offers Retry.
+- **The reason is one line in the card,** where its buttons are, with `role="status"`, not a toast: a toast is for an action on a list, and this reason belongs to this card. The line goes at the card's next operation.
+- **The reason comes from the server as a fixed code** (`stage_locked`, `over_max`, `not_writer`, `rate_limited`) and the host words it in each language. The author can't write a refusal's words.
+- **Nothing a person typed is lost.** When an operation that carried their text is refused, the shared value goes back and the input keeps their text, so they can change it and send it again.
+- **At most one fade** as a value goes back ([Motion](../foundations/motion.md)): no shake, no red flash.
+- Every operation carries an id the client made, and the server drops a second copy, so Retry never counts twice.
+
+### Two people edit the same thing
+
+Only an edit that carries the version the person saw (a field's value, a list item's text, which a form sends by default) can conflict: someone else changed it first, and the server refuses it.
+
+- The person's text stays in the input. It doesn't go back and isn't cleared.
+- A neutral line under the input says who changed it to what: "Martin just changed it to "Friday"", the new value cut to one line and opened in full on a press.
+- Two buttons on that line, Use mine (sent again with the new version, replacing theirs) and Use Martin's (drops the draft and shows theirs). Neither is the default and nothing is chosen for the person.
+- It isn't orange: neither of them did anything wrong; one of them has to choose.
+- A toggle or a vote carries no version and can't conflict: the later one wins, and the card changes in place as for anyone else's change.
+
+### Someone else's change
+
+Another person's change appears in place with no notice ([Freshness](./freshness.md)). The one exception is a change that removes what the person is about to press, such as the author closing the poll: that control goes, and the reason line says "Martin closed the poll", so nothing changes under a finger without a word.
+
+### Locked
+
+- **The card neither greys out nor folds.** The result is now the most important thing on it, and everyone needs to read it.
+- **Locked controls become a read-only result,** not disabled buttons: a vote becomes result bars, a checklist's boxes become checked or unchecked marks. There is no button that does nothing ([Phases](#phases)). The person's own cell is marked: Your choice.
+- **The state word at the end of the header is the stage,** in the name the author declared for it, neutral, and the success color only for a stage the author declared as a successful end, such as Approved: the same place and tones as a card that asks.
+- An operation still on its way when the stage locks is refused by the rule: "Martin closed the poll; your choice wasn't counted".
+- A person who can't write a piece of state sees its value, as the server filters it for them, and no controls; the action row says whom it waits on: Waiting on Martin to approve ([Phases](#phases)).
+
+### What the card says about who sees it
+
+Who can see each person's part is declared, so the host writes it in one `foreground-hint` line at the card's foot, and the author can neither change nor hide it. People fill in a card when they know who will see what they put in it, and a line drawn from the declaration can't overstate it.
+
+- Results after closing: "Results are shown after the poll closes".
+- Own only: "Each person sees only their own".
+- Author: "Only Martin sees each person's choice".
+- Anonymous: the line says only what the server guarantees. Where nobody can ever find out who chose what, it says "Anonymous: nobody can find out who voted for what". Where the people who run the service could still work it out, it doesn't say anonymous at all: "Voters aren't shown".
+
+A card that wakes an agent says so on the same line: "Lagoon is told when the poll closes", "Lagoon continues once you submit". After the agent is woken, the line records it: "Told Lagoon · 10:42".
+
+### Offline
+
+- The first 5 seconds offline change nothing, as in the conversation ([Freshness](./freshness.md)).
+- After 5 seconds the card's controls become a read-only result, as when locked; the conversation already says Reconnecting…, and the card doesn't say it again. Operations aren't queued while offline.
+- An operation on its way when the connection dropped: if the server got it, it is confirmed once the client is back; if not, it goes back as not delivered, with Retry.
+
+### Before the card has started
+
+The server doesn't run the author's code, so the first time a card is seen there is one of two things:
+
+- **This device has drawn it before:** the last frame is shown as real DOM, with roles, focus and text a screen reader reads, and it looks the same as the running card. The first press starts the card and then carries out that press, so the person doesn't press twice. A frame older than the server's state is replaced in place ([Freshness](./freshness.md)), with no flash and no skeleton.
+- **It hasn't:** the frame, title and source are drawn as usual, with the card's plain-text fallback inside and no loading word after it. The card starts when it scrolls into view, not as it scrolls past, and replaces the text with at most one fade; a skeleton shows only if starting takes more than 1 second. The card's height may change at that moment.
+
+A client that doesn't know the card's component library version keeps the frame and the plain-text fallback, and the line at its foot says the app needs updating to use the card, with the way to update. Never a blank frame, never an error.
+
+### Content the host can't draw into
+
+If a card's content runs in an isolated frame the host can't draw into (free HTML rather than catalog components), the host keeps its part outside the frame. Every write goes through the host, and its result is drawn on one host line under the frame: Saving…, a refusal and its reason, or a conflict with Use mine and Use Martin's. The lines about who sees what and which agent is told go there too. Nothing drawn inside the frame can cover or imitate that line.
 
 ## One place for the styles
 
