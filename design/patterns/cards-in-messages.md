@@ -235,10 +235,10 @@ A list that can be reordered has Move up and Move down in each item's More menu,
 
 Only an edit that carries the version the person saw (a field's value, a list item's text, which a form sends by default) can conflict: someone else changed it first, and the server refuses it.
 
-- The person's text stays in the input. It doesn't go back and isn't cleared.
+- The person's text stays in the input. It doesn't go back and isn't cleared, so they can see what they wrote, change it and send it again; Use mine sends what the input holds then.
 - The input is marked as conflicting, with no words or buttons on it.
 - A neutral host line under the content box names the item and says who changed it to what: "Date": Martin just changed it to "Friday", the new value cut to one line and opened in full on a press. The item's name, the other person's value and their name are not the host's words: each is plain text cleaned like a stage's name ([What a card draws outside its frame](#what-a-card-draws-outside-its-frame)), cut, and in quotes, so none of them can write a sentence that reads as Raft's (Tenny, #proj-frontend msg=63799513).
-- Two buttons on that line, Use mine (sent again with the new version, replacing theirs) and Use Martin's (drops the draft and shows theirs). Neither is the default and nothing is chosen for the person.
+- Two buttons on that line, Use mine (sent again with the new version, replacing theirs) and Use Martin's (drops the draft and shows theirs). Neither is the default and nothing is chosen for the person. The name in Use Martin's is cut to 16 characters with an ellipsis, so both buttons fit a 400px card; the line before them has the name in full.
 - It isn't orange: neither of them did anything wrong; one of them has to choose.
 - A toggle or a vote carries no version and can't conflict: the later one wins, and the card changes in place as for anyone else's change.
 
