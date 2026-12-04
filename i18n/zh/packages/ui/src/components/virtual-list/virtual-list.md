@@ -1,7 +1,7 @@
 ---
 title: VirtualList
 summary: 用于长列表的滚动容器，各行高度不同、挂载后才知道；它只渲染视野内的行，在尺寸和行变化时让人正在读的内容保持不动。
-sourceHash: 23d7ac4c
+sourceHash: bf092b66
 ---
 
 # VirtualList
@@ -64,6 +64,7 @@ virtual-list/compositions/load-older
 - `scrollTo({ key, align })`（或 `index`）把行的顶部对齐视野顶部（`"start"`），中部对齐视野中部（`"center"`），或底部对齐视野底部（`"end"`），都在 `scrollMarginTop` 和 `scrollMarginBottom` 之内。即使这一行和它相邻的行从没测量过，也会准确落到位，并且不会先绘制别的位置。
 - 新的跳转会中止旧的跳转。到两端时位置会被限制住。设置 `behavior: "smooth"` 时，列表只滚动一次，滚到跳转开始时已知的位置。
 - 跳转按 key 锁定目标行。在它还没稳定时上方加载进来的行，不会让它落到别的行上；设置了 `keepAnchorOnItemsChange` 时，也不会让它的目标行移动。
+- 即时跳转在之后的一帧内还在稳定：这期间测量出的行会被放到跳转要的位置，而不是被滚动抵消。这期间一次不是列表自己写入的滚动会结束这次跳转。这种滚动可以来自人（触摸、滚动条、滚轮），也可以来自脚本（`scrollTop`、`scrollIntoView`）；`scrollTo({ top })` 算作一次更新的跳转。如果在这样的滚动之后重放跳转，就会在 `onScroll` 看到它之前把它撤回。跟随末尾的聊天会在末尾附近的行变高时重新贴到底部，于是在同一帧向上滚动的人会被拉回底部。
 - 不设置 `align` 时，列表从该行的估计偏移出发，只滚动到刚好能显示这一行的程度（`debounce`，默认值）。
 - `scrollTo({ position: "top" | "bottom" })` 跳到任一端。
 

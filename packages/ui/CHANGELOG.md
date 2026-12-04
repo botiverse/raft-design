@@ -12,6 +12,10 @@
 - **VirtualList**: a list with no layout, hidden with `display: none` or out of the document (a body detached until it shows again), measures nothing and keeps no row in place: its rows' 0 sizes are not written, `keepAnchorOnItemsChange` anchors no row for items that change meanwhile, and shown again the list mounts the rows for where the view is, even at the same size. Shown again with its offset put back, the row at the view's top is where it was.
   - Why: the list took its rows' 0 sizes for theirs, so shown again it scrolled the regrown rows away and the view landed hundreds of pixels off; items that changed meanwhile were anchored to its offset as read then (0), which undid the offset put back on the way in.
   - Docs: https://raft-design.botiverse.build/components/virtual-list/#heights
+- **VirtualList**: a scroll the list didn't write ends an instant jump that is still settling, instead of having the jump replayed over it. Such a scroll can come from the person (touch, the scrollbar, the wheel, `catchWheel` included) or from a script (`scrollTop`, `scrollIntoView`). This holds for every jump: to the top or bottom, to a row (`index`, `key`, `align`), and a `submitScrollAdjustingTask`. `scrollTo({ top })` and `scrollTo(left, top)` now end a settling jump too, as a newer jump.
+  - Why: for a frame after a jump, the list replayed it on every scroll event, before `onScroll` ran. A chat that follows its end re-pins with `scrollTo({ position: "bottom" })` when a row near the end grows, so a person scrolling up in that frame was put back at the bottom, and the consumer's `onScroll` saw them still there.
+  - Affects: a scroll event during that frame whose `scrollTop` differs from where the list last left it by more than 1px (and is not the end clamping it) clears the pending jump; sizes measured afterwards are scrolled away as on any other scroll.
+  - Docs: https://raft-design.botiverse.build/components/virtual-list/#jumps
 
 ## [0.109.3](https://github.com/botiverse/raft-design/compare/v0.109.2...v0.109.3) (2026-12-01)
 
