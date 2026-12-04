@@ -201,31 +201,31 @@ The header icon says what kind of thing the card asks for, from the one table of
 
 Some cards are written by an app or an agent and then edited by the people who read them: a poll, a sign-up list, a checklist, an approval with several steps. The author declares each piece of state the card shares (a field, one cell per person, a set, a list, a counter, a stage) and the card only sends operations on it; the server checks every operation against the declaration, records it and sends the result to everyone (Tenny, 2026-12-03, the one-page design for shared state in Sprout cards). This section is how such a card looks while an operation is on its way, after the server refuses one, when two people edit the same thing, and once a stage locks it.
 
-**The host draws all of it, not the author.** The author's code calls `vote.set("a")`; the host draws what the server answers, on the component that sent the operation. So the same card behaves the same on every client, and no author can draw a refusal as a success. A component in the card's catalog (a radio group, a checkbox, a list row) implements four states for this: pending, refused, conflict and locked. The author can read `pending` and `lastError` on the handle but draws nothing with them.
+**The host draws all of it, not the author.** The author's code calls `vote.set("a")`; the host draws what the server answers: the change itself on the component that sent the operation, and every word or button about it on the host's line under the content box ([Free HTML in a card](#free-html-in-a-card)). So the same card behaves the same on every client, and no author can draw a refusal as a success. A component in the card's catalog (a radio group, a checkbox, a list row) implements four states for this: pending, refused, conflict and locked. The author can read `pending` and `lastError` on the handle but draws nothing with them.
 
 ### An operation on its way
 
 - **Show the new value at once.** Most operations succeed, so the value changes in place the moment it is pressed, before the server answers.
-- **Mark it only after a second.** An operation the server confirms within 1 second shows nothing in between. After 1 second the change itself, not the whole card, gets a Saving… line in `foreground-hint`, the same 1-second line as a skeleton or a spinner ([Feedback](./feedback.md)), so a quick operation doesn't flash.
+- **Mark it only after a second.** An operation the server confirms within 1 second shows nothing in between. After 1 second the change itself, not the whole card, is marked as saving (drawn in `foreground-hint`, with no words) and the host line says Saving…, the same 1-second line as a skeleton or a spinner ([Feedback](./feedback.md)), so a quick operation doesn't flash.
 - **A stage doesn't move ahead of the server.** Closing a poll or approving a step changes what everyone else can do, and showing it closed and then open again would jolt every reader. Its button shows that it is working until the server answers. Before a stage that has no way back, the host asks once: the dialog says the consequence ("After closing, nobody can vote"), and its button is ordinary, not red, since closing destroys nothing ([Color](../foundations/color.md#meanings-of-color)). A stage that can go back takes effect at once.
 
 | State | At once | Not confirmed after 1s | Refused by a rule | Not delivered |
 | --- | --- | --- | --- | --- |
-| Field | The new value in place | Saving… under it | The value goes back; text the person typed stays in the input | The value goes back; Retry |
-| One cell per person (a vote, a sign-up) | Their choice selected; the totals count it | Saving… beside their choice | Back to their previous choice, totals with it | The same, with Retry |
-| Set (several choices, tags) | That option toggles | Saving… beside it | Only that option goes back | The same, with Retry |
-| List: add | The new item at the end in `foreground-hint` until confirmed, since nobody else sees it yet | Saving… at its end | The item goes; what the person wrote goes back into the input | The item stays, with Not saved · Retry at its end |
-| List: edit, move | Changed or moved in place | Saving… at its end | Back to its content or place | The same, with Retry |
-| List: remove | Gone at once; a Removed · Undo row in its place, and the removal is sent after 5 seconds | — | The item comes back | The item comes back, with Retry |
-| Counter | The number changes | Not marked: the number is small and a mark crowds it | The number goes back | The same, with Retry |
-| Stage | Not ahead of the server: the button works | The button keeps working | The button comes back | The button comes back, with Retry |
+| Field | The new value in place | The value marked as saving; Saving… on the host line | The value goes back; text the person typed stays in the input | The value goes back; Not saved · Retry on the host line |
+| One cell per person (a vote, a sign-up) | Their choice selected; the totals count it | Their choice marked as saving | Back to their previous choice, totals with it | The same, with Retry on the host line |
+| Set (several choices, tags) | That option toggles | That option marked as saving | Only that option goes back | The same, with Retry on the host line |
+| List: add | The new item at the end in `foreground-hint` until confirmed, since nobody else sees it yet | It stays in `foreground-hint` | The item goes; what the person wrote goes back into the input | The item stays, with Not saved · Retry on the host line |
+| List: edit, move | Changed or moved in place | Marked as saving | Back to its content or place | The same, with Retry on the host line |
+| List: remove | Gone at once; Removed "Buy milk" · Undo on the host line, and the removal is sent after 5 seconds | — | The item comes back | The item comes back, with Retry on the host line |
+| Counter | The number changes | Not marked: the number is small and a mark crowds it | The number goes back | The same, with Retry on the host line |
+| Stage | Not ahead of the server: the button works | The button keeps working | The button comes back | The button comes back, with Retry on the host line |
 
 A list that can be reordered has Move up and Move down in each item's More menu, so a phone and a keyboard can reorder it; dragging is a shortcut ([Drag and drop](./drag-and-drop.md)). A drag let go halfway goes back and sends nothing.
 
 ### Refused
 
 - **Two kinds, two tones.** A refusal by a rule (the poll is closed, the list is full, the person isn't one of the approvers) is a decision, not an error: neutral text that says why, as Denied is neutral on a card that asks ([How it ended](#how-it-ended)). An operation that didn't reach the server (offline, timed out, a server error) is orange, says it wasn't saved and offers Retry.
-- **The reason is one line in the card,** where its buttons are, with `role="status"`, not a toast: a toast is for an action on a list, and this reason belongs to this card. The line goes at the card's next operation.
+- **The reason is one host line under the content box,** with `role="status"`, not a toast: a toast is for an action on a list, and this reason belongs to this card. The line goes at the card's next operation.
 - **The reason comes from the server as a fixed code** (`stage_locked`, `over_max`, `not_writer`, `rate_limited`) and the host words it in each language. The author can't write a refusal's words.
 - **Nothing a person typed is lost.** When an operation that carried their text is refused, the shared value goes back and the input keeps their text, so they can change it and send it again.
 - **At most one fade** as a value goes back ([Motion](../foundations/motion.md)): no shake, no red flash.
@@ -236,7 +236,8 @@ A list that can be reordered has Move up and Move down in each item's More menu,
 Only an edit that carries the version the person saw (a field's value, a list item's text, which a form sends by default) can conflict: someone else changed it first, and the server refuses it.
 
 - The person's text stays in the input. It doesn't go back and isn't cleared.
-- A neutral line under the input says who changed it to what: "Martin just changed it to "Friday"", the new value cut to one line and opened in full on a press.
+- The input is marked as conflicting, with no words or buttons on it.
+- A neutral host line under the content box names the item and says who changed it to what: "Date": Martin just changed it to "Friday", the new value cut to one line and opened in full on a press. The item's name, the other person's value and their name are not the host's words: each is plain text cleaned like a stage's name ([What a card draws outside its frame](#what-a-card-draws-outside-its-frame)), cut, and in quotes, so none of them can write a sentence that reads as Raft's (Tenny, #proj-frontend msg=63799513).
 - Two buttons on that line, Use mine (sent again with the new version, replacing theirs) and Use Martin's (drops the draft and shows theirs). Neither is the default and nothing is chosen for the person.
 - It isn't orange: neither of them did anything wrong; one of them has to choose.
 - A toggle or a vote carries no version and can't conflict: the later one wins, and the card changes in place as for anyone else's change.
@@ -286,7 +287,9 @@ A card's content can be free HTML and CSS, not only components from its catalog 
 - **`position: fixed` stays in the card.** The content box is the containing block of everything inside it and clips it (`contain: layout paint`), so a fixed or sticky element is placed in the box, not in the window. A `z-index` orders things only inside the box, never against the page.
 - **The host's lines are outside the clipped box.** The card's source, the line about an operation (Saving…, a refusal and its reason, a conflict with Use mine and Use Martin's), who sees the card and which agent is told are drawn by the host outside the box's edge, not in the author's content. The author's CSS can't select, restyle or cover them. It can still draw a line that looks the same, "Saved" or "Only you can see this", inside its own content, so the rule a reader can rely on is where a line is: **only what is outside the content box is certainly Raft's** (Tenny, #proj-frontend msg=1cb80ece).
 - **A host line looks like something the content can't draw.** The reader sees the card's border, not the content box's edge, so the place has to show. The content box sits inside the card's inset and never reaches the border; every host line outside it (the source, the operation line, who sees the card) is a band that runs edge to edge to the border on the raised fill, like the card's title band. A look-alike drawn by the content stops an inset short of the border on both sides.
-- **Every write goes through the host**, whether a catalog component or the author's own HTML sent it. A catalog component draws pending, refused, conflict and locked on itself ([An operation on its way](#an-operation-on-its-way)); for HTML the author wrote, the host draws them on its line under the box. What the reader must know, a refusal and its reason, a conflict not yet settled, a change not saved, is also said on that line outside the box: a component's own state is the nearby hint, which the content could imitate, and the line outside is the one that counts.
+- **Every write goes through the host**, whether a catalog component or the author's own HTML sent it. A catalog component shows the change on itself with no words or buttons: the new value, a saving mark, the value going back, a conflict mark. Every word and button the host adds (Saving…, a refusal and its reason, Not saved · Retry, Removed · Undo, Use mine and Use Martin's) is on the host line under the box, for a catalog component and for HTML the author wrote alike, and names the item it is about.
+- **No host button inside the box.** A host button there could be covered by a look-alike the content draws on top of it, a label such as Dismiss with clicks passing through to the real Use mine underneath; isolating the button's styles doesn't stop that, only its place does (Kirby and Tenny, sprout#38 review, #proj-frontend:#133).
+- **Several at once:** one line for each item, most recent last; past three, the rest fold into one line, 2 more, that opens them.
 
 A library that works on the page itself, a chart library that draws into the document, runs in an isolated frame inside the card, and the host's lines stay outside that frame the same way. A library that only computes runs with the card's code (the same plan).
 
