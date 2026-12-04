@@ -277,11 +277,20 @@ The server doesn't run the author's code, so the first time a card is seen there
 - **This device has drawn it before:** the last frame is shown as real DOM, with roles, focus and text a screen reader reads, and it looks the same as the running card. The first press starts the card and then carries out that press, so the person doesn't press twice. A frame older than the server's state is replaced in place ([Freshness](./freshness.md)), with no flash and no skeleton.
 - **It hasn't:** the frame, title and source are drawn as usual, with the card's plain-text fallback inside and no loading word after it. The card starts when it scrolls into view, not as it scrolls past, and replaces the text with at most one fade; a skeleton shows only if starting takes more than 1 second. The card's height may change at that moment.
 
-A client that doesn't know the card's component library version keeps the frame and the plain-text fallback, and the line at its foot says the app needs updating to use the card, with the way to update. Never a blank frame, never an error.
+A client that doesn't know the card's component library version keeps the frame and the plain-text fallback, and the line at its foot says the app needs updating to use the card, with the way to update. The line is the host's own words and names no version: a version string comes from the card, and a card could write a sentence there. A card whose code fails shows the same plain-text fallback and nothing of what it threw. Never a blank frame, never an error.
 
 ### Content the host can't draw into
 
 If a card's content runs in an isolated frame the host can't draw into (free HTML rather than catalog components), the host keeps its part outside the frame. Every write goes through the host, and its result is drawn on one host line under the frame: Saving…, a refusal and its reason, or a conflict with Use mine and Use Martin's. The lines about who sees what and which agent is told go there too. Nothing drawn inside the frame can cover or imitate that line.
+
+### What a card draws outside its frame
+
+A card's popover or tooltip is drawn above the conversation, where Raft's own dialogs and popovers appear, so it carries the card's source and stays the size of a small step. Otherwise a card could draw "Raft security check · Enter your password" over the page (Tenny's review of Sprout Phase 1C, 2026-12-04).
+
+- **A card doesn't open a dialog.** A modal takes over the page, and from inside a message nothing tells the reader it isn't Raft's. The only dialog a card brings up is the host's confirmation before a stage that can't be reopened: the host writes it from the declared stage, the author's words go in only as plain text (the title at most two lines), and the card's source, the app's icon and name, is its caption above the buttons.
+- **A popover is drawn like an item popover** ([Popovers](#popovers)): at most 400px wide and half the window high, its content scrolling inside; anchored to the control that opened it, never centered or full screen; and the host puts the card's source in its caption at the bottom (`sourceFooter`), which the author can neither remove nor cover.
+- **A tooltip is plain text,** at most two lines, with no controls.
+- The catalog has no password field: nothing in a card asks for a secret.
 
 ## One place for the styles
 
