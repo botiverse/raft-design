@@ -1,3 +1,19 @@
+## [0.116.0](https://github.com/botiverse/raft-design/compare/v0.115.1...v0.116.0) (2026-12-05)
+
+### Design System
+
+- **Actions in a notice under a panel header, on a phone**: under 480px, actions with a label (Copy + View logs, Retry) take a line of their own under the text and start where the text starts; icon buttons alone (a ×) stay at the end of the first line. The first action lines up by what you see: a frameless icon button by its icon box, a frameless text button by its label. Components: PanelNotice, Button. ([#1628](https://github.com/botiverse/raft-design/pull/1628))
+  - Why: beside the first line the actions took about a third of a phone's width, so apps clamped the error reason to two lines to make room.
+  - Docs: https://raft-design.botiverse.build/components/banner/#inside-a-panel
+
+### Changed
+
+- **PanelNotice**: narrower than 480px (a container query on the notice), `PanelNoticeActions` that hold a button with a label move under `PanelNoticeContent`, starting at the text's start; the first frameless button is pulled out by its icon or label inset so its icon or label lines up with the text. Only icon buttons (a ×, a ⋯ menu) stay at the end of the first line, and opening a menu from them doesn't move them. Wider notices are unchanged. ([#1628](https://github.com/botiverse/raft-design/pull/1628))
+  - Why: the reason (why something failed) needs the strip's width on a phone; the two-line clamp apps put on it can go.
+  - Affects: `PanelNotice` is now a grid with named columns (`lead`, `text`, `end`) instead of a flex row; a lead icon or spinner, `PanelNoticeContent` and `PanelNoticeActions` are placed in them, and the space between them is their margins, so an absent icon or empty actions take no room. Other direct children are auto-placed by the grid.
+- **Button**: a `ghost` button of size `xs`, `sm` or `md` declares `--label-inset` (12px; 10px with a leading icon) and carries `data-label-inset`, how far its label sits inside its edge, as frameless icon buttons declare `--icon-inset`. A line that starts with text can pull the button out by it so the label lines up with the text. ([#1628](https://github.com/botiverse/raft-design/pull/1628))
+  - Affects: new registered property `--label-inset` (not inherited, `0px` by default); nothing moves unless a container uses it.
+
 ## [0.115.1](https://github.com/botiverse/raft-design/compare/v0.115.0...v0.115.1) (2026-12-05)
 
 ### Design System
