@@ -40,6 +40,13 @@ const outline = (ink: string) => [
 // With a mouse on a desktop `md` is the control height (34px), the one
 // desktop size of a field, a select, a tab and a menu row (stdrc, 2026-11-04),
 // its hit area reaching the control's 44px.
+// `compact` is an action on a dense status line (the line under an agent's
+// name, the line under a row: Retry, Recheck, Undo): the size follows the line,
+// never the label beside it. Drawn 22px, the status chip's height (20px with
+// a mouse on a desktop), at the chip's radius with a `text-caption` label and
+// a 14px icon (Iconography › Sizes: chips). On a touch screen its ::after
+// overhangs by 11px past each side plus the 1.5px border, 22 - 3 + 2 x 12.5 =
+// 44; with a mouse on a desktop by the control hit inset, as `md` does.
 // An icon marked `data-icon` that isn't an svg (an `<img>` mark) takes the
 // svg's size at that size, not the font's: 16px in `md`, 18px in `lg` and
 // `xl` (Iconography › Sizes). A `size-` class of its own still wins.
@@ -48,6 +55,14 @@ const textMd = [
   "has-data-[icon=inline-start]:pl-2.5 has-data-[icon=inline-end]:pr-2.5",
   "[&_svg:not([class*='size-'])]:size-4 [&_[data-icon]:not(svg):not([class*='size-'])]:size-4",
   "after:absolute after:inset-x-0 after:-inset-y-[calc(--spacing(1.5)+1.5px)]",
+  "md:pointer-fine:after:-inset-y-[calc(var(--control-hit-inset)+1.5px)]",
+];
+const textCompact = [
+  "h-[22px] gap-1.5 rounded-chip px-2 py-0 text-caption",
+  "md:pointer-fine:h-5 md:pointer-fine:rounded-sticker",
+  "has-data-[icon=inline-start]:pl-1.5 has-data-[icon=inline-end]:pr-1.5",
+  "[&_svg:not([class*='size-'])]:size-3.5 [&_[data-icon]:not(svg):not([class*='size-'])]:size-3.5",
+  "after:absolute after:inset-x-0 after:-inset-y-[calc(11px+1.5px)]",
   "md:pointer-fine:after:-inset-y-[calc(var(--control-hit-inset)+1.5px)]",
 ];
 const iconSm = [
@@ -127,6 +142,8 @@ export const buttonVariants = tv({
       xs: { root: textMd },
       sm: { root: textMd },
       md: { root: textMd },
+      // An action on a dense status line: see textCompact.
+      compact: { root: textCompact },
       // Dialog and sheet footers, forms.
       lg: {
         root: [
@@ -236,8 +253,8 @@ const ICON_SIZES = new Set(["icon-xs", "icon-sm", "icon-md", "icon-lg"]);
 
 type ButtonVariantProps = VariantProps<typeof buttonVariants>;
 
-/** The Button sizes: `md`, `lg`, `xl`, `icon-sm`, `icon-md` and `icon-lg`. */
-export type ButtonSize = "md" | "lg" | "xl" | "icon-sm" | "icon-md" | "icon-lg";
+/** The Button sizes: `md`, `lg`, `xl`, `compact`, `icon-sm`, `icon-md` and `icon-lg`. */
+export type ButtonSize = "md" | "lg" | "xl" | "compact" | "icon-sm" | "icon-md" | "icon-lg";
 
 /**
  * Deprecated: `xs` and `sm` render as `md`, `icon-xs` as `icon-md`. Removed
@@ -254,13 +271,23 @@ export type ButtonProps = StyledProps<BaseButton.Props> &
      * headers; `lg` and `icon-lg` (the control height) for dialog footers,
      * forms and beside a field; `xl` for a full-width call to action;
      * `icon-sm` (28px, a 44px hit area) for an icon-only action on a line of
-     * a row or a card, such as a comment header's More, never in a toolbar.
-     * The size follows the place: see Button › Size by place.
+     * a row or a card, such as a comment header's More, never in a toolbar;
+     * `compact` (22px, 20px with a mouse on a desktop, a 44px touch target)
+     * for an action on a dense status line, such as Retry after an agent's
+     * status chip. The size follows the place: see Button › Size by place.
      *
      * `xs`, `sm` and `icon-xs` are deprecated aliases of `md` and `icon-md`,
      * removed in raft-ui 1.0 (`codemods/button-sizes.mjs`).
      */
-    size?: "md" | "lg" | "xl" | "icon-sm" | "icon-md" | "icon-lg" | DeprecatedButtonSize;
+    size?:
+      | "md"
+      | "lg"
+      | "xl"
+      | "compact"
+      | "icon-sm"
+      | "icon-md"
+      | "icon-lg"
+      | DeprecatedButtonSize;
     /**
      * Busy: shows the spinner and blocks activation (click, Enter, Space and
      * form submission) while keeping the button focusable. A busy button is
