@@ -42,8 +42,8 @@ const outline = (ink: string) => [
 // its hit area reaching the control's 44px.
 // `compact` is an action on a dense status line (the line under an agent's
 // name, the line under a row: Retry, Recheck, Undo): the size follows the line,
-// never the label beside it. Drawn 22px, the status chip's height (20px with
-// a mouse on a desktop), at the chip's radius with a `text-caption` label and
+// never the label beside it. Drawn `control-height-compact`, the status
+// chip's height (22px; 20px with a mouse on a desktop), at the chip's radius with a `text-caption` label and
 // a 14px icon (Iconography › Sizes: chips). On a touch screen its ::after
 // overhangs by 11px past each side plus the 1.5px border, 22 - 3 + 2 x 12.5 =
 // 44; with a mouse on a desktop by the control hit inset, as `md` does.
@@ -58,9 +58,7 @@ const textMd = [
   "md:pointer-fine:after:-inset-y-[calc(var(--control-hit-inset)+1.5px)]",
 ];
 const textCompact = [
-  "h-[22px] gap-1.5 rounded-chip px-2 py-0 text-caption",
-  "md:pointer-fine:h-5 md:pointer-fine:rounded-sticker",
-  "has-data-[icon=inline-start]:pl-1.5 has-data-[icon=inline-end]:pr-1.5",
+  "h-control-compact gap-1.5 rounded-chip px-2 py-0 text-caption md:pointer-fine:rounded-sticker",
   "[&_svg:not([class*='size-'])]:size-3.5 [&_[data-icon]:not(svg):not([class*='size-'])]:size-3.5",
   "after:absolute after:inset-x-0 after:-inset-y-[calc(11px+1.5px)]",
   "md:pointer-fine:after:-inset-y-[calc(var(--control-hit-inset)+1.5px)]",

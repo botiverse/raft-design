@@ -44,6 +44,7 @@ function sourceFiles(dir: string): string[] {
 /** Utilities that read a component token, by the property they set. */
 const TOKEN_UTILITIES: Record<string, string> = {
   "h-control-small": "h",
+  "h-control-compact": "h",
   "size-control-small": "size",
   "size-row-action": "size",
   "min-h-list-row": "min-h",

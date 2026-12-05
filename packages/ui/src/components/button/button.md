@@ -139,7 +139,7 @@ button/compositions/row-action
 
 #### Status-line actions
 
-An action on a dense status line, the line under an agent's name or the line under a row, is `compact`: Retry or Change model after an agent's status chip, Recheck after a line that says what is wrong, Undo after "Answer sent". It is drawn 22px tall, the height of the status chip beside it (20px with a mouse on a desktop), at the chip's radius (`radius-chip`; `radius-sticker` with a mouse), with a `text-caption` label, 8px of padding and a 14px icon ([Iconography](../../../../../design/foundations/iconography.md#sizes)). On a touch screen a transparent `::after` reaches 44px tall, so the target is a finger's size and the line is not ([Hit targets](../../../../../design/foundations/spacing.md#hit-targets)); with a mouse on a desktop it reaches the control hit inset, as `md` does.
+An action on a dense status line, the line under an agent's name or the line under a row, is `compact`: Retry or Change model after an agent's status chip, Recheck after a line that says what is wrong, Undo after "Answer sent". It is drawn `control-height-compact` tall, the height of the status chip beside it: 22px, and 20px with a mouse on a desktop, at the chip's radius (`radius-chip`; `radius-sticker` with a mouse), with a `text-caption` label, 8px of padding and a 14px icon ([Iconography](../../../../../design/foundations/iconography.md#sizes)). On a touch screen a transparent `::after` reaches 44px tall, so the target is a finger's size and the line is not ([Hit targets](../../../../../design/foundations/spacing.md#hit-targets)); with a mouse on a desktop it reaches the control hit inset, as `md` does.
 
 ```example
 button/compositions/status-line

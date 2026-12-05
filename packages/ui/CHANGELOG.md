@@ -2,9 +2,9 @@
 
 ### Added
 
-- **Button**: `size="compact"`, the action on a dense status line (Retry or Change model after a status chip, Recheck after a line that says what is wrong, Undo after a sent answer). It is drawn as tall as the status chip beside it, 22px at `radius-chip` (20px at `radius-sticker` with a mouse on a desktop), with a `text-caption` label, 8px of padding and a 14px icon; on a touch screen its transparent `::after` reaches 44px. `ButtonSize` includes it, and `codemods/button-sizes.mjs` leaves it as it is.
+- **Button**: `size="compact"`, the action on a dense status line (Retry or Change model after a status chip, Recheck after a line that says what is wrong, Undo after a sent answer). It is drawn as tall as the status chip beside it, 22px at `radius-chip` (20px at `radius-sticker` with a mouse on a desktop), with a `text-caption` label, 8px of padding and a 14px icon; on a touch screen its transparent `::after` reaches 44px. Its height is a new component token, `control-height-compact` (22px; 20px on a desktop), read as `h-control-compact`. `ButtonSize` includes it, and `codemods/button-sizes.mjs` leaves it as it is.
   - Why: a status line is 22px tall and a 32px button pushed it apart, so apps drew these actions as `md` with a class that set the chip's height, radius and text; the size now has a name and one recipe, and the class can go.
-  - Affects: the same drawing as `md` with `h-[22px] md:pointer-fine:h-5 rounded-chip md:pointer-fine:rounded-sticker px-2 text-caption` and a 44px touch target. `xs` is unchanged: still a deprecated alias of `md` (32px).
+  - Affects: new token `control-height-compact`; the same drawing as `md` with `h-[22px] md:pointer-fine:h-5 rounded-chip md:pointer-fine:rounded-sticker px-2 text-caption` and a 44px touch target. `xs` is unchanged: still a deprecated alias of `md` (32px).
   - Docs: https://raft-design.botiverse.build/components/button/#status-line-actions
 
 ## [0.115.0](https://github.com/botiverse/raft-design/compare/v0.114.2...v0.115.0) (2026-12-04)

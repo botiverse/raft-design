@@ -128,6 +128,15 @@
         "wideTouch": 32
       }
     },
+    "height-compact": {
+      "$type": "dimension",
+      "$value": {
+        "touch": 22,
+        "fine": 22,
+        "desktop": 20,
+        "wideTouch": 22
+      }
+    },
     "height-cta": {
       "$type": "dimension",
       "$value": {

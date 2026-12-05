@@ -27,12 +27,11 @@ const resolved = JSON.parse(
 ) as Resolved;
 
 describe("Button compact", () => {
-  test("is 22px at the chip's radius, 20px at the sticker's with a mouse on a desktop", () => {
+  test("is the compact control height at the chip's radius, the sticker's with a mouse on a desktop", () => {
     const names = classesOf({ variant: "outline", size: "compact" });
     expect(names).toEqual(
       expect.arrayContaining([
-        "h-[22px]",
-        "md:pointer-fine:h-5",
+        "h-control-compact",
         "rounded-chip",
         "md:pointer-fine:rounded-sticker",
         "px-2",
@@ -45,6 +44,17 @@ describe("Button compact", () => {
       expect(names).not.toContain(name);
     }
     expect(names).not.toContain("[&_svg:not([class*='size-'])]:size-4");
+    // The height switches once, in the token layer: no breakpoint of its own.
+    expect(names.filter((name) => /pointer-[a-z]+:h-/.test(name))).toEqual([]);
+  });
+
+  test("the compact control height is the status chip's, 22px and 20px on a desktop", () => {
+    expect(resolved.control["height-compact"].$value).toEqual({
+      touch: 22,
+      fine: 22,
+      desktop: 20,
+      wideTouch: 22,
+    });
   });
 
   test("its hit area reaches 44px on a touch screen and the control hit inset with a mouse", () => {
@@ -56,9 +66,10 @@ describe("Button compact", () => {
     );
     expect(names).not.toContain("after:-inset-y-[calc(--spacing(1.5)+1.5px)]");
     // An absolute ::after is placed from the padding box: the 1.5px border twice.
-    expect(22 - 3 + 2 * (11 + 1.5)).toBe(44);
+    const height = resolved.control["height-compact"].$value;
+    expect(height.touch - 3 + 2 * (11 + 1.5)).toBe(44);
     const desktopInset = resolved.control["hit-inset"].$value.desktop;
-    expect(20 - 3 + 2 * (desktopInset + 1.5)).toBe(30);
+    expect(height.desktop - 3 + 2 * (desktopInset + 1.5)).toBe(30);
   });
 
   test("keeps the variant's look", () => {
@@ -85,6 +96,6 @@ describe("Button compact", () => {
   test("leaves the deprecated `xs` as `md`", () => {
     const names = classesOf({ variant: "outline", size: "xs" });
     expect(names).toContain("h-control-small");
-    expect(names).not.toContain("h-[22px]");
+    expect(names).not.toContain("h-control-compact");
   });
 });
