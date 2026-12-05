@@ -1,7 +1,7 @@
 ---
 title: Select
 summary: 打开一列值并显示选中值的字段，用于从最多 10 个值里选一个，或从若干值里选几个。
-sourceHash: bf3df981
+sourceHash: cc85ebea
 ---
 
 # Select
@@ -52,7 +52,13 @@ picker-trigger-button/compositions/select-filter
 ```
 
 - 筛选器高 32px（用鼠标时 34px，即控件高度），点击区域 44px。
-- 未应用的筛选器用 `line-seam` 描边。已应用的筛选器用 `info-soft` 填充，并显示它有几个值。
+- 未应用的筛选器用 `line-seam` 描边。已应用的筛选器用 `info-soft` 填充，并写出它设成了什么。只有一个值的筛选器写出这个值的名字。
+- 有几个值的筛选器是一个 [TagFilter](../tag-filter/tag-filter.md)：应用后，整个筛选器是一组和按钮一样高的 `info-soft`，依次是筛选器的名字、每个值一个 24px 的标签（各带自己的 ×）、放不下的标签折成的 `+N`，以及一个清除这个筛选器的 ×。人们不用打开列表，就能看到哪些值在生效，去掉其中一个或全部清除。只显示一个数量（「Status 2」）时，人们得打开菜单才知道是哪几个；把几个名字连成一段文字，按钮会变宽，也没法一个一个去掉（Artea 选了标签，2026-12-02，#proj-raft-ui:#346）。标签默认按可用空间显示（`maxTagCount="responsive"`），在名字被截断之前先折进 `+N`；筛选器保留它清除用的 ×（`clearable`）。
+
+```example
+tag-filter/compositions/toolbar
+```
+
 - 在筛选器后面放一个 `ghost` 的 Clear all 按钮。
 - 筛选器在搜索框旁边放不下时，给它们单独一行，在任何宽度下都横向滚动（[FitToolbar](../fit-toolbar/fit-toolbar.md#behavior) `overflow="scroll"`；[列表上方的工具栏](../../../../../design/patterns/responsive.md#the-toolbar-over-a-list)）：已应用的排在最前（筛选器的菜单关闭后才移到那里，[FitToolbar](../fit-toolbar/fit-toolbar.md#behavior)），始终看得见，带着各自的文字；Clear all 变成 `ghost` 的 × 图标按钮，是唯一固定在这一行末尾的东西。折行的筛选行会把列表往下推，而横向滚动的一行让每个筛选器都只要滑一下就能找到（stdrc，2026-11-10，#wg-task-v2:8a7ae237；它取代了之前手机上一行筛选要挤进两行的规则）。排序留在第一行，比筛选器先去掉文字：图标留着，和默认不同时填充 `info-soft`。排序和 Clear all 都用原来的文字作为无障碍名称（「Sort: Recently updated」「Clear filters」）。筛选器保留它们的值，因为值告诉人们现在看的是哪个视图。
 - 打开的列表和其他选择器一样：单选或多选，值很多时带搜索。

@@ -1,7 +1,7 @@
 ---
 title: 动效
 summary: 按下、悬停、滑入、拖动落定和头像变化的时长与缓动，以及普通状态保持静止这条规则。
-sourceHash: 1f26229f
+sourceHash: 83248bd5
 ---
 
 # 动效
@@ -52,5 +52,6 @@ motion
 
 - [状态](./states.md)：悬停层级。
 - [拖放](../patterns/drag-and-drop.md)：放下和取消时的滑行。
+- [震感](./haptics.md)：和动画落在同一帧的震动。
 - [正在工作的 Agent](../people-and-agents/working-agents.md#motion)：如何不用动画来表现正在工作的 Agent。
 - [品牌](./brand.md)：哪里允许使用品牌插画。

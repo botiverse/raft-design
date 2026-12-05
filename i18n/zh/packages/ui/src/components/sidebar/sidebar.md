@@ -1,7 +1,7 @@
 ---
 title: Sidebar
 summary: 桌面端导航条旁边的一列，列出选中的目的地里有什么，每一行标出你在哪里、什么未读、什么提及了你。
-sourceHash: 33844a4b
+sourceHash: 86ee9198
 ---
 
 # Sidebar
@@ -70,7 +70,7 @@ sidebar-item/compositions/tones-item
 ## 内容 {#content}
 
 - 头部标题用目的地的名称。
-- 频道用一个单独的 `#` 图标标记，私有频道用 `lock`，Agent 和人用他们 19px 的头像。
+- 频道用一个单独的 `#` 图标标记，私有频道用私密锁（ricons 的 `PrivateIcon`），Agent 和人用他们 19px 的头像。
 - Agent 的运行时写在名称后面，用 Space Mono。
 - 把一行的注记（消息数、时间、「12 · 2」）放在名称的基线上：它是名称这一行上的第二种字号和字体（[一行中不同大小的文字](../../../../../design/foundations/alignment.md#text-of-different-sizes-on-one-line)）。在单行的行里，`SidebarItemMeta` 会这样做，放在 `SidebarItemAside` 里也一样；图标、头像、计数和 @ 贴纸仍在这一行里居中。以前它和它们一起居中时，12px 的注记比手机上 16px 的名称高出 1px。下移的距离是按名称的字号算出来的（`text-subhead`，`md` 以下是 `text-body`）：给名称换一个字号，就要一起改下移的距离，否则注记会偏离这一行，而除了浏览器测试，什么都不会报错。
 

@@ -1,7 +1,7 @@
 ---
 title: PickerTriggerButton
 summary: 紧凑的 32px 按钮（用鼠标时 34px），作为列表上方的筛选器打开 Select 或 Combobox；未应用筛选时是描边样式，应用后变为填充。
-sourceHash: acb3517d
+sourceHash: 80e8dce0
 ---
 
 # PickerTriggerButton
@@ -16,7 +16,8 @@ picker-trigger-button/compositions/select-filter
 
 | 场景 | 使用 |
 | --- | --- |
-| 按一个或几个值筛选列表 | PickerTriggerButton，渲染为 `SelectTrigger` 或 `ComboboxTrigger` |
+| 按一个值筛选列表 | PickerTriggerButton，渲染为 `SelectTrigger` 或 `ComboboxTrigger` |
+| 按几个值筛选列表 | [TagFilter](../tag-filter/tag-filter.md)，它的触发按钮是一个 PickerTriggerButton |
 | 人很少设置、凭习惯设置、按钮上不写出名字的筛选 | 始终写着「筛选」 的 PickerTriggerButton，渲染为 `DropdownMenuTrigger`，旁边放一个 [FilterChip](../filter-chip/filter-chip.md) |
 | 在表单里选一个值 | Select 自己的输入框（[Select](../select/select.md)） |
 | 一组操作 | 菜单（[DropdownMenu](../dropdown-menu/dropdown-menu.md)） |
