@@ -302,7 +302,7 @@ What opens on a phone, and how, follows from one question: is it a place people 
 - Show the recent searches while the field is empty.
 - Keep the query, the filters, the results and their scroll position when people switch to another tab and back.
 - Opening a result is entering a page: it has Back and covers the bar, whatever the result opens. Back returns to the results at the same scroll position and marks the result just opened as located, as for a jump ([Located](../foundations/states.md#located)), so people see where they came from. On a desktop the results stay beside what they opened, and the open result is selected, so it needs no located highlight.
-- A search started inside a place, such as a channel's Search button, searches only that place. It opens as a pushed page that says its scope ("In #launch-week") and offers to search everything. Searching everything switches to the Search tab with the same query; the scoped page doesn't turn into the Search tab. A search keeps the scope of the place it starts from, and searching everything has its own tab.
+- A search started inside a place, such as a channel's Search button, searches only that place. It opens as a pushed page that says its scope ("Search in #launch-week" in the field, the place as a selected filter in the filter row) and offers to search everything: the Search everywhere row, and pressing the place's filter ([Search](../../packages/ui/src/components/search/search.md#behavior)). Searching everything switches to the Search tab with the same query; the scoped page doesn't turn into the Search tab. A search keeps the scope of the place it starts from, and searching everything has its own tab.
 
 ### Closing
 
