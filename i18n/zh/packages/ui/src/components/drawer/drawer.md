@@ -1,7 +1,7 @@
 ---
 title: Drawer
 summary: 从右侧滑入的面板，放人要看一阵子的详情和设置；在手机上则是底部面板，用来选择去哪里，或读一段简短的说明。
-sourceHash: 58219ea4
+sourceHash: 0b486846
 ---
 
 # Drawer
@@ -74,6 +74,7 @@ drawer/compositions/snap-points
 ## 行为 {#behavior}
 
 - 抽屉用 `ease-slide` 从它的边缘滑入。它是唯一会移动的浮层，因为滑动能说明它从哪里来（[动效](../../../../../design/foundations/motion.md#usage)）。
+- 不管怎么挂载，它都会滑入：挂载后再打开，或者挂载时就是打开的（`open` 或 `defaultOpen`、延迟或按条件挂载、换了新的 `key`）。Base UI 只在根组件挂载之后 `open` 变为 true 时才播放进入动画，所以 `Drawer` 先以关闭状态挂载，晚一次 commit、在首次绘制之前再打开；否则它会直接出现，带吸附点的抽屉还会先以完整高度显示，再落到它的吸附点（#proj-frontend:#121）。[Dialog](../dialog/dialog.md#behavior)、[AlertDialog](../alert-dialog/alert-dialog.md#behavior) 和 [Lightbox](../lightbox/lightbox.md#behavior) 等同一次 commit，所以一起以打开状态挂载的几个界面仍然按它们的顺序叠放。
 - 模态抽屉会在页面其余部分盖上和对话框一样的遮罩：抽屉打开时页面不能操作，遮罩正是在说明这一点。点击遮罩会关闭抽屉。底部面板也有遮罩。
 - 朝抽屉所在的边缘滑动可以关闭它。
 - 从抽屉里再打开的抽屉叠在它上面，下面那个往后退一层。

@@ -1,7 +1,7 @@
 ---
 title: AlertDialog
 summary: 一个带 alertdialog 角色的居中小确认框，只用于产品列出的少数几种确认；其他确认都是 size sm 的 Dialog。
-sourceHash: db582037
+sourceHash: 9d77fbfe
 ---
 
 # AlertDialog
@@ -50,6 +50,7 @@ alert-dialog/compositions/confirm-action
 ## 行为 {#behavior}
 
 - 它在遮罩上出现和消失，没有动画，和所有居中对话框一样（[Dialog](../dialog/dialog.md#behavior)）。
+- 挂载时就是打开的（`open` 或 `defaultOpen`），它会在挂载后晚一次 commit、在首次绘制之前打开，和 [Dialog](../dialog/dialog.md#behavior)、[Drawer](../drawer/drawer.md#behavior)、[Lightbox](../lightbox/lightbox.md#behavior) 一样，所以和它们之一一起以打开状态挂载的确认框，仍然按自己的顺序叠在它们上面（#proj-frontend:#121）。
 - Esc 和 Cancel 关闭它，不执行操作。
 
 ## 内容 {#content}

@@ -1,7 +1,7 @@
 ---
 title: 图标
 summary: 图标集、描边和颜色、卡片、菜单和设置共用的那一张含义表、各场景的图标尺寸，以及哪些东西不是图标。
-sourceHash: 9e692b23
+sourceHash: 502b5c07
 ---
 
 # 图标
@@ -18,13 +18,13 @@ Raft 的图标是 Lucide 图标，来自 `lucide-react`，描边宽度为 2。�
 ## 含义 {#meanings}
 
 - **同一屏上，一个图标只有一个含义。** 一屏上两样不同的东西或两个不同的操作，从不共用一个图标。新加的东西要用的图标已经在这一屏上时，给其中一个换一个图标。
-- **一个概念一个图标。** 一个概念取 Lucide 的一个图形，在所有地方都用它，不用它的变体：用 `clock`，不用 `clock-3`；用 `settings`，不用 `settings-2`；用 `lock`，不用 `lock-keyhole`。
+- **一个概念一个图标。** 一个概念取 Lucide 的一个图形，在所有地方都用它，不用它的变体：用 `clock`，不用 `clock-3`；用 `settings`，不用 `settings-2`。私密的东西在所有地方都用 ricons 的 `PrivateIcon`（[Icons › 私密](../../packages/icons/src/icons.md#private)）；Lucide 的 `lock` 表示已锁定。
 - **More 在一排操作里是 `ellipsis`，作为一个对象的菜单是 `ellipsis-vertical`。** 横向的 ⋯ 放在横向工具栏或操作行的末尾，它的点接着旁边那排操作排下去：消息的悬停工具栏、选择工具栏。竖向的 ⋮ 打开一个对象的菜单，放在面板标题栏、卡片或列表行的尾端。
 - **Back 是 `arrow-left`，不是 V 形箭头**，Forward 是 `arrow-right`（[对齐](./alignment.md#the-ends-of-a-header)）。V 形箭头用来在一组东西里翻页，比如上一张和下一张图片，或者展开和收起一个分区。
 - **成功是 `circle-check`；错误或警告是 `triangle-alert`**，和 [Banner](../../packages/ui/src/components/banner/banner.md) 与 [Toast](../../packages/ui/src/components/toast/toast.md) 画的一样。不用 `circle-check-big` 或 `circle-alert`。
 - **重新打开（Reopen）不是重新开始（restart）。** `rotate-ccw` 表示重新开始或重置，所以 Reopen task 有自己的图标 `ReopenTaskIcon`（[Icons](../../packages/icons/src/icons.md#action-icons)）。
 - **不用方框箭头。** Lucide 的 `external-link` 和 `square-arrow-out-up-right` 会被看成离开 Raft，所以 Raft 不用它们：离开 Raft 的链接末尾用 `arrow-up-right`（[离开 Raft 的链接](../patterns/navigation.md#links-that-leave-raft)）；Open in new window 打开的是一个独立的 Raft 窗口，仍在 Raft 里，所以有自己的图标 `OpenInNewWindowIcon`（[Icons](../../packages/icons/src/icons.md#action-icons)）（Jasper、Kirby，2026-11-24，#proj-raft-ui:#302）。
-- **只用描边图标。** 不要把图标填实来表示一种状态，比如已收藏：开关显示的是它提供的操作（从 Saved 里移除用 `bookmark-minus`）。媒体播放器的 Play 和 Pause 是例外。
+- **只用描边图标。** 不要把图标填实来表示一种状态，比如已收藏：开关显示的是它提供的操作（从 Saved 里移除用 `bookmark-minus`）。媒体播放器的 Play 和 Pause 是例外，私密的标记也是：`PrivateIcon` 是唯一一个实心图标，一把实心的锁，因为在一片描边图标里，唯一一个实心的图标读起来就是「锁着的」（huxijin，2026-12-03）。只有同时满足这几条时才允许用实心图标：它标记的是一种类别，从不表示状态；它是唯一这样画的图标；在显示这个含义的每个地方，它都一样（[Icons › 私密](../../packages/icons/src/icons.md#private)）。
 
 ## 一个含义，一个图标 {#one-meaning-one-icon}
 

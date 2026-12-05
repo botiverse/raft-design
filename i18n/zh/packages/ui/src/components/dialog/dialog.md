@@ -1,7 +1,7 @@
 ---
 title: Dialog
 summary: 遮罩上居中的浮层，用于人们必须先完成才能继续的一个决定或几个输入框；宽尺寸用于一次填完的大表单。
-sourceHash: c2448f2e
+sourceHash: fccc0284
 ---
 
 # Dialog
@@ -118,6 +118,7 @@ dialog/compositions/footer-close-only
 ## 行为 {#behavior}
 
 - 居中对话框出现和消失都没有动画，始终在遮罩上方（[动效](../../../../../design/foundations/motion.md#usage)）。在手机上，带输入框的对话框改为从底部滑上来的面板（[手机上](#on-a-phone)）。
+- 不管怎么挂载，它打开的方式都一样：挂载后再打开，或者挂载时就是打开的（`open` 或 `defaultOpen`、延迟或按条件挂载、换了新的 `key`），所以挂载时就打开的手机底部面板也会滑上来。Base UI 只在根组件挂载之后 `open` 变为 true 时才播放进入动画，所以 `Dialog` 先以关闭状态挂载，晚一次 commit、在首次绘制之前再打开，和 [Drawer](../drawer/drawer.md#behavior)、[AlertDialog](../alert-dialog/alert-dialog.md#behavior)、[Lightbox](../lightbox/lightbox.md#behavior) 一样。它们都等同一次 commit，所以一起以打开状态挂载的几个界面仍然按它们的顺序叠放（#proj-frontend:#121）。
 - Esc、× 和 Cancel 会关闭对话框。点击遮罩会关闭小对话框，但在手机上画成底部面板的除外（[手机上](#on-a-phone)）。
 - Esc 只关闭最上层打开的东西。从对话框里打开的 Menu 或 Select 按 Esc 会关闭，对话框保持打开；再按一次 Esc 才关闭对话框。在你自己写的、按 Esc 会关闭的部件里（比如文本框里的建议列表），在它的 `onKeyDown` 里调用 `event.stopPropagation()`，不要只调用 `preventDefault()`：传到对话框的每一次 Esc，不管有没有被 prevent，Base UI 都会关闭对话框。改不了这个部件时，在 `Dialog` 的 `onOpenChange` 里，当 `details.reason` 为 `"escape-key"` 且 `details.event.defaultPrevented` 为 true 时取消这次关闭。
 - 点击大表单对话框外面时不要关闭它：在 `Dialog` 上传 `disablePointerDismissal`，这样填了一半的表单不会因为一次误点而丢失。

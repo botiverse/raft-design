@@ -1,7 +1,7 @@
 ---
 title: Lightbox
 summary: 盖在遮罩上的全屏查看器，用于图片和附件预览，带上一个和下一个、缩略图，以及一个关闭按钮。
-sourceHash: fb74b7df
+sourceHash: 6c108c45
 ---
 
 # Lightbox
@@ -66,6 +66,7 @@ lightbox/compositions/document-preview-shell
 ## 行为 {#behavior}
 
 - 图片查看器出现和消失都没有动画，和其他居中浮层一样（[动效](../../../../../design/foundations/motion.md#usage)）。
+- 挂载时就是打开的（`open` 或 `defaultOpen`），它会在挂载后晚一次 commit、在首次绘制之前打开，和 [Dialog](../dialog/dialog.md#behavior) 一样，所以一起以打开状态挂载的几个浮层仍然按它们的顺序叠放。
 - Esc、关闭按钮、点击遮罩和 Cmd+W（Ctrl+W）都会关闭它。Cmd+W 关闭的是图片查看器，不是浏览器标签页；传 `closeOnModW={false}` 可以把这个快捷键留给浏览器。
 - 图片查看器里打开着弹出层或对话框时，Esc 只关闭它，下一次 Esc 才关闭图片查看器。Cmd+W 关闭整个图片查看器，不管里面打开着什么。
 - 关闭按钮和各条栏都避开手机的安全区域。`LightboxBody` 里的内容也一样，在底部和两侧避开（`env(safe-area-inset-*)` 加在它的内容上，而不是正文上），而正文和它的滚动条延伸到窗口边缘：手机横过来拿时，宽的文件不会跑到刘海下面，文件的末尾也不会落在主屏幕指示条下面。
