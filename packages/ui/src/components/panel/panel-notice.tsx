@@ -10,6 +10,11 @@ import type { SlotElementProps } from "../../lib/data-attributes";
  * — never the lighter in-region divider. Its edges are the panel's (`--column-margin`:
  * 20 / 16 on a phone, 20 in a column of list cells), and its trailing actions overhang the padding so a 32px
  * button sits on the first text line instead of making the strip taller.
+ * Narrower than 480px (a phone) actions with a label take a line of their own
+ * under the text, starting where the text starts, so the reason keeps the width
+ * (#proj-mobile:217ddb05, huxijin/Jasper). A grid with named lines does
+ * this: the lead mark's column, the text's, and the actions' at the end; an
+ * empty column takes no room, since the space is margins, not gaps.
  *
  * Inside a card or a dialog, where a notice is part of the content, use
  * Banner instead.
@@ -17,18 +22,26 @@ import type { SlotElementProps } from "../../lib/data-attributes";
 const panelNotice = tv({
   slots: {
     root: [
-      "flex shrink-0 items-start",
-      "min-h-10 gap-2.5 border-b border-line-seam px-(--column-margin) py-2.5",
+      "@container grid shrink-0 grid-cols-[[lead]_auto_[text]_minmax(0,1fr)_[end]_auto] items-start gap-y-2.5",
+      "min-h-10 border-b border-line-seam px-(--column-margin) py-2.5",
       "font-sans text-callout font-semibold text-foreground",
-      "[&>svg]:lead-icon",
+      "[&>svg]:lead-icon [&>svg]:col-start-[lead] [&>svg]:me-2.5",
+      "*:data-[slot=spinner]:col-start-[lead] *:data-[slot=spinner]:me-2.5",
       // Something pending leads with a Spinner instead (Banner, "While
       // something is still pending"): centred on the first line like an icon,
       // in a 16px column (any Spinner size) so the text starts where it does after one. The
       // Spinner sets leading-none; lead-icon reads 1lh, so it takes the row's.
       "*:data-[slot=spinner]:lead-icon *:data-[slot=spinner]:w-4 *:data-[slot=spinner]:leading-[inherit]",
     ],
-    content: ["min-w-0 flex-1"],
-    actions: ["flex shrink-0 items-center", "-my-1.5 gap-3"],
+    content: ["col-start-[text] min-w-0"],
+    actions: [
+      "col-start-[end] flex shrink-0 items-center",
+      "-my-1.5 ms-2.5 gap-3",
+      "@max-[448px]:has-[>:not([data-icon-inset])]:col-start-[text] @max-[448px]:has-[>:not([data-icon-inset])]:-col-end-1",
+      "@max-[448px]:has-[>:not([data-icon-inset])]:ms-0 @max-[448px]:has-[>:not([data-icon-inset])]:flex-wrap",
+      "@max-[448px]:has-[>:not([data-icon-inset])]:[--panel-notice-pull:1]",
+      "[&>[data-icon-inset]:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:ml-[calc(var(--icon-inset)*-1*var(--panel-notice-pull,0))]",
+    ],
   },
   variants: {
     status: {
@@ -67,7 +80,7 @@ export function PanelNotice({ className, render, status = "warning", ...props }:
 
 export type PanelNoticeContentProps = useRender.ComponentProps<"div">;
 
-/** The message: takes the width left and wraps or clamps as the caller says. */
+/** The message: takes the width left and wraps. A reason the system gives is never clamped (Banner › Inside a panel). */
 export function PanelNoticeContent({ className, render, ...props }: PanelNoticeContentProps) {
   const { content } = panelNotice();
   const defaultProps: SlotElementProps<"div"> = {
@@ -84,7 +97,12 @@ export function PanelNoticeContent({ className, render, ...props }: PanelNoticeC
 
 export type PanelNoticeActionsProps = useRender.ComponentProps<"div">;
 
-/** Trailing controls (copy, a link, ×), centred on the first text line. */
+/**
+ * Trailing controls (copy, a link, ×), centred on the first text line. Under
+ * 480px, when any of them has a label (View logs, Retry), they take a line of
+ * their own under the text, the first frameless icon button's icon box on the
+ * text's start; icon buttons alone (a ×) stay at the end of the first line.
+ */
 export function PanelNoticeActions({ className, render, ...props }: PanelNoticeActionsProps) {
   const { actions } = panelNotice();
   const defaultProps: SlotElementProps<"div"> = {

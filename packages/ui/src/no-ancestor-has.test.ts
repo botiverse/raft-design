@@ -126,6 +126,10 @@ const BASELINE_TOKENS: Record<string, number> = {
   "components/message-replies/message-replies.recipe.ts": 1,
   "components/notification-center/notification-center.tsx": 1,
   "components/panel/panel-header.recipe.ts": 0,
+  // Under 480px the actions take a line of their own when one has a label,
+  // read from their own children (self-subject); a lone × stays put. The
+  // first icon button's pull is a custom property they set on themselves (5).
+  "components/panel/panel-notice.tsx": 5,
   // A split action's root tints its main part while its menu is open, read
   // from its own child (self-subject, a custom property the part reads).
   "components/panel/panel-split-action.recipe.ts": 1,
