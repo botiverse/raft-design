@@ -63,9 +63,21 @@ export function TextLink({
   return <TextLinkButton variant={variant} className={className} render={render} {...props} />;
 }
 
+// The hit area of a text button on a touch screen (design/foundations/spacing.md#hit-targets):
+// a transparent ::after centred on the text, at least 44px each way, that
+// takes no room in the line. Only a <button> gets it: the in-sentence span and
+// a link (`render={<a />}`), which can sit in running text, follow the line of
+// text instead, and a pointer needs no more than the text. `relative` is
+// plain, so a caller's own position class still wins through the merge.
+const touchHitArea = [
+  "relative",
+  "[button&]:pointer-coarse:after:absolute [button&]:pointer-coarse:after:top-1/2 [button&]:pointer-coarse:after:left-1/2 [button&]:pointer-coarse:after:-translate-1/2",
+  "[button&]:pointer-coarse:after:size-full [button&]:pointer-coarse:after:min-h-11 [button&]:pointer-coarse:after:min-w-11",
+];
+
 function TextLinkButton({ variant, className, render, ...props }: TextLinkProps) {
   const defaultProps: useRender.ElementProps<"button"> = {
-    className: textLinkVariants({ variant, className }),
+    className: textLinkVariants({ variant, className: cn(touchHitArea, className) }),
     ...(render ? {} : { type: "button" }),
   };
 

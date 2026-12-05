@@ -14,7 +14,13 @@ afterEach(cleanup);
 
 test("declares no height, padding, border or font-size of its own", () => {
   render(<TextLink>Forgot Password</TextLink>);
-  const c = screen.getByRole("button").className;
+  // The ::after is the touch hit area, not the link's own box, so its
+  // classes don't count (text-link.touch.browser.test.tsx measures it).
+  const c = screen
+    .getByRole("button")
+    .className.split(/\s+/)
+    .filter((name) => !name.includes("after:"))
+    .join(" ");
   expect(c).not.toMatch(/\b(?:min-)?h-/);
   expect(c).not.toMatch(/\bp[xy]?-(?!0\b)/);
   expect(c).not.toMatch(/\bborder(?:-\d|-\[)/);
