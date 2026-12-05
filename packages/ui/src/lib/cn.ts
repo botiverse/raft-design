@@ -71,6 +71,7 @@ const twMerge = extendTailwindMerge({
         "timeline-end",
         "timeline-start",
         "control-small",
+        "control-compact",
         "row-action",
         "list-row",
         "list-row-inset",

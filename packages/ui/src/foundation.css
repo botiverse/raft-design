@@ -380,6 +380,11 @@
      a desktop. Shared with the apps: the controls in the toolbar over a list are
      this size, and the toolbar's height is built on it. */
   --control-height-small: 32px;
+  /* A control on a dense status line, the line under an agent's name or under a
+     row: Button compact (Retry, Recheck, Undo). The status chip's height: 22px
+     on a phone and a touch screen, its hit area still reaching 44px; 20px on a
+     desktop. The size follows the line, never the label beside it. */
+  --control-height-compact: 22px;
   /* The full-width call to action across a sign-in, sign-up or setup form
      (Button xl). */
   --control-height-cta: 52px;
@@ -807,6 +812,7 @@
     --card-title-line-height: 22px;
     --control-height: 34px;
     --control-height-small: var(--control-height);
+    --control-height-compact: 20px;
     --control-height-cta: 40px;
     --control-icon-size: 18px;
     --control-hit-inset: 5px;
