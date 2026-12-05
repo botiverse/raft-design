@@ -1,9 +1,15 @@
 import "./panel-header.test.css";
-import { afterEach, expect, test } from "vite-plus/test";
+import { afterEach, expect, test, vi } from "vite-plus/test";
 import { cleanup, render, screen } from "@testing-library/react";
 import { ThemeProvider } from "../../lib/theme/theme-provider";
 import { Button } from "../button/button";
 import { TextLink } from "../text-link/text-link";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../dropdown-menu/dropdown-menu";
 import { PanelNotice, PanelNoticeActions, PanelNoticeContent } from "./panel-notice";
 
 const it = test.skipIf(typeof window === "undefined");
@@ -88,4 +94,78 @@ it("under 480px a lone close button stays at the end of the first line", () => {
   const close = box("close");
   expect(close.left).toBeGreaterThanOrEqual(content.right);
   expect(close.top).toBeLessThan(content.top + 20);
+});
+
+it("under 480px a frameless text button's label starts where the text does", () => {
+  render(
+    <ThemeProvider>
+      <div style={{ width: "390px" }}>
+        <PanelNotice>
+          <svg aria-hidden width="16" height="16">
+            <rect width="16" height="16" />
+          </svg>
+          <PanelNoticeContent data-testid="content">The version didn't load.</PanelNoticeContent>
+          <PanelNoticeActions>
+            <Button variant="ghost" size="md" data-testid="retry">
+              Retry
+            </Button>
+          </PanelNoticeActions>
+        </PanelNotice>
+      </div>
+    </ThemeProvider>,
+  );
+  const retry = screen.getByTestId("retry");
+  const range = document.createRange();
+  range.selectNodeContents(retry);
+  const label = [...range.getClientRects()].reduce((min, r) => Math.min(min, r.left), Infinity);
+  const text = document.createRange();
+  text.selectNodeContents(screen.getByTestId("content"));
+  expect(Math.abs(label - text.getClientRects()[0]!.left)).toBeLessThanOrEqual(1);
+});
+
+// Kirby (raft-design#1628): Base UI puts focus guards beside a menu's trigger
+// while it is open; they are not a labelled action, so a ⋯ and a × don't drop
+// under the text when the menu opens.
+it("under 480px a ⋯ menu and a × stay on the first line while the menu is open", async () => {
+  render(
+    <ThemeProvider>
+      <div style={{ width: "390px" }}>
+        <PanelNotice>
+          <PanelNoticeContent data-testid="content">{REASON}</PanelNoticeContent>
+          <PanelNoticeActions data-testid="actions">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={<Button variant="ghost" size="icon-md" aria-label="More" />}
+                data-testid="more"
+              >
+                <svg aria-hidden width="18" height="18">
+                  <rect width="18" height="18" />
+                </svg>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem>Snooze</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button variant="ghost" size="icon-sm" aria-label="Close">
+              <svg aria-hidden width="16" height="16">
+                <rect width="16" height="16" />
+              </svg>
+            </Button>
+          </PanelNoticeActions>
+        </PanelNotice>
+      </div>
+    </ThemeProvider>,
+  );
+  const before = box("more");
+  expect(before.left).toBeGreaterThanOrEqual(box("content").right);
+  const { userEvent } = await import("vite-plus/test/browser/context");
+  await userEvent.click(screen.getByTestId("more"));
+  await screen.findByRole("menu");
+  const actions = screen.getByTestId("actions");
+  await vi.waitFor(() =>
+    expect(actions.querySelector("[data-base-ui-focus-guard]")).not.toBeNull(),
+  );
+  const after = box("more");
+  expect(after.left).toBe(before.left);
+  expect(after.top).toBe(before.top);
 });

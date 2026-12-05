@@ -37,10 +37,11 @@ const panelNotice = tv({
     actions: [
       "col-start-[end] flex shrink-0 items-center",
       "-my-1.5 ms-2.5 gap-3",
-      "@max-[448px]:has-[>:not([data-icon-inset])]:col-start-[text] @max-[448px]:has-[>:not([data-icon-inset])]:-col-end-1",
-      "@max-[448px]:has-[>:not([data-icon-inset])]:ms-0 @max-[448px]:has-[>:not([data-icon-inset])]:flex-wrap",
-      "@max-[448px]:has-[>:not([data-icon-inset])]:[--panel-notice-pull:1]",
+      "@max-[448px]:has-[>:not([data-icon-inset],[data-base-ui-focus-guard],[aria-owns])]:col-start-[text] @max-[448px]:has-[>:not([data-icon-inset],[data-base-ui-focus-guard],[aria-owns])]:-col-end-1",
+      "@max-[448px]:has-[>:not([data-icon-inset],[data-base-ui-focus-guard],[aria-owns])]:ms-0 @max-[448px]:has-[>:not([data-icon-inset],[data-base-ui-focus-guard],[aria-owns])]:flex-wrap",
+      "@max-[448px]:has-[>:not([data-icon-inset],[data-base-ui-focus-guard],[aria-owns])]:[--panel-notice-pull:1]",
       "[&>[data-icon-inset]:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:ml-[calc(var(--icon-inset)*-1*var(--panel-notice-pull,0))]",
+      "[&>[data-label-inset]:nth-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:ml-[calc(var(--label-inset)*-1*var(--panel-notice-pull,0))]",
     ],
   },
   variants: {
@@ -100,8 +101,8 @@ export type PanelNoticeActionsProps = useRender.ComponentProps<"div">;
 /**
  * Trailing controls (copy, a link, ×), centred on the first text line. Under
  * 480px, when any of them has a label (View logs, Retry), they take a line of
- * their own under the text, the first frameless icon button's icon box on the
- * text's start; icon buttons alone (a ×) stay at the end of the first line.
+ * their own under the text, the first frameless button's icon box or label on
+ * the text's start; icon buttons alone (a ×) stay at the end of the first line.
  */
 export function PanelNoticeActions({ className, render, ...props }: PanelNoticeActionsProps) {
   const { actions } = panelNotice();

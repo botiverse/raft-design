@@ -192,6 +192,16 @@ export const buttonVariants = tv({
         ],
       },
     },
+    // A frameless text button aligns by its label: it declares how far the
+    // label sits inside its edge, and a line that starts with text pulls it
+    // out by that much (alignment.md › a shape beside plain text; PanelNotice).
+    {
+      variant: "ghost",
+      size: ["xs", "sm", "md"],
+      class: {
+        root: "[--label-inset:--spacing(3)] has-data-[icon=inline-start]:[--label-inset:--spacing(2.5)]",
+      },
+    },
     {
       variant: "ghost",
       size: ["icon-xs", "icon-sm", "icon-md", "icon-lg"],
@@ -248,6 +258,7 @@ export const buttonVariants = tv({
 
 const FRAMELESS = new Set(["ghost", "on-frame"]);
 const ICON_SIZES = new Set(["icon-xs", "icon-sm", "icon-md", "icon-lg"]);
+const LABEL_INSET_SIZES = new Set(["xs", "sm", "md"]);
 
 type ButtonVariantProps = VariantProps<typeof buttonVariants>;
 
@@ -324,6 +335,7 @@ export function Button({
       data-icon-inset={
         FRAMELESS.has(variant ?? "default") && ICON_SIZES.has(size ?? "md") ? "" : undefined
       }
+      data-label-inset={variant === "ghost" && LABEL_INSET_SIZES.has(size ?? "md") ? "" : undefined}
       className={root({ className })}
       // Busy, not disabled: what keeps the button's colors (see the recipe).
       // A disabled button that is also loading greys like any disabled one.

@@ -105,7 +105,9 @@ const BASELINE_TOKENS: Record<string, number> = {
   // A Spinner in place of the icon, for something pending, takes the icon's
   // column (3).
   "components/banner/banner.tsx": 11,
-  "components/button/button.tsx": 4,
+  // A ghost text button's label inset is 10px, not 12, with a leading icon,
+  // read from its own child (self-subject, 1).
+  "components/button/button.tsx": 5,
   "components/card/card.recipe.ts": 7,
   "components/composer/composer-attachment.recipe.ts": 7,
   "components/files/files.recipe.ts": 7,
