@@ -1,7 +1,7 @@
 ---
 title: TabBar
 summary: 一格的第一行：它的标签页，右边只有 + 和最大化（最大化时是「还原」），标签页放不下时多一个「全部标签」；标签页的宽度按一条规则排。
-sourceHash: 5b59bb17
+sourceHash: f9e6dfe7
 ---
 
 # TabBar
