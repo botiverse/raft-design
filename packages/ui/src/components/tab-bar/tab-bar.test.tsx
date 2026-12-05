@@ -78,6 +78,11 @@ describe("TabBar", () => {
     expect(screen.getAllByRole("tab")).toHaveLength(2);
   });
 
+  test("is as tall as the shell header (PanelHeader's height, short in a short window), so a pane's seam joins its neighbour's", () => {
+    renderBar();
+    expect(bar().className).toContain("h-(--shell-header-height,var(--header-height))");
+  });
+
   test("ends with + and Maximize, each only with its handler", () => {
     const onNewTab = vi.fn();
     const onToggleMaximize = vi.fn();

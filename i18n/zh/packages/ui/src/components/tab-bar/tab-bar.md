@@ -6,7 +6,7 @@ sourceHash: 5b59bb17
 
 # TabBar
 
-TabBar 是一格的第一行：它的 [Tab](../tab/tab.md)，右边只有 + 和最大化（最大化时它是按下状态，名叫「还原」），标签页放不下时它们前面多一个「全部标签」。标签页的宽度按一条规则排，标签栏上没有 ⋯：对标签页或这一格做的事在标签页菜单里（[标签页与分栏](../../../../../design/patterns/tabs-and-panes.md#the-tab-bar)）。
+TabBar 是一格的第一行，和外壳顶栏一样高（[PanelHeader](../panel/panel.md) 的高度 `--shell-header-height`，窗口矮于 600px 时变矮），所以它下面的分隔线和相邻一格顶栏下的分隔线连成一条：它的 [Tab](../tab/tab.md)，右边只有 + 和最大化（最大化时它是按下状态，名叫「还原」），标签页放不下时它们前面多一个「全部标签」。标签页的宽度按一条规则排，标签栏上没有 ⋯：对标签页或这一格做的事在标签页菜单里（[标签页与分栏](../../../../../design/patterns/tabs-and-panes.md#the-tab-bar)）。
 
 ```example
 tab-bar/compositions/preview
