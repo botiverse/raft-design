@@ -3,7 +3,7 @@ import { tv } from "../../lib/tv";
 export const tabBar = tv({
   slots: {
     root: [
-      "group/tab-bar flex h-(--header-height) min-w-0 shrink-0 items-center gap-1",
+      "group/tab-bar flex h-(--shell-header-height,var(--header-height)) [@media(max-height:600px)]:h-(--header-height-short) min-w-0 shrink-0 items-center gap-1",
       "border-b border-line-seam bg-layer-canvas pr-1.5 pl-(--column-margin,12px)",
     ],
     // The tab list reaches 4px past its start for the first tab's focus ring and

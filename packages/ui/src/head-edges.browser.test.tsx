@@ -38,6 +38,8 @@ import {
   LightboxToolbar,
 } from "./components/lightbox/lightbox";
 import { PanelAction } from "./components/panel/panel-action";
+import { Tab } from "./components/tab/index";
+import { TabBar } from "./components/tab-bar/tab-bar";
 import { PanelToggleAction } from "./components/panel/panel-toggle-action";
 import {
   PanelActions,
@@ -119,6 +121,8 @@ afterAll(async () => {
   }
   await page.viewport(414, 896);
 });
+
+const noop = () => {};
 
 const Icon = ({ id }: { id: string }) => <svg data-testid={id} viewBox="0 0 24 24" />;
 
@@ -332,7 +336,7 @@ for (const s of SCREENS) {
   // Every head of a screen is one height, so the seams under them line up:
   // in a window shorter than 600px too, where the rail head reads the short
   // header token directly (40px with a mouse, 48px on a touch screen).
-  it(`${s.name}: the panel, section, sidebar and rail heads are one height`, async () => {
+  it(`${s.name}: the panel, section, sidebar and rail heads and a pane's tab bar are one height`, async () => {
     await setScreen(s);
     render(
       <ThemeProvider mode="light">
@@ -352,9 +356,12 @@ for (const s of SCREENS) {
         <AppRailRoot>
           <AppRailHeader data-testid="rail" />
         </AppRailRoot>
+        <TabBar label="Tabs" value="a" onValueChange={noop} data-testid="tabs">
+          <Tab value="a" source="object" icon={<Icon id="tab-icon" />} title="Launch notes" />
+        </TabBar>
       </ThemeProvider>,
     );
-    const heights = ["panel", "section", "sidebar", "rail"].map(
+    const heights = ["panel", "section", "sidebar", "rail", "tabs"].map(
       (id) => screen.getByTestId(id).getBoundingClientRect().height,
     );
     expect(new Set(heights).size, heights.join(" / ")).toBe(1);

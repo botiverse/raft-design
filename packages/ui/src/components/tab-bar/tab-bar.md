@@ -10,7 +10,7 @@ related: [tab, pane, pane-grid, tabs, dropdown-menu]
 
 # TabBar
 
-TabBar is a pane's first row: its [Tab](../tab/tab.md)s, then at its end only + and Maximize (pressed, as Restore, while maximized), with All tabs before them while the tabs don't fit. It fits its tabs by one width rule, and has no ⋯: what is done to a tab or its pane is in the tab's menu ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#the-tab-bar)).
+TabBar is a pane's first row, as tall as the shell header ([PanelHeader](../panel/panel.md)'s height, `--shell-header-height`, which is shorter in a window under 600px), so the seam under it joins the seam under a neighbouring pane's head: its [Tab](../tab/tab.md)s, then at its end only + and Maximize (pressed, as Restore, while maximized), with All tabs before them while the tabs don't fit. It fits its tabs by one width rule, and has no ⋯: what is done to a tab or its pane is in the tab's menu ([Tabs and panes](../../../../../design/patterns/tabs-and-panes.md#the-tab-bar)).
 
 ```example
 tab-bar/compositions/preview
