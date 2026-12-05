@@ -1,11 +1,25 @@
-## Unreleased
+## [0.115.1](https://github.com/botiverse/raft-design/compare/v0.115.0...v0.115.1) (2026-12-05)
+
+### Design System
+
+- **Status-line actions**: an action on a dense status line (the line under an agent's name or under a row) takes the line's size, `compact`, never the label's height and never a class; a line with room uses a normal Button. Components: Button. ([#1625](https://github.com/botiverse/raft-design/pull/1625))
+  - Why: a 32px button pushed a 22px status line apart, and sizing a Button with a class drifted from its recipe.
+  - Affects: new token `control-height-compact` (22px; 20px on a desktop).
+  - Docs: https://raft-design.botiverse.build/patterns/status/
 
 ### Added
 
-- **Button**: `size="compact"`, the action on a dense status line (Retry or Change model after a status chip, Recheck after a line that says what is wrong, Undo after a sent answer). It is drawn as tall as the status chip beside it, 22px at `radius-chip` (20px at `radius-sticker` with a mouse on a desktop), with a `text-caption` label, 8px of padding and a 14px icon; on a touch screen its transparent `::after` reaches 44px. Its height is a new component token, `control-height-compact` (22px; 20px on a desktop), read as `h-control-compact`. `ButtonSize` includes it, and `codemods/button-sizes.mjs` leaves it as it is.
+- **Button**: `size="compact"`, the action on a dense status line (Retry or Change model after a status chip, Recheck after a line that says what is wrong, Undo after a sent answer). It is drawn as tall as the status chip beside it, 22px at `radius-chip` (20px at `radius-sticker` with a mouse on a desktop), with a `text-caption` label, 8px of padding and a 14px icon; on a touch screen its transparent `::after` reaches 44px. Its height is a new component token, `control-height-compact` (22px; 20px on a desktop), read as `h-control-compact`. `ButtonSize` includes it, and `codemods/button-sizes.mjs` leaves it as it is. ([#1625](https://github.com/botiverse/raft-design/pull/1625))
   - Why: a status line is 22px tall and a 32px button pushed it apart, so apps drew these actions as `md` with a class that set the chip's height, radius and text; the size now has a name and one recipe, and the class can go.
-  - Affects: new token `control-height-compact`; the same drawing as `md` with `h-[22px] md:pointer-fine:h-5 rounded-chip md:pointer-fine:rounded-sticker px-2 text-caption` and a 44px touch target. `xs` is unchanged: still a deprecated alias of `md` (32px).
+  - Affects: new token `control-height-compact`; a 22px (20px) button at `radius-chip` (`radius-sticker`), `text-caption`, `px-2`, `gap-1.5`, 14px icons, and a 44px touch target. A Button drawn as `md` plus `h-[22px] md:pointer-fine:h-5 rounded-chip md:pointer-fine:rounded-sticker px-2 text-caption` looks the same with `size="compact"` and no class. `xs` is unchanged: still a deprecated alias of `md` (32px).
   - Docs: https://raft-design.botiverse.build/components/button/#status-line-actions
+
+### Fixed
+
+- **TextLink**: on a touch screen a TextLink that renders a `<button>` (the default) reaches a 44px hit area: a transparent `::after` centered on its text, at least 44px tall and wide, that takes no room in the line. With a mouse it has none; the in-sentence form (`nativeButton={false}`) and a link (`render={<a … />}`) don't get it. ([#1626](https://github.com/botiverse/raft-design/pull/1626))
+  - Why: a text button standing alone was only as tall as its text, so a finger that landed a little off the words missed it.
+  - Affects: `pointer-coarse:` `::after` with `min-h-11 min-w-11` (44px) on the button form, and `relative` on every TextLink rendered as a button or a link; an ancestor with `overflow-hidden` (or `truncate` on the link) clips it back to the text.
+  - Docs: https://raft-design.botiverse.build/components/text-link/
 
 ## [0.115.0](https://github.com/botiverse/raft-design/compare/v0.114.2...v0.115.0) (2026-12-04)
 
