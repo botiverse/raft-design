@@ -587,6 +587,14 @@
   initial-value: 0px;
 }
 
+/* A frameless text button's label from its edge (button.tsx), the same way:
+   not inherited, so only the button that declares it moves. */
+@property --label-inset {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* A reference chip's own type size, kept as a length so a smaller note inside
    it can measure itself against the label (message-reference.recipe.ts). */
 @property --message-reference-em {
