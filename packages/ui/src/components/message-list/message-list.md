@@ -10,6 +10,8 @@ aliases:
     Back to bottom,
     Jump to bottom,
     New messages pill,
+    Unread line,
+    New messages line,
     JumpPill,
   ]
 layer: collaboration
@@ -41,6 +43,12 @@ conversation-panel/compositions/conversation-panel
 - `MessageListNotice`: a centered line in Space Mono at the start of the history, such as "Beginning of messages". `tone="faint"` (the default) sets it in `foreground-hint`, `tone="muted"` in `foreground-muted`.
 - `MessageListHistoryLimited`: a small chip with a `line-hairline` outline, in Space Mono, for a history that doesn't go back to the start.
 - `MessageListDateDivider`: the date between two `line-hairline` rules, in `text-mono-meta` and `foreground-hint`, drawn like an event line ([SystemMessage](../system-message/system-message.md#rules)). It is a boundary: its rule sits the section step, 24px, from the text above and below it ([Timeline rhythm](../../../../../design/foundations/spacing.md#timeline-rhythm)).
+- `MessageListUnreadDivider`, experimental (`@botiverse/raft-ui/wip`): the unread line, above the first message that was unread when the person came in. A rule in `attention` pink with its label at the end as a pink sticker with ink text (Badge `accent`), "New", because pink is what waits for you ([0014](../../../../../design/decisions/0014-pink-unread-with-ink.md)). It has the date line's rhythm, a section step on both sides, and its label sits at the end so it never meets the date line's centered chip ([Coming back to unread messages](../../../../../design/patterns/conversation.md#coming-back-to-unread-messages)).
+
+```example
+message-list/compositions/unread-line
+```
+
 - `MessageListEndFade`: the fade over the list's bottom edge, the panel's color to transparent upward over the section step, 24px. Put it beside `MessageList`, in the same positioned parent (`ConversationPanelBody` is one), like the jump controls; it lies under them and takes no pointer events.
 - The jump controls ([Jump controls](#jump-controls)), experimental, exported from `@botiverse/raft-ui/wip`:
   - `MessageListJumpControls`: where the pills float, centered on the list's bottom edge, or its top with `side="top"`. Put it beside `MessageList`, in the same positioned parent (`ConversationPanelBody` is one).
@@ -71,6 +79,16 @@ message-list/compositions/new-messages
 message-list/compositions/next-unread-thread
 ```
 
+At the top, a pill takes the reader back to what was unread when they came in, which is above them because the conversation opened at its newest ([Coming back to unread messages](../../../../../design/patterns/conversation.md#coming-back-to-unread-messages)). When one of those messages mentions the reader, the pill says so instead:
+
+```example
+message-list/compositions/unread-above
+```
+
+```example
+message-list/compositions/mention-above
+```
+
 On a phone two pills rarely fit in one row. They stack, 12px apart so their hit areas don't overlap, with the first one nearest the edge:
 
 ```example
@@ -78,9 +96,11 @@ message-list/compositions/phone
 ```
 
 - Show Back to bottom while the end of the conversation is out of view; when messages arrived since the person scrolled away, the same pill says how many: "3 new messages". Remove it once the end is in view again.
-- Put a pill that goes to something further down at the bottom, after Back to bottom: "Next unread thread (3)". Put one that goes up, "Earliest unread thread (3)", alone at the top.
+- Put a pill that goes to something further down at the bottom, after Back to bottom: "Next unread thread (3)". Put one that goes up alone at the top: "Mentioned you", "14 unread messages" or "Earliest unread thread (3)".
+- When more than one could go at the top, show the first of: Mentioned you, then the unread messages, then the earliest unread thread. The next one shows once the first is gone. A mention is what was asked of the reader; the messages it sits among come next; a thread's replies are one level further away.
+- The top and the bottom are separate places and show at the same time: the top goes back to what was unread on arrival, the bottom to the newest.
 - Show at most two pills at the bottom and one at the top. A third destination waits until one of them is gone: more than two pills cover the messages they are meant to reach.
-- Give a pill a dismiss button only when the person may not want to go where it points (unread threads), never Back to bottom. A dismissed pill stays away until its count changes.
+- Give a pill a dismiss button only when the person may not want to go where it points (unread threads, what was unread above), never Back to bottom. A dismissed pill stays away until its count changes; the top pill's count is fixed for the visit, so dismissed, it stays away until the person leaves.
 - Write the label in sentence case, as on any button, with the count in it: "3 new messages", "Next unread thread (3)".
 
 ### How they look
