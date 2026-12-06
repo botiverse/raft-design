@@ -75,7 +75,7 @@ test("the controls float at the bottom by default, above what floats there", () 
     "bottom-[calc(--spacing(3)+var(--message-list-bottom-inset,0px))]",
   );
   expect(top.getAttribute("data-side")).toBe("top");
-  expect(top.className).toContain("top-3");
+  expect(top.className).toContain("top-[calc(--spacing(3)+var(--message-list-top-inset,0px))]");
   expect(top.className).not.toContain("bottom-");
 });
 
