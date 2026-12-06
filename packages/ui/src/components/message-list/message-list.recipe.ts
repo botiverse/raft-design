@@ -69,7 +69,8 @@ export const messageList = tv({
 // The jump controls float over the list, centred, 12px from its edge and 8px
 // apart. At the bottom they rise by `--message-list-bottom-inset`, the height
 // of what else floats on that edge (the line of who is about to post), so they
-// never cover it. The pills are Buttons at `outline md`, from the Button
+// never cover it; at the top they drop by `--message-list-top-inset`, the
+// height of a bar pinned there (search, offline, archived). The pills are Buttons at `outline md`, from the Button
 // recipe, so their type, icon and height can't drift from it. Two that don't
 // fit side by side (a phone) stack 12px apart, so their 44px hit areas don't
 // overlap, the first one nearest the edge. A loading pill keeps its colors
@@ -103,7 +104,7 @@ export const messageListJump = tv({
           "flex-wrap-reverse",
         ],
       },
-      top: { controls: ["top-3"] },
+      top: { controls: ["top-[calc(--spacing(3)+var(--message-list-top-inset,0px))]"] },
     },
   },
   defaultVariants: {
