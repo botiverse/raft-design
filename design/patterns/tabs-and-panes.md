@@ -103,6 +103,8 @@ Our idea. Two rules, and each module's exceptions:
 1. **From a list worked through one item at a time** (Activity, the Tasks page, search results): in the pane beside it; the next item replaces it, as in a mail client. To keep it: drag it into a pane, Open as tab in that pane's head, or ⌘ click in the list.
 2. **From anywhere else** (a card or a link in a message, a channel panel, a new tab): as a tab, one per object. Opening it again brings that tab to the front, once marked with the located highlight ([States](../foundations/states.md#located)).
 
+A link to another site first goes where the person's setting for web links sends it ([Navigation](navigation.md#where-raft-isnt-signed-in)): only a link that opens in Raft becomes a tab here, and the setting says nothing about tabs. Typing an address into a New tab, Open as tab and dragging a link into a pane are asks for a tab, so they open one.
+
 - What needs only a glance isn't a tab: a profile card, the Lightbox.
 - What takes the main area is a main anchor, not a tab: an App on the rail in the desktop app, a person on the Members page.
 
