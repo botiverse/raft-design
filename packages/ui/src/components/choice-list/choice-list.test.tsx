@@ -517,6 +517,41 @@ test("a disabled row's media fades with its text", () => {
   expect(media("atlas")?.closest("[data-disabled]")).toBeNull();
 });
 
+// A row that can't be chosen says why in its lines, so they stay readable
+// (the hint ink) and still describe its radio.
+const WITH_DISABLED_REASON: ChoiceListItem[] = [
+  { value: "a", label: "atlas" },
+  {
+    value: "x",
+    label: "xenon",
+    description: h("Moves in one step"),
+    meta: "Connected to another channel",
+    disabled: true,
+  },
+];
+
+test("a disabled row's lines drop only to the hint ink; its name takes the disabled ink", () => {
+  render(<Single items={WITH_DISABLED_REASON} />);
+  const row = screen.getByRole("radio", { name: "xenon" }).closest("label")!;
+  const slot = (name: string) => row.querySelector(`[data-slot="${name}"]`)!.className;
+  expect(slot("choice-list-meta")).toContain("in-data-disabled:text-foreground-hint");
+  expect(slot("choice-list-meta")).not.toContain("text-foreground-disabled");
+  expect(slot("choice-list-description")).toContain("in-data-disabled:text-foreground-hint");
+  expect(slot("choice-list-label")).toContain("in-data-disabled:text-foreground-disabled");
+});
+
+test("a disabled row's radio is still described by its lines, so a screen reader hears why", () => {
+  render(<Single items={WITH_DISABLED_REASON} />);
+  const radio = screen.getByRole("radio", {
+    name: "xenon",
+    description: /Connected to another channel/,
+  });
+  expect(radio.hasAttribute("data-disabled")).toBe(true);
+  expect(screen.getByRole("radio", { name: "xenon", description: /^Moves in one step/ })).toBe(
+    radio,
+  );
+});
+
 test("no items at all draws the caller's empty line and no group", () => {
   render(<Single items={NO_ITEMS} />);
   expect(screen.queryByRole("radiogroup")).toBeNull();
