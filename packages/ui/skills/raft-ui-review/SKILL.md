@@ -39,7 +39,7 @@ The most common problem in agent-written UI. Look for:
 - promises about the product ("best-tested", "in one click");
 - a line that explains the control it sits under.
 
-Real cases from a review of all of Raft's app copy (web, desktop and phone share it):
+Real cases from a review of all of Raft's web and desktop copy:
 
 | Before                                                                                                                                                                       | After                                                                                                                            |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -48,6 +48,8 @@ Real cases from a review of all of Raft's app copy (web, desktop and phone share
 | "Computer too old", with "This Computer's Raft version is too old to run agents. Upgrade or reinstall Raft Computer on it. Messages are kept and will be delivered."         | "Computer update required", with "Upgrade or reinstall Raft Computer on this Computer. Messages are kept and will be delivered." |
 | "May take longer on complex tasks in Raft, because it can't split work into parallel tasks."                                                                                 | "Slower on complex tasks."                                                                                                       |
 | "Sign in from Raft in your web browser. The desktop app can't finish this kind of sign-in yet."                                                                              | "Sign in from Raft in your web browser."                                                                                         |
+
+The web app and Raft Desktop share one copy catalog, in botiverse/slock; the phone app has its own, in botiverse/mobile. When a review changes a line, find the same line in the phone app's copy and change it there too, or say why it stays ([Writing](https://raft-design.botiverse.build/content/writing.md#principles)).
 
 Before you cut a line, check the [Writing](https://raft-design.botiverse.build/content/writing.md#principles) cases that stay: a fact the reader can use (a price), the only way out of a case, who can do it ("Only an owner or admin can…"), and a privacy fact the privacy policy doesn't state yet.
 
