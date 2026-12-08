@@ -1,3 +1,12 @@
+## [0.116.2](https://github.com/botiverse/raft-design/compare/v0.116.1...v0.116.2) (2026-12-08)
+
+### Changed
+
+- **ChoiceList**: on a disabled row, the lines under the name (`description`, `meta`) drop only to `foreground-hint`; the mark and name keep the disabled look and the media still fades. They stay linked to the row's radio or checkbox by `aria-describedby`, so a screen reader reads the reason too. ([#1638](https://github.com/botiverse/raft-design/pull/1638))
+  - Why: the line under a row that can't be chosen usually says why ("Connected to another channel"), and in the disabled ink it couldn't be read.
+  - Affects: `description`, `meta` and grouped `meta` on a disabled row `foreground-disabled` → `foreground-hint` (4.5:1), also when the whole list is `disabled`.
+  - Docs: https://raft-design.botiverse.build/components/choice-list/#states
+
 ## [0.116.1](https://github.com/botiverse/raft-design/compare/v0.116.0...v0.116.1) (2026-12-08)
 
 ### Design System
