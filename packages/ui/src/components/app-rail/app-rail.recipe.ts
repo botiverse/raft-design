@@ -43,6 +43,7 @@ export const appRail = tv({
       // The yellow "you are here" is a sticker: the die-cut edge in dark mode.
       "data-[selected=true]:ring-[1.5px] data-[selected=true]:ring-sticker-edge",
       "data-[selected=true]:text-foreground-on-frame-active",
+      "not-data-[selected=true]:open-popup:bg-fill-frame-medium",
       "focus-visible:shadow-focus",
       "[@media(max-height:600px)]:size-(--rail-item-short)",
     ],

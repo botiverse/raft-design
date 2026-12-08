@@ -64,7 +64,7 @@ A phone's pushed page has a white top bar, and its location tile stays a yellow 
 
 ## States
 
-- A pressed `PanelToggleAction`, or a `PanelAction` with `aria-pressed`, is a yellow sticker: it marks the side panel that is open. A `PanelAction` rendered as a Popover's trigger is the same sticker while the popover is open, and as a menu's trigger (⋯) it keeps `fill-medium` while the menu is open, both from the trigger's own `aria-expanded` ([Open](../../../../../design/foundations/states.md#open)). Don't give a popover trigger `aria-pressed={open}`: it copies the open state, and the copy can drift.
+- A pressed `PanelToggleAction`, or a `PanelAction` with `aria-pressed`, is a yellow sticker: it marks the side panel that is open. A `PanelAction` rendered as the trigger of a Popover or a menu (⋯) holds `fill-medium` while what it opened is up, from the trigger's own `aria-expanded`: a floating thing is not part of the panel, so it doesn't take the yellow ([Open](../../../../../design/foundations/states.md#open)). Don't give a popup's trigger `aria-pressed={open}`: it copies the open state, the copy can drift, and it says "on", which a popup isn't.
 - Other states follow [States](../../../../../design/foundations/states.md).
 
 ## Behavior

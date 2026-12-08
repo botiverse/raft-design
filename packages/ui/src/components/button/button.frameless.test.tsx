@@ -53,7 +53,7 @@ describe("a disabled frameless icon button", () => {
 });
 
 describe("on-frame", () => {
-  test("the frame's ink, frame-pressed on hover, press and an open menu", () => {
+  test("the frame's ink, frame-pressed on hover, press and an open popup", () => {
     const names = renderButton({ variant: "on-frame", size: "icon-lg" });
     expect(names).toEqual(
       expect.arrayContaining([
@@ -62,8 +62,7 @@ describe("on-frame", () => {
         "text-foreground-on-frame",
         "hover:bg-fill-frame-medium",
         "active:bg-fill-frame-medium",
-        "open-menu:bg-fill-frame-medium",
-        "open-popover:bg-layer-frame-active",
+        "open-popup:bg-fill-frame-medium",
       ]),
     );
     expect(names).not.toContain("hover:bg-fill-medium");

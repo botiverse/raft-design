@@ -14,27 +14,25 @@ import { Spinner } from "../spinner/index";
 // disabled lays the medium hover tier on hover and press instead of changing fill.
 // A frameless icon button that is disabled only greys its icon: no box appears
 // (DS IconButton), while a disabled text button keeps the sunken fill.
-// Open (design/foundations/states.md#open): a button that opens a popover,
-// a dialog or a sheet becomes the yellow "open" sticker while it is up, the
-// pressed toggle's look; one that opens a menu keeps its press tier. Both read
-// the trigger's own aria-expanded, so they can't drift from the popup. A color
-// sticker is already a sticker: it keeps its press tier for either.
-const openSticker = [
-  "open-popover:border-sticker-ink open-popover:bg-selected open-popover:text-sticker-ink open-popover:ring-[1.5px] open-popover:ring-sticker-edge",
-  "open-popover:hover:bg-selected open-popover:hover:bg-none open-popover:active:bg-selected open-popover:active:overlay-sticker-medium",
+// Open (design/foundations/states.md#open): while the popover, menu, dialog
+// or sheet a button opened floats over the page, the button holds its press
+// tier, read from its own aria-expanded so it can't drift from the popup. A
+// toggle that is on (aria-pressed: a side panel shown) is the yellow sticker:
+// what it shows has become part of the page.
+const pressedSticker = [
   "aria-pressed:border-sticker-ink aria-pressed:bg-selected aria-pressed:text-sticker-ink aria-pressed:ring-[1.5px] aria-pressed:ring-sticker-edge",
   "aria-pressed:hover:bg-selected aria-pressed:hover:bg-none aria-pressed:active:bg-selected aria-pressed:active:overlay-sticker-medium",
 ];
 const sticker = (fill: string) => [
   `border-sticker-ink ${fill} text-sticker-ink ring-[1.5px] ring-sticker-edge`,
   "hover:overlay-sticker-medium active:overlay-sticker-medium",
-  "open-popover:overlay-sticker-medium open-menu:overlay-sticker-medium",
+  "open-popup:overlay-sticker-medium",
 ];
 const outline = (ink: string) => [
   `border-line-strong bg-layer-card ${ink}`,
   "hover:overlay-medium active:overlay-medium",
-  "open-menu:overlay-medium",
-  ...openSticker,
+  "open-popup:overlay-medium",
+  ...pressedSticker,
 ];
 
 // Three text sizes and three icon sizes, nothing in between, so a button reads
@@ -135,22 +133,18 @@ export const buttonVariants = tv({
         root: [
           "border-transparent bg-transparent text-foreground",
           "hover:bg-fill-medium active:bg-fill-medium",
-          "open-menu:bg-fill-medium",
-          ...openSticker,
+          "open-popup:bg-fill-medium",
+          ...pressedSticker,
         ],
       },
       // Frameless, on the yellow frame (rail, top bar, desktop title bar): the
-      // frame's ink, and frame-pressed on hover, press and while its menu is
-      // open. While its popover is open it is the frame's "open" sticker, the
-      // rail's selection (white on the light frame, yellow on the dark one).
-      // Disabled, it only greys: a box would sit on the frame.
+      // frame's ink, and frame-pressed on hover, press and while its popup is
+      // open. Disabled, it only greys: a box would sit on the frame.
       "on-frame": {
         root: [
           "border-transparent bg-transparent text-foreground-on-frame",
           "hover:bg-fill-frame-medium active:bg-fill-frame-medium",
-          "open-menu:bg-fill-frame-medium",
-          "open-popover:border-line-frame-active open-popover:bg-layer-frame-active open-popover:text-foreground-on-frame-active open-popover:ring-[1.5px] open-popover:ring-sticker-edge",
-          "open-popover:hover:bg-layer-frame-active open-popover:active:bg-layer-frame-active",
+          "open-popup:bg-fill-frame-medium",
           "disabled:border-transparent disabled:bg-transparent",
           "aria-disabled:not-data-[loading=true]:border-transparent aria-disabled:not-data-[loading=true]:bg-transparent",
         ],
