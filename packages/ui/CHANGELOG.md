@@ -1,3 +1,28 @@
+## [0.116.1](https://github.com/botiverse/raft-design/compare/v0.116.0...v0.116.1) (2026-12-08)
+
+### Design System
+
+- **Open**: a button that opens something shows it is open for as long as it is. Something that floats over the page (a popover, a menu, a dialog, a sheet) keeps the button at its press tier; a side panel shown keeps the yellow sticker of a pressed toggle, as before. Components: Button, PanelAction, AppRail, PickerTriggerButton. ([#1634](https://github.com/botiverse/raft-design/pull/1634))
+  - Why: buttons that open the same kind of thing answered differently while it was open (one lit up, one greyed, one turned into a selected place, one showed nothing), so the person couldn't always tell which button the thing on screen came from; the look now comes from one rule.
+  - Docs: https://raft-design.botiverse.build/foundations/states/#open
+
+### Changed
+
+- **Button, PanelAction, AppRail item**: rendered as the trigger of a Popover, Menu, Dialog or Drawer, they hold their press tier while what they opened is up, read from the trigger's own `aria-expanded` with `aria-haspopup` (which Base UI sets), so there is nothing to pass. ([#1634](https://github.com/botiverse/raft-design/pull/1634))
+  - Why: a popover or menu opened from a frameless button showed nothing on the button, and apps hand-wrote `aria-pressed={open}` to make up for it, which drifts from the popup and draws the yellow of a place.
+  - Affects: new CSS variant `open-popup` (`[aria-haspopup="dialog"|"menu"|"true"][aria-expanded="true"]`). Frameless `bg-fill-medium`, outlined `overlay-medium`, on the frame `bg-fill-frame-medium`, pink, orange and red `overlay-sticker-medium`; `PanelAction` `bg-fill-medium`; an AppRail item that isn't selected `bg-fill-frame-medium`. The `on-frame` Button took its open fill from any `aria-expanded` or `data-popup-open`; it now takes it from `open-popup` only, so a field's list (`aria-haspopup="listbox"`) no longer lights it. Remove `aria-pressed={open}` from popup triggers; a side panel's toggle stays `PanelToggleAction`.
+  - Docs: https://raft-design.botiverse.build/components/button/#states
+- **PickerTriggerButton**: holds `fill-medium` while its list is open (`aria-expanded`); with a value it keeps `info-soft` with `overlay-medium` on top. ([#1634](https://github.com/botiverse/raft-design/pull/1634))
+  - Why: a filter's list floats like any popup a button opens, so its button says it is open the same way.
+  - Docs: https://raft-design.botiverse.build/components/picker-trigger-button/#accessibility
+
+### Fixed
+
+- **TabBar**: as tall as the shell header (`--shell-header-height`, falling back to `--header-height`; `--header-height-short` in a window under 600px tall), so the seam under it joins the seam under a neighbouring pane's PanelHeader. ([#1630](https://github.com/botiverse/raft-design/pull/1630))
+  - Why: in a short window the PanelHeader shrank and the TabBar didn't, so the two seams were offset by a few pixels.
+  - Affects: TabBar height `--header-height` → `--shell-header-height` (fallback `--header-height`), `--header-height-short` under 600px tall.
+  - Docs: https://raft-design.botiverse.build/components/tab-bar/
+
 ## [0.116.0](https://github.com/botiverse/raft-design/compare/v0.115.1...v0.116.0) (2026-12-05)
 
 ### Design System
