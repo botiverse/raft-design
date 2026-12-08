@@ -137,15 +137,15 @@ Tasks, Artifacts, Members, Computers, Apps and Activity are pages of a list: a h
 
 | Page | Scope, at the start | Then | At the end |
 | --- | --- | --- | --- |
-| Tasks | Mine / All | The search, Channel, Status, Creator, Assignee ([Tasks](./tasks.md)) | The sort, List / Board, New task |
+| Tasks | Mine / All | The search, Filter (Channel, Status, Creator, Assignee; [Tasks](./tasks.md)) | The sort, List / Board, New task |
 | Artifacts | None | The search, its filters | The sort, the view switch |
 | Members | All / Humans / Agents | The search ([Members](./members.md)) | Group (on the Agents tab), Invite human, Create agent |
-| Computers | None | The search, Status, Runtime ([Computers](./computers.md)) | Group, Sort, Cards / List, Add computer |
+| Computers | None | The search, Filter (Status, Runtime, System; [Computers](./computers.md)) | Group, Sort, Cards / List, Add computer |
 | Apps | Installed / Marketplace / Developer | The search, its filters | The view switch, Add app |
 | Activity | None | The Filter button and its chip, filling the line; no search | Mark all read |
 
 - Make Apps' Installed, Marketplace and Developer the toolbar's scope, not a row of tabs above it. All three list apps as the same cards with the same filters, so they are a scope like Mine / All, and the toolbar's start saves the line a row of tabs takes, as Polaris puts its view tabs at the start of the same row (stdrc asked Jasper to decide from research, #proj-raft-ui:f9756e85, 2026-11-10).
-- Keep Activity's one Filter button with a chip as the exception to a button per filter: its filters, Unread, Mentions, Pinned, Saved and Artifacts besides All, are more than a few, and people mostly leave them at All ([Select › Filters](../../../packages/ui/src/components/select/select.md#which-filter-button)). With no search, its toolbar is one line that never wraps.
+- Every page with filters has one Filter button, and the applied filters as chips on a line under the toolbar ([Select › Filters](../../../packages/ui/src/components/select/select.md#filters)). Activity's is one filter set by habit, Unread, Mentions, Pinned, Saved or Artifacts besides All: its button picks one and the chip beside it names it ([A filter people set by habit](../../../packages/ui/src/components/select/select.md#a-filter-people-set-by-habit)). With no search, its toolbar is one line that never wraps.
 
 ### The desktop app
 

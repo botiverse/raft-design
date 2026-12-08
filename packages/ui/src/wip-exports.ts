@@ -138,6 +138,11 @@ export * from "./components/filter-chip/index";
 // clearable (Select › Filters; Artea, 2026-12-02, #proj-raft-ui:#346). Until
 // the slock filters have moved onto it.
 export * from "./components/tag-filter/index";
+// FilterMenu: a list page's filters behind one Filter button, two levels
+// (fields, then values) with a search across them, a bottom sheet on a phone,
+// and the applied ones as chips under the toolbar (filter-menu.md). Until the
+// Tasks and Computers pages have moved onto it.
+export * from "./components/filter-menu/index";
 
 // A menu item that is a link (the docs site's language menu), until it is
 // used in a product.

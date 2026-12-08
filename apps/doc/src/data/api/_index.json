@@ -481,10 +481,21 @@
     "names": [
       "FilterChip",
       "FilterChipLabel",
-      "FilterChipRemove"
+      "FilterChipRemove",
+      "FilterChipRow",
+      "FilterChipTrigger"
     ],
     "status": "experimental",
-    "description": "The filter in effect, beside the filter button that chose it: an `info-soft` chip as high as the button, with an optional 14px icon, a `FilterChipLabel` and a `FilterChipRemove` × that resets the filter."
+    "description": "A filter in effect: an `info-soft` chip as high as the Filter button, with an optional 14px icon, its words (`FilterChipLabel`, or `FilterChipTrigger` when they open the filter's values) and a `FilterChipRemove` × that clears it. Several sit in a `FilterChipRow` under a list's toolbar."
+  },
+  "filter-menu": {
+    "names": [
+      "FilterMenu",
+      "FilterMenuButton",
+      "FilterMenuChips"
+    ],
+    "status": "experimental",
+    "description": "A list page's filters behind one Filter button (FilterMenuButton) and, while any applies, a row of chips under the toolbar (FilterMenuChips). It renders no element of its own: it holds the fields and their values for the two parts, and on a phone the bottom sheet both of them open."
   },
   "fit-toolbar": {
     "names": [

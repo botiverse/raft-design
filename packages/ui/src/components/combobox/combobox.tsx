@@ -703,6 +703,28 @@ export function comboboxTagClasses() {
   return { chip: chip(), chipRemove: chipRemove(), triggerCount: triggerCount() };
 }
 
+/**
+ * The classes of the list's search row, its options, their check, a group's
+ * heading, a separator and the empty state, for a list that is not a Base UI
+ * Combobox but must look like one (FilterMenu's two levels). Not exported
+ * from the package.
+ */
+export function comboboxListClasses() {
+  const { inputGroup, input, item, itemIndicator, empty, separator, groupLabel, list } = combobox({
+    inputOwner: "group",
+  });
+  return {
+    inputGroup: inputGroup(),
+    input: input(),
+    item: item(),
+    itemIndicator: itemIndicator(),
+    empty: empty(),
+    separator: separator(),
+    groupLabel: groupLabel(),
+    list: list(),
+  };
+}
+
 export type ComboboxChipProps = StyledProps<BaseCombobox.Chip.Props> & {
   /** `md` (default): the tag in a Combobox field. `sm`: the 24px tag of a filter (TagFilter). */
   size?: "md" | "sm";

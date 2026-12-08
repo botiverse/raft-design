@@ -12,9 +12,10 @@ Tasks is the top-level page that lists the channel tasks of the server: the pers
 The page fills the main area right of the rail; Tasks has no sidebar. From top to bottom:
 
 1. **The head** (`PanelSectionHeader`; on a phone, the tab's top bar): the title Tasks with the count beside it in Space Mono, "12", or "3 / 12" while a filter or the search narrows the list.
-2. **The toolbar**: Mine / All, each with its count; the search field, "Search tasks", filling the line; Channel, Status, Creator and Assignee, then Clear all while a filter is applied; at the end the sort, List / Board and New task. When the filters don't fit beside the search they take a second line that scrolls sideways; on a phone they always do ([The toolbar over a list](../../patterns/responsive.md#the-toolbar-over-a-list)). The search was at the head's end before (stdrc asked Jasper to decide from research, #proj-raft-ui:f9756e85, 2026-11-10).
-3. **The tasks**: in the list, Mine's two sections, Assigned to you and Started by you, or All's one list; or the board. Each row and card names its channel.
-4. **The selected tasks' toolbar**, floating at the bottom while tasks are selected.
+2. **The toolbar**: Mine / All, each with its count; the search field, "Search tasks", filling the line; Filter; at the end the sort, List / Board and New task. It is one line at every width. The search was at the head's end before (stdrc asked Jasper to decide from research, #proj-raft-ui:f9756e85, 2026-11-10).
+3. **The applied filters**, only while a filter applies: a line under the toolbar with a chip per filter, "Status: In progress, Done", and Clear all at its end ([FilterMenu](../../../packages/ui/src/components/filter-menu/filter-menu.md)).
+4. **The tasks**: in the list, Mine's two sections, Assigned to you and Started by you, or All's one list; or the board. Each row and card names its channel.
+5. **The selected tasks' toolbar**, floating at the bottom while tasks are selected.
 
 A task opens in a column right of the list, or on a phone as a pushed page ([The open task](../../patterns/tasks.md#the-open-task)).
 
@@ -27,7 +28,7 @@ Not yet implemented in raft-ui: this example shows the tasks page before [0045](
 ## Rules
 
 - Name the tabs Mine and All, and Mine's sections Assigned to you and Started by you. Started by you holds the tasks the person created and the tasks created from their message ("created from my message", stdrc, 2026-11-09), that someone else or nobody has.
-- Offer four filters: Channel, Status, Creator and Assignee. Creator and Assignee share one list of the server's people and agents, with "Created by me" in Creator and "Assigned to me" and "Unassigned" in Assignee first ([Filters](../../patterns/tasks.md#filters)). Status lists the five statuses with their pixels and has no search.
+- Offer four filters, in this order in the Filter menu: Channel, Status, Creator and Assignee, each of several values. Creator and Assignee share one list of the server's people and agents, with "Created by me" in Creator and "Assigned to me" and "Unassigned" in Assignee first ([Filters](../../patterns/tasks.md#filters)). Channel, Creator and Assignee have a search; Status lists the five statuses with their pixels and has none. Typing "done" in the menu's first level finds "Status: Done".
 - Offer three sorts: Recently updated (the default), Least recently updated and Recently created.
 - Put New task, a primary button with `plus`, last in the toolbar. It opens Create task, the dialog that posts the task as the person's message in a channel: Post in first, filled in when the Channel filter has exactly one channel, then the message and Send and create task ([Posting a task from a dialog](../../patterns/tasks.md#posting-a-task-from-a-dialog)). Post in lists the channels the person has joined and can post in, archived ones left out. The new task opens beside the list. On a server with task conversations off, New task opens the earlier Create task form instead, with a Channel field and titles only.
 - Give the selected tasks' toolbar Status, Assignee, Nudge, Follow and Delete, Follow and Delete `secondary` ([Selecting tasks](../../patterns/tasks.md#selecting-tasks)). Assignee's menu starts with Me, then Unassigned, then the people and agents: Unassigned is what the filter and the rows call a task nobody has, so the menu uses the same word (Noel and Jasper, 2026-11-10). Nudge comes with the server's one count of each assignee's open work, which agents' idle reminders share; until then the toolbar has the other four.
