@@ -1,7 +1,7 @@
 ---
 title: ChoiceList
 summary: 始终展开的列表，在选择就是对话框的主要内容时，从中选一个或几个；带搜索框，每行末尾可以有一个自己的按钮。
-sourceHash: eaf118c9
+sourceHash: 195aea21
 ---
 
 # ChoiceList
@@ -54,7 +54,7 @@ choice-list/compositions/add-members
 
 - **选中：** 墨色圆点或墨色对勾，行本身不填充。选中的值是墨色的，和其他地方一样（[状态](../../../../../design/foundations/states.md)）。
 - **悬停和按下：** 鼠标指针下的行用 `brand-soft` 填充，和下拉选择列表的选项一样；按下时盖上 `overlay-medium`（[悬停与按下](../../../../../design/foundations/states.md#hover-and-press)）。
-- **禁用：** 禁用的项，或者带 `disabled` 时的整个列表，标记、名称和说明行都用统一的禁用样式，没有悬停填充。它的媒体（头像、标志）也随之变淡到 `opacity-dimmed`：全彩的头像放在灰色文字旁边，读起来像是这一行仍然可用。
+- **禁用：** 禁用的项，或者带 `disabled` 时的整个列表，标记和名称用统一的禁用样式，没有悬停填充。它的媒体（头像、标志）也随之变淡到 `opacity-dimmed`：全彩的头像放在灰色文字旁边，读起来像是这一行仍然可用。名称下面的说明行只降到 `foreground-hint`：它们通常写着这一行为什么不能选（「已连接到另一个频道」），这句话必须读得清。它们仍然描述这一行的单选按钮或复选框，读屏也能听到原因（IM bridge picker，slock#18663，Kirby/Jasper，2026-12-08，#proj-raft-ui:40abc552）。
 - **没有匹配：** 搜索除了选中的行之外什么都没匹配到：选中的行留着，下面是调用方给的一句短提示。
 
 ```example

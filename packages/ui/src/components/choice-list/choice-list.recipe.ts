@@ -29,15 +29,15 @@ export const choiceList = tv({
     label: ["truncate font-semibold text-foreground", "in-data-disabled:text-foreground-disabled"],
     description: [
       "block truncate font-sans text-footnote font-normal text-foreground-muted",
-      "in-data-disabled:text-foreground-disabled",
+      "in-data-disabled:text-foreground-hint!",
     ],
     meta: [
       "block truncate font-sans text-footnote font-normal text-foreground-muted",
-      "in-data-disabled:text-foreground-disabled",
+      "in-data-disabled:text-foreground-hint!",
     ],
     metaGrouped: [
       "block overflow-x-clip font-sans text-footnote font-normal text-foreground-muted",
-      "in-data-disabled:text-foreground-disabled",
+      "in-data-disabled:text-foreground-hint!",
     ],
     metaGroups: ["ms-[-0.65em] flex flex-wrap items-center"],
     metaGroup: ["flex min-w-0 items-center"],

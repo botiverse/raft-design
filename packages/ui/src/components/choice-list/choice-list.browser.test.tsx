@@ -499,6 +499,51 @@ it("a meta line in groups moves a group whole to the next line, with no dot to s
   expect(meta("wraps").hasAttribute("title")).toBe(false);
 });
 
+// A row that can't be chosen usually says why in its lines ("Connected to
+// another channel"), so they drop only to the hint tier, which still reads.
+const DISABLED_ITEMS: ChoiceListItem[] = [
+  { value: "live", label: "live", meta: "Not connected" },
+  {
+    value: "taken",
+    label: "taken",
+    description: h("Moves in one step"),
+    meta: "Connected to another channel",
+    disabled: true,
+  },
+];
+
+for (const listDisabled of [false, true]) {
+  it(`a disabled row's lines take the hint ink, its name the disabled ink${listDisabled ? " (the whole list disabled)" : ""}`, () => {
+    render(
+      <div>
+        <ChoiceList
+          aria-label="Channel"
+          searchLabel="Search channels"
+          clearSearchLabel="Clear search"
+          items={DISABLED_ITEMS}
+          value={null}
+          onValueChange={ignore}
+          disabled={listDisabled}
+        />
+        <span data-testid="hint" className="text-foreground-hint">
+          hint
+        </span>
+        <span data-testid="disabled" className="text-foreground-disabled">
+          disabled
+        </span>
+      </div>,
+    );
+    const ink = (el: Element | null) => getComputedStyle(el as HTMLElement).color;
+    const hint = ink(screen.getByTestId("hint"));
+    const disabled = ink(screen.getByTestId("disabled"));
+    expect(hint).not.toBe(disabled);
+    const taken = row("taken");
+    expect(ink(taken.querySelector("[data-slot=choice-list-label]"))).toBe(disabled);
+    expect(ink(taken.querySelector("[data-slot=choice-list-description]"))).toBe(hint);
+    expect(ink(taken.querySelector("[data-slot=choice-list-meta]"))).toBe(hint);
+  });
+}
+
 it("on a touch screen a one-line row is 44px and its action keeps a 44px target", async () => {
   await useCoarsePointer();
   expect(matchMedia("(pointer: coarse)").matches).toBe(true);
