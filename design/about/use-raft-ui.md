@@ -308,7 +308,7 @@ Every page of these docs is available to agents as Markdown:
 - **[`llms.txt`](https://raft-design.botiverse.build/llms.txt)** lists every page with its one-line summary.
 - **Any page as Markdown**: its path plus `.md`, for example `https://raft-design.botiverse.build/components/button.md`. A component page includes its API, generated from the code.
 - **[`components.json`](https://raft-design.botiverse.build/components.json)** lists every component with its status, other names, summary and doc URLs.
-- **Agent Skills** ship in the npm package and match its version: `raft-ui-guide` for adopting raft-ui and looking up its API, and `raft-ui-critique` for visual, interaction, accessibility and light and dark review.
+- **Agent Skills** ship in the npm package and match its version: `raft-ui-guide` for adopting raft-ui and looking up its API, `raft-ui-critique` for visual, interaction, accessibility and light and dark review, and `raft-ui-review` for reviewing a screen's words, look and running page, with each finding linked to the rule it breaks.
 
 The skills use the standard `skills/*/SKILL.md` layout. With TanStack Intent, allow them in the consuming project's `package.json`:
 
@@ -326,6 +326,7 @@ Then install the project guidance and load a skill:
 pnpm dlx @tanstack/intent@latest install --map
 pnpm dlx @tanstack/intent@latest load @botiverse/raft-ui#raft-ui-guide
 pnpm dlx @tanstack/intent@latest load @botiverse/raft-ui#raft-ui-critique
+pnpm dlx @tanstack/intent@latest load @botiverse/raft-ui#raft-ui-review
 ```
 
 Other installers that read the same layout, such as `skills-npm` or Vercel `skills`, work too.

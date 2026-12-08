@@ -1,0 +1,4 @@
+interface:
+  display_name: "Raft UI Review"
+  short_description: "Review Raft UI copy, look and running pages against the design system"
+  default_prompt: "Use $raft-ui-review to review this interface: its words, its look in light and dark at 1280, 420 and 390, a scan of the running page, and a report that links each finding to its design system rule."
