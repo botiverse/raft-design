@@ -21,7 +21,7 @@ description: "raft-ui's technical foundations, package contents, and integration
 | `@botiverse/raft-ui/fonts.css`      | Optional web fonts                      |
 | `@botiverse/raft-ui/lint`           | Lint plugin with the DS rules for apps  |
 
-Component declarations live in `dist/index.d.mts` (see [API lookup](./lookup.md)). Version-matched Markdown guides and optional `raft-ui-guide` / `raft-ui-critique` skills ship in `skills/`.
+Component declarations live in `dist/index.d.mts` (see [API lookup](./lookup.md)). Version-matched Markdown guides and optional `raft-ui-guide` / `raft-ui-critique` / `raft-ui-review` skills ship in `skills/`.
 
 ## Plain HTML
 
