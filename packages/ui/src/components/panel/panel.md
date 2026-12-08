@@ -72,7 +72,7 @@ A phone's pushed page has a white top bar, and its location tile stays a yellow 
 - The header stays put; only `PanelScrollViewport` scrolls.
 - The title and the description truncate with an ellipsis on one line each, and the head always fits its column ([A head fits its column](#rules)).
 - On a phone the header sticks to the top of the page.
-- When the window is shorter than 600px, the header shrinks with every other header ([Spacing](../../../../../design/foundations/spacing.md#heights)).
+- When the window is shorter than 600px, or a phone's screen shorter than 700px, the header shrinks to 48px with every other header (`short-head:`, [Spacing](../../../../../design/foundations/spacing.md#heights)). On a phone the `PanelMeta` stays under the title there: the two lines fit in 48px.
 - Give Back `activateOnTouchEnd`: on a touch screen it then goes back when the finger lifts, so a tap that stops a scrolling page still goes back ([Switching on finger lift](../../../../../design/patterns/navigation.md#switching-on-finger-lift)). `DialogSheetBack` sets it. Leave it off the header's other actions: they change things, and the rule is for navigation.
 
 ### Split actions
