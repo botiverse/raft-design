@@ -12,22 +12,29 @@ Computers is the server's list of the machines its agents run on. People come to
 From top to bottom:
 
 1. **The header:** the title Computers and its count in Space Mono ("25 computers · 11 online · 47 agents").
-2. **The toolbar:** the search field, filling the line, then the filters Status and Runtime, then Clear all while the search, Status or Runtime differs from its default; at its end Group and Sort (they don't bring Clear all, as it doesn't reset them), the Cards / List view switch and Add computer (`primary`). The view switch and Add computer moved here from the header, and Group and Sort to the end, as on every page of a list: what is shown first, how it is shown at the end ([A page of a list](../../patterns/page-structure.md#a-page-of-a-list)). It stays above the list while the list scrolls.
+2. **The toolbar:** the search field, filling the line, then Filter; at its end Group and Sort, the Cards / List view switch and Add computer (`primary`). While a filter applies, a line under it holds a chip per filter and Clear all ([FilterMenu](../../../packages/ui/src/components/filter-menu/filter-menu.md)). The view switch and Add computer moved here from the header, and Group and Sort to the end, as on every page of a list: what is shown first, how it is shown at the end ([A page of a list](../../patterns/page-structure.md#a-page-of-a-list)). It stays above the list while the list scrolls.
 3. **The computers:** cards or list rows, in groups when a grouping is chosen, and the offline computers in one folded group at the end.
 
 ## The toolbar
 
-The filters are buttons that show their value ([Select › Filters](../../../packages/ui/src/components/select/select.md#filters)): outlined at their default, filled `info-soft` once changed, each opening a Select list. Don't make any of them segments ([SegmentedControl](../../../packages/ui/src/components/segmented-control/segmented-control.md)).
+The filters are behind one Filter button ([Select › Filters](../../../packages/ui/src/components/select/select.md#filters)), in this order in its menu. None applies by default, and the list shows every computer.
 
-| Filter | Values | Default |
+| Filter | Values |
+| --- | --- |
+| Status | Online, Offline, Needs attention: one at a time |
+| Runtime | The runtimes on the server's computers, any number at once |
+| System | macOS, Windows, Linux, any number at once |
+
+Group and Sort are buttons at the toolbar's end that show their value, not filters: they say how to show the list.
+
+| Control | Values | Default |
 | --- | --- | --- |
-| Status | All statuses, Online, Offline, Needs attention | All statuses |
-| Runtime | The runtimes on the server's computers, any number at once | None (every runtime) |
 | Group | No grouping, Name prefix, Provider | No grouping |
 | Sort | Mine first; Name; one "remaining" item per runtime that reports usage; Disk used, Memory used; and the direction after a separator | Mine first |
 
 - Search matches a computer's name, its host name and its owner.
-- Clear all resets Status and Runtime and the search; it leaves Group and Sort, which are how people like to see the list, not what they are looking for.
+- Clear all, at the end of the chips' line, clears Status, Runtime and System; it leaves the search, Group and Sort.
+- System is the third row of the menu, not a third button: a new filter costs the toolbar nothing.
 - Remember Group, Sort and the view on the device, as the other view choices are.
 
 ## Grouping
@@ -88,6 +95,6 @@ Whatever the grouping and the sort, offline computers go in one group at the end
 
 ## On a phone
 
-- The toolbar takes two lines, as [The toolbar over a list](../../patterns/responsive.md#the-toolbar-over-a-list) gives way: the search field filling the first, with Group and Sort as icons and Add computer as + at its end (Group and Sort move into More when the search would be narrower than its icon and its whole placeholder); then Status and Runtime with their values, scrolling sideways, Clear all as × pinned at the line's end. Every icon keeps its words as its accessible name.
-- Each filter opens the same Select list as on a desktop. Don't gather the filters into a sheet of their own.
+- The toolbar is one line, as [The toolbar over a list](../../patterns/responsive.md#the-toolbar-over-a-list) gives way: the search field filling it, Filter, Group and Sort as icons and Add computer as + at its end (Group and Sort move into More when the search would be narrower than its icon and its whole placeholder). Every icon keeps its words as its accessible name. The chips' line under it scrolls sideways, Clear all pinned at its end.
+- Filter opens a bottom sheet: Status, Runtime and System, then a filter's values as a page in it ([FilterMenu › On a phone](../../../packages/ui/src/components/filter-menu/filter-menu.md#on-a-phone)).
 - Each computer is one block, as in the list of places ([Lists](../../patterns/lists.md)).

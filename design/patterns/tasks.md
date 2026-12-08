@@ -269,12 +269,12 @@ A task number is unique only in its place, so a reference names the place first:
 
 Which filters a product offers is on its own page. Every filter follows the same rules:
 
-- Make each filter a [TagFilter](../../packages/ui/src/components/tag-filter/tag-filter.md) that opens a list, with search where it can hold many values (places, people); a list of the five statuses has none. Several values can be chosen.
-- Show an active filter as `info-soft` with a tag for each value chosen, so a filtered view never looks like the whole list and each value can be taken out from the toolbar ([Select › Filters](../../packages/ui/src/components/select/select.md#filters)).
+- Put the filters behind one Filter button ([FilterMenu](../../packages/ui/src/components/filter-menu/filter-menu.md)): each is a field of several values, with a search where it can hold many values (places, people); the five statuses have none.
+- Show each active filter as a chip under the toolbar that names it and its values, "Assignee: Kirby, Tenny", so a filtered view never looks like the whole list; the chip's words open its values and its × clears it ([Select › Filters](../../packages/ui/src/components/select/select.md#filters)).
 - In a filter on people, list people and agents together. Put the shortcuts first ("Created by me", "Assigned to me", then "Unassigned"), as rows of the list rather than separate buttons, without an avatar; then people and agents from A to Z.
-- Show Clear all, a ghost button, after the filters while any filter is active.
-- On a page of tasks, put the sort at the toolbar's end, before List / Board: a [Select](../../packages/ui/src/components/select/select.md) of one value that fills `info-soft` while it differs from the default, as an applied filter does.
-- When the filters don't fit beside the search, give them a line of their own that scrolls sideways (FitToolbar's `overflow="scroll"`), at every width, on a desktop too, the applied filters first and always in view. A row of filters that wraps pushes the list down, while one that scrolls keeps every filter one swipe away (stdrc, 2026-11-10; [The toolbar over a list](./responsive.md#the-toolbar-over-a-list)).
+- Show Clear all, a ghost button, at the end of the chips' line while any filter is active.
+- On a page of tasks, put the sort at the toolbar's end, before List / Board: a [Select](../../packages/ui/src/components/select/select.md) of one value that fills `info-soft` while it differs from the default, as an applied filter button did.
+- When the chips don't fit their line, the line scrolls sideways at every width, on a desktop too, with Clear all pinned at its end. A line that wraps pushes the list down, while one that scrolls keeps every chip one swipe away (stdrc, 2026-11-10; [The toolbar over a list](./responsive.md#the-toolbar-over-a-list)).
 - Keep the filters in the address, so a filtered view can be shared and reloaded. On a page of tasks the tab, the sort, the view and the search go there too.
 
 ## Related

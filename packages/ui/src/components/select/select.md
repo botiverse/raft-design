@@ -23,7 +23,7 @@ The full choice between pickers is in [Choosing a component](../../../../../desi
 | One or a few of many values, with search              | [ComboboxSelect](../combobox-select/combobox-select.md) or [Combobox](../combobox/combobox.md) |
 | One of 2 to 5 answers, each worth a sentence          | [RadioGroup](../radio-group/radio-group.md)                                                    |
 | Choosing starts an action rather than storing a value | [DropdownMenu](../dropdown-menu/dropdown-menu.md)                                              |
-| Filtering a list                                      | Select or Combobox opened from a filter; see [Filters](#filters)                               |
+| Filtering a page of a list                            | [FilterMenu](../filter-menu/filter-menu.md); see [Filters](#filters)                           |
 
 ## Anatomy
 
@@ -49,44 +49,44 @@ The full choice between pickers is in [Choosing a component](../../../../../desi
 
 ### Filters
 
-A filter is a Select or a [Combobox](../combobox/combobox.md) opened from a [PickerTriggerButton](../picker-trigger-button/picker-trigger-button.md) above a list.
+A page of a list puts its filters behind one Filter button, a [FilterMenu](../filter-menu/filter-menu.md): the button opens what the list can be filtered by, then a field's values beside it, with a search across every field at the first level ("done" finds "Status: Done"). The filters in effect are chips on a line of their own under the toolbar, "Status: In progress, Done ×": a chip's words open its values, its × clears it, and Clear all ends the line. On a phone the button opens a bottom sheet of the fields, and a field's values are a second page in it.
+
+```example
+filter-menu/compositions/tasks
+```
+
+- Give a page of a list one Filter button, whatever its number of filters. It always says Filter and never fills; its accessible name says how many filters apply ("Filter, 2 applied"). A new filter is a row in its menu, never a new button.
+- Show each applied field as a chip under the toolbar, with the field's name and its values in words, in the fields' order. No line while nothing applies.
+- A page with one filter skips the first level: the button opens that field's values straight away ([FilterMenu › One field](../filter-menu/filter-menu.md#one-field)).
+- Keep the sort, the grouping and the view at the toolbar's end, as buttons that show their value. They say how to show the list, not what, so they are not in the Filter menu and Clear all doesn't reset them.
+
+Why one button: with a button per filter, four filters on Tasks squeezed the search to "Search tas…" at 1280px and pushed the sort and the view to icons, and on a phone the filters took a second line that scrolled the last ones out of sight. Applied, a button showed a count ("Status 2") or tags that folded into +N, so people opened it to see what was chosen. One Filter button keeps the toolbar on one line at every width, and the chips name every applied filter in full. A second line appears only while a filter applies. Linear, Notion and GitHub Projects filter the same way: one Filter, a field, then its values, the applied ones as chips. Kirby chose it over the two alternatives (2 promoted filters plus More filters, as in Polaris; or a two-column cascade panel), on 2026-12-08, #proj-workspace:35106184. This replaces the filter buttons that show their value and the TagFilter row of 2026-12-02 (#proj-raft-ui:#346) on pages of a list. Taking one value out of a filter is now two steps, the chip's words, then the value, where a tag's × took one: the row of tags grew too long to keep every filter in view.
+
+A filter outside a page of a list keeps its own button:
+
+- One filter of several values in a picker or a panel, such as the Forward picker's kinds: a [TagFilter](../tag-filter/tag-filter.md), a [PickerTriggerButton](../picker-trigger-button/picker-trigger-button.md) that shows its values as tags.
+- One filter of one value: a PickerTriggerButton that says the value's name, filled `info-soft` once it differs from the default.
 
 ```example
 picker-trigger-button/compositions/select-filter
 ```
 
-- Make a filter 32px high (34px with a mouse, the control height), with a 44px hit area.
-- Outline a filter that is not applied with `line-seam`. Fill an applied filter with `info-soft` and say what it is set to. A filter of one value says the value's name.
-- A filter of several values is a [TagFilter](../tag-filter/tag-filter.md): applied, the whole filter is one `info-soft` group as high as the button, the filter's name, then a 24px tag for each value with its own ×, `+N` for the tags that don't fit, and a × that clears the filter. People see which values are in effect, and take one out or clear them all, without opening the list. A count alone ("Status 2") made people open the menu to see which, and names joined into one label grew the button and couldn't be taken out one by one (Artea chose tags, 2026-12-02, #proj-raft-ui:#346). Tags fit the room by default (`maxTagCount="responsive"`), folding into `+N` before the name is cut; a filter keeps its clear × (`clearable`).
-
-```example
-tag-filter/compositions/toolbar
-```
-
-- Put a `ghost` Clear all button after the filters.
-- When the filters don't fit beside the search, give them a line of their own that scrolls sideways, at every width ([FitToolbar](../fit-toolbar/fit-toolbar.md#behavior) `overflow="scroll"`; [The toolbar over a list](../../../../../design/patterns/responsive.md#the-toolbar-over-a-list)): the applied ones first (moved there once the filter's menu closes, [FitToolbar](../fit-toolbar/fit-toolbar.md#behavior)) and always in view, with their labels, and Clear all, as a `ghost` × icon button, the only thing pinned at the line's end. A filter row that wraps pushes the list down, while one that scrolls keeps every filter one swipe away (stdrc, 2026-11-10, #wg-task-v2:8a7ae237; it replaces the earlier rule that a phone's filter row fits two lines). The sort stays on the first line and drops its words before the filters do: its icon stays and fills `info-soft` while it differs from the default. The sort and Clear all keep their words as the accessible name ("Sort: Recently updated", "Clear filters"). The filters keep their values, since the value is what tells people which view they are in.
+- Make a filter button 32px high (34px with a mouse, the control height), with a 44px hit area.
+- Outline a filter that is not applied with `line-seam`. Fill an applied filter with `info-soft` and say what it is set to.
 - Open the same list as any picker: single or multiple, with search when there are many values.
 
-#### Which filter button
+#### A filter people set by habit
 
-A filter button either shows the current value or always says Filter. How often people change the filter, and why, decides which:
-
-| The filter                                                                                                                                                                         | Use                                                                                                                                                                              |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| People change it often while they work, or its value is what the view is about: a sort, a channel, an assignee, the filters of a task list                                         | A button that shows the current value (Relevance, #launch-week), filled `info-soft` once applied. The value is always in sight, and a glance tells people which view they are in |
-| A page with many filters, more than 3 or 4, that people mostly leave unused; or one that people change seldom, by personal habit, and come back to: Unread or Mentions in Activity | A button that always says Filter, and beside it a [FilterChip](../filter-chip/filter-chip.md) that names the active filter. The × resets it to the default                       |
+Activity's read state (Unread, Mentions, Pinned) is one filter that people change seldom, by personal habit, and come back to. It has a Filter button whose menu picks one radio item per value, the default first, and a [FilterChip](../filter-chip/filter-chip.md) beside the button that names the value in effect.
 
 ```example
 filter-chip/compositions/filter-button
 ```
 
-The Filter button and its chip:
-
 - Make the button say Filter, with a filter icon and the chevron, whatever is chosen. It stays outlined: the chip carries the applied look, so the button never fills.
-- Open a menu with one radio item per filter, the default first ([DropdownMenu](../dropdown-menu/dropdown-menu.md) with radio items); a filter that is a scope rather than a read state, such as Pinned, goes after a separator. Choosing applies it at once.
+- Open a menu with one radio item per value, the default first ([DropdownMenu](../dropdown-menu/dropdown-menu.md) with radio items); a value that is a scope rather than a read state, such as Pinned, goes after a separator. Choosing applies it at once.
 - Show the chip only while the filter differs from its default. Its × resets the filter in one step, without opening the menu.
 - Remember the choice on the device, per place (per server, per channel): people who set it by habit expect to find it as they left it. A filter whose value is the point of the view goes in the address instead, so the view can be shared ([Tasks](../../../../../design/patterns/tasks.md#filters)).
-- Use it for a page with many filters, more than 3 or 4, that people mostly leave unused, or for one filter with a few values set by habit. A few filters that people do use, or many values, take buttons that show their values, so people can see every applied one at once. Polaris shows only 2 or 3 promoted filters and puts the rest behind Add filter; Stripe's More filters and Jira's More do the same (Jasper, 2026-11-10, #proj-raft-ui:f9756e85).
 
 ## States
 
@@ -103,7 +103,7 @@ The Filter button and its chip:
 - The list stays on the side it opens on and shrinks to the room there, scrolling, as long as that room holds five options (`--popup-list-min-height`). Only with less does it flip to the other side, and it opens beside the field only when neither side holds five options ([Elevation](../../../../../design/foundations/elevation.md#popups)).
 - The list keeps clear of the frame insets: where a shell keeps part of the window for itself (`--raft-frame-inset-top`, `--raft-frame-inset-start`, `--raft-frame-inset-end`), it stops 8px from that part, not from the window's edge. The start and end insets are the corners of the top band, so they count only when its trigger is in the band; under it, it keeps its own padding from the window's edge ([Page structure](../../../../../design/patterns/page-structure.md#frame-insets)). The web sets none.
 - In a phone sheet or a drawer the list always stays under the sheet's head: with little room it takes the larger side of the field and scrolls; `collisionBoundary="clipping-ancestors"` opts it out ([Dialog](../dialog/dialog.md#popups-in-a-sheet)).
-- Open the same list on a phone. Don't replace it with a bottom sheet: a bottom sheet is for going somewhere ([Choosing a component](../../../../../design/components/overview.md#overlays)).
+- Open the same list on a phone. Don't replace a select's list with a bottom sheet: a bottom sheet is for going somewhere ([Choosing a component](../../../../../design/components/overview.md#overlays)). The one exception is a page of a list's filters: on a phone their Filter button opens a bottom sheet, the fields and then a field's values as a page in it ([FilterMenu › On a phone](../filter-menu/filter-menu.md#on-a-phone)). People tick several values across several fields there and come back to the page, which is a page of choices with a Done at the thumb, not one pick from a list.
 - With `multiple`, keep the list open when a value is chosen. Clicking outside or Esc closes it.
 - With `multiple`, put a box before each item (`CheckboxIndicator` in `SelectItemLeading`), ink when chosen ([Checkbox](../checkbox/checkbox.md)). The trigger shows the chosen values, or a count (3 selected) when they don't fit.
 

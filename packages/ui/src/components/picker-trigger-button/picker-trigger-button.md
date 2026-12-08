@@ -65,7 +65,7 @@ A filter that is only on or off (Relevant to me) is a PickerTriggerButton on its
 ## Content
 
 - Once a value is chosen, show the value alone when it says which filter it is: #launch-week is a channel, @alice a person, Relevance an order. When the value can't say that, show the filter's name with it: Source: All, Source: Marketplace. All, Shared or Marketplace alone could be any filter (cindyz, 2026-11-27, #proj-apps:b00884a6). Before a value is chosen, show the filter's name: Channel, Assignee.
-- The exception is the Filter button: for a filter people set seldom and by habit, the button always says Filter and a [FilterChip](../filter-chip/filter-chip.md) beside it names the active filter. Which of the two a filter takes is in [Select › Filters](../select/select.md#which-filter-button).
+- The exception is the Filter button, which always says Filter: the filters of a page of a list ([FilterMenu](../filter-menu/filter-menu.md)), and a filter people set seldom and by habit, with a [FilterChip](../filter-chip/filter-chip.md) beside it ([Select › Filters](../select/select.md#filters)).
 - The general rules for labels are in [Writing](../../../../../design/content/writing.md#casing).
 
 ## Accessibility

@@ -1,0 +1,77 @@
+[
+  {
+    "name": "FilterMenu",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "A list page's filters behind one Filter button (FilterMenuButton) and, while any applies, a row of chips under the toolbar (FilterMenuChips). It renders no element of its own: it holds the fields and their values for the two parts, and on a phone the bottom sheet both of them open.",
+    "native": false,
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The toolbar that holds `FilterMenuButton`, and `FilterMenuChips` under it.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "fields",
+        "type": "readonly FilterField[]",
+        "required": true,
+        "description": "What the list can be filtered by, in the order the menu lists them and the chips follow.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "messages",
+        "type": "FilterMenuMessages",
+        "required": true,
+        "from": "raft-ui"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: FilterMenuValue) => void",
+        "required": true,
+        "from": "raft-ui"
+      },
+      {
+        "name": "value",
+        "type": "Readonly<Record<string, readonly string[]>>",
+        "required": true,
+        "from": "raft-ui"
+      }
+    ]
+  },
+  {
+    "name": "FilterMenuButton",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The Filter button: it always says Filter and never fills; its accessible name adds how many filters apply. With a mouse it opens the two-level menu, on a phone the bottom sheet. With one field it opens that field's values straight away.",
+    "native": false,
+    "props": [
+      {
+        "name": "labelOrder",
+        "type": "number",
+        "required": false,
+        "description": "In a FitToolbar: when its label gives way to its icon (the `label` step).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "from": "raft-ui"
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "The menu is open (desktop): uncontrolled by default.",
+        "from": "raft-ui"
+      }
+    ]
+  },
+  {
+    "name": "FilterMenuChips",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The applied filters as chips, a line of their own under the toolbar: one chip per field, \"Status: In progress, Done\", in the fields' order. A chip's words open its values to change them; its × clears it; Clear all ends the line. Renders nothing while no filter applies.",
+    "native": false,
+    "props": []
+  }
+]

@@ -4,7 +4,13 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Pin } from "lucide-react";
-import { FilterChip, FilterChipLabel, FilterChipRemove } from "./filter-chip";
+import {
+  FilterChip,
+  FilterChipLabel,
+  FilterChipRemove,
+  FilterChipRow,
+  FilterChipTrigger,
+} from "./filter-chip";
 
 afterEach(() => {
   cleanup();
@@ -73,5 +79,47 @@ describe("FilterChip", () => {
     expect(remove.className).toContain("pointer-coarse:after:-inset-y-2.5");
     expect(remove.className).toContain("pointer-coarse:after:-left-1.5");
     expect(remove.className).toContain("pointer-coarse:after:-right-3.5");
+  });
+
+  it("can open its values: the words are a button beside the ×, never around it", () => {
+    const onOpen = vi.fn();
+    render(
+      <FilterChip data-testid="chip">
+        <FilterChipTrigger onClick={onOpen}>
+          <Pin aria-hidden />
+          <span>Status: In progress, Done</span>
+        </FilterChipTrigger>
+        <FilterChipRemove aria-label="Clear Status" />
+      </FilterChip>,
+    );
+    const trigger = screen.getByRole("button", { name: "Status: In progress, Done" });
+    const remove = screen.getByRole("button", { name: "Clear Status" });
+    expect(trigger.dataset.slot).toBe("filter-chip-trigger");
+    expect(trigger.getAttribute("type")).toBe("button");
+    expect(trigger.contains(remove)).toBe(false);
+    expect(trigger.nextElementSibling).toBe(remove);
+    fireEvent.click(trigger);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("FilterChipRow", () => {
+  it("is a group named by its label: the chips in a strip, the end after it", () => {
+    render(
+      <FilterChipRow aria-label="Applied filters" end={<button type="button">Clear all</button>}>
+        <FilterChip>
+          <FilterChipLabel>Unread</FilterChipLabel>
+          <FilterChipRemove aria-label="Clear Unread" />
+        </FilterChip>
+      </FilterChipRow>,
+    );
+    const row = screen.getByRole("group", { name: "Applied filters" });
+    const strip = row.querySelector('[data-slot="filter-chip-row-strip"]');
+    const end = row.querySelector('[data-slot="filter-chip-row-end"]');
+    expect(strip?.querySelector('[data-slot="filter-chip"]')).toBeTruthy();
+    expect(strip?.className).toContain("overflow-x-auto");
+    expect(strip?.className).toContain("mask-fade-x");
+    expect(end?.textContent).toBe("Clear all");
+    expect(strip?.nextElementSibling).toBe(end);
   });
 });

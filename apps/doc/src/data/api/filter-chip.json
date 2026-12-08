@@ -2,7 +2,7 @@
   {
     "name": "FilterChip",
     "entry": "@botiverse/raft-ui/wip",
-    "description": "The filter in effect, beside the filter button that chose it: an `info-soft` chip as high as the button, with an optional 14px icon, a `FilterChipLabel` and a `FilterChipRemove` × that resets the filter.",
+    "description": "A filter in effect: an `info-soft` chip as high as the Filter button, with an optional 14px icon, its words (`FilterChipLabel`, or `FilterChipTrigger` when they open the filter's values) and a `FilterChipRemove` × that clears it. Several sit in a `FilterChipRow` under a list's toolbar.",
     "native": true,
     "props": []
   },
@@ -26,6 +26,59 @@
         "description": "What the × does, said in words: the chip shows only a glyph. Name the result, such as \"Clear filter\" or \"Show all\".",
         "from": "raft-ui"
       },
+      {
+        "name": "focusableWhenDisabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the button should be focusable when disabled.",
+        "from": "base-ui"
+      },
+      {
+        "name": "nativeButton",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop. Set to `false` if the rendered element is not a button (for example, `<div>`).",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "FilterChipRow",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The applied filters, a line of their own under a list's toolbar: the chips in one strip that scrolls sideways when they don't fit, each at most 320px, and `end` (Clear all) pinned after it. A `role=\"group\"` named by its `aria-label`. Render it only while a filter is applied.",
+    "native": true,
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "required": true,
+        "description": "Names the row for a screen reader: \"Applied filters\".",
+        "from": "raft-ui"
+      },
+      {
+        "name": "end",
+        "type": "ReactNode",
+        "required": false,
+        "description": "What stays at the row's end while the chips scroll: Clear all.",
+        "from": "raft-ui"
+      }
+    ]
+  },
+  {
+    "name": "FilterChipTrigger",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The chip's words as a button that opens the filter's values to change them (render a `PopoverTrigger` with it). Put the icon and the text inside it; the text truncates. The × stays a sibling after it, never inside.",
+    "native": true,
+    "props": [
       {
         "name": "focusableWhenDisabled",
         "type": "boolean",
