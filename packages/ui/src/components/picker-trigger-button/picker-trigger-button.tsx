@@ -23,6 +23,7 @@ const pickerTriggerButton = tv({
     "hover:bg-fill-medium active:bg-fill-medium",
     "data-has-value:bg-info-soft data-has-value:text-foreground data-has-value:inset-ring-0",
     "data-has-value:hover:bg-info-soft data-has-value:hover:overlay-medium data-has-value:active:overlay-medium",
+    "aria-expanded:bg-fill-medium data-has-value:aria-expanded:bg-info-soft data-has-value:aria-expanded:overlay-medium",
     "data-invalid:inset-ring data-invalid:inset-ring-danger-strong",
     "focus-visible:shadow-focus",
     "disabled:bg-fill-muted disabled:text-foreground-disabled disabled:opacity-100 disabled:inset-ring-0",

@@ -17,6 +17,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { AppRailItem } from "../components/app-rail/app-rail";
 import { Button } from "../components/button/button";
 import { PanelAction } from "../components/panel/panel-action";
+import { PickerTriggerButton } from "../components/picker-trigger-button/picker-trigger-button";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/popover/popover";
 import {
   DropdownMenu,
@@ -84,6 +85,11 @@ describe("an open trigger holds its press tier", () => {
   test("a PanelAction", () => {
     render(<PanelAction aria-label="More" />);
     expect(classes(screen.getByRole("button"))).toContain("open-popup:bg-fill-medium");
+  });
+
+  test("a filter's PickerTriggerButton, whose list is a listbox", () => {
+    render(<PickerTriggerButton>Status</PickerTriggerButton>);
+    expect(classes(screen.getByRole("button"))).toContain("aria-expanded:bg-fill-medium");
   });
 
   test("a rail item that isn't the selected place", () => {
