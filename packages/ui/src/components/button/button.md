@@ -46,7 +46,7 @@ button/compositions/preview
 button/compositions/on-frame
 ```
 
-On the frame, a button takes the frame's ink (`foreground-on-frame`) and lays `fill-frame-medium` over itself on hover, on press and while its popup is open. The text and icon sizes become the frame item (`frame-item-height`: 34px with a mouse, the control height, and 36px on a touch screen).
+On the frame, a button takes the frame's ink (`foreground-on-frame`) and lays `fill-frame-medium` over itself on hover, on press and while its menu is open. While its popover is open it is the frame's selection, white on the light frame and yellow on the dark one ([Open](../../../../../design/foundations/states.md#open)). The text and icon sizes become the frame item (`frame-item-height`: 34px with a mouse, the control height, and 36px on a touch screen).
 
 ### Which color
 
@@ -181,6 +181,7 @@ button/compositions/split-states
 
 Hover, press, focus and disabled follow [States](../../../../../design/foundations/states.md): every button hovers and presses with the medium tier ([Hover and press](../../../../../design/foundations/states.md#hover-and-press)): a sticker lays `sticker-medium` over itself, a paper-colored button `fill-medium`.
 
+- **Open:** rendered as the trigger of a Popover, Dialog or Drawer, a paper-colored or frameless button is the yellow sticker of a pressed toggle while its popup is open; as a menu's trigger it keeps its medium tier while the menu is open; a pink, orange or red button keeps `sticker-medium` for either. The look comes from the trigger's own `aria-expanded` (with `aria-haspopup`), which Base UI sets, so there is nothing to pass. A button given `aria-pressed="true"` is the same yellow sticker ([Open](../../../../../design/foundations/states.md#open)).
 - **Disabled, frameless:** a frameless icon button (`ghost` at an icon size) and an `on-frame` button only turn their icon and text `foreground-disabled`. No fill or border appears.
 - **Disabled, colored:** a disabled pink, orange or red button is no longer a sticker: it takes the shared disabled look.
 - **Loading:** `loading` shows the pixel spinner ([Spinner](../spinner/spinner.md)) and keeps the button's width and color. Use it for any wait a button started ([Choosing a component](../../../../../design/components/overview.md#waiting)). The button stays focusable while it waits and ignores presses ([Accessibility](#accessibility)).

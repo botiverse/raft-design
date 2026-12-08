@@ -47,6 +47,14 @@
    class, so it costs WebKit no ancestor dependency on unrelated elements. */
 @custom-variant keyboard (&:not(:where(:root[data-input-modality="pointer"] *)));
 
+/* A trigger while what it opened is up (design/foundations/states.md#open).
+   Read from the trigger's own ARIA, which Base UI's Popover, Dialog, Drawer
+   and Menu triggers set from the popup's real open state, so the look can't
+   drift from the popup. `open-popover`: a popover, dialog or sheet, which stays
+   while the person works in it. `open-menu`: a menu, which closes on a choice. */
+@custom-variant open-popover (&[aria-haspopup="dialog"][aria-expanded="true"]);
+@custom-variant open-menu (&[aria-haspopup="menu"][aria-expanded="true"]);
+
 /* Selected text (design/foundations/color.md#text-selection). One rule for every
    surface: the fill is --selection, which shows on the surface it is on, and
    the text takes --selection-foreground, the strongest text of the surface's

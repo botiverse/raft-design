@@ -21,6 +21,7 @@ Every component shows its interaction states the same way. A component doc only 
 | Press | The medium tier on everything, rows and cards too: `fill-medium`, `sticker-medium` on a color sticker or `fill-frame-medium` on the frame ([Color](./color.md#hover-overlays)). A text button lights up its hit area when pressed |
 | Focus | See [Focus](#focus) |
 | Selected: navigation | A yellow sticker: sidebar rows, segmented controls, tabs, the tab bar's icon. On the yellow frame in light mode, the rail's selected item is a white sticker; in dark mode it is yellow. On the frame the selection is the theme's `layer-frame-active`, so other themes recolor it (gray in Boring Gray) |
+| Open | A button whose popover, dialog, sheet or side panel is open is the yellow sticker of a pressed toggle; on the frame, the frame's selection. A button whose menu is open keeps its press tier. From the button's own `aria-expanded` or `aria-pressed` ([Open](#open)) |
 | Selected: content | `info-soft`: the open item, an active filter, the current match of a search inside a page while that search is open |
 | Located | `info-soft` for 2 seconds, fading out: the item a jump took someone to ([Located](#located)) |
 | Selected: value | Ink: a checked checkbox or radio. In a menu, the current value has a check mark and bold text |
@@ -62,6 +63,27 @@ Hover says "the pointer is here, and this is what a click acts on"; press confir
 Use the overlay utility (`overlay-subtle`, `overlay-medium`, `overlay-sticker-medium`, `overlay-frame-medium`) on anything with a fill of its own, and the color (`bg-fill-subtle`, `bg-fill-medium`, `bg-fill-frame-medium`) on a transparent control. Neither fades: hover and press change at once ([Motion](./motion.md#principles)).
 
 The rows of a list (Activity items, sidebar rows, search results, ListRow with `cell`) draw these states on an inset rounded shape instead of the whole row, with their own tokens: `fill-cell-hover` and `fill-cell-press` are the subtle and medium tiers in light, and step up in dark (7.5% and 12% paper) so the smaller shape still reads on a dark surface. The global tiers above don't change ([Lists](../patterns/lists.md)).
+
+## Open
+
+A button that opens something shows that it is open for as long as it is: the person can always see which button the thing on screen came from, and that pressing it again closes it. Before this rule the notification center lit up while its list was open, the Working now faces greyed, and a ghost button's popover showed nothing at all, so three buttons that do the same job answered three ways.
+
+**Which buttons.** A button whose popover, dialog or sheet is open, and a button that shows and hides a side panel (Tasks, Files, the channel's details, the comments column). What it opened stays open while the person reads it or works in it, so the button is a place they come back to, and it says "this is open now".
+
+**How it looks.**
+
+| What is open | The button | Why |
+| --- | --- | --- |
+| A popover, dialog or sheet | The yellow sticker of a pressed toggle: `bg-selected`, `sticker-ink` border and text, the `sticker-edge` ring. On the frame (the top bar, the rail), the frame's selection: `layer-frame-active` with `line-frame-active`, white on the light frame and yellow on the dark one. A pink, orange or red button is already a sticker: it keeps `sticker-medium` | It is the same look as a pressed side-panel toggle, because it means the same thing: what this button opens is on screen now. Yellow already means "where you are" ([Selected: navigation](#usage)); an open popover is where the person is |
+| A side panel | A pressed toggle (`PanelToggleAction`, `aria-pressed`), the same yellow sticker | The panel stays while the person works elsewhere, and the button closes it again: it is on or off, which is a toggle |
+| A menu | Its press tier held while the menu is open: `fill-medium`, `overlay-medium` on an outlined button, `fill-frame-medium` on the frame, `sticker-medium` on a color sticker | A menu sits against its button and closes the moment something is chosen: it needs to say which button it belongs to, not that something stays open. Keeping yellow for what stays open keeps yellow meaning one thing |
+
+- **The state comes from the open state itself, never from a copy of it.** raft-ui draws it from the button's own ARIA: `aria-haspopup="dialog"` with `aria-expanded="true"` is an open popover, dialog or sheet (`open-popover:`), `aria-haspopup="menu"` with `aria-expanded="true"` an open menu (`open-menu:`), and `aria-pressed="true"` a pressed toggle. Base UI's Popover, Dialog, Drawer and Menu triggers set these from the popup's real state, so a `Button` or `PanelAction` rendered as a trigger gets the look with no class or prop of its own, and it can't show open while the popup is closed. Don't pass `aria-pressed={open}` or an `open && "bg-selected"` class to show a popup is open: that is a second copy of the state, and the two drift. A button that opens something without a Base UI trigger sets `aria-haspopup` and `aria-expanded` itself, which a screen reader needs anyway.
+- **A toggle and an open button look the same and are told apart by their ARIA.** A toggle (`aria-pressed`) stays on until it is pressed again, whatever else the person does: a side panel, Expand, comment mode. An open button (`aria-expanded`) closes when its popup does, on Escape or a press outside it. Use the one that says what happens: a side panel is a toggle, a popover is not.
+- **Navigation selection is a different thing in the same color.** A selected sidebar row or rail item says which page this is, and stays while the person is on it. An open button says what is on top of the page right now. They share yellow because both answer "where am I"; they never sit on the same button at once.
+- **A picker built on a popover counts as a popover.** A sort or filter picker that closes on a choice but is a Popover (`aria-haspopup="dialog"`) takes the yellow sticker, since its trigger can't tell a picker from a popover. Build a list of choices as a menu where it can be one.
+- **What doesn't count.** A select, a combobox and a field's own picker are fields: they show their value, and their open list hangs from the field ([Fields don't hover](#hover-and-press)). A hover card follows the pointer and goes when it leaves, so there is no button to mark. A modal dialog opened from a menu item has no button left on screen to mark. The sidebar's toggle changes the layout, and the sidebar is open most of the time, so the toggle would be lit all day: it swaps its icon instead ([Navigation](../patterns/navigation.md)). The ▾ of a split action is always a menu and holds its tier ([Panel](../../packages/ui/src/components/panel/panel.md#split-actions)).
+- **An open button doesn't answer hover.** Like every selected item, it keeps its look under the pointer, and pressing it lays the sticker's press tier.
 
 ## Clickable text
 
