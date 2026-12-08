@@ -33,7 +33,7 @@ export const panel = tv({
       "bg-layer-canvas text-foreground",
       ...onSheetSurface,
     ],
-    header: ["[@media(max-height:600px)]:h-(--header-height-short)"],
+    header: ["short-head:h-(--header-height-short)"],
     body: ["relative min-h-0 flex-1 overflow-hidden"],
     scrollViewport: ["h-full min-h-0", "[overflow-anchor:auto]"],
     // MessageList's phone path only: it scrolls natively below 768px

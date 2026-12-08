@@ -54,6 +54,20 @@
    the popup. A field's list (`listbox`) isn't one: a field shows its value. */
 @custom-variant open-popup (&:is([aria-haspopup="dialog"], [aria-haspopup="menu"], [aria-haspopup="true"])[aria-expanded="true"]);
 
+/* A short head (design/foundations/spacing.md#heights): every header takes
+   `header-height-short` in a window shorter than 600px, and in the phone layout
+   (below 768px) on a screen shorter than 700px, such as an iPhone SE (667) or a
+   Surface Duo's outer screen (678); a phone of about 844 keeps the full head.
+   The phone's condition reads the screen, not the window, as the apps do: a
+   browser's own bars would otherwise shrink the head on every phone in Safari.
+   The desktop layout keeps the window's 600px only. Stack it on a head's
+   height: `short-head:h-(--header-height-short)`. */
+@custom-variant short-head {
+  @media (max-height: 600px), (width < 48rem) and (max-device-height: 699.98px) {
+    @slot;
+  }
+}
+
 /* Selected text (design/foundations/color.md#text-selection). One rule for every
    surface: the fill is --selection, which shows on the surface it is on, and
    the text takes --selection-foreground, the strongest text of the surface's

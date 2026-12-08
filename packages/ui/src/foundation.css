@@ -420,8 +420,9 @@
      and a touch screen (44 + 12 = 56); 5px on a desktop, so a 34px control and
      its head make 44 (34 + 10). */
   --header-air: var(--control-air);
-  /* Every header in a window shorter than 600px. On a desktop, a bar button with
-     one air above and below (28 + 12 = 40). */
+  /* Every header in a window shorter than 600px, and in the phone layout on a
+     screen shorter than 700px (the `short-head:` variant, styles.css). On a
+     desktop, a bar button with one air above and below (28 + 12 = 40). */
   --header-height-short: 48px;
   /* An icon button in a bar: a head's actions and its x, and the composer's
      icons with a mouse (by touch they are the 32px icon-md). The control height
