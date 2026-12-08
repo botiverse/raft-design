@@ -63,7 +63,7 @@ app-rail/compositions/without-top-bar
 - 在头部下方，第一项与头部接缝线的距离和导航条两端一样：用鼠标时 6px，触屏上 8px，和网页顶栏下方、导航条底部一样，让导航条只有一种内缩距离。
 - 有网页顶栏时，导航条没有头部，服务器移到顶栏里，作为工作空间按钮（[页面结构](../../../../../design/patterns/page-structure.md#the-web-top-bar)）。
 - 窗口高度低于 600px 时，导航条随标题栏一起缩小（[响应式布局](../../../../../design/patterns/responsive.md)），各项与两端仍保持 6px。
-- 拖动某一项时，悬停什么都不打开，工具提示和底部的弹出层都不打开，只有导航条的最后一项「更多」例外：在它上面停一小会儿，它会打开菜单，让这一项可以放进菜单里（不能移除的地方除外，它只显示自己的拒绝）（[导航](../../../../../design/patterns/navigation.md#the-persons-places)）。唯一的提示是放下本身的提示，比如「Chat and Activity stay on the rail」（[拖放](../../../../../design/patterns/drag-and-drop.md#refused-places)）。
+- 拖动某一项时，悬停什么都不打开，工具提示和通知的弹出层都不打开（帮助本来就只在按下时打开，悬停不开），只有导航条的最后一项「更多」例外：在它上面停一小会儿，它会打开菜单，让这一项可以放进菜单里（不能移除的地方除外，它只显示自己的拒绝）（[导航](../../../../../design/patterns/navigation.md#the-persons-places)）。唯一的提示是放下本身的提示，比如「Chat and Activity stay on the rail」（[拖放](../../../../../design/patterns/drag-and-drop.md#refused-places)）。
 - 窗口太矮、放不下每一项时，最后的几个地方按顺序收进「更多」，排在它菜单的顶部。「更多」始终是最后一项并且一直可见；当前所在的地方在它里面时，它显示选中的贴纸；它里面的地方有提醒圆点时，它也显示圆点。导航条从不滚动：滚出视野的地方就找不到了，而「更多」总能说明它去了哪里。
 
 ## 内容 {#content}
