@@ -14,13 +14,19 @@ import { Spinner } from "../spinner/index";
 // disabled lays the medium hover tier on hover and press instead of changing fill.
 // A frameless icon button that is disabled only greys its icon: no box appears
 // (DS IconButton), while a disabled text button keeps the sunken fill.
+// Open (design/foundations/states.md#open): while the popover, menu, dialog
+// or sheet a button opened floats over the page, the button holds its press
+// tier, read from its own aria-expanded so it can't drift from the popup. A
+// side panel's toggle is PanelToggleAction, not a Button.
 const sticker = (fill: string) => [
   `border-sticker-ink ${fill} text-sticker-ink ring-[1.5px] ring-sticker-edge`,
   "hover:overlay-sticker-medium active:overlay-sticker-medium",
+  "open-popup:overlay-sticker-medium",
 ];
 const outline = (ink: string) => [
   `border-line-strong bg-layer-card ${ink}`,
   "hover:overlay-medium active:overlay-medium",
+  "open-popup:overlay-medium",
 ];
 
 // Three text sizes and three icon sizes, nothing in between, so a button reads
@@ -121,6 +127,7 @@ export const buttonVariants = tv({
         root: [
           "border-transparent bg-transparent text-foreground",
           "hover:bg-fill-medium active:bg-fill-medium",
+          "open-popup:bg-fill-medium",
         ],
       },
       // Frameless, on the yellow frame (rail, top bar, desktop title bar): the
@@ -130,7 +137,7 @@ export const buttonVariants = tv({
         root: [
           "border-transparent bg-transparent text-foreground-on-frame",
           "hover:bg-fill-frame-medium active:bg-fill-frame-medium",
-          "aria-expanded:bg-fill-frame-medium data-popup-open:bg-fill-frame-medium",
+          "open-popup:bg-fill-frame-medium",
           "disabled:border-transparent disabled:bg-transparent",
           "aria-disabled:not-data-[loading=true]:border-transparent aria-disabled:not-data-[loading=true]:bg-transparent",
         ],

@@ -178,7 +178,7 @@ The shared rules are in [Working agents](../../people-and-agents/working-agents.
 
 | Overlay | Used for |
 | --- | --- |
-| Popover | Working now, the notifications, the server list, Help & resources (opened on hover from the rail) |
+| Popover | Working now, the notifications, the server list, Help & resources (opened by a press on the rail, never by hover: a menu that pops up as the pointer passes on its way down the rail covers what it was heading for; stdrc, 2026-12-08) |
 | Bottom sheet with a short explanation (phone) | Add Raft to your Home Screen, opened from the notification center's Install Raft or the Add button in Settings › Notifications (button: Got it) |
 | Confirmation ([Overlays](../../components/overview.md#overlays)) | A Dialog, except two that use [AlertDialog](../../../packages/ui/src/components/alert-dialog/alert-dialog.md): discarding unsaved edits to an agent's profile, and opening a link that hands off to another app |
 | Small form dialog ([Forms](../../patterns/forms.md#forms-in-a-dialog)) | Create channel, Create task, Create agent |

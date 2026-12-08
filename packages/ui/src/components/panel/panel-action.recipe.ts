@@ -35,6 +35,7 @@ export const panelAction = tv({
     "disabled:bg-transparent disabled:text-foreground-disabled disabled:opacity-100",
     "select-none aria-pressed:border-sticker-ink aria-pressed:bg-selected aria-pressed:text-sticker-ink aria-pressed:ring-[1.5px] aria-pressed:ring-sticker-edge",
     "aria-pressed:active:overlay-sticker-medium",
+    "open-popup:bg-fill-medium",
   ],
 });
 

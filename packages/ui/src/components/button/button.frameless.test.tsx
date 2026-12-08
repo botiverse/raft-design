@@ -62,8 +62,7 @@ describe("on-frame", () => {
         "text-foreground-on-frame",
         "hover:bg-fill-frame-medium",
         "active:bg-fill-frame-medium",
-        "aria-expanded:bg-fill-frame-medium",
-        "data-popup-open:bg-fill-frame-medium",
+        "open-popup:bg-fill-frame-medium",
       ]),
     );
     expect(names).not.toContain("hover:bg-fill-medium");

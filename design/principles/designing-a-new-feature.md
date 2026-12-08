@@ -69,7 +69,8 @@ Labels, titles, empty states and errors follow [Writing](../content/writing.md):
 
 Go through this list before you ask for review. Each item is something a reviewer will check.
 
-- [ ] Yellow is only on the frame and on things that mean "you": the selected item in navigation, an on switch, a mention of you, search hits.
+- [ ] Yellow is only on the frame and on things that mean "you": the selected item in navigation, an on switch, a mention of you, search hits, a toggle whose side panel is shown.
+- [ ] Every button that opens something shows it while it is open: a popover, menu, dialog or sheet holds its press tier, a side panel is a pressed toggle. The look comes from its own `aria-expanded` or `aria-pressed`, never from a class or prop that copies the open state ([States](../foundations/states.md#open)).
 - [ ] At most one pink button on the screen, for the action the screen exists for.
 - [ ] Every color on screen is an identity, a status, a signal or a consequence. Red appears only for what cannot be undone.
 - [ ] Each line is a hairline inside content, a seam between regions or an ink border on a control, and two regions share exactly one line.
