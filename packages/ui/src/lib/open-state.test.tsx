@@ -100,9 +100,7 @@ describe("an open trigger holds its press tier", () => {
   });
 });
 
-test("a pressed toggle (a side panel shown) is the yellow sticker on a Button too", () => {
+test("Button doesn't turn aria-pressed into the yellow sticker (a side panel toggle is PanelToggleAction)", () => {
   render(<Button variant="ghost">Bold</Button>);
-  expect(classes(screen.getByRole("button"))).toEqual(
-    expect.arrayContaining(["aria-pressed:bg-selected", "aria-pressed:border-sticker-ink"]),
-  );
+  expect(classes(screen.getByRole("button"))).not.toContain("aria-pressed:bg-selected");
 });

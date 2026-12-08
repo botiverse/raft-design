@@ -17,12 +17,7 @@ import { Spinner } from "../spinner/index";
 // Open (design/foundations/states.md#open): while the popover, menu, dialog
 // or sheet a button opened floats over the page, the button holds its press
 // tier, read from its own aria-expanded so it can't drift from the popup. A
-// toggle that is on (aria-pressed: a side panel shown) is the yellow sticker:
-// what it shows has become part of the page.
-const pressedSticker = [
-  "aria-pressed:border-sticker-ink aria-pressed:bg-selected aria-pressed:text-sticker-ink aria-pressed:ring-[1.5px] aria-pressed:ring-sticker-edge",
-  "aria-pressed:hover:bg-selected aria-pressed:hover:bg-none aria-pressed:active:bg-selected aria-pressed:active:overlay-sticker-medium",
-];
+// side panel's toggle is PanelToggleAction, not a Button.
 const sticker = (fill: string) => [
   `border-sticker-ink ${fill} text-sticker-ink ring-[1.5px] ring-sticker-edge`,
   "hover:overlay-sticker-medium active:overlay-sticker-medium",
@@ -32,7 +27,6 @@ const outline = (ink: string) => [
   `border-line-strong bg-layer-card ${ink}`,
   "hover:overlay-medium active:overlay-medium",
   "open-popup:overlay-medium",
-  ...pressedSticker,
 ];
 
 // Three text sizes and three icon sizes, nothing in between, so a button reads
@@ -134,7 +128,6 @@ export const buttonVariants = tv({
           "border-transparent bg-transparent text-foreground",
           "hover:bg-fill-medium active:bg-fill-medium",
           "open-popup:bg-fill-medium",
-          ...pressedSticker,
         ],
       },
       // Frameless, on the yellow frame (rail, top bar, desktop title bar): the
