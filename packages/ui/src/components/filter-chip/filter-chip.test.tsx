@@ -117,7 +117,10 @@ describe("FilterChipRow", () => {
     const strip = row.querySelector('[data-slot="filter-chip-row-strip"]');
     const end = row.querySelector('[data-slot="filter-chip-row-end"]');
     expect(strip?.querySelector('[data-slot="filter-chip"]')).toBeTruthy();
-    expect(strip?.className).toContain("overflow-x-auto");
+    // A horizontal ScrollArea (scroll-area.md#native-scrolling), never a native scroller.
+    expect(strip?.className).toContain("r-scroll-area--horizontal-orientation");
+    expect(strip?.className).not.toMatch(/overflow-x-(auto|scroll)/);
+    expect(strip?.getAttribute("tabindex")).toBe("-1");
     expect(strip?.className).toContain("mask-fade-x");
     expect(end?.textContent).toBe("Clear all");
     expect(strip?.nextElementSibling).toBe(end);

@@ -7,6 +7,7 @@ import { defaultNativeButton } from "../../lib/default-native-button";
 import { useOverflowEdges } from "../../lib/overflow-edges";
 import type { StyledProps } from "../../lib/styled-props";
 import { tv } from "../../lib/tv";
+import { ScrollArea } from "../scroll-area/scroll-area";
 
 const filterChip = tv({
   slots: {
@@ -128,16 +129,13 @@ export function FilterChipRemove({
 const filterChipRow = tv({
   slots: {
     root: ["flex min-w-0 items-center gap-2"],
-    strip: [
-      "flex min-w-0 flex-1 items-center gap-2",
-      "overflow-x-auto overscroll-x-contain scrollbar-none [&::-webkit-scrollbar]:hidden",
-      "mask-fade-x",
-      // The keyboard focus ring of a chip's parts stays inside the chip, so
-      // the strip clips nothing that matters; 2px of room keeps the chips'
-      // edges off the clip.
-      "-my-0.5 py-0.5",
-      "*:shrink-0 *:max-w-80",
-    ],
+    // A horizontal ScrollArea, as FitToolbar's row of filters: a small
+    // scrollbar only while it scrolls, and the fade on the side that runs past.
+    strip: ["min-w-0 flex-1", "mask-fade-x", "-my-0.5"],
+    // The keyboard focus ring of a chip's parts stays inside the chip, so
+    // the strip clips nothing that matters; 2px of room keeps the chips'
+    // edges off the clip.
+    stripContent: ["flex w-max items-center gap-2", "py-0.5", "*:shrink-0 *:max-w-80"],
     end: ["flex shrink-0 items-center"],
   },
 });
@@ -157,14 +155,25 @@ export type FilterChipRowProps = Omit<ComponentPropsWithRef<"div">, "aria-label"
  * `aria-label`. Render it only while a filter is applied.
  */
 export function FilterChipRow({ className, children, end, ...props }: FilterChipRowProps) {
-  const { root, strip, end: endSlot } = filterChipRow();
+  const { root, strip, stripContent, end: endSlot } = filterChipRow();
   // The side the chips run past fades (`mask-fade-x`), as a scrolling strip's does.
   const stripRef = useOverflowEdges<HTMLDivElement>();
   return (
     <div role="group" data-slot="filter-chip-row" className={root({ className })} {...props}>
-      <div ref={stripRef} data-slot="filter-chip-row-strip" className={strip()}>
+      <ScrollArea
+        ref={stripRef}
+        orientation="horizontal"
+        overscroll="contain"
+        size="small"
+        trigger="scroll"
+        // Each chip's buttons are tab stops and scroll into view: the strip is none.
+        tabIndex={-1}
+        data-slot="filter-chip-row-strip"
+        className={strip()}
+        contentClassName={stripContent()}
+      >
         {children}
-      </div>
+      </ScrollArea>
       {end ? (
         <div data-slot="filter-chip-row-end" className={endSlot()}>
           {end}

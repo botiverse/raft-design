@@ -9,7 +9,7 @@ export const FILTER_MESSAGES: FilterMenuMessages = {
   search: { label: "Search filters", placeholder: "Filter…" },
   noMatch: (query) => `No filter matches “${query}”`,
   match: (field, option) => `${field}: ${option}`,
-  chosen: (count) => `${count} chosen`,
+  chosen: (count) => (count > 0 ? `${count} chosen, opens values` : "opens values"),
   chip: (field, options) => `${field}: ${list.format(options)}`,
   removeChip: (field) => `Clear ${field}`,
   clearAll: "Clear all",

@@ -49,6 +49,7 @@ Put a single chip right after the Filter button, 8px from it, in the same row. P
 `FilterChipRow` is the line under a list's toolbar that holds the applied filters: a `role="group"` named by its `aria-label` ("Applied filters"), the chips in one strip 8px apart, and `end`, Clear all, pinned after the strip.
 
 - The strip scrolls sideways when the chips don't fit, at every width, as [The toolbar over a list](../../../../../design/patterns/responsive.md#the-toolbar-over-a-list) says of a line of filters, and fades on the side that runs past (`mask-fade-x`). It never wraps: a second line of chips would push the list down.
+- The strip is a horizontal [ScrollArea](../scroll-area/scroll-area.md), as FitToolbar's line of filters is: a small scrollbar shows only while it scrolls, and it is no Tab stop of its own, since each chip's buttons are and scroll into view.
 - A chip is at most 320px wide; past that its words truncate. It doesn't shrink to fit the strip, which scrolls instead.
 - Clear all, a `ghost` button, stays in view at the line's end.
 - Render the line only while a filter applies. With none, it isn't there, and the list starts under the toolbar.

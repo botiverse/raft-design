@@ -31,9 +31,10 @@ filter-menu/compositions/tasks
 - `FilterMenuButton`: the Filter button, a [PickerTriggerButton](../picker-trigger-button/picker-trigger-button.md) with the filter icon and a chevron. In a [FitToolbar](../fit-toolbar/fit-toolbar.md) it is a toolbar item (`labelOrder` lets its label give way to its icon). Required.
 - The first level: a search ("Filter…"), then one row per field, with its icon, its name, how many values it has chosen and a chevron.
 - The second level: a field's values, a check on each chosen one, under a search when the field has `search`. With a mouse it opens beside the field's row, as a submenu does.
+- Each level's list scrolls in a [ScrollArea](../scroll-area/scroll-area.md) with absolute gutters, as Combobox's list does.
 - `FilterMenuChips`: the line of chips under the toolbar ([FilterChipRow](../filter-chip/filter-chip.md#the-applied-filters-line)), one [FilterChip](../filter-chip/filter-chip.md) per applied field and Clear all at the end. It renders nothing while no filter applies.
 
-A field is `{ key, label, icon?, options, single?, search? }`; an option is `{ value, label, leading?, searchText? }`. The value is a record of the chosen option values by field key: `{ status: ["in-progress", "done"] }`. A field with none, or missing, is not applied.
+A field is `{ key, label, icon?, options, single?, search? }`; an option is `{ value, label, leading?, searchText? }`. The value is a record of the chosen option values by field key: `{ status: ["in-progress", "done"] }`. A field with none, or missing, is not applied. Each change builds on the last value FilterMenu sent until a new one is rendered, so a caller that applies it in a transition or through the URL loses no click made meanwhile.
 
 ## Options
 
@@ -57,7 +58,7 @@ filter-menu/compositions/one-field
 ### With a mouse
 
 - The button opens the first level under it, aligned to its start, 240px wide. The search has the focus.
-- Rest the pointer on a field for 100ms, or click it, and its values open beside it, to its end side, or to its start side when there's no room, as a submenu does ([DropdownMenu](../dropdown-menu/dropdown-menu.md)). A pointer that crosses a field without resting on it, on its way to the open values, doesn't switch them. Hovering leaves the focus in the first level's search. A click, Enter or → moves the focus into the values: into their search, or onto the list when there's none.
+- Rest the pointer on a field for 100ms, or click it, and its values open beside it, to its end side, or to its start side when there's no room, as a submenu does ([DropdownMenu](../dropdown-menu/dropdown-menu.md)). A pointer that crosses a field without resting on it, on its way to the open values, doesn't switch them. Hovering leaves the focus in the first level's search. A click, Enter or → moves the focus into the values: into their search, or onto the list when there's none, also when they are already open (opened by a resting pointer, or another field's). When a resting pointer switches the values while the focus is in them, the focus goes back to the first level's search, as ←, never to the page.
 - Typing in the first level replaces the fields with the values of every field that match, each named with its field ("Status: Done"), in the fields' order. A value matches by its own text, or by its field's name and its text, so "status" lists every status. Case and accents are ignored. Enter, or a click, ticks the highlighted value in place. With no match, it says so ("No filter matches "zzz"").
 - Choosing a value applies at once, and the lists stay open while people choose. Esc or a click outside closes them.
 - A chip's words open that field's values under the chip, the same list as the second level. Untick its last value and the list stays open, the chip saying only the field's name; the chip goes when the list closes.
@@ -93,7 +94,7 @@ A filter's values are a list that people pick from for a while, ticking several,
 
 - One chip per applied field, in the fields' order, never in the order they were applied, so the line doesn't reshuffle. Its values follow the field's order too.
 - Its words say the field and its values ("Status: In progress, Done"), and truncate at the chip's 320px. The whole sentence is the chip's `title` and its trigger's accessible name.
-- Its × clears the field in one step. The focus goes to the chip that takes its place, else the one before it, else the Filter button.
+- Its × clears the field in one step. The focus goes to the chip that takes its place, else the one before it, else the Filter button. A caller that keeps the field leaves the focus on the ×.
 - Clear all clears every field and the line goes away; the focus goes to the Filter button.
 
 ## Content
@@ -106,7 +107,7 @@ A filter's values are a list that people pick from for a while, ticking several,
 
 ## Accessibility
 
-- Each level's search is a `combobox` that controls its `listbox`; the rows are `option`s. A field's row is never selected and says how many values it has chosen in words (`chosen`: "2 chosen", the visible count hidden). An option can't carry `aria-haspopup`, so it has none. A value's row has `aria-selected`; a field of several values marks its list `aria-multiselectable`.
+- Each level's search is a `combobox` that controls its `listbox`; the rows are `option`s. A field's row is never selected. An option can't carry `aria-haspopup`, so it has none: the row says after its name, in words, how many values it has chosen and that it opens them (`chosen`: "opens values", "2 chosen, opens values", the visible count hidden). A value's row has `aria-selected`; a field of several values marks its list `aria-multiselectable`, and the first level's found values do while any of them is of such a field.
 - Without a search, a field's values list takes the focus itself, with the same keys.
 - Fields' icons and values' leading icons or avatars are hidden from screen readers, in the lists and on the chips: the words name each row and chip.
 - The first level's list is named by the button's text (Filter), a field's list by the field's name.

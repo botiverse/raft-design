@@ -31,7 +31,7 @@ const MESSAGES: FilterMenuMessages = {
   search: { label: "Search filters", placeholder: "Filter…" },
   noMatch: (query) => `No filter matches “${query}”`,
   match: (field, option) => `${field}: ${option}`,
-  chosen: (count) => `${count} chosen`,
+  chosen: (count) => (count > 0 ? `${count} chosen, opens values` : "opens values"),
   chip: (field, options) => `${field}: ${list.format(options)}`,
   removeChip: (field) => `Clear ${field}`,
   clearAll: "Clear all",
@@ -57,12 +57,20 @@ const FIELDS: FilterField[] = [
   },
 ];
 
-function Page({ initial = {}, width }: { initial?: FilterMenuValue; width: number }) {
+function Page({
+  initial = {},
+  width,
+  fields = FIELDS,
+}: {
+  initial?: FilterMenuValue;
+  width: number;
+  fields?: FilterField[];
+}) {
   const [value, setValue] = useState<FilterMenuValue>(initial);
   return (
     <ThemeProvider>
       <div style={{ width }} className="flex flex-col gap-2 p-4">
-        <FilterMenu fields={FIELDS} value={value} onValueChange={setValue} messages={MESSAGES}>
+        <FilterMenu fields={fields} value={value} onValueChange={setValue} messages={MESSAGES}>
           <div className="flex items-center gap-2">
             <FilterMenuButton data-testid="button" />
           </div>
@@ -80,7 +88,7 @@ it("opens a field's values beside its row, level with it", async () => {
   await page.viewport(1280, 800);
   render(<Page width={600} />);
   await userEvent.click(screen.getByTestId("button"));
-  const row = await screen.findByRole("option", { name: "Status" });
+  const row = await screen.findByRole("option", { name: "Status opens values" });
   await userEvent.click(row);
   const values = await screen.findByRole("listbox", { name: "Status" });
   // 4px from the row, as a submenu is from its item: its edge meets the
@@ -92,6 +100,37 @@ it("opens a field's values beside its row, level with it", async () => {
   // Its first value is level with the row, as a submenu's first item is.
   const firstValue = box(screen.getByRole("option", { name: "Todo" }));
   expect(Math.abs(firstValue.top - box(row).top)).toBeLessThanOrEqual(1);
+});
+
+it("scrolls a long list of values in a ScrollArea, inside the popup", async () => {
+  const { page } = await import("vite-plus/test/browser/context");
+  await page.viewport(1280, 600);
+  const many: FilterField = {
+    key: "channel",
+    label: "Channel",
+    options: Array.from({ length: 60 }, (_, index) => ({
+      value: `c${index}`,
+      label: `#channel-${index}`,
+    })),
+  };
+  render(<Page width={600} fields={[...FIELDS, many]} />);
+  screen.getByTestId("button").click();
+  (await screen.findByRole("option", { name: "Channel opens values" })).click();
+  const values = await screen.findByRole("listbox", { name: "Channel" });
+  const popup = values.closest<HTMLElement>('[data-slot="filter-menu-values-popup"]')!;
+  // The list scrolls within the popup, which stays in the window.
+  await waitFor(() => expect(values.scrollHeight).toBeGreaterThan(values.clientHeight + 100));
+  expect(box(popup).bottom).toBeLessThanOrEqual(600);
+  expect(box(values).bottom).toBeLessThanOrEqual(box(popup).bottom);
+  // With ScrollArea's own scrollbar (scroll-area.md#native-scrolling), not the platform's.
+  const frame = values.closest('[data-slot="filter-menu-list-frame"]')!;
+  expect(getComputedStyle(values).scrollbarWidth).toBe("none");
+  values.scrollTop = 200;
+  await waitFor(() =>
+    expect(
+      frame.querySelector('[data-slot="scroll-area-scrollbar"][data-orientation="vertical"]'),
+    ).toBeTruthy(),
+  );
 });
 
 it("puts the chips in one line as high as the Filter button, each at most 320px", async () => {

@@ -14,6 +14,7 @@ import {
 } from "react";
 import type {
   ChangeEvent,
+  ComponentPropsWithoutRef,
   KeyboardEvent,
   MouseEvent,
   PointerEvent,
@@ -47,6 +48,8 @@ import {
 import { FitToolbarPicker, useInFitToolbar } from "../fit-toolbar/fit-toolbar";
 import { PickerTriggerButton } from "../picker-trigger-button/picker-trigger-button";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover";
+import { ScrollAreaGutters } from "../scroll-area/scroll-area-gutters";
+import { useScrollAreaContainer } from "../scroll-area/use-scroll-area-container";
 
 /** One value a filter can take: a status, a person, a channel. */
 export type FilterOption = {
@@ -88,7 +91,11 @@ export type FilterMenuMessages = {
   noMatch: (query: string) => string;
   /** A value found by the first level's search, with its field: ("Status", "Done") => "Status: Done". */
   match: (field: string, option: string) => string;
-  /** How many values a field has chosen, for a screen reader: (2) => "2 chosen". */
+  /**
+   * What a field's row says after its name, for a screen reader: how many
+   * values it has chosen, and that it opens them (an option can't carry
+   * `aria-haspopup`): (0) => "opens values", (2) => "2 chosen, opens values".
+   */
   chosen: (count: number) => string;
   /** A chip's words: ("Status", ["In progress", "Done"]) => "Status: In progress, Done". */
   chip: (field: string, options: readonly string[]) => string;
@@ -176,24 +183,39 @@ export function FilterMenu({ fields, value, onValueChange, messages, children }:
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [sheet, setSheet] = useState<SheetState>({ open: false, field: null, fromChip: false });
   const returnRef = useRef<HTMLElement | null>(null);
+  // The value each change builds on: the last one sent, until the caller
+  // renders a new one. A caller that applies it in a transition or through
+  // the URL renders the old value meanwhile, and a second click built on
+  // that would drop the first.
+  const latest = useRef(value);
+  useLayoutEffect(() => {
+    latest.current = value;
+  }, [value]);
+  const change = useCallback(
+    (next: FilterMenuValue) => {
+      latest.current = next;
+      onValueChange(next);
+    },
+    [onValueChange],
+  );
 
   const toggle = useCallback(
     (field: FilterField, option: string) => {
-      const current = chosenOf(value, field);
+      const current = chosenOf(latest.current, field);
       const next = current.includes(option)
         ? current.filter((each) => each !== option)
         : field.single
           ? [option]
           : [...current, option];
-      onValueChange({ ...value, [field.key]: next });
+      change({ ...latest.current, [field.key]: next });
     },
-    [value, onValueChange],
+    [change],
   );
   const clear = useCallback(
-    (field: FilterField) => onValueChange({ ...value, [field.key]: [] }),
-    [value, onValueChange],
+    (field: FilterField) => change({ ...latest.current, [field.key]: [] }),
+    [change],
   );
-  const clearAll = useCallback(() => onValueChange({}), [onValueChange]);
+  const clearAll = useCallback(() => change({}), [change]);
   const openSheet = useCallback(
     (field: string | null, fromChip: boolean, returnTo: HTMLElement | null) => {
       returnRef.current = returnTo;
@@ -234,7 +256,10 @@ const filterMenu = tv({
     valuesPopup: [LIST_POPUP_MAX_HEIGHT, "w-64"],
     pane: ["flex min-h-0 flex-1 flex-col"],
     searchIcon: ["text-foreground-hint"],
-    list: ["min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"],
+    // A ScrollArea with absolute gutters, as ComboboxList: the frame fills
+    // the pane under its search, and the list (the container) fills the frame.
+    listFrame: ["min-h-0 flex-1"],
+    list: ["min-h-0 flex-1 outline-none"],
     rowText: ["min-w-0 flex-1 truncate"],
     rowLead: ["flex shrink-0 items-center text-foreground-muted"],
     chevron: ["shrink-0 text-foreground-hint"],
@@ -295,6 +320,42 @@ function useScrollActiveIntoView(listRef: RefObject<HTMLElement | null>, id: str
     const row = listRef.current?.querySelector<HTMLElement>(`[id="${CSS.escape(id)}"]`);
     row?.scrollIntoView?.({ block: "nearest" });
   }, [listRef, id]);
+}
+
+/**
+ * A level's list: a listbox that scrolls in a ScrollArea with absolute
+ * gutters (scroll-area.md#native-scrolling), as ComboboxList does, so the
+ * rows stay the list's own children.
+ */
+function ListBox({
+  listRef,
+  ...props
+}: Omit<ComponentPropsWithoutRef<"div">, "className" | "style"> & {
+  listRef: RefObject<HTMLDivElement | null>;
+}) {
+  const classes = comboboxListClasses();
+  const { listFrame, list } = filterMenu();
+  const { containerProps, frameProps, guttersProps } = useScrollAreaContainer<HTMLDivElement>({
+    containerRef: listRef,
+    guttersPosition: "absolute",
+    overscroll: "contain",
+  });
+  return (
+    <div
+      {...frameProps}
+      data-slot="filter-menu-list-frame"
+      className={listFrame({ className: frameProps.className })}
+    >
+      <div
+        role="listbox"
+        data-slot="filter-menu-list"
+        {...containerProps}
+        {...props}
+        className={cn(containerProps.className, list(), classes.list, "max-h-none")}
+      />
+      <ScrollAreaGutters {...guttersProps} />
+    </div>
+  );
 }
 
 function SearchRow({
@@ -411,6 +472,7 @@ function ValuePane({
   field,
   searchRef,
   listRef: listRefProp,
+  paneRef,
   onBack,
   inSheet = false,
   className,
@@ -418,6 +480,7 @@ function ValuePane({
   field: FilterField;
   searchRef?: RefObject<HTMLInputElement | null>;
   listRef?: RefObject<HTMLDivElement | null>;
+  paneRef?: RefObject<HTMLDivElement | null>;
   /** Back a level: Esc, or ← from an empty search or the list. */
   onBack?: () => void;
   /** In the phone's sheet: 44px rows, and nothing highlighted until a key moves it. */
@@ -443,7 +506,7 @@ function ValuePane({
   const ownSearchRef = useRef<HTMLInputElement>(null);
   useScrollActiveIntoView(listRef, activeId);
   const classes = comboboxListClasses();
-  const { pane, list, sheetOption } = filterMenu();
+  const { pane, sheetOption } = filterMenu();
 
   const handleKey = useCallback(
     (event: KeyboardEvent<HTMLElement>, inSearch: boolean) => {
@@ -513,7 +576,7 @@ function ValuePane({
   );
 
   return (
-    <div data-slot="filter-menu-values" className={cn(pane(), className)}>
+    <div ref={paneRef} data-slot="filter-menu-values" className={cn(pane(), className)}>
       {field.search ? (
         <SearchRow
           inputRef={searchRef ?? ownSearchRef}
@@ -526,18 +589,15 @@ function ValuePane({
           onKeyDown={onSearchKey}
         />
       ) : null}
-      <div
-        ref={listRef}
+      <ListBox
+        listRef={listRef}
         id={listId}
-        role="listbox"
         aria-label={field.label}
         aria-multiselectable={field.single ? undefined : true}
         // Without a search the list itself takes the focus and the keys.
         tabIndex={field.search ? -1 : 0}
         aria-activedescendant={field.search ? undefined : activeId}
         onKeyDown={field.search ? undefined : onListKey}
-        data-slot="filter-menu-list"
-        className={cn(list(), classes.list, "max-h-none")}
       >
         {rows.map((option, index) => (
           <OptionRow
@@ -554,7 +614,7 @@ function ValuePane({
             {option.label}
           </OptionRow>
         ))}
-      </div>
+      </ListBox>
       {field.search && rows.length === 0 ? (
         <div data-slot="filter-menu-empty" className={classes.empty}>
           {field.search.emptyLabel}
@@ -633,12 +693,8 @@ function FieldRow({
         </span>
       ) : null}
       <span className={rowText()}>{field.label}</span>
-      {count > 0 ? (
-        <>
-          <DropdownMenuItemCount aria-hidden>{count}</DropdownMenuItemCount>
-          <span className="sr-only">{messages.chosen(count)}</span>
-        </>
-      ) : null}
+      {count > 0 ? <DropdownMenuItemCount aria-hidden>{count}</DropdownMenuItemCount> : null}
+      <span className="sr-only">{messages.chosen(count)}</span>
       <ChevronRight aria-hidden className={chevron()} />
     </div>
   );
@@ -659,9 +715,10 @@ function FieldsPane({ searchRef }: { searchRef: RefObject<HTMLInputElement | nul
   const rowRefs = useRef(new Map<string, HTMLDivElement>());
   const valuesSearchRef = useRef<HTMLInputElement>(null);
   const valuesListRef = useRef<HTMLDivElement>(null);
+  const valuesPaneRef = useRef<HTMLDivElement>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const classes = comboboxListClasses();
-  const { list, valuesPopup } = filterMenu();
+  const { valuesPopup } = filterMenu();
 
   const rows = useMemo<Row[]>(() => {
     if (!query.trim()) {
@@ -691,11 +748,29 @@ function FieldsPane({ searchRef }: { searchRef: RefObject<HTMLInputElement | nul
 
   useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
-  const openField = useCallback((key: string, by: OpenField["by"]) => {
-    clearTimeout(hoverTimer.current);
-    const anchor = rowRefs.current.get(key);
-    if (anchor) setOpen({ key, by, anchor });
-  }, []);
+  const openField = useCallback(
+    (key: string, by: OpenField["by"]) => {
+      clearTimeout(hoverTimer.current);
+      const anchor = rowRefs.current.get(key);
+      if (!anchor) return;
+      // A pointer resting on another field swaps the pane the focus is in:
+      // the focus goes back to the first level's search first, as ← takes
+      // it, rather than to the page with the pane that held it.
+      if (by === "hover" && valuesPaneRef.current?.contains(anchor.ownerDocument.activeElement)) {
+        searchRef.current?.focus();
+      }
+      setOpen({ key, by, anchor });
+    },
+    [searchRef],
+  );
+  // The values' popup is one Popover whose pane changes with the field, and
+  // its initialFocus applies only as it opens: a field opened by key or click
+  // while another's values (or its own, opened by a resting pointer) are
+  // already open takes the focus into its pane here.
+  useLayoutEffect(() => {
+    if (!open || open.by === "hover") return;
+    (valuesSearchRef.current ?? valuesListRef.current)?.focus();
+  }, [open]);
   const back = useCallback(() => {
     setOpen(null);
     searchRef.current?.focus();
@@ -781,15 +856,15 @@ function FieldsPane({ searchRef }: { searchRef: RefObject<HTMLInputElement | nul
         activeId={activeId}
         onKeyDown={onKeyDown}
       />
-      <div
-        ref={listRef}
+      <ListBox
+        listRef={listRef}
         id={listId}
-        role="listbox"
         aria-label={messages.button}
-        aria-multiselectable={rows[0]?.kind === "option" ? true : undefined}
+        // Found values: several can be chosen while any of them is a field of several's.
+        aria-multiselectable={
+          rows.some((row) => row.kind === "option" && !row.field.single) ? true : undefined
+        }
         tabIndex={-1}
-        data-slot="filter-menu-list"
-        className={cn(list(), classes.list, "max-h-none")}
       >
         {rows.map((row, index) =>
           row.kind === "field" ? (
@@ -821,7 +896,7 @@ function FieldsPane({ searchRef }: { searchRef: RefObject<HTMLInputElement | nul
             </OptionRow>
           ),
         )}
-      </div>
+      </ListBox>
       {query.trim() && rows.length === 0 ? (
         <div data-slot="filter-menu-empty" className={classes.empty}>
           {messages.noMatch(query.trim())}
@@ -845,6 +920,7 @@ function FieldsPane({ searchRef }: { searchRef: RefObject<HTMLInputElement | nul
               field={openFieldDef}
               searchRef={valuesSearchRef}
               listRef={valuesListRef}
+              paneRef={valuesPaneRef}
               onBack={back}
             />
           </PopoverContent>
@@ -1105,6 +1181,9 @@ export type FilterMenuChipsProps = DataAttributes & { className?: string };
 /** Where the focus goes once chips are gone: a field's chip, or the Filter button. */
 type FocusTarget = { field: string } | "button";
 
+/** A focus to hand on once the caller has taken these chips away. */
+type PendingFocus = { target: FocusTarget; removed: readonly string[] };
+
 /**
  * The applied filters as chips, a line of their own under the toolbar: one
  * chip per field, "Status: In progress, Done", in the fields' order. A chip's
@@ -1114,7 +1193,7 @@ type FocusTarget = { field: string } | "button";
 export function FilterMenuChips({ className, ...props }: FilterMenuChipsProps) {
   const { fields, applied, messages, clearAll, buttonRef } = useFilterMenu("FilterMenuChips");
   const triggers = useRef(new Map<string, HTMLButtonElement>());
-  const pendingFocus = useRef<FocusTarget | null>(null);
+  const pendingFocus = useRef<PendingFocus | null>(null);
   // The chip whose values are open stays while its last value is unticked,
   // so the list doesn't vanish under the pointer; it goes once the list closes.
   const [held, setHeld] = useState<string | null>(null);
@@ -1125,11 +1204,17 @@ export function FilterMenuChips({ className, ...props }: FilterMenuChipsProps) {
   const keys = chips.map((field) => field.key).join("\u0000");
 
   // After a × or Clear all takes chips away, the focus goes to the chip that
-  // took the removed one's place, else the one before it, else the Filter button.
+  // took the removed one's place, else the one before it, else the Filter
+  // button. The next change of chips spends it either way: if the caller kept
+  // the chip it was for, the focus stays where it is, and the chip can't take
+  // it later.
   useLayoutEffect(() => {
-    const target = pendingFocus.current;
-    if (target === null) return;
+    const pending = pendingFocus.current;
+    if (pending === null) return;
     pendingFocus.current = null;
+    const shown = keys.split("\u0000");
+    if (pending.removed.some((key) => shown.includes(key))) return;
+    const { target } = pending;
     const element = target === "button" ? buttonRef.current : triggers.current.get(target.field);
     (element ?? buttonRef.current)?.focus();
   }, [keys, buttonRef]);
@@ -1138,7 +1223,7 @@ export function FilterMenuChips({ className, ...props }: FilterMenuChipsProps) {
     (key: string) => {
       const index = chips.findIndex((field) => field.key === key);
       const next = chips[index + 1] ?? chips[index - 1];
-      pendingFocus.current = next ? { field: next.key } : "button";
+      pendingFocus.current = { target: next ? { field: next.key } : "button", removed: [key] };
     },
     [chips],
   );
@@ -1154,9 +1239,9 @@ export function FilterMenuChips({ className, ...props }: FilterMenuChipsProps) {
     [onRemoved],
   );
   const onClearAll = useCallback(() => {
-    pendingFocus.current = "button";
+    pendingFocus.current = { target: "button", removed: chips.map((field) => field.key) };
     clearAll();
-  }, [clearAll]);
+  }, [clearAll, chips]);
 
   if (chips.length === 0) return null;
   return (

@@ -28,7 +28,7 @@ const MESSAGES: FilterMenuMessages = {
   search: { label: "Search filters", placeholder: "Filter…" },
   noMatch: (query) => `No filter matches “${query}”`,
   match: (field, option) => `${field}: ${option}`,
-  chosen: (count) => `${count} chosen`,
+  chosen: (count) => (count > 0 ? `${count} chosen, opens values` : "opens values"),
   chip: (field, options) => `${field}: ${list.format(options)}`,
   removeChip: (field) => `Clear ${field}`,
   clearAll: "Clear all",
@@ -117,8 +117,13 @@ describe("FilterMenuButton", () => {
     expect(document.activeElement).toBe(search);
     const fields = screen.getByRole("listbox", { name: "Filter" });
     const rows = within(fields).getAllByRole("option");
-    expect(rows.map((row) => row.textContent)).toEqual(["Channel", "Status", "Assignee22 chosen"]);
-    // An option can't carry aria-haspopup (ARIA): the count is said in words.
+    expect(rows.map((row) => row.textContent)).toEqual([
+      "Channelopens values",
+      "Statusopens values",
+      "Assignee22 chosen, opens values",
+    ]);
+    // An option can't carry aria-haspopup (ARIA): the count, and that the row
+    // opens its values, are said in words.
     expect(rows[2]?.hasAttribute("aria-haspopup")).toBe(false);
   });
 
@@ -206,6 +211,90 @@ describe("FilterMenuButton", () => {
     fireEvent.keyDown(again, { key: "ArrowLeft" });
     await waitFor(() => expect(screen.queryByRole("listbox", { name: "Status" })).toBeNull());
     expect(document.activeElement).toBe(search);
+  });
+
+  it("marks found values multiselectable only while one of them is of a field of several", async () => {
+    render(<Harness fields={[CHANNEL, { ...STATUS, single: true }]} />);
+    const search = await openMenu();
+    const fields = () => screen.getByRole("listbox", { name: "Filter" });
+    fireEvent.change(search, { target: { value: "done" } });
+    expect(within(fields()).getAllByRole("option")).toHaveLength(1);
+    expect(fields().hasAttribute("aria-multiselectable")).toBe(false);
+    fireEvent.change(search, { target: { value: "e" } });
+    expect(fields().getAttribute("aria-multiselectable")).toBe("true");
+  });
+
+  it("moves the focus into values a resting pointer opened, on Enter or →", async () => {
+    render(<Harness />);
+    const search = await openMenu();
+    const field = (name: string) =>
+      within(screen.getByRole("listbox", { name: "Filter" })).getByRole("option", {
+        name: new RegExp(`^${name}`),
+      });
+    fireEvent.pointerMove(field("Status"), { pointerType: "mouse" });
+    const values = await screen.findByRole("listbox", { name: "Status" });
+    // Hovering leaves the focus in the first level's search.
+    expect(document.activeElement).toBe(search);
+    fireEvent.keyDown(search, { key: "Enter" });
+    await waitFor(() => expect(document.activeElement).toBe(values));
+    fireEvent.keyDown(values, { key: "ArrowLeft" });
+    await waitFor(() => expect(document.activeElement).toBe(search));
+    // Open by the pointer again, then → on it, then ↓ to another field and Enter.
+    fireEvent.pointerMove(field("Channel"), { pointerType: "mouse" });
+    const channel = await screen.findByRole("listbox", { name: "Channel" });
+    expect(document.activeElement).toBe(search);
+    fireEvent.keyDown(search, { key: "ArrowRight" });
+    await waitFor(() => expect(document.activeElement).toBe(channel));
+    fireEvent.keyDown(channel, { key: "ArrowLeft" });
+    await waitFor(() => expect(document.activeElement).toBe(search));
+    fireEvent.pointerMove(field("Status"), { pointerType: "mouse" });
+    await screen.findByRole("listbox", { name: "Status" });
+    fireEvent.keyDown(search, { key: "ArrowDown" });
+    fireEvent.keyDown(search, { key: "Enter" });
+    const people = await screen.findByRole("combobox", { name: "Search people" });
+    await waitFor(() => expect(document.activeElement).toBe(people));
+  });
+
+  it("keeps the focus in the menu when a resting pointer swaps the values it is in", async () => {
+    render(<Harness />);
+    const search = await openMenu();
+    const fields = screen.getByRole("listbox", { name: "Filter" });
+    const [channel, status, assignee] = within(fields).getAllByRole("option");
+    fireEvent.click(status!);
+    const values = await screen.findByRole("listbox", { name: "Status" });
+    await waitFor(() => expect(document.activeElement).toBe(values));
+    fireEvent.pointerMove(assignee!, { pointerType: "mouse" });
+    await screen.findByRole("listbox", { name: "Assignee" });
+    expect(screen.queryByRole("listbox", { name: "Status" })).toBeNull();
+    // Back in the first level's search, as ← would take it, never on the page.
+    expect(document.activeElement).toBe(search);
+    expect(search.getAttribute("aria-activedescendant")).toBe(assignee!.id);
+    // The keys still work: ↑ moves the highlight, Enter opens, ← comes back.
+    fireEvent.keyDown(search, { key: "ArrowUp" });
+    expect(search.getAttribute("aria-activedescendant")).toBe(status!.id);
+    fireEvent.keyDown(search, { key: "ArrowUp" });
+    expect(search.getAttribute("aria-activedescendant")).toBe(channel!.id);
+    fireEvent.keyDown(search, { key: "Enter" });
+    const channelValues = await screen.findByRole("listbox", { name: "Channel" });
+    await waitFor(() => expect(document.activeElement).toBe(channelValues));
+    fireEvent.keyDown(channelValues, { key: "ArrowLeft" });
+    await waitFor(() => expect(document.activeElement).toBe(search));
+  });
+
+  it("builds each change on the last one sent, while the caller still renders the old value", async () => {
+    // A caller that applies the value in a transition or through the URL
+    // renders the old one meanwhile.
+    const onChange = vi.fn();
+    render(
+      <FilterMenu fields={[STATUS]} value={{}} onValueChange={onChange} messages={MESSAGES}>
+        <FilterMenuButton data-testid="button" />
+      </FilterMenu>,
+    );
+    fireEvent.click(button());
+    const values = await screen.findByRole("listbox", { name: "Status" });
+    fireEvent.click(within(values).getByRole("option", { name: "Todo" }));
+    fireEvent.click(within(values).getByRole("option", { name: "Done" }));
+    expect(onChange).toHaveBeenLastCalledWith({ status: ["todo", "done"] });
   });
 
   it("puts the focus in a field's own search when it has one", async () => {
@@ -316,6 +405,22 @@ describe("FilterMenuChips", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Channel: #design" }));
     fireEvent.click(screen.getByRole("button", { name: "Clear Channel" }));
     expect(screen.queryByTestId("chips")).toBeNull();
+    expect(document.activeElement).toBe(button());
+  });
+
+  it("leaves the focus alone when the caller keeps a chip its × asked to clear", () => {
+    const scene = (value: FilterMenuValue) => (
+      <FilterMenu fields={FIELDS} value={value} onValueChange={() => {}} messages={MESSAGES}>
+        <FilterMenuButton data-testid="button" />
+        <FilterMenuChips data-testid="chips" />
+      </FilterMenu>
+    );
+    const { rerender } = render(scene({ status: ["done"], assignee: ["kirby"] }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear Status" }));
+    expect(screen.getByRole("button", { name: "Status: Done" })).toBeTruthy();
+    button().focus();
+    // Later the chips change for another reason: the × of before takes nothing.
+    rerender(scene({ status: ["done"], assignee: ["kirby"], channel: ["design"] }));
     expect(document.activeElement).toBe(button());
   });
 
