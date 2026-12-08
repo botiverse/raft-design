@@ -1,7 +1,7 @@
 ---
 title: Raft Chat
 summary: Raft Chat 自己的结构：它的各个目的地、提醒圆点、铃铛和动态、动态的滑动操作、服务器标签、桌面端布局和侧栏、列表页和它们的工具栏、桌面应用、正在工作的 Agent 显示在哪里、它的浮层、下拉刷新、地点列表，以及它和通用模式不一致的地方。
-sourceHash: 3f0d3cf5
+sourceHash: 4dcf391a
 ---
 
 # Raft Chat
@@ -127,7 +127,7 @@ sidebar/sidebar
 
 - 访客没有聊天侧栏。访客只属于一个频道，地点列表里只会有一行、没有可选的：聊天直接在导航条旁打开这个频道；在手机上它就是访客主页标签的页面，显示标签栏、没有返回，所以设置和退出登录始终一步可达。它的页头和顶层页一样：频道名是第一行页头，在 paper 上，下面一条 seam（[页面结构](../../patterns/page-structure.md#phone)）。访客读不了的频道或私信回到服务器根，而不是一个空的「选择频道」；一个能读的频道都没有的访客看到一个说明这一点的空状态。
 
-- 每个分组标题都有展开收起按钮、计数和排序菜单（Manual、Recent、A–Z），始终可见，桌面端和主页上都一样。收起的分组里有未读内容时，显示一个粉色像素点。在 Channels 的标题里放一个用于 Create channel 的 + 按钮，在 Joint channels 的标题里放一个用于 Create joint channel 的 + 按钮。
+- 每个分组标题都有展开收起按钮、计数和排序菜单（Manual、Recent、A–Z），始终可见，桌面端和主页上都一样。收起的分组里有未读内容时，显示一个粉色像素点。在 Channels 的标题里放一个用于 Create channel 的 + 按钮，在 Joint channels 的标题里放一个用于 Create joint channel 的 + 按钮。用户自己建的分组也有 +，因为分组的 + 是往这个分组里加东西（artin，2026-12-08，#triage:#589）：它打开一个菜单，依次是 Add conversations… 和 Create channel…，先加已有会话，因为分组本来就是用来整理已有会话的。Add conversations… 就是 New section 第二步的那个选择框，单独打开：每个会话标出它现在在哪个分组，添加后会从原分组移过来，因为一个会话只在一个分组里。Create channel… 是 Create channel 对话框，多一个 Place in sidebar 选项，默认是打开它的那个分组；新频道建好后出现在那个分组里并打开。从 Channels 的 + 或侧栏菜单里 Create channel 时也有这个选项，默认是 Channels；Create joint channel 没有。没有创建频道权限时，+ 直接打开 Add conversations…，不弹只有一项的菜单。用户自己的分组为空时，空行显示 Add conversations…，点它打开同一个选择框；分组的右键菜单也以这两项开头。在手机上，+ 把这两项放在底部面板里打开。用户自己的分组标题里没有排序控件，从它的右键菜单排序。Pinned 没有 +：置顶在会话行上操作。
 - 未读按[状态](../../foundations/states.md)显示，只有一个例外：频道行里如果有提及这个人，在粉色计数前显示黄色的 @ 标记。静音或未加入频道里的未读是灰色计数，铅笔表示草稿。
 - 在网页顶栏下面，侧栏没有标题栏。没有顶栏时，标题栏写出目的地的名字，在聊天里，工作摘要放在它的右侧。
 
