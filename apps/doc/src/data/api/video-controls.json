@@ -1,0 +1,108 @@
+[
+  {
+    "name": "VideoControls",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The controls of a video: a Scrubber over a row of buttons. A group; give it a name (`aria-label`).",
+    "native": true,
+    "props": [
+      {
+        "name": "placement",
+        "type": "VideoControlsPlacement",
+        "required": false,
+        "default": "\"docked\"",
+        "description": "`docked`: a bar of its own under the picture, always shown (a full preview). `overlay`: over the bottom of the picture on a dark scrim, in light type (a video in a message). The caller positions the picture `relative` for an overlay.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "VideoControlsButton",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "A button of the bar. A press with the mouse or a tap leaves focus where it was, so a person typing a comment keeps the caret in the composer while they pause or step the video; the keyboard still reaches it with Tab.",
+    "native": true,
+    "props": [
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": "Busy: shows the spinner and blocks activation (click, Enter, Space and form submission) while keeping the button focusable. A busy button is `aria-disabled`, not natively `disabled`, so the focus a press left on it stays there and is still there when the wait ends.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "loadingLabel",
+        "type": "string",
+        "required": false,
+        "description": "The spinner's accessible name while `loading`: say what is happening.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "size",
+        "type": "\"text\" | \"icon\"",
+        "required": false,
+        "default": "\"icon\"",
+        "description": "`icon` (the default): an icon alone, named by `aria-label`. `text`: a short value in mono, such as the speed (`1×`) or a Timecode.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "focusableWhenDisabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the button should be focusable when disabled.",
+        "from": "base-ui"
+      },
+      {
+        "name": "nativeButton",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop. Set to `false` if the rendered element is not a button (for example, `<div>`).",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "VideoControlsRow",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The line of buttons under the scrubber.",
+    "native": true,
+    "props": [
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "VideoControlsSpacer",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "Pushes what follows it to the end of the row (speed, volume, full screen).",
+    "native": true,
+    "props": [
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  }
+]

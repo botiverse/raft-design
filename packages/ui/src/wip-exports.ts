@@ -405,3 +405,14 @@ export * from "./components/tab-bar/index";
 export * from "./components/pane/index";
 export * from "./components/pane-grid/index";
 export * from "./components/pane-drop-overlay/index";
+
+// The Raft video player's parts (design/patterns/video.md): the progress bar
+// with its markers, the control bar and its buttons, the time in m:ss.mmm,
+// the headless playback and keys, and the time a comment is attached to in the
+// composer. Until the web app and Raft Desktop have moved off the native
+// <video controls> onto them.
+export * from "./components/scrubber/index";
+export * from "./components/video-controls/index";
+export * from "./components/timecode/index";
+export { ComposerAnchor, ComposerAnchorRemove } from "./components/composer/index";
+export type { ComposerAnchorProps, ComposerAnchorRemoveProps } from "./components/composer/index";

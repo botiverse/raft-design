@@ -817,5 +817,35 @@
         "from": "raft-ui"
       }
     ]
+  },
+  {
+    "name": "ComposerAnchor",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "What the message being written is attached to, shown at the top of the Composer above the input: a time in a video (`at 0:42.567`), later a passage or a frame. A direct child of `Composer`, before `ComposerInput`: its left edge lands on the input's text and its top on the input's first line, so it needs no padding of its own. The caller writes its text and icon.",
+    "native": true,
+    "props": [
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "ComposerAnchorRemove",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The × at the end of a ComposerAnchor: send the message without it. Name it (`aria-label`). A press with the mouse or a tap leaves the caret in the input, so the person goes on typing.",
+    "native": true,
+    "props": [
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
   }
 ]

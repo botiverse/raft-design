@@ -273,7 +273,9 @@
       "ComposerToolbarLabel",
       "SortableComposerAttachment",
       "SortableComposerAttachments",
-      "SortableComposerAttachmentsScroll"
+      "SortableComposerAttachmentsScroll",
+      "ComposerAnchor",
+      "ComposerAnchorRemove"
     ],
     "status": "stable",
     "description": "One scrolling row of attachments: a horizontal ScrollArea (its thin scrollbar shows only while the row scrolls), with an arrow on each side that has more attachments past it. The ScrollArea reports the edges, so the arrows follow scrolling, resizing and attachments coming and going."
@@ -1165,6 +1167,19 @@
     "status": "stable",
     "description": "A scrolling box with thin overlay scrollbars that look the same on every platform and theme. Scrolling itself stays native (wheel, touch, keyboard); the scrollbars can also be dragged, and a press on a gutter pages."
   },
+  "scrubber": {
+    "names": [
+      "Scrubber",
+      "ScrubberBuffered",
+      "ScrubberControl",
+      "ScrubberIndicator",
+      "ScrubberMarker",
+      "ScrubberMarkers",
+      "ScrubberThumb"
+    ],
+    "status": "experimental",
+    "description": "The progress bar of a video: a slider over its length (Base UI Slider) with the buffered range, and a lane of markers above it for comments or chapters."
+  },
   "search": {
     "names": [
       "SearchShellRoot",
@@ -1564,6 +1579,15 @@
     ],
     "status": "stable"
   },
+  "timecode": {
+    "names": [
+      "Timecode",
+      "TimecodeCurrent",
+      "TimecodeDuration"
+    ],
+    "status": "experimental",
+    "description": "A time in a video, in mono figures that don't shift as they change."
+  },
   "timeline": {
     "names": [
       "Timeline",
@@ -1613,6 +1637,16 @@
       "TooltipTrigger"
     ],
     "status": "stable"
+  },
+  "video-controls": {
+    "names": [
+      "VideoControls",
+      "VideoControlsButton",
+      "VideoControlsRow",
+      "VideoControlsSpacer"
+    ],
+    "status": "experimental",
+    "description": "The controls of a video: a Scrubber over a row of buttons. A group; give it a name (`aria-label`)."
   },
   "virtual-list": {
     "names": [

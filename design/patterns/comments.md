@@ -158,4 +158,5 @@ Every comment card in the Artifact viewer closes by one rule, set by whether it 
 
 - [Comment](../../packages/ui/src/components/comment/comment.md): the parts, the layout and its accessibility.
 - [Conversation](./conversation.md): messages and threads, which are not comments.
+- [Video](./video.md): comments on a video, each at a time.
 - [Built from existing parts](../components/overview.md#file-viewer): the file viewer and its Comments action.
