@@ -117,7 +117,7 @@ The footer stays one row on a phone, the same as on a desktop (stdrc, 2026-10-22
 
 Use a note only in a `size="lg"` or `size="wide"` dialog, and keep it to 40 characters. Put `DialogFooterNote` directly in `DialogFooter`, before the buttons: the footer then holds the buttons as one group. On a desktop the note is one line and never wraps, and it is never cut. It sits beside the buttons when both fit on the line; when they don't, it goes above them and the buttons stay one row at the end, so they never leave the footer's padding. A link at the start does the same. A smaller dialog has no room for a note beside its buttons: a development build warns when a note is in a `sm` or `md` dialog, the default included, unless a `className` sets the dialog's width instead (one of the exceptions in [Variants](#variants)). On a phone, above the buttons, the note has the footer's full width and may wrap to 2 lines. Anything longer belongs in the body.
 
-When the dialog is a sheet on a phone ([On a phone](#on-a-phone)), it has no footer, so the note, or a link written first, moves to the end of the body. The note keeps the same muted footnote text, left-aligned, at most 2 lines; the sheet's commit button in its head does what the note describes. The link becomes a full-width outline button there ([The sheet](#the-sheet)).
+When the dialog is a sheet on a phone ([On a phone](#on-a-phone)), it has no footer, so the note, or a link written first, moves to the end of the body. The note keeps the same muted footnote text, left-aligned, at most 2 lines; the sheet's commit button in its head does what the note describes. The link becomes a full-width row that leads somewhere else, under an "or" divider ([The sheet](#the-sheet)).
 
 ## Behavior
 
@@ -191,7 +191,11 @@ A dialog that stays centered keeps its footer in one row, as on a desktop. It st
 - Its head is a pushed page's head ([Navigation](../../../../../design/patterns/navigation.md)): × at the start, the title, and the dialog's one commit button at the end, at size `md` with the same color and words as on a desktop. It has no footer: × is Cancel. In a flow of steps the button at the end is the step's (Next, then the last step's action).
 - From the second step of a flow on, Back takes the place of × at the start of the head, with no × beside it (stdrc, 2026-10-22): the sheet is a stack of steps, and Back undoes one, as on a pushed page. Esc still closes the sheet from any step; on a touch screen, people go Back to the first step and close it with ×.
 - A footer note moves to the end of the body, in muted footnote text, left-aligned ([The footer](#the-footer)).
-- A link written first in the footer moves to the end of the body as a full-width outline button (`Button`, `variant="default"`), 32px tall with a 44px hit area, as the commit button in the head (artin, 2026-11-27, #proj-mobile:c2a6f94a). There it is the only thing a finger must hit, which a TextLink can't be ([TextLink](../text-link/text-link.md#behavior)): it has no box, and on a touch screen no hover underline, so it read as plain text. It keeps its words and what it does, a real link included.
+- A link written first in the footer moves to the end of the body as a **way out to somewhere else**, not as a button (artin, 2026-12-09, #triage:#802):
+  - An "or" divider first: a hairline on each side of the word *or* (`dialog.sheet.or`), muted footnote text. It says this is another way, not the next step of this one.
+  - Then a full-width row in an outline box (`Button`, `variant="default"`), 40px tall: the link's icon at the start, its words left-aligned after it, a trailing chevron (`ChevronRight`, muted) at the end. Every footer link names an icon for this; the chevron is the sheet's, not the link's.
+  - Why: centred in a box at the end of the body, the link read as the sheet's commit, and people stopped before tapping it (artin, #triage:#802). It still needs a box: it is the only thing a finger must hit there, which a TextLink can't be ([TextLink](../text-link/text-link.md#behavior)): no box, and on a touch screen no hover underline (artin, 2026-11-27, #proj-mobile:c2a6f94a).
+  - It keeps its words and what it does, a real link included. The commit stays in the head; nothing at the end of a sheet's body is centred like one.
 - The body scrolls under the head and keeps the phone's 16px margin and the home indicator's inset at the bottom.
 - × and Esc close it. A tap on the scrim doesn't, so a half-filled form isn't lost to a stray tap, as with a large form dialog on a desktop. When something has been typed, ask before closing ([Asking before closing](#asking-before-closing)).
 - Dragging the sheet down to close it is planned, for when the sheet moves onto Drawer's drag.
@@ -244,7 +248,7 @@ dialog/compositions/sheet-form
 
 In a flow of steps, write each step's button as a `DialogCommit`: Next, then the last step's action. From the second step on, put a `DialogSheetBack` in `DialogHeader`: on a phone the head shows it at its start and leaves out the `DialogClose`, so a later step has Back and no ×; on a desktop it draws nothing and Back stays in the footer.
 
-In the example below, the first step has one field, so on a phone the sheet is short, and Next grows it to the second step's content. The first step's footer starts with a link, which on a phone ends the body as a full-width outline button.
+In the example below, the first step has one field, so on a phone the sheet is short, and Next grows it to the second step's content. The first step's footer starts with a link, which on a phone ends the body as an "or" divider and a row with its icon and a chevron.
 
 ```example
 dialog/compositions/sheet-steps
