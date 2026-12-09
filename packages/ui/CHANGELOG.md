@@ -1,3 +1,11 @@
+## [0.116.5](https://github.com/botiverse/raft-design/compare/v0.116.4...v0.116.5) (2026-12-09)
+
+### Fixed
+
+- **Video bar menus give focus back after a second click on their button** (`@botiverse/raft-ui/wip`, `useVideoControlsMenuFocus`): a speed or time menu opened with the mouse and closed by clicking its button again now returns focus to where it was before it opened (the comment box), as Esc and an outside click already did. Before, focus stayed on the button, so Space opened the menu again instead of playing. A menu opened from the keyboard still returns focus to its button. ([#1651](https://github.com/botiverse/raft-design/pull/1651))
+  - Why: found on Raft Desktop for Windows while testing the new video player.
+  - Docs: https://raft-design.botiverse.build/patterns/video/
+
 ## [0.116.4](https://github.com/botiverse/raft-design/compare/v0.116.3...v0.116.4) (2026-12-09)
 
 ### Design System
