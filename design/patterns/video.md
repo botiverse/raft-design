@@ -45,7 +45,7 @@ chat-composer/compositions/composer-anchor
 - While the composer has focus, no video key fires: people type `,` `.` `k` and spaces in comments.
 - Esc in the composer returns focus to the video and leaves it playing. In the preview, the first Esc leaves the composer and only the next one closes the preview: the composer's Esc is handled there and goes no further, so a person who meant to stop typing doesn't lose the video.
 - Enter sends the comment and returns focus to the video, so the next key steps or pauses again.
-- Clicking a button of the bar doesn't take focus from the composer: the caret stays where it was while the person pauses or steps. A menu opened from the bar gives focus back to the composer when it closes.
+- Clicking a button of the bar doesn't take focus from the composer: the caret stays where it was while the person pauses or steps. A menu opened from the bar gives focus back to the composer however it closes, a second click on its button included.
 - Outside a text field: Space or K plays and pauses, `,` `.` step a frame, `<` `>` change the speed, M mutes, F goes full screen, T puts the time on the comment. The full table is in [VideoControls](../../packages/ui/src/components/video-controls/video-controls.md#keyboard).
 
 ## Wide and narrow
