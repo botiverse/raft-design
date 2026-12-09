@@ -1,0 +1,93 @@
+---
+title: VideoControls
+summary: Raft's own control bar for a video, docked under the picture in a preview and over it in a message, with frame steps, the time to the millisecond, speed, volume, picture in picture and full screen.
+status: experimental
+aliases: [Video player, Player controls, Media controls, Control bar]
+layer: core
+category: inputs
+related: [scrubber, timecode, dropdown-menu, message-attachment, lightbox, composer]
+---
+
+# VideoControls
+
+VideoControls is the control bar of a video in Raft, drawn by Raft instead of the browser: the same bar on the web, in Raft Desktop and on a phone. It holds the [Scrubber](../scrubber/scrubber.md) and a row of buttons: play, the previous and the next frame, the time ([Timecode](../timecode/timecode.md)) and its menu, then speed, volume, picture in picture and full screen. In a file preview it is docked under the picture and always shown; on a video in a message it lies over the bottom of the picture.
+
+```example
+video-controls/compositions/docked
+```
+
+## When to use
+
+| Situation                                                     | Use                                                                                               |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| A video in a file preview, where people review it and comment | VideoControls, docked                                                                             |
+| A video in a message                                          | VideoControls, `placement="overlay"`                                                              |
+| An audio file                                                 | The native `<audio controls>` of [MessageAttachment](../message-attachment/message-attachment.md) |
+
+How the player, the comments and the composer work together is in [Video](../../../../../design/patterns/video.md).
+
+## Anatomy
+
+- `VideoControls`: the bar, a named group. Required.
+- `Scrubber` with its parts: the progress bar, first in the bar.
+- `VideoControlsRow`: the line of buttons under the scrubber. Its first and last icon buttons are pulled out by their icon inset, so their icons line up with the ends of the scrubber.
+- `VideoControlsButton`: a frameless button of the bar. `size="icon"` (the default) for an icon with an `aria-label`; `size="text"` for a short mono value, the speed (`1×`) or a `Timecode`.
+- `VideoControlsSpacer`: pushes what follows it to the end of the row.
+- `useVideoPlayback`: the headless state of the `<video>` (playing, the time every frame, length, buffered range, speed, volume, picture in picture) and its actions (play, seek, step a frame, step the speed). The video element stays the source of truth.
+- `useVideoShortcuts`: the player's keys as an `onKeyDown` for the region that holds the video ([Keyboard](#keyboard)).
+- `useVideoControlsMenuFocus`: for a menu opened from the bar, gives focus back to where it was when the menu closes.
+- `PLAYBACK_RATES`: the speeds, 0.25× to 2×.
+
+## Variants
+
+| Variant               | Use for                                                                                                     |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `placement="docked"`  | A preview: a bar of its own under the picture on `layer-canvas`, with a `line-seam` above it, always shown. |
+| `placement="overlay"` | A video in a message: over the bottom of the picture on a dark scrim, in `foreground-on-hud`.               |
+
+```example
+video-controls/compositions/overlay
+```
+
+The overlay bar holds play, the scrubber without markers, the time to the second, speed and a button that opens the preview. Frame steps and comments are in the preview.
+
+## Behavior
+
+```example
+video-controls/compositions/player
+```
+
+- A press with the mouse or a tap on a `VideoControlsButton` doesn't take focus. A person writing a comment can pause, step a frame or change the speed and keep typing where the caret was. The keyboard still reaches the buttons with Tab.
+- A menu opened from the bar (speed, the time's menu) is a [DropdownMenu](../dropdown-menu/dropdown-menu.md) that opens above its button. With `useVideoControlsMenuFocus`, closing it returns focus to where it was before it opened (the composer), or to its button when it was opened from the keyboard; an item that moved focus itself keeps it there.
+- The time updates every frame while the video plays, so its milliseconds move.
+- A frame step pauses the video and moves one frame (`1 / frameRate`; browsers don't report the frame rate, so pass it, 30 by default).
+- Picture in picture is Raft's own button: offer it only where `canPictureInPicture` says the browser has it. Full screen is the caller's: in Raft Desktop it takes the whole window.
+- Below 640px the bar shows the current time without the length, and its buttons are 44px by touch, side by side with no gap. Leave volume and picture in picture out on a phone (the phone has its own), so a 320px screen holds play, the frame steps, the time, speed and full screen.
+
+### Keyboard
+
+| Key                 | Does                                     |
+| ------------------- | ---------------------------------------- |
+| Space, K            | Play or pause                            |
+| `,` `.`             | The previous frame, the next frame       |
+| `<` `>`             | Slower, faster, through `PLAYBACK_RATES` |
+| M                   | Mute                                     |
+| F                   | Full screen                              |
+| T                   | Put the current time on the comment      |
+| ← → on the scrubber | 5 seconds back, forward                  |
+
+No key fires from a text field, a textarea or editable content, so a person can type `,` `.` `k` and spaces in a comment while the video plays. Space on a focused button presses the button. A key with Cmd, Ctrl or Alt is left to the app and the browser.
+
+## Accessibility
+
+The bar is a `group`; give it an `aria-label` (Video controls). The scrubber is Base UI's Slider.
+
+- Give every icon `VideoControlsButton` an `aria-label` that says what it does now (Pause while playing, Play while paused), and its shortcut in a tooltip.
+- Mark toggles with `aria-pressed` (mute, picture in picture).
+- Give the speed and time buttons an `aria-label` with their value (Speed 1×, Current time 0:42.567).
+
+## Rules
+
+- Draw Raft's own bar instead of the browser's `<video controls>`: the native bar differs in every browser, has no frame step or speed menu in Raft Desktop, and the native controls there have crashed the app on macOS.
+- Keep the docked bar shown while the video plays. Reviewers watch the time and the markers; a bar that hides makes them move the mouse to read them.
+- Keep product words (Seek, Speed, Normal, Comment at) in the app; the bar takes them as children and labels.

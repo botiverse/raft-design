@@ -31,6 +31,7 @@ Where the composer sits in a conversation is in [Conversation](../../../../../de
 - `ComposerRoot`: the `<form>` that submits the message. Required.
 - `Composer`: the box with the ink border. Required.
 - `ComposerAttachments` with one `ComposerAttachment` per file: 64px thumbnails in a row above the box, inside `ComposerRoot` and outside `Composer`, as Raft's message composer places them. Optional. `SortableComposerAttachments` (wrapping) and `SortableComposerAttachmentsScroll` (one scrolling row), with a `SortableComposerAttachment` around each, let people reorder them. The row is `ComposerAttachmentsScrollArea`: a horizontal [ScrollArea](../scroll-area/scroll-area.md) whose thin scrollbar shows only while it scrolls, with an arrow on each side that has more attachments past it.
+- `ComposerAnchor`: what the message is about, a chip at the top of the box before the input (a time in a video, `at 0:42.567`), with `ComposerAnchorRemove` (×) at its end. Optional, experimental ([A time or a passage the message is about](#a-time-or-a-passage-the-message-is-about)).
 - `ComposerInput`: the input, a `<textarea>` that grows with its content. Required. It is a `ScrollAreaTextarea` ([ScrollArea](../scroll-area/scroll-area.md#textarea)): past its maximum height it scrolls with the same thin overlay scrollbar as the attachments row and the message list, shown while the pointer is over it or it scrolls. `ref`, `className` and the native props go to the textarea; `wrapperClassName` to the frame that holds it and the scrollbar. It takes no `render`: the textarea is the element the scrollbar measures and scrolls, so it can't be swapped for another.
 - `ComposerToolbar`: the row under the input, with:
   - `ComposerActions`: the tools at the start, each a `ComposerIconButton` (attach a file, add an image);
@@ -66,6 +67,16 @@ composer-suggestions/composer-suggestions
 ```example
 chat-composer/compositions/composer-drop-overlay
 ```
+
+### A time or a passage the message is about
+
+```example
+chat-composer/compositions/composer-anchor
+```
+
+- `ComposerAnchor` is a direct child of `Composer`, before `ComposerInput`. Its left edge lands on the input's first letter and its top on the input's first line: the composer's own inset places it, so don't wrap it in padding of your own. It is a 24px `info-soft` chip in mono with `info-strong` text, like a selected value.
+- Write its text in your product's words ("at 0:42.567") with a leading icon, and give `ComposerAnchorRemove` an `aria-label` (Comment without a time). The × doesn't take focus from the input, so people go on typing; removing it sends the message without the anchor.
+- When the anchor is set is the caller's: a comment on a video takes it at the first keystroke ([Video](../../../../../design/patterns/video.md#commenting-at-a-time)).
 
 ## Content
 

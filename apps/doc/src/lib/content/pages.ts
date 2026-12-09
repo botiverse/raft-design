@@ -167,6 +167,7 @@ const ORDER: Partial<Record<SectionId, readonly string[]>> = {
     "tasks",
     "conversation",
     "comments",
+    "video",
     "forms",
     "feedback",
     "responsive",
