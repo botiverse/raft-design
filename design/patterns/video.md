@@ -26,7 +26,7 @@ video-controls/compositions/player
 - Dock the bar under the picture in the preview and keep it shown. A reviewer reads the time and the markers while the video plays; a bar that fades out over the picture hides them and covers the bottom of the frame.
 - Write times to the millisecond (`0:42.567`) in the bar, on comments and in links. People comment on frames, and at 30 frames a second a whole second is 30 different frames.
 - Offer speeds from 0.25× to 2× in Raft's own menu from a `1×` button; `<` and `>` step through them.
-- Step frame by frame with the buttons and `,` `.`. A step pauses the video: a frame is something you look at. Step by the file's own frame rate; a guessed 30 may repeat the same frame on a 24 or 25 fps video.
+- Step frame by frame with the buttons and `,` `.`. A step pauses the video: a frame is something you look at. Step by the file's own frame rate, read from the file's headers so a step is right before the video has played; a rate measured while it plays comes too late and is capped by the screen (a 120 fps video on a 60 Hz display measures 60). A guessed 30 may repeat the same frame on a 24 or 25 fps video.
 - Keep frame steps and comments in the preview. The bar on a message is for watching; reviewing opens the preview.
 
 ## Commenting at a time
