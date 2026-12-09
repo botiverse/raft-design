@@ -3,12 +3,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 /** The speeds a Raft player offers, slowest first. */
 export const PLAYBACK_RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 
-const DEFAULT_FRAME_RATE = 30;
+const FALLBACK_FRAME_RATE = 30;
 
+/**
+ * What changes only on the video's events (play, pause, speed, volume, length, loading), never
+ * every frame. The current time is `useVideoTime`'s, so a component that reads it re-renders
+ * alone while the video plays.
+ */
 export type VideoPlaybackState = {
   playing: boolean;
-  /** Seconds, read every frame while playing, so a Timecode shows milliseconds that move. */
-  currentTime: number;
   /** Seconds; `NaN` until the metadata has loaded. */
   duration: number;
   /** Where the buffered range around the current time ends, in seconds. */
@@ -25,11 +28,13 @@ export type VideoPlayback = VideoPlaybackState & {
   element: HTMLVideoElement | null;
   /** Whether this browser offers picture in picture for the video. */
   canPictureInPicture: boolean;
+  /** The time now, read from the element: for an event handler (the comment's time at a keystroke). */
+  getCurrentTime: () => number;
   play: () => void;
   pause: () => void;
   togglePlaying: () => void;
   seek: (seconds: number) => void;
-  /** Pause, then move one frame back (-1) or forward (1). */
+  /** Pause, then go to the middle of the previous (-1) or next (1) frame. */
   stepFrame: (direction: -1 | 1) => void;
   setPlaybackRate: (rate: number) => void;
   /** The next slower (-1) or faster (1) of `playbackRates`. */
@@ -39,25 +44,27 @@ export type VideoPlayback = VideoPlaybackState & {
 };
 
 export type UseVideoPlaybackOptions = {
-  /** Frames per second, for a frame step; browsers don't report it. Defaults to 30. */
+  /**
+   * The file's frames per second, for a frame step. Browsers don't report it: read it from the
+   * file (the server can, when it stores the video) and pass it. 30 is only a fallback; on a 24 or
+   * 25 fps video it steps a little short of a frame, though never onto the same one.
+   */
   frameRate?: number;
   /** The speeds `stepPlaybackRate` moves through. Defaults to `PLAYBACK_RATES`. */
   playbackRates?: readonly number[];
 };
 
-function read(element: HTMLVideoElement | null): VideoPlaybackState {
-  if (!element) {
-    return {
-      playing: false,
-      currentTime: 0,
-      duration: Number.NaN,
-      bufferedEnd: 0,
-      playbackRate: 1,
-      muted: false,
-      volume: 1,
-      pictureInPicture: false,
-    };
-  }
+const IDLE: VideoPlaybackState = {
+  playing: false,
+  duration: Number.NaN,
+  bufferedEnd: 0,
+  playbackRate: 1,
+  muted: false,
+  volume: 1,
+  pictureInPicture: false,
+};
+
+function read(element: HTMLVideoElement): VideoPlaybackState {
   const time = element.currentTime;
   let bufferedEnd = 0;
   for (let index = 0; index < element.buffered.length; index += 1) {
@@ -67,7 +74,6 @@ function read(element: HTMLVideoElement | null): VideoPlaybackState {
   }
   return {
     playing: !element.paused && !element.ended,
-    currentTime: time,
     duration: element.duration,
     bufferedEnd,
     playbackRate: element.playbackRate,
@@ -75,6 +81,28 @@ function read(element: HTMLVideoElement | null): VideoPlaybackState {
     volume: element.volume,
     pictureInPicture: element.ownerDocument.pictureInPictureElement === element,
   };
+}
+
+function same(a: VideoPlaybackState, b: VideoPlaybackState) {
+  return (
+    a.playing === b.playing &&
+    Object.is(a.duration, b.duration) &&
+    a.bufferedEnd === b.bufferedEnd &&
+    a.playbackRate === b.playbackRate &&
+    a.muted === b.muted &&
+    a.volume === b.volume &&
+    a.pictureInPicture === b.pictureInPicture
+  );
+}
+
+/**
+ * The frame after (1) or before (-1) the one showing at `time`, as the time of its middle: a seek
+ * to a frame's edge can land on its neighbour, and a step of `1 / fps` from inside a frame can land
+ * in the same one.
+ */
+export function frameStepTime(time: number, frameRate: number, direction: -1 | 1) {
+  const frame = Math.floor(time * frameRate + 1e-3);
+  return Math.max(frame + direction + 0.5, 0.5) / frameRate;
 }
 
 // The element is the source of truth: these write to it outside the hook's render scope.
@@ -93,12 +121,10 @@ const EVENTS = [
   "playing",
   "pause",
   "ended",
-  "timeupdate",
-  "seeking",
-  "seeked",
   "durationchange",
   "loadedmetadata",
   "progress",
+  "seeked",
   "ratechange",
   "volumechange",
   "enterpictureinpicture",
@@ -107,47 +133,36 @@ const EVENTS = [
 
 /**
  * The state of a `<video>` and the actions of a Raft player, without any UI: the caller renders
- * VideoControls from it. The video element stays the source of truth; nothing here keeps a second
- * copy of its time or speed.
+ * VideoControls from it. It changes on the video's events only; the time that moves every frame is
+ * `useVideoTime(playback)`, for the Scrubber and the Timecode alone. The video element stays the
+ * source of truth.
  */
 export function useVideoPlayback({
-  frameRate = DEFAULT_FRAME_RATE,
+  frameRate = FALLBACK_FRAME_RATE,
   playbackRates = PLAYBACK_RATES,
 }: UseVideoPlaybackOptions = {}): VideoPlayback {
   const [element, setElement] = useState<HTMLVideoElement | null>(null);
-  const [state, setState] = useState<VideoPlaybackState>(() => read(null));
+  const [state, setState] = useState<VideoPlaybackState>(IDLE);
 
   useEffect(() => {
     if (!element) return undefined;
-    let frame = 0;
-    const update = () => setState(read(element));
-    const tick = () => {
-      update();
-      frame = element.ownerDocument.defaultView?.requestAnimationFrame(tick) ?? 0;
-    };
-    const onPlaying = () => {
-      element.ownerDocument.defaultView?.cancelAnimationFrame(frame);
-      tick();
-    };
-    const onStopped = () => {
-      element.ownerDocument.defaultView?.cancelAnimationFrame(frame);
-      update();
+    // Compared here, not in a setState updater: an updater that returns the same state can
+    // still render the component once before React bails out.
+    let last: VideoPlaybackState | null = null;
+    const update = () => {
+      const next = read(element);
+      if (last && same(last, next)) return;
+      last = next;
+      setState(next);
     };
     for (const name of EVENTS) element.addEventListener(name, update);
-    element.addEventListener("playing", onPlaying);
-    element.addEventListener("pause", onStopped);
-    element.addEventListener("ended", onStopped);
     update();
-    if (!element.paused) onPlaying();
     return () => {
-      element.ownerDocument.defaultView?.cancelAnimationFrame(frame);
       for (const name of EVENTS) element.removeEventListener(name, update);
-      element.removeEventListener("playing", onPlaying);
-      element.removeEventListener("pause", onStopped);
-      element.removeEventListener("ended", onStopped);
     };
   }, [element]);
 
+  const getCurrentTime = useCallback(() => element?.currentTime ?? 0, [element]);
   const play = useCallback(() => {
     void element?.play().catch(() => {});
   }, [element]);
@@ -162,7 +177,6 @@ export function useVideoPlayback({
       if (!element) return;
       const end = Number.isFinite(element.duration) ? element.duration : seconds;
       setCurrentTime(element, Math.min(Math.max(seconds, 0), end));
-      setState(read(element));
     },
     [element],
   );
@@ -170,7 +184,7 @@ export function useVideoPlayback({
     (direction: -1 | 1) => {
       if (!element) return;
       element.pause();
-      seek(element.currentTime + direction / frameRate);
+      seek(frameStepTime(element.currentTime, frameRate, direction));
     },
     [element, frameRate, seek],
   );
@@ -210,10 +224,11 @@ export function useVideoPlayback({
 
   return useMemo(
     () => ({
-      ...state,
+      ...(element ? state : IDLE),
       ref: setElement,
       element,
       canPictureInPicture,
+      getCurrentTime,
       play,
       pause,
       togglePlaying,
@@ -228,6 +243,7 @@ export function useVideoPlayback({
       state,
       element,
       canPictureInPicture,
+      getCurrentTime,
       play,
       pause,
       togglePlaying,

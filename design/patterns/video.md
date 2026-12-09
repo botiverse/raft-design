@@ -43,14 +43,15 @@ chat-composer/compositions/composer-anchor
 ## Focus and keys
 
 - While the composer has focus, no video key fires: people type `,` `.` `k` and spaces in comments.
-- Esc in the composer returns focus to the video and leaves it playing; Enter sends the comment and returns focus to the video, so the next key steps or pauses again.
+- Esc in the composer returns focus to the video and leaves it playing. In the preview, the first Esc leaves the composer and only the next one closes the preview: the composer's Esc is handled there and goes no further, so a person who meant to stop typing doesn't lose the video.
+- Enter sends the comment and returns focus to the video, so the next key steps or pauses again.
 - Clicking a button of the bar doesn't take focus from the composer: the caret stays where it was while the person pauses or steps. A menu opened from the bar gives focus back to the composer when it closes.
 - Outside a text field: Space or K plays and pauses, `,` `.` step a frame, `<` `>` change the speed, M mutes, F goes full screen, T puts the time on the comment. The full table is in [VideoControls](../../packages/ui/src/components/video-controls/video-controls.md#keyboard).
 
 ## Wide and narrow
 
 - **From 1024px:** the picture and its bar on the left, the comments in a column on the right.
-- **Below 1024px, and on a phone:** one column: the picture, its bar, the comments, the composer. The bar shows the current time without the length below 640px, and its buttons are 44px by touch. A 320px screen keeps play, the frame steps, the time, speed and full screen; volume is the phone's.
+- **Below 1024px, and on a phone:** one column: the picture, its bar, the comments, the composer. A bar narrower than 640px (its own width, not the window's) shows the current time without the length, and its buttons are 44px by touch. A 320px screen keeps play, the frame steps, the time, speed and full screen; volume is the phone's.
 - **Raft Desktop:** full screen takes the whole window.
 
 ## Related

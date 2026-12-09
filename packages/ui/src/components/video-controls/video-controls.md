@@ -33,7 +33,8 @@ How the player, the comments and the composer work together is in [Video](../../
 - `VideoControlsRow`: the line of buttons under the scrubber. Its first and last icon buttons are pulled out by their icon inset, so their icons line up with the ends of the scrubber.
 - `VideoControlsButton`: a frameless button of the bar. `size="icon"` (the default) for an icon with an `aria-label`; `size="text"` for a short mono value, the speed (`1×`) or a `Timecode`.
 - `VideoControlsSpacer`: pushes what follows it to the end of the row.
-- `useVideoPlayback`: the headless state of the `<video>` (playing, the time every frame, length, buffered range, speed, volume, picture in picture) and its actions (play, seek, step a frame, step the speed). The video element stays the source of truth.
+- `useVideoPlayback`: take its `ref` out for the `<video>` and pass the rest around (`const { ref, ...playback } = useVideoPlayback({ frameRate })`; React's compiler treats an object whose member went to a `ref` as a ref). The headless state of the `<video>` (playing, length, buffered range, speed, volume, picture in picture) and its actions (play, seek, step a frame, step the speed). It changes on the video's events only, never every frame. The video element stays the source of truth; `getCurrentTime()` reads the time in an event handler.
+- `useVideoTime(playback)`: the current time, read every frame while the video plays. Call it only in the small components that show it (the Scrubber, the Timecode), so they re-render alone ([Behavior](#behavior)).
 - `useVideoShortcuts`: the player's keys as an `onKeyDown` for the region that holds the video ([Keyboard](#keyboard)).
 - `useVideoControlsMenuFocus`: for a menu opened from the bar, gives focus back to where it was when the menu closes.
 - `PLAYBACK_RATES`: the speeds, 0.25× to 2×.
@@ -59,10 +60,10 @@ video-controls/compositions/player
 
 - A press with the mouse or a tap on a `VideoControlsButton` doesn't take focus. A person writing a comment can pause, step a frame or change the speed and keep typing where the caret was. The keyboard still reaches the buttons with Tab.
 - A menu opened from the bar (speed, the time's menu) is a [DropdownMenu](../dropdown-menu/dropdown-menu.md) that opens above its button. With `useVideoControlsMenuFocus`, closing it returns focus to where it was before it opened (the composer), or to its button when it was opened from the keyboard; an item that moved focus itself keeps it there.
-- The time updates every frame while the video plays, so its milliseconds move.
-- A frame step pauses the video and moves one frame (`1 / frameRate`; browsers don't report the frame rate, so pass it, 30 by default).
+- The time updates every frame while the video plays, so its milliseconds move. Only what calls `useVideoTime` re-renders each frame: keep the composer out of it, or a heavy composer stutters exactly while people type over a playing video. Read the time a comment takes with `getCurrentTime()` at the keystroke.
+- A frame step pauses the video and goes to the middle of the next or previous frame (`frameStepTime`), so it never lands on the frame it left or drifts over many steps. Browsers don't report a video's frame rate: pass the file's own (`frameRate`, read from the file when it is stored). 30 is only a fallback; on a 24 or 25 fps video a step from it moves a little less than a frame now and then.
 - Picture in picture is Raft's own button: offer it only where `canPictureInPicture` says the browser has it. Full screen is the caller's: in Raft Desktop it takes the whole window.
-- Below 640px the bar shows the current time without the length, and its buttons are 44px by touch, side by side with no gap. Leave volume and picture in picture out on a phone (the phone has its own), so a 320px screen holds play, the frame steps, the time, speed and full screen.
+- When the bar itself is narrower than 640px (a container query, not the window: a narrow column on a wide desktop counts too), it shows the current time without the length, and its buttons are 44px by touch, side by side with no gap. Leave volume and picture in picture out at that width (`@max-[40rem]/video-controls:hidden`; a phone has its own), so a 320px screen holds play, the frame steps, the time, speed and full screen.
 
 ### Keyboard
 

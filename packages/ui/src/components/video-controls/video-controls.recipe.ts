@@ -4,9 +4,9 @@ import { tv } from "../../lib/tv";
 export const videoControls = tv({
   slots: {
     root: [
-      "flex w-full min-w-0 flex-col gap-1",
+      "@container/video-controls flex w-full min-w-0 flex-col gap-1",
       "text-foreground",
-      "max-sm:**:data-[slot=timecode-duration]:hidden",
+      "@max-[40rem]/video-controls:**:data-[slot=timecode-duration]:hidden",
     ],
     row: ["flex min-w-0 items-center", ...headEdgePull],
     spacer: ["min-w-0 flex-1"],

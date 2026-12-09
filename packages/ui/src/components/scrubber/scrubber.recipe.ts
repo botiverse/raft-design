@@ -3,7 +3,7 @@ import { tv } from "../../lib/tv";
 export const scrubber = tv({
   slots: {
     root: ["relative flex w-full min-w-0 touch-none flex-col select-none"],
-    markers: ["relative h-2.5 w-full"],
+    markers: ["relative z-raised h-2.5 w-full"],
     marker: [
       "absolute top-0 size-2 -translate-x-1/2 rounded-[1px] outline-none",
       "bg-(--scrubber-marker,var(--foreground-muted)) inset-ring-1 inset-ring-sticker-ink",

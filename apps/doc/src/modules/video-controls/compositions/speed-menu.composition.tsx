@@ -6,7 +6,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-  Kbd,
+  DropdownMenuShortcut,
 } from "@botiverse/raft-ui";
 import {
   PLAYBACK_RATES,
@@ -42,8 +42,9 @@ export function SpeedMenu({
         {rate}×
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="end" finalFocus={focus.finalFocus}>
-        <DropdownMenuLabel>
-          Speed <Kbd>&lt;</Kbd> <Kbd>&gt;</Kbd>
+        <DropdownMenuLabel className="flex items-center gap-3">
+          Speed
+          <DropdownMenuShortcut>&lt; &gt;</DropdownMenuShortcut>
         </DropdownMenuLabel>
         <DropdownMenuRadioGroup value={rate} onValueChange={handleValueChange}>
           {PLAYBACK_RATES.map((option) => (

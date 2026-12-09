@@ -11,7 +11,8 @@ export type {
   VideoControlsRowProps,
   VideoControlsSpacerProps,
 } from "./video-controls";
-export { PLAYBACK_RATES, useVideoPlayback } from "./use-video-playback";
+export { frameStepTime, PLAYBACK_RATES, useVideoPlayback } from "./use-video-playback";
+export { useVideoTime } from "./use-video-time";
 export type {
   UseVideoPlaybackOptions,
   VideoPlayback,

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent, KeyboardEvent, MouseEvent } from "react";
+import type { VideoPlayback } from "@botiverse/raft-ui/wip";
 import {
   Avatar,
   AvatarFallback,
@@ -45,6 +46,7 @@ import {
   TimecodeCurrent,
   useVideoPlayback,
   useVideoShortcuts,
+  useVideoTime,
   VideoControls,
   VideoControlsButton,
   VideoControlsRow,
@@ -56,9 +58,61 @@ import { SpeedMenu } from "./speed-menu.composition.tsx";
 
 type VideoComment = { id: number; time: number | null; body: string };
 
+// The time moves every frame: only these two re-render with it, not the composer.
+type Playback = Omit<VideoPlayback, "ref">;
+
+function PlayerScrubber({
+  playback,
+  comments,
+  onSeekToComment,
+}: {
+  playback: Playback;
+  comments: VideoComment[];
+  onSeekToComment: (event: MouseEvent<HTMLButtonElement>) => void;
+}) {
+  const time = useVideoTime(playback);
+
+  return (
+    <Scrubber value={time} max={playback.duration} onValueChange={playback.seek}>
+      {comments.some((comment) => comment.time !== null) ? (
+        <ScrubberMarkers>
+          {comments.map((comment) =>
+            comment.time === null ? null : (
+              <ScrubberMarker
+                key={comment.id}
+                value={comment.time}
+                data-time={comment.time}
+                aria-label={`Comment at ${formatTimecode(comment.time)}`}
+                onClick={onSeekToComment}
+              />
+            ),
+          )}
+        </ScrubberMarkers>
+      ) : null}
+      <ScrubberControl>
+        <ScrubberBuffered value={playback.bufferedEnd} />
+        <ScrubberIndicator />
+        <ScrubberThumb aria-label="Seek" />
+      </ScrubberControl>
+    </Scrubber>
+  );
+}
+
+function PlayerTimeMenu({
+  playback,
+  onAnchorTime,
+}: {
+  playback: Playback;
+  onAnchorTime: () => void;
+}) {
+  const time = useVideoTime(playback);
+  return <TimeMenu time={time} duration={playback.duration} onAnchorTime={onAnchorTime} />;
+}
+
 export function VideoControlsPlayerContent() {
+  // The clip is 30 fps; a real file's frame rate comes with the file.
   const { ref: videoRef, ...playback } = useVideoPlayback({ frameRate: 30 });
-  const { currentTime, seek, stepFrame } = playback;
+  const { getCurrentTime, seek, stepFrame } = playback;
   const player = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const [draft, setDraft] = useState("");
@@ -67,9 +121,9 @@ export function VideoControlsPlayerContent() {
   const [comments, setComments] = useState<VideoComment[]>([]);
 
   const anchorNow = useCallback(() => {
-    setAnchor(currentTime);
+    setAnchor(getCurrentTime());
     input.current?.focus();
-  }, [currentTime]);
+  }, [getCurrentTime]);
   const removeAnchor = useCallback(() => setAnchor(null), []);
   const fullScreen = useCallback(
     () => void player.current?.requestFullscreen?.().catch(() => {}),
@@ -109,16 +163,18 @@ export function VideoControlsPlayerContent() {
   const handleDraftChange = useCallback(
     (event: ChangeEvent<HTMLTextAreaElement>) => {
       const next = event.currentTarget.value;
-      if (!draft && next && anchor === undefined) setAnchor(currentTime);
+      if (!draft && next && anchor === undefined) setAnchor(getCurrentTime());
       setDraft(next);
     },
-    [anchor, currentTime, draft],
+    [anchor, getCurrentTime, draft],
   );
 
   const handleComposerKeyDown = useCallback(
     (event: KeyboardEvent<HTMLTextAreaElement>) => {
       if (event.key === "Escape") {
+        // The first Esc leaves the composer; it doesn't reach a preview's own Esc.
         event.preventDefault();
+        event.stopPropagation();
         player.current?.focus();
       } else if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
         event.preventDefault();
@@ -148,28 +204,7 @@ export function VideoControlsPlayerContent() {
           className="aspect-video w-full bg-black object-contain"
         />
         <VideoControls aria-label="Video controls">
-          <Scrubber value={playback.currentTime} max={playback.duration} onValueChange={seek}>
-            {comments.some((comment) => comment.time !== null) ? (
-              <ScrubberMarkers>
-                {comments.map((comment) =>
-                  comment.time === null ? null : (
-                    <ScrubberMarker
-                      key={comment.id}
-                      value={comment.time}
-                      data-time={comment.time}
-                      aria-label={`Comment at ${formatTimecode(comment.time)}`}
-                      onClick={seekToComment}
-                    />
-                  ),
-                )}
-              </ScrubberMarkers>
-            ) : null}
-            <ScrubberControl>
-              <ScrubberBuffered value={playback.bufferedEnd} />
-              <ScrubberIndicator />
-              <ScrubberThumb aria-label="Seek" />
-            </ScrubberControl>
-          </Scrubber>
+          <PlayerScrubber playback={playback} comments={comments} onSeekToComment={seekToComment} />
           <VideoControlsRow>
             <VideoControlsButton
               aria-label={playback.playing ? "Pause" : "Play"}
@@ -183,18 +218,14 @@ export function VideoControlsPlayerContent() {
             <VideoControlsButton aria-label="Next frame" onClick={nextFrame}>
               <StepForward />
             </VideoControlsButton>
-            <TimeMenu
-              time={playback.currentTime}
-              duration={playback.duration}
-              onAnchorTime={anchorNow}
-            />
+            <PlayerTimeMenu playback={playback} onAnchorTime={anchorNow} />
             <VideoControlsSpacer />
             <SpeedMenu rate={playback.playbackRate} onRateChange={playback.setPlaybackRate} />
             <VideoControlsButton
               aria-label={playback.muted ? "Unmute" : "Mute"}
               aria-pressed={playback.muted}
               onClick={playback.toggleMuted}
-              className="max-sm:hidden"
+              className="@max-[40rem]/video-controls:hidden"
             >
               {playback.muted ? <VolumeX /> : <Volume2 />}
             </VideoControlsButton>
@@ -203,7 +234,7 @@ export function VideoControlsPlayerContent() {
                 aria-label="Picture in picture"
                 aria-pressed={playback.pictureInPicture}
                 onClick={playback.togglePictureInPicture}
-                className="max-sm:hidden"
+                className="@max-[40rem]/video-controls:hidden"
               >
                 <PictureInPicture2 />
               </VideoControlsButton>

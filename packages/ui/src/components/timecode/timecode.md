@@ -27,7 +27,7 @@ timecode/compositions/preview
 
 - `Timecode`: the mono, tabular line that holds the times. Required. `precision="seconds"` drops the milliseconds where there is no room (a video in a message).
 - `TimecodeCurrent`: the time the video is at, a `<time>` with an ISO 8601 duration (`PT42.567S`).
-- `TimecodeDuration`: the length, after a `/`, in `foreground-hint`. Optional. Below 640px the control bar hides it, so a phone shows the current time only.
+- `TimecodeDuration`: the length, after a `/`, in `foreground-hint`. Optional. A control bar narrower than 640px hides it, so a phone or a narrow column shows the current time only.
 - `formatTimecode(seconds, { precision })` writes the same text for the caller's own copy: a tooltip, a menu item, an `aria-label`, a link.
 
 ## Behavior
