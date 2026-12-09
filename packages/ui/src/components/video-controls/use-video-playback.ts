@@ -46,8 +46,8 @@ export type VideoPlayback = VideoPlaybackState & {
 export type UseVideoPlaybackOptions = {
   /**
    * The file's frames per second, for a frame step. Browsers don't report it: read it from the
-   * file (the server can, when it stores the video) and pass it. 30 is only a fallback; on a 24 or
-   * 25 fps video it steps a little short of a frame, though never onto the same one.
+   * file (the server can, when it stores the video) or measure it as it plays, and pass it. 30 is
+   * only a fallback: on a 24 or 25 fps video a step from it may repeat the same frame.
    */
   frameRate?: number;
   /** The speeds `stepPlaybackRate` moves through. Defaults to `PLAYBACK_RATES`. */
