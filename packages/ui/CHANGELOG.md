@@ -1,3 +1,18 @@
+## [0.116.4](https://github.com/botiverse/raft-design/compare/v0.116.3...v0.116.4) (2026-12-09)
+
+### Design System
+
+- **A short phone's head is 48px**: in the phone layout (below 768px), on a screen shorter than 700px, every header takes `header-height-short`, as it already did in a window shorter than 600px. It reads the screen's height, not the window's. Components: AppShell, Panel, Sidebar, TabBar. ([#1644](https://github.com/botiverse/raft-design/pull/1644))
+  - Why: on a small phone such as an iPhone SE (667) a 56px head took too much of the screen; reading the window instead would have shrunk the head on every phone in a browser, whose own bars leave a phone of about 844 a window of about 660.
+  - Docs: https://raft-design.botiverse.build/foundations/spacing/#heights
+
+### Changed
+
+- **AppShell, Panel header, Sidebar header, TabBar**: in the phone layout on a screen shorter than 700px, the head is `header-height-short` (48px) instead of `header-height` (56px). The desktop layout keeps the window's 600px. Both conditions are one new CSS variant, `short-head:`, for a head an app draws itself. ([#1644](https://github.com/botiverse/raft-design/pull/1644))
+  - Why: the small-phone rule above, applied to every head the package draws; a head that shows a name and a line under it still fits both in 48px.
+  - Affects: `--shell-header-height` and the Panel, Sidebar and TabBar head heights, 56px → 48px when the screen is under 700px tall below 768px wide. New variant `short-head:` = `@media (max-height: 600px), (width < 48rem) and (max-device-height: 699.98px)`. Use `short-head:h-(--header-height-short)` on a head an app draws itself in place of `[@media(max-height:600px)]:…`.
+  - Docs: https://raft-design.botiverse.build/foundations/spacing/#heights
+
 ## [0.116.2](https://github.com/botiverse/raft-design/compare/v0.116.1...v0.116.2) (2026-12-08)
 
 ### Changed
