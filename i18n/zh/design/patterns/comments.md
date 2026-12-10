@@ -1,7 +1,7 @@
 ---
 title: 评论
 summary: 文档的评论放在哪里：像 Google Docs 那样放在页边，与所评论的段落对齐；窄屏上用什么代替页边；以及手机底部用来写评论的那一条栏。
-sourceHash: 9fd8c00f
+sourceHash: cb70a74a
 ---
 
 # 评论
@@ -159,4 +159,5 @@ Artifact 查看器里的每张评论卡片都按同一条规则关闭，由它�
 
 - [Comment](../../packages/ui/src/components/comment/comment.md)：部件、布局和无障碍。
 - [对话](./conversation.md)：消息和消息列，它们不是评论。
+- [视频](./video.md)：视频上的评论，每条都对应一个时间点。
 - [由现有部件组成](../components/overview.md#file-viewer)：文件查看器和它的 Comments 操作。

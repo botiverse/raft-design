@@ -1,7 +1,7 @@
 ---
 title: 使用 raft-ui
 summary: 如何安装 raft-ui，配置它的样式表、Tailwind CSS v4 和深色模式，渲染第一个组件，在版本之间升级，开启它的 lint 规则，以及 token 和给 Agent 用的入口在哪里。
-sourceHash: 715906fe
+sourceHash: fb3afaa0
 ---
 
 # 使用 raft-ui
@@ -309,7 +309,7 @@ lint 规则只读 JS 和 TSX，所以写在样式表里的原生滚动（`.log {
 - **[`llms.txt`](https://raft-design.botiverse.build/llms.txt)** 列出每个页面和它的一句话摘要。
 - **任意页面的 Markdown**：在页面路径后加 `.md`，例如 `https://raft-design.botiverse.build/components/button.md`。组件页面包含由代码生成的 API。
 - **[`components.json`](https://raft-design.botiverse.build/components.json)** 列出每个组件的状态、别名、摘要和文档 URL。
-- **Agent Skills** 随 npm 包发布，版本与包一致：`raft-ui-guide` 用于接入 raft-ui 和查阅它的 API，`raft-ui-critique` 用于视觉、交互、无障碍以及浅色和深色模式的评审。
+- **Agent Skills** 随 npm 包发布，版本与包一致：`raft-ui-guide` 用于接入 raft-ui 和查阅它的 API，`raft-ui-critique` 用于视觉、交互、无障碍以及浅色和深色模式的评审，`raft-ui-review` 用于评审一个界面的文字、外观和运行中的页面，每条发现都链接到它违反的那条规则。
 
 这些 skill 使用标准的 `skills/*/SKILL.md` 目录结构。使用 TanStack Intent 时，在使用方项目的 `package.json` 里允许它们：
 
@@ -327,6 +327,7 @@ lint 规则只读 JS 和 TSX，所以写在样式表里的原生滚动（`.log {
 pnpm dlx @tanstack/intent@latest install --map
 pnpm dlx @tanstack/intent@latest load @botiverse/raft-ui#raft-ui-guide
 pnpm dlx @tanstack/intent@latest load @botiverse/raft-ui#raft-ui-critique
+pnpm dlx @tanstack/intent@latest load @botiverse/raft-ui#raft-ui-review
 ```
 
 其他读取同样目录结构的安装工具，比如 `skills-npm` 或 Vercel 的 `skills`，也可以用。

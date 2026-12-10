@@ -1,7 +1,7 @@
 ---
 title: 任务
 summary: 五种任务状态，任务页面（Mine 和 All，它的列表和看板，选择任务，在页面这一行里打开的任务），任务详情，完成、创建和编辑任务，从消息创建、列在对话旁边的任务，状态怎么改，以及任务怎么筛选。
-sourceHash: acde3ba7
+sourceHash: 6feb5c55
 ---
 
 # 任务
@@ -270,12 +270,12 @@ raft-ui 尚未实现：这个示例显示的是 [0042](../decisions/0042-tasks-a
 
 一个产品提供哪些筛选，写在它自己的页面上。每个筛选都遵守同样的规则：
 
-- 每个筛选是一个 [TagFilter](../../packages/ui/src/components/tag-filter/tag-filter.md)，打开一个列表；可能有很多值的（地方、人）带搜索，五种状态的列表不带。可以选多个值。
-- 生效的筛选显示为 `info-soft`，每个选中的值显示一个标签，这样筛选过的视图看起来永远不会像完整的列表，每个值也都能在工具栏上移除（[Select › 筛选器](../../packages/ui/src/components/select/select.md#filters)）。
+- 把筛选放在一个 Filter 按钮后面（[FilterMenu](../../packages/ui/src/components/filter-menu/filter-menu.md)）：每个筛选是一个可以选几个值的字段，可能有很多值的（地方、人）带搜索；五种状态不带。
+- 每个生效的筛选显示为工具栏下面的一个标签片，写出筛选的名字和它的值，"Assignee: Kirby, Tenny"，这样筛选过的视图看起来永远不会像完整的列表；标签片上的文字打开它的值，它的 × 清除这个筛选（[Select › 筛选器](../../packages/ui/src/components/select/select.md#filters)）。
 - 按人筛选时，人和 Agent 列在一起。快捷项放在最前（"Created by me"、"Assigned to me"，然后是 "Unassigned"），作为列表里的行而不是单独的按钮，不带头像；然后是按 A 到 Z 排列的人和 Agent。
-- 有任何筛选生效时，在筛选后面显示 Clear all，一个幽灵按钮。
-- 在任务页面上，排序放在工具栏末端，在 List / Board 前面：一个只选一个值的 [Select](../../packages/ui/src/components/select/select.md)，和生效的筛选一样，值和默认值不同时用 `info-soft` 填充。
-- 筛选在搜索框旁边放不下时，给它们单独一行，横向滚动（FitToolbar 的 `overflow="scroll"`），在任何宽度下都这样，桌面端也一样，生效的筛选排在最前，始终在视野里。会换行的一排筛选把列表往下推，而横向滚动的一行让每个筛选都只差一次滑动（stdrc，2026-11-10；[列表上方的工具栏](./responsive.md#the-toolbar-over-a-list)）。
+- 有任何筛选生效时，在标签片那一行的末尾显示 Clear all，一个幽灵按钮。
+- 在任务页面上，排序放在工具栏末端，在 List / Board 前面：一个只选一个值的 [Select](../../packages/ui/src/components/select/select.md)，和以前生效的筛选按钮一样，值和默认值不同时用 `info-soft` 填充。
+- 标签片在它们那一行放不下时，这一行横向滚动，在任何宽度下都这样，桌面端也一样，Clear all 固定在这一行的末尾。会换行的一行把列表往下推，而横向滚动的一行让每个标签片都只差一次滑动（stdrc，2026-11-10；[列表上方的工具栏](./responsive.md#the-toolbar-over-a-list)）。
 - 筛选保存在地址里，这样筛选过的视图可以分享和重新加载。在任务页面上，标签页、排序、视图和搜索也保存在地址里。
 
 ## 相关 {#related}

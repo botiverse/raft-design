@@ -1,7 +1,7 @@
 ---
 title: Raft Chat
 summary: Raft Chat 自己的结构：它的各个目的地、提醒圆点、铃铛和动态、动态的滑动操作、服务器标签、桌面端布局和侧栏、列表页和它们的工具栏、桌面应用、正在工作的 Agent 显示在哪里、它的浮层、下拉刷新、地点列表，以及它和通用模式不一致的地方。
-sourceHash: 4dcf391a
+sourceHash: f907bf76
 ---
 
 # Raft Chat
@@ -137,15 +137,15 @@ sidebar/sidebar
 
 | 页面 | 开头的范围 | 然后 | 末端 |
 | --- | --- | --- | --- |
-| 任务 | Mine / All | 搜索、Channel、Status、Creator、Assignee（[任务](./tasks.md)） | 排序、List / Board、New task |
+| 任务 | Mine / All | 搜索、Filter（Channel、Status、Creator、Assignee；[任务](./tasks.md)） | 排序、List / Board、New task |
 | Artifacts | 无 | 搜索、它的筛选条件 | 排序、视图切换 |
 | 成员 | All / Humans / Agents | 搜索（[成员](./members.md)） | Group（在 Agents 标签页上）、Invite human、Create agent |
-| 计算机 | 无 | 搜索、Status、Runtime（[计算机](./computers.md)） | Group、Sort、Cards / List、Add computer |
+| 计算机 | 无 | 搜索、Filter（Status、Runtime、System；[计算机](./computers.md)） | Group、Sort、Cards / List、Add computer |
 | 应用 | Installed / Marketplace / Developer | 搜索、它的筛选条件 | 视图切换、Add app |
 | 动态 | 无 | Filter 按钮和它的筛选标签，占满这一行；没有搜索 | Mark all read |
 
 - 把应用的 Installed、Marketplace 和 Developer 做成工具栏的范围，而不是工具栏上方的一排标签页。三者都用同样的卡片、同样的筛选条件列出应用，所以它们是和 Mine / All 一样的范围；放在工具栏开头，省下了一排标签页要占的那一行，就像 Polaris 把它的视图标签页放在同一行的开头（stdrc 请 Jasper 根据调研来决定，#proj-raft-ui:f9756e85，2026-11-10）。
-- 动态保留一个带筛选标签的 Filter 按钮，作为「每个筛选条件一个按钮」的例外：除了 All，它的筛选条件还有 Unread、Mentions、Pinned、Saved 和 Artifacts，不止几个，而人们大多停在 All 上（[Select › 筛选器](../../../packages/ui/src/components/select/select.md#which-filter-button)）。没有搜索，它的工具栏就只有一行，从不换行。
+- 每个有筛选条件的页面都有一个 Filter 按钮，已应用的筛选显示为工具栏下面一行里的标签片（[Select › 筛选器](../../../packages/ui/src/components/select/select.md#filters)）。动态的筛选是一个凭习惯设置的筛选，除了 All，还有 Unread、Mentions、Pinned、Saved 或 Artifacts：它的按钮选其中一个，旁边的标签片写出选的是哪个（[人凭习惯设置的筛选](../../../packages/ui/src/components/select/select.md#a-filter-people-set-by-habit)）。没有搜索，它的工具栏就只有一行，从不换行。
 
 ### 桌面应用 {#the-desktop-app}
 

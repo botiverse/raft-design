@@ -1,7 +1,7 @@
 ---
 title: Button
 summary: 执行操作的按钮，可以带标签也可以不带；颜色说明它是哪一类操作，尺寸由它所在的位置决定。
-sourceHash: 00e3d30d
+sourceHash: 50c0db48
 ---
 
 # Button
@@ -69,10 +69,11 @@ button/compositions/on-frame
 | `size="lg"` | 手机上 44px；桌面端 34px，点击区域 44px | 对话框和抽屉的底栏、表单提交按钮、面板底部占满宽度的一列操作（Remove member、Leave channel、Archive channel） |
 | `size="md"`（默认） | 32px，点击区域 44px；在桌面端用鼠标时 34px（控件高度） | 列表行、卡片、横幅、工具栏和面板头部里的操作 |
 | `size="xl"` | 手机上 52px，桌面端 40px | 只用于登录、注册或设置表单上占满宽度的粉色按钮 |
+| `size="compact"` | 触屏上 22px，点击区域 44px；在桌面端用鼠标时 20px | 密集状态行上的操作：Agent 名称下面那一行、一行下面的那一行（Retry、Change model、Stop、Recheck、Undo）；见[状态行操作](#status-line-actions) |
 
-这三种加上三种图标尺寸 `icon-sm`、`icon-md` 和 `icon-lg`（[图标按钮](#icon-buttons)），就是全部尺寸。`xs` 和 `sm` 的渲染与 `md` 完全相同，`icon-xs` 与 `icon-md` 完全相同。它们是已弃用的别名，保留到 raft-ui 1.0。`node node_modules/@botiverse/raft-ui/codemods/button-sizes.mjs <src>` 会把它们改名，屏幕上什么都不会变。`icon-sm` 以前也是这些别名之一，后来成了 28px 的行操作；codemod 不会改动它。
+这四种加上三种图标尺寸 `icon-sm`、`icon-md` 和 `icon-lg`（[图标按钮](#icon-buttons)），就是全部尺寸。`xs` 和 `sm` 的渲染与 `md` 完全相同，`icon-xs` 与 `icon-md` 完全相同。它们是已弃用的别名，保留到 raft-ui 1.0。`node node_modules/@botiverse/raft-ui/codemods/button-sizes.mjs <src>` 会把它们改名，屏幕上什么都不会变。`icon-sm` 以前也是这些别名之一，后来成了 28px 的行操作；codemod 不会改动它，也不会改动 `compact`。`compact` 不是 `xs` 的新含义：`xs` 仍然渲染成 `md`（32px），沿用它的名字会让每个还写着 `xs` 的 Button 悄无声息地缩到 22px。
 
-一个地方看起来放不下 32px 的按钮时，改容器，不要改按钮。横幅的按钮在任何尺寸的横幅里都是 `md`，横幅的文字和按钮的文字一样大（[Banner](../banner/banner.md#sizes)）。
+一个地方看起来放不下 32px 的按钮时，改容器，不要改按钮。密集的状态行是唯一有自己尺寸的地方，即 `compact`：在那里，这一行就是容器，它的高度正是要点。横幅的按钮在任何尺寸的横幅里都是 `md`，横幅的文字和按钮的文字一样大（[Banner](../banner/banner.md#sizes)）。
 
 #### 按位置选尺寸 {#size-by-place}
 
@@ -91,6 +92,7 @@ button/compositions/on-frame
 | 卡片和消息操作卡片上的操作；设置分节里的单个操作 | `md` | 你 |
 | 列表行或表格行的末尾 | `md`；只有图标时用 `icon-sm` | 你 |
 | 行或卡片里的一行：评论头部的 More、作者行上的操作 | `icon-sm` | 你（[行操作](#row-actions)） |
+| 密集状态行上的操作：Agent 名称下面那一行、一行下面的那一行（Retry、Change model、Stop、Recheck、Undo） | `compact` | 你（[状态行操作](#status-line-actions)） |
 | 工具栏、筛选栏、空状态、弹出层底部、Load more | `md`、`icon-md`，从不用 `icon-sm` | 你 |
 | 手机顶栏；媒体查看器 | `icon-lg` | 顶栏、`Lightbox` |
 | 导航条、网页顶栏、桌面端标题栏 | `md` 或 `icon-md` 的 `on-frame`（外框项：用鼠标时 34px，触屏上 36px） | 外框 |
@@ -98,7 +100,7 @@ button/compositions/on-frame
 
 #### 浮动工具栏里 {#inside-a-floating-toolbar}
 
-浮在内容上方的工具栏会出现在鼠标指针下的每条消息上，所以它比页面更紧凑。消息悬停工具栏和文字选择工具栏在触屏上高 36px，按钮 28px，圆角为 `radius-chip`；用鼠标时高 42px，按钮是控件高度（34px），圆角为 `radius-control`，和所有桌面端控件一样（stdrc，2026-11-05）；按钮距外框 4px，彼此间隔 4px。尺寸由容器决定：`MessageItemToolbarButton` 和 `TextSelectionToolbarButton` 是工具栏自己的部件。选中多项时的工具栏不属于这些：用鼠标时它的按钮是保持自身 34px 的 `md` ghost Button，图标 16px；触屏上是 44px 的栏按钮，图标和标题栏的一样是 22px（[SelectionToolbar](../selection-toolbar/selection-toolbar.md#look)）。不要用 class 把 Button 做成 28px：行或卡片里一行上只有图标的操作用 `icon-sm`（[行操作](#row-actions)），而浮动工具栏在触屏上的 28px 按钮是工具栏自己的部件，不是 `icon-sm`。侧栏分节标题行上的 `SidebarSectionControl` 还要更小：24px，图标 14px（[Sidebar](../sidebar/sidebar.md#rules)）。
+浮在内容上方的工具栏会出现在鼠标指针下的每条消息上，所以它比页面更紧凑。消息悬停工具栏和文字选择工具栏在触屏上高 36px，按钮 28px，圆角为 `radius-chip`；用鼠标时高 42px，按钮是控件高度（34px），圆角为 `radius-control`，和所有桌面端控件一样（stdrc，2026-11-05）；按钮距外框 4px，彼此间隔 4px。尺寸由容器决定：`MessageItemToolbarButton` 和 `TextSelectionToolbarButton` 是工具栏自己的部件。选中多项时的工具栏不属于这些：用鼠标时它的按钮是保持自身 34px 的 `md` ghost Button，图标 16px；触屏上是 44px 的栏按钮，图标和标题栏的一样是 22px（[SelectionToolbar](../selection-toolbar/selection-toolbar.md#look)）。不要用 class 设定 Button 的尺寸，28px 或其他尺寸都不要：行或卡片里一行上只有图标的操作用 `icon-sm`（[行操作](#row-actions)），而浮动工具栏在触屏上的 28px 按钮是工具栏自己的部件，不是 `icon-sm`。侧栏分节标题行上的 `SidebarSectionControl` 还要更小：24px，图标 14px（[Sidebar](../sidebar/sidebar.md#rules)）。
 
 ### 图标按钮 {#icon-buttons}
 
@@ -130,6 +132,23 @@ button/compositions/row-action
 - 在触屏上它也保持 28px；不论用哪种指针，它的点击区域都通过一个透明的 `::after` 达到 44px：`::after` 每边伸出 8px，再加上按钮 1.5px 的边框。它的目标在每边都超出按钮 8px，所以并排的两个行操作会盖住彼此的目标：一行上最多放一个行操作，放在行末尾，第二个操作放进它的 More（⋮）里，和评论卡片一样。一行的末尾只放一个次要操作；多于一个，就是那里不想要的密度。
 - 不要在工具栏、筛选栏、面板头部或消息输入框里用它：那些地方用 `icon-md` 或栏自己的按钮，这样一个栏只有一种尺寸。也不要用在外框上：`on-frame` 用 `icon-md`。
 
+#### 状态行操作 {#status-line-actions}
+
+密集状态行（Agent 名称下面那一行，或一行下面的那一行）上的操作用 `compact`：Agent 状态标签后面的 Retry 或 Change model，说明哪里出了问题的那一行后面的 Recheck，「Answer sent」后面的 Undo。它的高度是 `control-height-compact`，即旁边状态标签的高度：22px，在桌面端用鼠标时 20px；圆角和状态标签一样（`radius-chip`；用鼠标时 `radius-sticker`），标签用 `text-caption`，内边距 8px，图标 14px（[图标](../../../../../design/foundations/iconography.md#sizes)）。在触屏上，一个透明的 `::after` 伸到 44px 高，所以点击目标是手指的大小，而这一行不用变高（[点击区域](../../../../../design/foundations/spacing.md#hit-targets)）；在桌面端用鼠标时，它和 `md` 一样伸出控件的点击内缩距离（`control-hit`）。
+
+```example
+button/compositions/status-line
+```
+
+- **尺寸跟随按钮所在的那一行，从不跟随旁边的标签。** 密集的状态行高 22px；放一个 32px 的按钮会把这一行撑开，每个 Agent、每一行都会因此变高。这一行的密度是有意的，所以按钮用这一行的尺寸。按钮从不被压成标签的高度：一行有空间时，比如对话框里的行，操作就用普通的 Button（Migrate Agent 里的批量刷新是行操作 `icon-sm`，因为那一行有空间）（Jasper、Kirby，2026-12-05，#proj-mobile:38e3d243，收窄了「按钮从不和标签一样高」这条规则）。
+- **永远不要用 class 设定 Button 的尺寸。** 有这个尺寸之前，slock 把这些操作画成 `md`，再用一个 class 设成状态标签的高度、圆角和文字（Kirby，#triage:01ad51b6）。它看起来是对的，但用错了工具：放在配方旁边的 class 会和配方慢慢走样，读 button.md 的人找不到它，下一个地方还会照抄它。`compact` 取代了那个 class，渲染结果相同。
+- 用 `outline`（`default`）：在有填充的状态标签或一行灰色文字旁边，无框按钮或文字链接读起来像是描述的一部分（[状态](../../../../../design/patterns/status.md)）。它放在它所作用的状态后面 8px，每个状态一个操作。
+- 这一行很短时，它保持自己的宽度，让状态文字让位（[身份与在线状态](../../../../../design/people-and-agents/identity-and-presence.md#an-agent-that-cant-work-now)）。
+- 工作期间，它显示 `loading` 和 `loadingLabel`（Checking…），尺寸不变。
+- 不要用在其他地方：行的末尾（`md`）、卡片的操作（`md`）、工具栏（`md`）、对话框（`lg`）都不用它。
+
+目前它用在网页版 Raft Chat 的这些地方：Agent 的状态行（Retry、Change model、Stop current turn）、工具卡住时的提示（Stop）、计算机功能的状态操作、应用配置（Retry、Recheck）、SSO 域名（Recheck）、计算机的信息（Retry）、Computers 提醒摘要的操作、运行时的登录操作、AppSumo 兑换（Recheck），以及问题卡片在回答发送后的 Undo。状态行本身见[状态](../../../../../design/patterns/status.md)。
+
 ### 拆分按钮 {#split-buttons}
 
 当一个操作是大多数人想要的，而一个简短的菜单放着达到同一结果的其他方式时，比如 Raft Chat 成员页头部的 Create agent 和它的 ▾（Take over a local session、Connect an external agent），按钮分成两部分，读起来是一个：`ButtonSplit` 装着 `ButtonSplitMain`（操作）和 `ButtonSplitMenu`（打开菜单的窄 chevron）。把菜单部分渲染成 DropdownMenu 的触发器：`<DropdownMenuTrigger render={<ButtonSplitMenu aria-label="More ways to create an agent" />} />`。还在开发中：从 `@botiverse/raft-ui/wip` 导入这些部件。
@@ -157,6 +176,7 @@ button/compositions/split-states
 
 悬停、按下、焦点和禁用遵循[状态](../../../../../design/foundations/states.md)：每个按钮悬停和按下时都用中档（[悬停和按下](../../../../../design/foundations/states.md#hover-and-press)）：贴纸在自身上叠 `sticker-medium`，纸面色的按钮叠 `fill-medium`。
 
+- **打开：** 渲染成 Popover、Menu、Dialog 或 Drawer 的触发按钮时，按钮在它打开的东西显示期间保持按下的那一档：无框的用 `fill-medium`，描边的用 `overlay-medium`，外框上的用 `fill-frame-medium`，粉色、橙色或红色的用 `sticker-medium`。它来自触发按钮自己的 `aria-expanded`（加上 `aria-haspopup`），由 Base UI 设置，所以什么都不用传。侧面板的切换按钮是 `PanelToggleAction`，不是 Button（[打开](../../../../../design/foundations/states.md#open)）。
 - **禁用，无框：** 无框的图标按钮（图标尺寸的 `ghost`）和 `on-frame` 按钮只把图标和文字变成 `foreground-disabled`，不出现填充或边框。
 - **禁用，彩色：** 禁用的粉色、橙色或红色按钮不再是贴纸：它用统一的禁用样式。
 - **加载中：** `loading` 显示像素加载指示器（[Spinner](../spinner/spinner.md)），并保持按钮的宽度和颜色。按钮触发的任何等待都用它（[选择组件](../../../../../design/components/overview.md#waiting)）。等待时按钮仍然可以获得焦点，但不响应按下（[无障碍](#accessibility)）。

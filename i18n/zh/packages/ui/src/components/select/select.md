@@ -1,7 +1,7 @@
 ---
 title: Select
 summary: 打开一列值并显示选中值的字段，用于从最多 10 个值里选一个，或从若干值里选几个。
-sourceHash: cc85ebea
+sourceHash: c49df90a
 ---
 
 # Select
@@ -19,7 +19,7 @@ sourceHash: cc85ebea
 | 从很多值里选一个或几个，需要搜索 | [ComboboxSelect](../combobox-select/combobox-select.md) 或 [Combobox](../combobox/combobox.md) |
 | 从 2 到 5 个答案里选一个，每个答案值得用一句话说明 | [RadioGroup](../radio-group/radio-group.md) |
 | 选择后执行一个操作，而不是保存一个值 | [DropdownMenu](../dropdown-menu/dropdown-menu.md) |
-| 筛选一个列表 | 从筛选器打开的 Select 或 Combobox；见[筛选器](#filters) |
+| 筛选一个列表页 | [FilterMenu](../filter-menu/filter-menu.md)；见[筛选器](#filters) |
 
 ## 结构 {#anatomy}
 
@@ -45,44 +45,44 @@ sourceHash: cc85ebea
 
 ### 筛选器 {#filters}
 
-筛选器是从列表上方的 [PickerTriggerButton](../picker-trigger-button/picker-trigger-button.md) 打开的 Select 或 [Combobox](../combobox/combobox.md)。
+列表页把它的筛选放在一个 Filter 按钮后面，即 [FilterMenu](../filter-menu/filter-menu.md)：按钮先打开这个列表可以按什么筛选，再在旁边打开一个字段的值；第一级有一个跨所有字段的搜索（输入「done」会找到「Status: Done」）。生效中的筛选是工具栏下方单独一行里的标签片，「Status: In progress, Done ×」：标签片的文字打开它的值，它的 × 清除它，这一行以 Clear all 结尾。在手机上，按钮打开一个列出各个字段的底部面板，一个字段的值是面板里的第二页。
+
+```example
+filter-menu/compositions/tasks
+```
+
+- 不论有几个筛选，列表页都只给一个 Filter 按钮。它始终写着「筛选」，从不填充；它的无障碍名称说出有几个筛选生效（「Filter, 2 applied」）。新的筛选是它菜单里的一行，从不是一个新按钮。
+- 每个已应用的字段在工具栏下方显示为一个标签片，用文字写出字段名和它的值，按字段的顺序排列。没有筛选生效时没有这一行。
+- 只有一个筛选的页面跳过第一级：按钮直接打开这个字段的值（[FilterMenu › 一个字段](../filter-menu/filter-menu.md#one-field)）。
+- 排序、分组和视图放在工具栏末尾，作为显示当前值的按钮。它们说的是怎样显示这个列表，而不是显示什么，所以不在筛选菜单里，Clear all 也不会重置它们。
+
+为什么只用一个按钮：每个筛选一个按钮时，任务页上的四个筛选在 1280px 宽时把搜索框挤成了「Search tas…」，把排序和视图挤得只剩图标；在手机上，筛选占了第二行，最后几个被滚出了视野。应用后，按钮显示一个数量（「Status 2」）或折进 +N 的标签，人们得打开它才知道选了什么。一个 Filter 按钮让工具栏在任何宽度下都保持一行，标签片完整写出每个已应用的筛选。只有筛选生效时才出现第二行。Linear、Notion 和 GitHub Projects 也是这样筛选的：一个 Filter，一个字段，再是它的值，已应用的显示为标签片。Kirby 在 2026-12-08 选了它，而不是另外两个方案（像 Polaris 那样 2 个突出的筛选加 More filters；或者两栏的级联面板），#proj-workspace:35106184。在列表页上，它取代了显示值的筛选按钮和 2026-12-02 的 TagFilter 行（#proj-raft-ui:#346）。从一个筛选里去掉一个值现在要两步，先点标签片的文字，再点那个值，而以前点标签的 × 一步就行：标签排成的那一行变得太长，没法让每个筛选都留在视野里。
+
+列表页之外的筛选保留自己的按钮：
+
+- 选择器或面板里有几个值的单个筛选，比如 Forward 选择器里的类型：用 [TagFilter](../tag-filter/tag-filter.md)，即一个把值显示成标签的 [PickerTriggerButton](../picker-trigger-button/picker-trigger-button.md)。
+- 只有一个值的单个筛选：一个写出这个值名字的 PickerTriggerButton，和默认值不同时用 `info-soft` 填充。
 
 ```example
 picker-trigger-button/compositions/select-filter
 ```
 
-- 筛选器高 32px（用鼠标时 34px，即控件高度），点击区域 44px。
-- 未应用的筛选器用 `line-seam` 描边。已应用的筛选器用 `info-soft` 填充，并写出它设成了什么。只有一个值的筛选器写出这个值的名字。
-- 有几个值的筛选器是一个 [TagFilter](../tag-filter/tag-filter.md)：应用后，整个筛选器是一组和按钮一样高的 `info-soft`，依次是筛选器的名字、每个值一个 24px 的标签（各带自己的 ×）、放不下的标签折成的 `+N`，以及一个清除这个筛选器的 ×。人们不用打开列表，就能看到哪些值在生效，去掉其中一个或全部清除。只显示一个数量（「Status 2」）时，人们得打开菜单才知道是哪几个；把几个名字连成一段文字，按钮会变宽，也没法一个一个去掉（Artea 选了标签，2026-12-02，#proj-raft-ui:#346）。标签默认按可用空间显示（`maxTagCount="responsive"`），在名字被截断之前先折进 `+N`；筛选器保留它清除用的 ×（`clearable`）。
-
-```example
-tag-filter/compositions/toolbar
-```
-
-- 在筛选器后面放一个 `ghost` 的 Clear all 按钮。
-- 筛选器在搜索框旁边放不下时，给它们单独一行，在任何宽度下都横向滚动（[FitToolbar](../fit-toolbar/fit-toolbar.md#behavior) `overflow="scroll"`；[列表上方的工具栏](../../../../../design/patterns/responsive.md#the-toolbar-over-a-list)）：已应用的排在最前（筛选器的菜单关闭后才移到那里，[FitToolbar](../fit-toolbar/fit-toolbar.md#behavior)），始终看得见，带着各自的文字；Clear all 变成 `ghost` 的 × 图标按钮，是唯一固定在这一行末尾的东西。折行的筛选行会把列表往下推，而横向滚动的一行让每个筛选器都只要滑一下就能找到（stdrc，2026-11-10，#wg-task-v2:8a7ae237；它取代了之前手机上一行筛选要挤进两行的规则）。排序留在第一行，比筛选器先去掉文字：图标留着，和默认不同时填充 `info-soft`。排序和 Clear all 都用原来的文字作为无障碍名称（「Sort: Recently updated」「Clear filters」）。筛选器保留它们的值，因为值告诉人们现在看的是哪个视图。
+- 筛选按钮高 32px（用鼠标时 34px，即控件高度），点击区域 44px。
+- 未应用的筛选用 `line-seam` 描边。已应用的筛选用 `info-soft` 填充，并写出它设成了什么。
 - 打开的列表和其他选择器一样：单选或多选，值很多时带搜索。
 
-#### 用哪种筛选按钮 {#which-filter-button}
+#### 人凭习惯设置的筛选 {#a-filter-people-set-by-habit}
 
-筛选按钮要么显示当前的值，要么始终写着「筛选」。用哪种，由人多久改一次筛选、为什么改来决定：
-
-| 筛选 | 使用 |
-| --- | --- |
-| 人在工作时经常改它，或者它的值就是这个视图讲的东西：排序、频道、负责人、任务列表的筛选 | 显示当前值的按钮（Relevance、#launch-week），应用后用 `info-soft` 填充。值始终看得见，看一眼就知道自己在哪个视图里 |
-| 页面上有很多筛选（超过 3 到 4 个），人大多不用；或者人很少改它，凭个人习惯设置，并且总是回到同一个选择：动态里的「未读」或「提及」 | 始终写着「筛选」的按钮，旁边放一个说出当前筛选的 [FilterChip](../filter-chip/filter-chip.md)。× 把它重置为默认值 |
+动态的已读状态（「未读」「提及」「已置顶」）是一个人们很少改动、凭个人习惯设置、并且总会回到同一个选择的筛选。它有一个 Filter 按钮，按钮的菜单里每个值一个单选项，默认的排在最前；按钮旁边有一个写出当前生效值的 [FilterChip](../filter-chip/filter-chip.md)。
 
 ```example
 filter-chip/compositions/filter-button
 ```
 
-Filter 按钮和它的标签片：
-
 - 不论选了什么，按钮都写「筛选」，带一个筛选图标和 V 形箭头。它保持描边样式：已应用的样子由标签片承担，所以按钮从不填充。
-- 打开一个菜单，每个筛选一个单选项，默认的排在最前（带单选项的 [DropdownMenu](../dropdown-menu/dropdown-menu.md)）；表示范围而不是已读状态的筛选，比如「已置顶」，放在分隔线之后。选中立即生效。
+- 打开一个菜单，每个值一个单选项，默认的排在最前（带单选项的 [DropdownMenu](../dropdown-menu/dropdown-menu.md)）；表示范围而不是已读状态的值，比如「已置顶」，放在分隔线之后。选中立即生效。
 - 只在筛选不同于默认值时显示标签片。它的 × 一步就重置筛选，不用打开菜单。
 - 在设备上记住这个选择，按地方分别记（每个服务器、每个频道）：凭习惯设置它的人，希望它保持在离开时的样子。值就是视图重点的筛选改为放进地址，这样视图可以分享（[任务](../../../../../design/patterns/tasks.md#filters)）。
-- 用于有很多筛选（超过 3 到 4 个）、人大多不用的页面，或者只有几个值、凭习惯设置的单个筛选。人确实会用的几个筛选，或者值很多时，用显示各自值的按钮，这样人能一次看到所有已应用的筛选。Polaris 只显示 2 到 3 个突出的筛选，其余的放在 Add filter 后面；Stripe 的 More filters 和 Jira 的 More 也是这样（Jasper，2026-11-10，#proj-raft-ui:f9756e85）。
 
 ## 状态 {#states}
 
@@ -99,7 +99,7 @@ Filter 按钮和它的标签片：
 - 列表留在它打开的那一侧，并缩小到那一侧的空间、在里面滚动，只要那里放得下五个选项（`--popup-list-min-height`）。只有空间比这小时，它才翻到另一侧；只有两侧都放不下五个选项时，它才在输入框旁边打开（[层级](../../../../../design/foundations/elevation.md#popups)）。
 - 列表避开窗口安全区：外壳给自己留了一部分窗口的地方（`--raft-frame-inset-top`、`--raft-frame-inset-start`、`--raft-frame-inset-end`）时，列表停在离那部分 8px 处，而不是离窗口边缘 8px 处。start 和 end 两个安全区是顶部那条带的两角，所以只在触发按钮位于这条带里时起作用；触发按钮在它下面时，列表仍按自己的内边距离开窗口边缘（[页面结构](../../../../../design/patterns/page-structure.md#frame-insets)）。网页一个都不设。
 - 在手机的底部面板或抽屉里，列表总是留在底部面板的头部下面：空间小时，它取输入框较大的一侧并滚动；`collisionBoundary="clipping-ancestors"` 可以让它不受此限（[Dialog](../dialog/dialog.md#popups-in-a-sheet)）。
-- 在手机上也打开同样的列表。不要换成底部面板：底部面板用于去往某个地方（[选择组件](../../../../../design/components/overview.md#overlays)）。
+- 在手机上也打开同样的列表。不要把选择框的列表换成底部面板：底部面板用于去往某个地方（[选择组件](../../../../../design/components/overview.md#overlays)）。唯一的例外是列表页的筛选：在手机上，它们的 Filter 按钮打开一个底部面板，先是各个字段，再把一个字段的值作为面板里的一页（[FilterMenu › 手机上](../filter-menu/filter-menu.md#on-a-phone)）。人们在那里跨几个字段勾选几个值，再回到页面上，所以那是一页选项，拇指够得到的地方有 Done，而不是从列表里选一个值。
 - 使用 `multiple` 时，选中一个值后列表保持打开。点击外部或按 Esc 关闭。
 - 使用 `multiple` 时，每个选项前面放一个方框（`SelectItemLeading` 里的 `CheckboxIndicator`），选中时为墨色（[Checkbox](../checkbox/checkbox.md)）。触发按钮显示选中的值，放不下时显示计数（3 selected）。
 

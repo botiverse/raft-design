@@ -1,7 +1,7 @@
 ---
 title: 页面结构
 summary: 手机页面和桌面端屏幕由哪些区域组成，列表页的头部、工具栏和列表，它们如何从外框往里分层，以及两个区域之间只有一条线的规则。
-sourceHash: 635dafa8
+sourceHash: 34792e6b
 ---
 
 # 页面结构
@@ -90,15 +90,15 @@ web-top-bar/web-top-bar
 
 - 头部先放标题，再放数量，数量用 Space Mono，和标题在同一行。用鼠标时，头部末端除了 Expand 什么都不放，而且只在列表旁边开着一列时才放。头部只有一行：一个标题，旁边最多一项（[间距](../foundations/spacing.md#heights)）；搜索和添加操作作用于列表，所以放在列表的工具栏里。
 - 搜索框放在工具栏里，紧跟在范围后面，从不放在头部。搜索和筛选一起决定列表显示什么，所以它们一起放在它们所控制的列表上方，GitHub Primer、Shopify Polaris、Jira 和 Carbon 都是这样；放在头部时，页面一变窄，最先被挤掉的就是搜索框（stdrc 请 Jasper 根据调研来决定，#proj-raft-ui:f9756e85，2026-11-10）。
-- 工具栏从「显示什么」排到「怎么显示」：范围、搜索、筛选，有筛选生效时再放 Clear filters；末端是排序、分组和视图切换，然后是添加操作，主要操作在最后。Clear filters 只重置显示什么，从不重置怎么显示，所以它放在它所重置的那一部分的末尾（[计算机](../products/raft-chat/computers.md#the-toolbar)）。排序、分组和视图会被记住，也最少改动，所以放在末端，挨着添加操作。
+- 工具栏从「显示什么」排到「怎么显示」：范围、搜索、Filter 按钮；末端是排序、分组和视图切换，然后是添加操作，主要操作在最后。Clear all 在已应用筛选那一行的末尾，只重置显示什么，从不重置怎么显示（[计算机](../products/raft-chat/computers.md#the-toolbar)）。排序、分组和视图会被记住，也最少改动，所以放在末端，挨着添加操作。
 - 范围是工具栏开头的 [SegmentedControl](../../packages/ui/src/components/segmented-control/segmented-control.md)（Mine 和 All；All、Humans 和 Agents），每一段带它的数量。范围是在同类东西的几个列表之间选择，筛选条件也相同；它省下了一排标签页要占的那一行，就像 Polaris 把它的视图标签页放在同一行的开头。有各自内容的分区用 [Tabs](../../packages/ui/src/components/tabs/tabs.md)。
-- 工具栏每一行只由一样东西占满，最多两行：第一行是搜索框，第二行是筛选条；没有搜索时，筛选条单独占一行。它怎么让出空间、为什么这样，见[列表上方的工具栏](./responsive.md#the-toolbar-over-a-list)。
+- 工具栏每一行只由一样东西占满，最多两行：第一行是搜索框；只在有筛选生效时，第二行放已应用筛选的标签片。它怎么让出空间、为什么这样，见[列表上方的工具栏](./responsive.md#the-toolbar-over-a-list)。
 - 工具栏两端的内边距是这一栏的边距（`--column-margin`），这样它的第一个控件和列表的内容从同一处开始（[列表](./lists.md#one-edge)）。
 - 工具栏下面画一条 `line-seam`，上面不画：头部的接缝线就是上面那条线（[两个区域之间只有一条线](#one-line-between-two-regions)）。
 - 头部和工具栏固定，只有列表滚动。用鼠标时，工具栏和头部一样在滚动容器外面，所以滚动条从它的接缝线下方开始。
 - 用 [FitToolbar](../../packages/ui/src/components/fit-toolbar/fit-toolbar.md) 搭工具栏：只有一个 Tab 停靠点，焦点按阅读顺序移动，它让出空间的各个阶段按它自己所在区域的宽度来量。
-- 每个筛选条件都是一个显示其当前值的按钮（[Select › 筛选器](../../packages/ui/src/components/select/select.md#filters)）。例外是筛选条件很多（超过 3 到 4 个）、而人们大多不用的页面：它只有一个 Filter 按钮，每个生效的筛选条件有一个筛选标签，动态页就是这样。Polaris 只显示 2 到 3 个提到前面的筛选条件，其余放在 Add filter 后面；Stripe 的 More filters 和 Jira 的 More 也是这样（Jasper，2026-11-10，#proj-raft-ui:f9756e85）。
-- 列表为空或被筛选到空时，里面不放按钮：添加操作和 Clear filters 已经在工具栏里了。
+- 把所有筛选条件都放在一个 Filter 按钮后面，已应用的筛选显示为工具栏下面一行里的标签片，这一行的末尾是 Clear all（[FilterMenu](../../packages/ui/src/components/filter-menu/filter-menu.md)，[Select › 筛选器](../../packages/ui/src/components/select/select.md#filters)）。这个按钮先打开列表可以按什么来筛选，再打开某个字段的值；只有一个筛选条件的页面直接打开它的值。每个筛选条件一个按钮时，任务页面上的搜索框在 1280px 下被挤窄，在手机上筛选条件被滚出视野（Kirby，2026-12-08，#proj-workspace:35106184；之前是每个筛选条件一个按钮，Jasper，2026-11-10，#proj-raft-ui:f9756e85）。
+- 列表为空或被筛选到空时，里面不放按钮：添加操作和 Clear all 已经在工具栏里了。
 
 ### 折叠屏手机 {#foldable-phones}
 

@@ -1,7 +1,7 @@
 ---
 title: 状态
 summary: 悬停、按下、焦点、选中、被定位、未读、禁用、错误、忙碌和自动填充的样子，所有组件通用。
-sourceHash: 3932b119
+sourceHash: d80fe3ff
 ---
 
 # 状态
@@ -22,6 +22,7 @@ sourceHash: 3932b119
 | 按下 | 一律用中档，行和卡片也一样：`fill-medium`，彩色贴纸上用 `sticker-medium`，外框上用 `fill-frame-medium`（[颜色](./color.md#hover-overlays)）。文字按钮按下时点亮它的点击区域 |
 | 焦点 | 见 [焦点](#focus) |
 | 选中：导航 | 一张黄色贴纸：侧栏的行、分段控件、标签页、标签栏的图标。浅色模式下在黄色外框上，导航条的选中项是白色贴纸；深色模式下是黄色。外框上的选中项是主题的 `layer-frame-active`，所以其他主题会给它换颜色（无聊灰里是灰色） |
+| 打开 | 弹出层、菜单、对话框或底部面板正打开着的按钮，保持它的按下档位；侧面板正显示着的按钮，是按下的切换按钮那样的黄色贴纸。由按钮自己的 `aria-expanded` 或 `aria-pressed` 决定（[打开](#open)） |
 | 选中：内容 | `info-soft`：当前打开的项、生效中的筛选条件、页面内搜索打开期间的当前匹配项 |
 | 被定位 | `info-soft` 持续 2 秒并淡出：跳转把人带到的那一项（[被定位](#located)） |
 | 选中：值 | 墨色：勾选的复选框或单选按钮。在菜单里，当前值带一个对勾，文字加粗 |
@@ -63,6 +64,23 @@ sourceHash: 3932b119
 自身有填充的东西，用叠加层工具类（`overlay-subtle`、`overlay-medium`、`overlay-sticker-medium`、`overlay-frame-medium`）；透明的控件用颜色类（`bg-fill-subtle`、`bg-fill-medium`、`bg-fill-frame-medium`）。两者都不淡变：悬停和按下立即变化（[动效](./motion.md#principles)）。
 
 列表的行（动态项、侧栏行、搜索结果、带 `cell` 的 ListRow）把这些状态画在一个内缩的圆角形状上，而不是整行，并用自己的 token：`fill-cell-hover` 和 `fill-cell-press` 在浅色模式下就是浅档和中档，在深色模式下更重一些（7.5% 和 12% 纸面色），让更小的形状在深色表面上也看得出来。上面的全局档位不变（[列表](../patterns/lists.md)）。
+
+## 打开 {#open}
+
+打开某个东西的按钮，在那个东西打开期间一直显示自己是打开的：人总能看出屏幕上的东西是从哪个按钮出来的，也知道再按一次会把它关掉。有这条规则之前，通知中心在列表打开时亮起，Working now 的头像变灰，导航条上的帮助变成一个选中的地方，而幽灵按钮的弹出层什么也不显示：做同一件事的四个按钮，给出四种反应（stdrc，2026-12-08，#proj-raft-ui:#354）。
+
+**两种样子，按打开的东西去哪里来分。**
+
+| 它打开的东西 | 打开期间的按钮 | 原因 |
+| --- | --- | --- |
+| **浮**在页面上的东西：弹出层、菜单、对话框、底部面板（通知中心、Working now、服务器列表、关注者、⋯、帮助、排序选择器） | 保持它的按下档位：无边框按钮或 `PanelAction` 上用 `fill-medium`，描边按钮上用 `overlay-medium`，外框上（顶栏、导航条）用 `fill-frame-medium`，粉色、橙色或红色按钮上用 `sticker-medium` | 浮起的东西紧挨着它的按钮，在它外面按一下、按 Escape 或做出选择，它就消失。它只需要说明自己来自哪个按钮，而按下档位已经在说「这个按钮」：它就是那次按下，保持住了 |
+| **成为页面一部分**的东西：侧面板（任务、文件、频道详情、评论栏） | 按下的切换按钮那样的黄色贴纸（`PanelToggleAction`，`aria-pressed`）：`bg-selected`，`sticker-ink` 的边框和文字，`sticker-edge` 外圈 | 面板占一列，人在别处工作时它也一直在：页面现在有了它，所以它是开或关，是一个切换按钮 |
+
+- **黄色表示「现在是页面的一部分，在你所在的地方」。** 它是导航里选中的地方（导航条项、侧栏行、标签页），也是正在显示的侧面板。弹出层或菜单不是一个地方，也不改变它下面的页面，所以它从不把自己的按钮变黄，在导航条上也不会：帮助和「更多」打开一个菜单，保持 `fill-frame-medium`；铃铛打开一个浮起的列表，也一样。黄色只留给一种意思，人才能信任它。
+- **状态来自打开状态本身，从不来自它的副本。** raft-ui 从按钮自己的 ARIA 画出它：`aria-haspopup`（`dialog`、`menu` 或 `true`）加上 `aria-expanded="true"` 是一个打开的弹出层（`open-popup:` 变体），`aria-pressed="true"` 是一个按下的切换按钮。Base UI 的 Popover、Menu、Dialog 和 Drawer 的触发按钮按弹出层的真实状态设置这些属性，所以渲染成触发按钮的 `Button`、`PanelAction` 或 `AppRailItem` 不用自己加 class 或 prop 就有这个样子，也不可能在弹出层关着时显示为打开。不要为了表示弹出层打开而传 `aria-pressed={open}`、`selected={open}` 或 `open && "bg-…"` 这样的 class：那是状态的第二份副本，副本之间会对不上，而且 `aria-pressed` 和 `selected` 说的是别的意思（开着、在这里）。不通过 Base UI 触发按钮打开弹出层的按钮，自己设置 `aria-haspopup` 和 `aria-expanded`，读屏软件本来也需要它们。
+- **切换按钮和打开按钮靠 ARIA 区分。** 切换按钮（`aria-pressed`）一直开着，直到再按一次，不管人另外做了什么：侧面板、Expand、评论模式。打开按钮（`aria-expanded`）在它的弹出层关闭时一起关闭。用能说出实际会发生什么的那一种：侧面板是切换按钮，弹出层不是。侧面板的黄色来自 `PanelToggleAction`；加了 `aria-pressed` 的普通 `Button`（快捷回应、正在进行的听写、评分）不会变黄，保持它自己的按下样子。
+- **不算在内的。** 画成输入字段的选择框、组合框和字段自带的选择器（`aria-haspopup="listbox"`）是输入字段：它们显示自己的值，列表挂在字段下面（[输入字段不做悬停](#hover-and-press)）。筛选器的按钮（`PickerTriggerButton`）打开的是同一类列表，但它是按钮，所以和其他按钮一样保持按下档位。悬停卡片跟着指针，指针离开就消失，所以没有要标记的按钮。从菜单项打开的对话框，屏幕上已经没有留下要标记的按钮。侧栏的切换按钮改变布局，而侧栏大部分时间都开着，所以这个切换按钮会整天亮着：它改为换图标（[导航](../patterns/navigation.md)）。原地展开的可折叠区块（disclosure：有 `aria-expanded`、没有 `aria-haspopup`）转动它的 V 形箭头。
+- **菜单打开的行保持 `fill-subtle`**（[菜单打开的行](#hover-and-press)），它的 ⋯ 在上面保持按下档位：行说明是哪一项，按钮说明是哪个控件。
 
 ## 可点击文字 {#clickable-text}
 

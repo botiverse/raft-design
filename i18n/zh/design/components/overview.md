@@ -1,7 +1,7 @@
 ---
 title: 组件
 summary: raft-ui 的两层组件（任何应用都需要的核心组件，以及承载 Raft 产品概念的协作组件）、如何选择组件，以及哪些东西由已有组件拼成。
-sourceHash: 3401c987
+sourceHash: bf5aab4f
 ---
 
 # 组件
@@ -80,7 +80,7 @@ raft-ui 的组件分两层。**核心（Core）**是任何应用都需要的部�
 | 很多值中选一个 | 一个可以输入文字来筛选列表的字段，手机上也一样（[ComboboxSelect](../../packages/ui/src/components/combobox-select/combobox-select.md)）。如果人只选不输入，用 [Select](../../packages/ui/src/components/select/select.md)：ComboboxSelect 总会弹出手机键盘 |
 | 几个值中选几个 | 多选：每项前面有一个复选框，字段里显示已选的值（带 `multiple` 的 [Select](../../packages/ui/src/components/select/select.md)） |
 | 很多值中选几个（人、Agent、标签） | 带搜索的多选：已选的值在字段里变成标签片，可以接着在后面输入（带 `multiple` 的 [ComboboxSelect](../../packages/ui/src/components/combobox-select/combobox-select.md)，或带标签片的 [Combobox](../../packages/ui/src/components/combobox/combobox.md)） |
-| 筛选一个列表 | 筛选器：从显示当前值的 [PickerTriggerButton](../../packages/ui/src/components/picker-trigger-button/picker-trigger-button.md) 打开的下拉选择或组合框。人很少设置、凭习惯设置的筛选，用一个始终写着「筛选」 的按钮，旁边放一个 [FilterChip](../../packages/ui/src/components/filter-chip/filter-chip.md)（[Select › 筛选器](../../packages/ui/src/components/select/select.md#which-filter-button)） |
+| 筛选一个列表页面 | 一个 Filter 按钮，即一个 [FilterMenu](../../packages/ui/src/components/filter-menu/filter-menu.md)：先是字段，再是字段的值；已应用的筛选显示为工具栏下方的标签片；在手机上是一个底部面板（[Select › 筛选器](../../packages/ui/src/components/select/select.md#filters)）。其他地方的单个筛选：一个显示自己值的 [PickerTriggerButton](../../packages/ui/src/components/picker-trigger-button/picker-trigger-button.md)，有几个值时用 [TagFilter](../../packages/ui/src/components/tag-filter/tag-filter.md) |
 | 原地修改某一项的一个属性 | [DescriptionList](../../packages/ui/src/components/description-list/description-list.md) 里的值打开一个选择器 |
 
 SegmentedControl 和 Tabs 看起来很像，由内容决定用哪个：分段控件用另一种方式显示同样的内容（Board 或 List），标签页切换到不同的内容。
@@ -123,6 +123,7 @@ SegmentedControl 和 Tabs 看起来很像，由内容决定用哪个：分段控
 | 一次填完的大表单 | 宽的 [Dialog](../../packages/ui/src/components/dialog/dialog.md)；见[表单](../patterns/forms.md#the-large-form-dialog) |
 | 从顶栏打开的短列表：Working now、通知、服务器列表 | [Popover](../../packages/ui/src/components/popover/popover.md)，手机上也一样。在手机上，服务器列表锚定在顶栏下方（[导航](../patterns/navigation.md#servers)） |
 | 手机上的简短说明 | 底部面板（[Drawer](../../packages/ui/src/components/drawer/drawer.md)） |
+| 手机上列表页面的筛选 | 一个列出各个字段的底部面板，某个字段的值是在面板里推入的一页，底部有 Done（[FilterMenu](../../packages/ui/src/components/filter-menu/filter-menu.md#on-a-phone)）。其他所有的值列表仍然是下拉选择自己的列表 |
 | 手机上有多个字段、长列表或多个步骤的对话框 | 按内容定高的面板，最高占屏幕的 90%；做决定、只供阅读的内容或单个输入框仍用居中的对话框（[Dialog](../../packages/ui/src/components/dialog/dialog.md#on-a-phone)） |
 | 确认 | `size="sm"` 的 [Dialog](../../packages/ui/src/components/dialog/dialog.md#variants)，400px，与 AlertDialog 同宽，带 Cancel 和确认按钮；见[反馈](../patterns/feedback.md#confirming)。Raft Chat 改用 [AlertDialog](../../packages/ui/src/components/alert-dialog/alert-dialog.md) 的地方列在 [Raft Chat](../products/raft-chat/README.md#overlays) 里 |
 | 任务详情；给 Agent 发送 prompt | 居中对话框，960px 宽，手机上全屏：Dialog 四种尺寸之外的一个工作空间浮层（[任务](../patterns/tasks.md)，[Dialog](../../packages/ui/src/components/dialog/dialog.md#variants)）；在任务页面上，任务则是页面这一行的一列（[打开的任务](../patterns/tasks.md#the-open-task)） |
