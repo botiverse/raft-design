@@ -46,7 +46,6 @@ export const codeBlock = tv({
     ],
     wrapToggle: [
       "inline-flex shrink-0 items-center justify-center",
-      "transition-[color,background-color,opacity]",
       "focus-visible:outline-none",
       "size-8 rounded-chip border-[1.5px] border-transparent text-foreground",
       "hover:bg-fill-medium active:bg-fill-medium",
