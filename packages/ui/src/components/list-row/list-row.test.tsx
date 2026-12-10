@@ -31,7 +31,7 @@ describe("ListRow", () => {
     expect(row.getAttribute("data-variant")).toBe("default");
     const rowClasses = classes(row);
     expect(rowClasses).toContain("min-h-list-row");
-    expect(rowClasses).toContain("pointer-fine:min-h-16");
+    expect(rowClasses).not.toContain("pointer-fine:min-h-16");
     expect(rowClasses).toContain(
       "not-disabled:not-aria-disabled:not-data-selected:hover:overlay-subtle",
     );

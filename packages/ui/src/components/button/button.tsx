@@ -64,7 +64,7 @@ const textMd = [
   "md:pointer-fine:after:-inset-y-[calc(var(--control-hit-inset)+1.5px)]",
 ];
 const textCompact = [
-  "h-control-compact gap-1.5 rounded-chip px-2 py-0 text-caption md:pointer-fine:rounded-sticker",
+  "h-control-compact gap-1.5 rounded-(--control-radius-compact) px-2 py-0 text-caption",
   "[&_svg:not([class*='size-'])]:size-3.5 [&_[data-icon]:not(svg):not([class*='size-'])]:size-3.5",
   "after:absolute after:inset-x-0 after:-inset-y-[calc(11px+1.5px)]",
   "md:pointer-fine:after:-inset-y-[calc(var(--control-hit-inset)+1.5px)]",

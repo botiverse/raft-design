@@ -76,56 +76,60 @@ const HAND_COPIES: { pattern: RegExp; use: string }[] = [
   // The avatar column's width; an avatar's own size (Avatar `md`, IconTile
   // `md`) is the avatar ramp, not the column.
   { pattern: /(^|\s)w-\[35px\]/, use: "w-avatar-column" },
+  // A chip's 22px and its corner by hand; a 22px line box that isn't a chip
+  // (a message footer) has no chip corner.
+  { pattern: /(?=.*(^|\s)rounded-chip(\s|$))(^|\s)h-\[22px\](\s|$)/, use: "h-control-compact" },
 ];
 
 /**
  * Sizes that switch with the pointer, written before tokens covered them:
- * `path` and the class, as the check reports them. Lift one into a token (or
- * mark it web-only) and take it off the list; the check fails on an entry it
- * no longer finds, so the list can't keep a stale one.
+ * `path` and the class, as the check reports them, and how many times the
+ * file has it. Lift one into a token (or mark it web-only) and lower its
+ * count, or take it off the list at none; the check fails on a count that no
+ * longer matches either way, so lifting one of two copies in a file is seen
+ * and the list can't keep a stale entry.
  */
-const POINTER_SWITCHES_TO_LIFT: string[] = [
-  "components/app-rail/app-rail.recipe.ts md:pointer-fine:first:pt-1.5",
-  "components/app-rail/app-rail.recipe.ts md:pointer-fine:gap-1",
-  "components/app-rail/app-rail.recipe.ts md:pointer-fine:pb-1.5",
-  "components/app-rail/app-rail.recipe.ts md:pointer-fine:pt-1.5",
-  "components/avatar/avatar.tsx md:pointer-fine:h-(--bar-button-size)",
-  "components/avatar/avatar.tsx md:pointer-fine:py-0",
-  "components/badge/badge.tsx md:pointer-fine:h-5",
-  "components/button/button-split.tsx md:pointer-fine:w-7",
-  "components/choice-list/choice-list.recipe.ts pointer-coarse:min-h-11",
-  "components/choice-list/choice-list.recipe.ts pointer-coarse:py-[calc((--spacing(11)-1lh)/2)]",
-  "components/code-block/code-block.recipe.ts md:pointer-fine:size-control",
-  "components/combobox/combobox.tsx md:pointer-fine:h-control",
-  "components/composer/composer-toolbar-label.tsx md:pointer-fine:min-h-(--bar-button-size)",
-  "components/fit-toolbar/fit-toolbar.recipe.ts md:pointer-fine:data-fit-label:w-(--control-height)",
-  "components/fit-toolbar/fit-toolbar.recipe.ts md:pointer-fine:data-fit-plus:w-(--control-height)",
-  "components/fit-toolbar/fit-toolbar.recipe.ts md:pointer-fine:in-data-fit-label:w-(--control-height)",
-  "components/fit-toolbar/fit-toolbar.recipe.ts md:pointer-fine:in-data-fit-plus:w-(--control-height)",
-  "components/inbox-item/inbox-item.recipe.ts pointer-coarse:gap-3",
-  "components/message-item/message-item.recipe.ts md:pointer-fine:size-control",
-  "components/message-item/message-reaction.recipe.ts md:pointer-fine:size-control",
-  "components/panel/panel-header.recipe.ts md:pointer-fine:gap-1",
-  "components/panel/panel-header.recipe.ts md:pointer-fine:size-(--bar-button-size)",
-  "components/panel/panel-split-action.recipe.ts md:pointer-fine:w-5",
-  "components/resizable/resizable.recipe.ts pointer-coarse:data-[orientation=horizontal]:h-6",
-  "components/resizable/resizable.recipe.ts pointer-coarse:w-6",
-  "components/search/search.recipe.ts md:pointer-fine:py-[calc((var(--header-height)-1px-var(--control-height))/2)]",
-  "components/selection-toolbar/selection-toolbar.recipe.ts md:pointer-fine:data-fit-label:w-(--control-height)",
-  "components/selection-toolbar/selection-toolbar.recipe.ts md:pointer-fine:gap-1",
-  "components/selection-toolbar/selection-toolbar.recipe.ts md:pointer-fine:w-(--control-height)",
-  "components/selection-toolbar/selection-toolbar.recipe.ts md:pointer-fine:w-auto",
-  "components/sidebar/sidebar-item.recipe.ts md:pointer-fine:size-4",
-  "components/sidebar/sidebar-section.recipe.ts md:pointer-fine:h-6",
-  "components/sidebar/sidebar-section.recipe.ts md:pointer-fine:min-h-6",
-  "components/sidebar/sidebar-section.recipe.ts md:pointer-fine:pt-1",
-  "components/sidebar/sidebar-section.recipe.ts md:pointer-fine:pt-2",
-  "components/sidebar/sidebar-section.recipe.ts md:pointer-fine:size-auto",
-  "components/sidebar/sidebar-section.recipe.ts not-pointer-fine:pb-1.5",
-  "components/sidebar/sidebar.recipe.ts md:pointer-fine:pt-2",
-  "components/text-selection-toolbar/text-selection-toolbar.recipe.ts md:pointer-fine:h-control",
-  "lib/head-edges.ts md:pointer-fine:size-(--bar-button-size)",
-];
+const POINTER_SWITCHES_TO_LIFT: Record<string, number> = {
+  "components/app-rail/app-rail.recipe.ts md:pointer-fine:first:pt-1.5": 1,
+  "components/app-rail/app-rail.recipe.ts md:pointer-fine:gap-1": 2,
+  "components/app-rail/app-rail.recipe.ts md:pointer-fine:pb-1.5": 1,
+  "components/app-rail/app-rail.recipe.ts md:pointer-fine:pt-1.5": 1,
+  "components/avatar/avatar.tsx md:pointer-fine:h-(--bar-button-size)": 1,
+  "components/avatar/avatar.tsx md:pointer-fine:py-0": 1,
+  "components/button/button-split.tsx md:pointer-fine:w-7": 1,
+  "components/choice-list/choice-list.recipe.ts pointer-coarse:min-h-11": 1,
+  "components/choice-list/choice-list.recipe.ts pointer-coarse:py-[calc((--spacing(11)-1lh)/2)]": 1,
+  "components/code-block/code-block.recipe.ts md:pointer-fine:size-control": 1,
+  "components/combobox/combobox.tsx md:pointer-fine:h-control": 1,
+  "components/composer/composer-toolbar-label.tsx md:pointer-fine:min-h-(--bar-button-size)": 1,
+  "components/fit-toolbar/fit-toolbar.recipe.ts md:pointer-fine:data-fit-label:w-(--control-height)": 1,
+  "components/fit-toolbar/fit-toolbar.recipe.ts md:pointer-fine:data-fit-plus:w-(--control-height)": 1,
+  "components/fit-toolbar/fit-toolbar.recipe.ts md:pointer-fine:in-data-fit-label:w-(--control-height)": 1,
+  "components/fit-toolbar/fit-toolbar.recipe.ts md:pointer-fine:in-data-fit-plus:w-(--control-height)": 1,
+  "components/inbox-item/inbox-item.recipe.ts pointer-coarse:gap-3": 1,
+  "components/message-item/message-item.recipe.ts md:pointer-fine:size-control": 1,
+  "components/message-item/message-reaction.recipe.ts md:pointer-fine:size-control": 1,
+  "components/panel/panel-header.recipe.ts md:pointer-fine:gap-1": 1,
+  "components/panel/panel-header.recipe.ts md:pointer-fine:size-(--bar-button-size)": 1,
+  "components/panel/panel-split-action.recipe.ts md:pointer-fine:w-5": 1,
+  "components/resizable/resizable.recipe.ts pointer-coarse:data-[orientation=horizontal]:h-6": 1,
+  "components/resizable/resizable.recipe.ts pointer-coarse:w-6": 1,
+  "components/search/search.recipe.ts md:pointer-fine:py-[calc((var(--header-height)-1px-var(--control-height))/2)]": 1,
+  "components/selection-toolbar/selection-toolbar.recipe.ts md:pointer-fine:data-fit-label:w-(--control-height)": 1,
+  "components/selection-toolbar/selection-toolbar.recipe.ts md:pointer-fine:gap-1": 2,
+  "components/selection-toolbar/selection-toolbar.recipe.ts md:pointer-fine:w-(--control-height)": 1,
+  "components/selection-toolbar/selection-toolbar.recipe.ts md:pointer-fine:w-auto": 1,
+  "components/sidebar/sidebar-item.recipe.ts md:pointer-fine:size-4": 2,
+  "components/sidebar/sidebar-section.recipe.ts md:pointer-fine:h-6": 1,
+  "components/sidebar/sidebar-section.recipe.ts md:pointer-fine:min-h-6": 1,
+  "components/sidebar/sidebar-section.recipe.ts md:pointer-fine:pt-1": 1,
+  "components/sidebar/sidebar-section.recipe.ts md:pointer-fine:pt-2": 1,
+  "components/sidebar/sidebar-section.recipe.ts md:pointer-fine:size-auto": 1,
+  "components/sidebar/sidebar-section.recipe.ts not-pointer-fine:pb-1.5": 1,
+  "components/sidebar/sidebar.recipe.ts md:pointer-fine:pt-2": 1,
+  "components/text-selection-toolbar/text-selection-toolbar.recipe.ts md:pointer-fine:h-control": 1,
+  "lib/head-edges.ts md:pointer-fine:size-(--bar-button-size)": 1,
+};
 
 const POINTER_VARIANT = /^(not-)?pointer-(fine|coarse)$/;
 
@@ -318,16 +322,25 @@ describe("component size tokens", () => {
     const switches = sourceFiles(SRC_DIR).flatMap((file) =>
       pointerSwitches(relative(SRC_DIR, file), readFileSync(file, "utf8")),
     );
-    const keys = new Set(switches.map((s) => s.key));
-    const unlisted = switches
-      .filter((s) => !POINTER_SWITCHES_TO_LIFT.includes(s.key))
+    const counts = new Map<string, { at: string[]; count: number }>();
+    for (const s of switches) {
+      const entry = counts.get(s.key) ?? { at: [], count: 0 };
+      entry.at.push(s.at);
+      entry.count++;
+      counts.set(s.key, entry);
+    }
+    const unlisted = [...counts]
+      .filter(([key, { count }]) => count > (POINTER_SWITCHES_TO_LIFT[key] ?? 0))
       .map(
-        (s) =>
-          `${s.at}: \`${s.key.split(" ")[1]}\` switches a size with the pointer; read a component token (design/foundations/tokens.md#component-tokens), or put it under a \`// web-only: <reason>\` comment`,
+        ([key, { at, count }]) =>
+          `${at.join(", ")}: \`${key.split(" ")[1]}\` switches a size with the pointer (${count}, listed ${POINTER_SWITCHES_TO_LIFT[key] ?? 0}); read a component token (design/foundations/tokens.md#component-tokens), or put it under a \`// web-only: <reason>\` comment`,
       );
-    const stale = POINTER_SWITCHES_TO_LIFT.filter((key) => !keys.has(key)).map(
-      (key) => `${key}: no longer found; take it off POINTER_SWITCHES_TO_LIFT`,
-    );
+    const stale = Object.entries(POINTER_SWITCHES_TO_LIFT)
+      .filter(([key, listed]) => (counts.get(key)?.count ?? 0) < listed)
+      .map(
+        ([key, listed]) =>
+          `${key}: found ${counts.get(key)?.count ?? 0}, listed ${listed}; lower its count in POINTER_SWITCHES_TO_LIFT, or take it off at none`,
+      );
     expect([...unlisted, ...stale]).toEqual([]);
   });
 
@@ -352,7 +365,22 @@ describe("component size tokens", () => {
     ).toEqual([]);
   });
 
+  test("the pointer-switch check counts each copy in a file", () => {
+    expect(
+      pointerSwitches(
+        "f.ts",
+        `const f = ["py-3 pointer-fine:py-2"];\nconst g = ["py-3 pointer-fine:py-2"];`,
+      ),
+    ).toHaveLength(2);
+  });
+
   test("the check finds a hand copy, a stray breakpoint, and lets a web-only one through", () => {
+    expect(
+      sizeTokenViolations("i.ts", `const i = "h-[22px] gap-1 rounded-chip px-1.5";`),
+    ).toHaveLength(1);
+    expect(sizeTokenViolations("j.ts", `const j = "h-[22px] font-mono text-mono-meta";`)).toEqual(
+      [],
+    );
     expect(sizeTokenViolations("a.ts", `const a = "h-8 md:pointer-fine:h-control";`)).toHaveLength(
       1,
     );

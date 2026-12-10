@@ -35,9 +35,9 @@ Square is Raft. Every identity is a square sticker and every dot is a square pix
   - a control at the control height on a phone and a touch screen (a 44px field, Select, Button at `lg` and `icon-lg`, a head's 44px actions): 10px (`control-radius`, `bar-button-radius`), 8px at 34 with a mouse on a desktop;
   - tiles ([IconTile](../../packages/ui/src/components/icon-tile/icon-tile.md)): 19px `radius-sticker`, 27px `radius-chip`, 35px `radius-control`, 51px `radius-container`.
   - Avatars are the exception: an avatar is a sticker at every size, `radius-sticker` with its image 2px inside, so a face never reads as a rounded button (stdrc, 2026-11-04).
-  - Badges are one shape: a soft and an outline badge are 20px at `radius-sticker`, the count badge's.
+  - Chips and badges are one shape on a desktop: a soft and an outline badge, a task or status chip, an attachment chip and a tag are 20px at `radius-sticker`, the count badge's, so every chip on a desktop line is one height (`control-height-compact`, `control-radius-compact`; Jasper, 2026-12-10, #proj-raft-ui:#293). A chip embedded in a field is the field's embedded size instead (22px, `control-embedded-size`).
   A control at the control height writes `rounded-(--control-radius)` (10 on a touch screen, 8 on a desktop), not `rounded-control`, the fixed 8 of `radius-control`: the names differ only in word order. Open with stdrc, as his sizing audit doesn't draw them: the 52px call to action (Button `xl`) and a Card `option` (which sits in a form beside the 44px fields) keep `radius-control` (8) on a touch screen, and a large (52px) ComboboxSelect takes the fields' 10.
-  On a phone the header's 27px icon tile keeps `radius-sticker`, and soft and outline badges keep 22px at `radius-chip`.
+  On a phone the header's 27px icon tile keeps `radius-sticker`, and chips and soft and outline badges keep 22px at `radius-chip`.
 - Use a 2px radius for status lights and attention dots (10px beside text, 6px to 20px on an avatar's corner) and the images inside avatars at 9px to 11px: they are too small for `radius-sticker`.
 
 ## App icons

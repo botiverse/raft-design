@@ -56,7 +56,7 @@ const lightbox = tv({
     headerMeta: ["flex min-w-0 flex-1 items-center gap-1.5"],
     headerLabel: [
       "inline-flex shrink-0 items-center px-1.5",
-      "h-[22px] rounded-chip bg-fill-muted py-0",
+      "h-control-compact rounded-(--control-radius-compact) bg-fill-muted py-0",
       "font-sans text-caption font-semibold normal-case tracking-normal text-foreground-muted",
     ],
     title: ["min-w-0 flex-1 truncate", "py-0 font-sans text-headline font-bold text-foreground"],

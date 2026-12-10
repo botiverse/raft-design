@@ -4,6 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { ThemeProvider } from "../../lib/theme/theme-provider";
 import { TaskChip } from "./task-chip";
 import { TaskStatusBadge } from "./task-status-badge";
+import { Badge } from "../badge/badge";
 
 // In the Activity card the task chip sits in one row with reply-count, mention
 // and unread Badges and read one size too big. `size="sm"` gives the chip a
@@ -97,5 +98,39 @@ it("a task chip's baseline is its text's, and its pixel stays centred", () => {
       inset,
       inset,
     ]);
+  }
+});
+
+// Every chip on a desktop line is one height (design/foundations/shape.md):
+// a task chip, a status badge and a soft or outline Badge read
+// `control-height-compact` and `control-radius-compact`, 22px at 6px by touch
+// and 20px at 4px with a mouse from 768px.
+it("with a mouse on a desktop, a task chip and a Badge are both 20px at 4px", async () => {
+  const { page } = await import("vite-plus/test/browser/context");
+  await page.viewport(1280, 800);
+  try {
+    expect(matchMedia("(pointer: fine)").matches).toBe(true);
+    render(
+      <ThemeProvider mode="light">
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <TaskChip status="in-progress" data-testid="chip">
+            #746
+          </TaskChip>
+          <Badge appearance="soft" data-testid="soft">
+            Mention
+          </Badge>
+          <Badge appearance="outline" data-testid="outline">
+            8 replies
+          </Badge>
+        </div>
+      </ThemeProvider>,
+    );
+    for (const id of ["chip", "soft", "outline"]) {
+      const el = screen.getByTestId(id);
+      expect(el.getBoundingClientRect().height, id).toBe(20);
+      expect(getComputedStyle(el).borderTopLeftRadius, id).toBe("4px");
+    }
+  } finally {
+    await page.viewport(414, 896);
   }
 });
