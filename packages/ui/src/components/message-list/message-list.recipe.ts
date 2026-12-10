@@ -35,7 +35,7 @@ export const messageList = tv({
     notice: ["text-center", "pt-timeline-lead pb-timeline-row font-mono text-mono-meta"],
     historyLimited: [
       "inline-flex items-center",
-      "h-[22px] gap-1 rounded-chip px-1.5",
+      "h-control-compact gap-1 rounded-(--control-radius-compact) px-1.5",
       "font-mono text-mono-meta text-foreground-muted",
       "inset-ring inset-ring-line-hairline",
       "[&_svg]:size-3",

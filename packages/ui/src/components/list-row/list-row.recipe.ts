@@ -98,13 +98,12 @@ export const listRow = tv({
     variant: {
       // A conversation, a person, an agent: a 35px leading block, a title and
       // a preview, the time and a badge. The line starts at the text, 16 + 35 + 12.
-      // On a touch screen it is the rich row the apps draw too (`list-row`
-      // tokens): at least 56px, 8px above and below its content.
+      // The rich row the apps draw too (`list-row` tokens), the same kind as
+      // an Activity item and a search result: at least 56px by touch, no
+      // floor with a mouse, 8px above and below its content with every pointer.
       default: {
         root: [
           "min-h-list-row py-list-row-inset",
-          // web-only: with a mouse ListRow keeps its 64px floor and 12px inset, its current values until someone rules on them
-          "pointer-fine:min-h-16 pointer-fine:py-3",
           "[--list-row-rule-start:calc(16px+var(--avatar-column-size)+var(--avatar-column-gap))]",
         ],
       },

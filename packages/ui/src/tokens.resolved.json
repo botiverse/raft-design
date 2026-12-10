@@ -137,6 +137,15 @@
         "wideTouch": 22
       }
     },
+    "radius-compact": {
+      "$type": "dimension",
+      "$value": {
+        "touch": 6,
+        "fine": 6,
+        "desktop": 4,
+        "wideTouch": 6
+      }
+    },
     "height-cta": {
       "$type": "dimension",
       "$value": {

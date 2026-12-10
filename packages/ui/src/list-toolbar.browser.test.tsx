@@ -11,7 +11,12 @@ import {
   TasksPanelRoot,
   TasksPanelToolbar,
   TasksPanelToolbarFilters,
+  TasksPanelToolbarView,
 } from "./components/tasks/tasks-panel";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "./components/segmented-control/segmented-control";
 
 const it = test.skipIf(typeof window === "undefined");
 
@@ -19,8 +24,8 @@ const it = test.skipIf(typeof window === "undefined");
 // 8px above and below its 32px controls, 49px with its seam on a phone; on a
 // desktop the 44px header. A narrow window with a mouse takes the phone's.
 const SCREENS = [
-  { name: "phone 390", width: 390, toolbar: 49, activity: 48 },
-  { name: "desktop 1280", width: 1280, toolbar: 44, activity: 44 },
+  { name: "phone 390", width: 390, toolbar: 49, twoLines: 89, activity: 48 },
+  { name: "desktop 1280", width: 1280, toolbar: 44, twoLines: 44, activity: 44 },
 ] as const;
 
 async function setWidth(width: number) {
@@ -62,6 +67,30 @@ for (const screen of SCREENS) {
       </TasksPanelRoot>,
     );
     expect(height("[data-slot=tasks-panel-toolbar]")).toBe(screen.toolbar);
+  });
+
+  // Board / List's track is a tint behind its segments: the 8px is measured
+  // on the segment, so the track's 3px inset takes 3px of the air and the
+  // line keeps the toolbar's height (spacing.md, the toolbar over a list). A
+  // phone puts the filters on a second line: 89, not the track's 95.
+  it(`${screen.name}: the tasks toolbar with Board / List is ${screen.twoLines}px`, async () => {
+    await setWidth(screen.width);
+    show(
+      <TasksPanelRoot>
+        <TasksPanelToolbar>
+          <TasksPanelToolbarFilters>
+            <Button size="md">Filter</Button>
+          </TasksPanelToolbarFilters>
+          <TasksPanelToolbarView>
+            <SegmentedControl defaultValue="board" aria-label="Task view">
+              <SegmentedControlItem value="board">Board</SegmentedControlItem>
+              <SegmentedControlItem value="list">List</SegmentedControlItem>
+            </SegmentedControl>
+          </TasksPanelToolbarView>
+        </TasksPanelToolbar>
+      </TasksPanelRoot>,
+    );
+    expect(height("[data-slot=tasks-panel-toolbar]")).toBe(screen.twoLines);
   });
 
   it(`${screen.name}: a conversation's tab row is ${screen.toolbar}px with its seam`, async () => {

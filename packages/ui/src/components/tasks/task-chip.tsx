@@ -45,7 +45,7 @@ const taskChip = tv({
       // bottom edge is not the text's baseline.
       default: {
         root: [
-          "h-[22px] items-baseline gap-1.5 rounded-chip px-[7px] py-[3px] [&>svg]:self-center",
+          "h-control-compact items-baseline gap-1.5 rounded-(--control-radius-compact) px-[7px] py-[calc((var(--control-height-compact)-1rem)/2)] [&>svg]:self-center",
           "text-[12px] leading-4",
         ],
       },

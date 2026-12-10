@@ -27,13 +27,12 @@ const resolved = JSON.parse(
 ) as Resolved;
 
 describe("Button compact", () => {
-  test("is the compact control height at the chip's radius, the sticker's with a mouse on a desktop", () => {
+  test("is the compact control height at the compact radius (the chip's, the sticker's on a desktop)", () => {
     const names = classesOf({ variant: "outline", size: "compact" });
     expect(names).toEqual(
       expect.arrayContaining([
         "h-control-compact",
-        "rounded-chip",
-        "md:pointer-fine:rounded-sticker",
+        "rounded-(--control-radius-compact)",
         "px-2",
         "text-caption",
         "[&_svg:not([class*='size-'])]:size-3.5",

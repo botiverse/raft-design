@@ -31,7 +31,7 @@ export const messageQuotedPreview = tv({
     attachments: ["flex flex-wrap gap-1.5", "mt-1.5"],
     attachment: [
       "inline-flex items-center",
-      "h-[22px] gap-1 rounded-chip bg-fill-muted px-1.5",
+      "h-control-compact gap-1 rounded-(--control-radius-compact) bg-fill-muted px-1.5",
       "font-mono text-mono-meta text-foreground-muted [&_svg]:size-3.5",
     ],
     loading: ["w-full animate-pulse", "rounded-none border-0 bg-transparent", quoteBar],

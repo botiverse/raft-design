@@ -20,7 +20,7 @@ export const taskCard = tv({
     number: ["shrink-0", "font-mono text-mono-meta font-normal text-foreground-hint"],
     legacy: [
       "shrink-0",
-      "inline-flex h-[22px] items-center rounded-chip px-1.5 py-0",
+      "inline-flex h-control-compact items-center rounded-(--control-radius-compact) px-1.5 py-0",
       "inset-ring inset-ring-line-hairline",
       "font-mono text-mono-meta font-normal text-foreground-muted",
     ],

@@ -16,10 +16,14 @@ export const tasksPanel = tv({
       // The toolbar over a list: 8px above and below its small controls and
       // between its lines, 49px with its seam on a phone and a touch screen.
       "min-h-list-toolbar border-b border-line-seam bg-layer-canvas px-(--surface-inset) py-list-toolbar-air",
+      // The 8px is measured on the controls, a segment of Board / List
+      // included: its track is a tint behind the segments, so its 3px inset
+      // takes 3px of the air above and below and the line stays 49px.
+      "**:data-[slot=segmented-control]:my-[-3px]",
       // On a desktop, once the panel is wide enough for every part on one
       // row (40rem: New Task, the filters and Board / List), the row is a
-      // header: 44 with its seam, its controls (34px buttons, Board / List's
-      // 40px segmented track) centred in it. Narrower, it stacks or can
+      // header: 44 with its seam, its controls (34px buttons and segments)
+      // centred in it. Narrower, it stacks or can
       // wrap onto two rows, so it keeps its air.
       // web-only: the desktop's one-row toolbar is a header, its controls centred in 44px
       "md:pointer-fine:@min-[40rem]/tasks:py-0",

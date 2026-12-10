@@ -380,11 +380,17 @@
      a desktop. Shared with the apps: the controls in the toolbar over a list are
      this size, and the toolbar's height is built on it. */
   --control-height-small: 32px;
-  /* A control on a dense status line, the line under an agent's name or under a
-     row: Button compact (Retry, Recheck, Undo). The status chip's height: 22px
-     on a phone and a touch screen, its hit area still reaching 44px; 20px on a
-     desktop. The size follows the line, never the label beside it. */
+  /* A chip, a tag or a soft or outline badge, and a control on a dense status
+     line beside one (Button compact: Retry, Recheck, Undo): 22px on a phone and
+     a touch screen, its hit area still reaching 44px; 20px on a desktop, the
+     count badge's height, so every chip on a desktop line is one height. A chip
+     or a button embedded in a field is control-embedded-size instead. The size
+     follows the line, never the label beside it. */
   --control-height-compact: 22px;
+  /* The corner of a chip, a tag, a soft or outline badge and Button compact, at
+     control-height-compact: 6px at 22 on a phone and a touch screen, 4px at 20
+     on a desktop, the count badge's corner. */
+  --control-radius-compact: 6px;
   /* The full-width call to action across a sign-in, sign-up or setup form
      (Button xl). */
   --control-height-cta: 52px;
@@ -814,6 +820,7 @@
     --control-height: 34px;
     --control-height-small: var(--control-height);
     --control-height-compact: 20px;
+    --control-radius-compact: 4px;
     --control-height-cta: 40px;
     --control-icon-size: 18px;
     --control-hit-inset: 5px;
