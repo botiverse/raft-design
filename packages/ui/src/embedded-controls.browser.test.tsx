@@ -306,7 +306,7 @@ for (const s of SCREENS) {
     expect(first.radius).toBe(s.touch ? "6px" : "8px");
   });
 
-  it(`${s.name}: a code block's copy button sits 6px from the corner and covers no code`, async () => {
+  it(`${s.name}: a code block's copy button sits 6px from the corner, over code that keeps the whole width`, async () => {
     await setScreen(s);
     show(
       <CodeBlock data-testid="block">
@@ -326,9 +326,10 @@ for (const s of SCREENS) {
     near(copy.top, 6);
     near(copy.right, 6);
     expect(copy.radius).toBe(s.touch ? "6px" : "8px");
-    // The code, scrolled or not, ends before the button: no line runs under it.
+    // The code keeps the whole width: the button floats over it, on the
+    // code's own surface (code-block.md, "Rules").
     const code = screen.getByTestId("body").querySelector("pre")!.getBoundingClientRect();
-    expect(code.right).toBeLessThanOrEqual(screen.getByTestId("copy").getBoundingClientRect().left);
+    expect(code.right).toBeGreaterThan(screen.getByTestId("copy").getBoundingClientRect().left);
   });
 
   it(`${s.name}: segments sit as far apart as they sit from the track`, async () => {
@@ -625,7 +626,7 @@ function moreCases(s: Screen) {
     expect(card.radius).toBe("6px");
   });
 
-  it(`${s.name}: a one-line code block keeps 6px under its button, and long code scrolls beside two`, async () => {
+  it(`${s.name}: a one-line code block keeps 6px under its button, and long code scrolls under two`, async () => {
     await setScreen(s);
     show(
       <>
@@ -672,8 +673,8 @@ function moreCases(s: Screen) {
     const fits = screen.getByTestId("short-code");
     expect(fits.hasAttribute("tabindex")).toBe(false);
     expect(fits.hasAttribute("role")).toBe(false);
-    expect(code.getBoundingClientRect().right).toBeLessThanOrEqual(
-      screen.getByTestId("wrap").getBoundingClientRect().left,
+    expect(code.getBoundingClientRect().right).toBeGreaterThan(
+      screen.getByTestId("long-copy").getBoundingClientRect().left,
     );
     near(inset(screen.getByTestId("long"), screen.getByTestId("long-copy")).right, 6);
   });
