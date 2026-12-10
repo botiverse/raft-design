@@ -33,18 +33,18 @@ code-block/compositions/shiki
   - `CodeBlockActions`: the actions at its right end.
     - `CodeBlockWrapToggle`: the toggle, just before Copy, that wraps the long lines of a block that scrolls them. It appears only while a line is wider than the block. Work in progress: import it from `@botiverse/raft-ui/wip`.
 - `CodeBlockBody`: the code panel. Render the code in a `CodeBlockPre` with its `code` inside it. Required.
-- `CodeBlockPre`: the code's `pre`, keyboard-reachable while it scrolls ([Accessibility](#accessibility)).
+- `CodeBlockPre`: the code's `pre`, keyboard-reachable while it scrolls ([Accessibility](#accessibility)). While it wraps beside actions in the body, it makes room for them beside its first lines only ([Rules](#rules)).
 - `CodeBlockAction`: a 32px icon button with `radius-chip` (34px with `radius-control` with a mouse), like every control embedded in a frame. You provide its icon and what it does.
 
 ## Variants
 
-| Variant            | Use for                                                                                                                 |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| With a header      | Code from a file: the header names it                                                                                   |
-| Without a header   | A snippet or a log without a file name; `CodeBlockActions` placed inside the body takes its own column at its top right |
-| Highlighted        | Code in a known language, highlighted with Shiki                                                                        |
-| Plain              | Logs and text without a language                                                                                        |
-| With a wrap toggle | Code in a message: a `CodeBlockWrapToggle` before Copy, the choice held by the app in `wrap` and `onWrapChange`         |
+| Variant            | Use for                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| With a header      | Code from a file: the header names it                                                                                    |
+| Without a header   | A snippet or a log without a file name; `CodeBlockActions` placed inside the body sits at its top right, beside the code |
+| Highlighted        | Code in a known language, highlighted with Shiki                                                                         |
+| Plain              | Logs and text without a language                                                                                         |
+| With a wrap toggle | Code in a message: a `CodeBlockWrapToggle` before Copy, the choice held by the app in `wrap` and `onWrapChange`          |
 
 ```example
 code-block/compositions/wrap
@@ -89,7 +89,9 @@ code-block/compositions/animated-copy
 
 - Set code in Space Mono, `text-mono-code`.
 - Put the block on `layer-code`, with a `line-hairline` border and `radius-container`.
-- Put the actions 6px from the block's corner, 4px apart. Without a header they sit in a column of their own beside the code, as wide as the actions, so no line runs under them however many there are, and the block is at least tall enough to keep 6px under them. In a header they are centered in its 40px and 6px from its end ([Shape](../../../../../design/foundations/shape.md#inside-a-frame)).
+- Put the actions 6px from the block's corner, 4px apart. In a header they are centered in its 40px and 6px from its end ([Shape](../../../../../design/foundations/shape.md#inside-a-frame)). Without a header they sit in the body's top right corner, no line runs under them however many there are, and the block is at least tall enough to keep 6px under them:
+  - While the block scrolls, they take a column of their own beside the code, as wide as the actions. A line that can't wrap can't go around them: it would drop below them and leave the first line empty, or run under them and hide there.
+  - While it wraps, only the lines beside them make room for them, 12px before them; the lines below use the block's whole width. A column of their own would keep that width empty under them down the whole block, so a wrapped command turned into a tall narrow strip beside an empty one (artin, 2026-12-10). `CodeBlockPre` floats an empty, `aria-hidden` box of their size at its top right, so it holds no text and Copy and a selection read the code as it is. It measures the actions again when they change, so it needs the actions directly in the body beside it.
 - Give code in a message the wrap toggle, and hold its choice in the app: pass the same remembered `wrap` and its `onWrapChange` to every block in the messages. Render its code in `CodeBlockPre`: the toggle shows only when `CodeBlockPre` has measured a line wider than the block, so without it the toggle never appears. Keep code that is read as code (a diff, a full code view) scrolling, with no toggle.
 - Put the wrap toggle immediately before Copy, so Copy stays in the corner where people reach for it.
 - Draw the wrap toggle with Lucide `wrap-text` (`text-wrap` is the same drawing), the same in both states: the line that turns back is the wrapping that pressing it turns on, as on the Wrap Lines switch of editors. It is a pressed toggle, so the yellow sticker says the lines wrap, as on a `PanelToggleAction`; don't fill the icon or swap in a second drawing ([Iconography](../../../../../design/foundations/iconography.md#meanings): one icon per concept, outline only).

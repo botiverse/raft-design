@@ -55,5 +55,10 @@ export const codeBlock = tv({
       "[&_svg:not([class*='size-'])]:size-4.5",
     ],
     preWrap: ["whitespace-pre-wrap wrap-anywhere"],
+    // A wrapping pre beside actions in the body spans the actions' column too;
+    // its first child, the room for the actions, keeps the lines beside them
+    // clear, and the lines below use the whole width.
+    preAroundActions: ["-col-end-1 row-start-1"],
+    actionsRoom: ["pointer-events-none float-right"],
   },
 });
