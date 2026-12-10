@@ -1,3 +1,11 @@
+## [0.118.1](https://github.com/botiverse/raft-design/compare/v0.118.0...v0.118.1) (2026-12-10)
+
+### Fixed
+
+- **Wrapped code goes around the actions instead of leaving a column empty**: in a `CodeBlock` without a header, while it wraps, `CodeBlockPre` spans the actions' column too and floats an empty, `aria-hidden` box the size of their corner, so only the lines beside the actions make room for them and the lines below use the block's whole width. While it scrolls, the actions keep their own column. The wrap toggle stays visible after it is pressed for a line between the two widths. Copy, selection and `textContent` are unchanged. ([#1663](https://github.com/botiverse/raft-design/pull/1663))
+  - Why: a wrapped command became a tall narrow strip beside an empty column under the buttons (artin).
+  - Docs: https://raft-design.botiverse.build/components/code-block/#rules
+
 ## [0.118.0](https://github.com/botiverse/raft-design/compare/v0.117.1...v0.118.0) (2026-12-10)
 
 ### Changed
