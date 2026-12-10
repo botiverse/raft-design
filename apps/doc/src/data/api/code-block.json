@@ -113,7 +113,7 @@
   {
     "name": "CodeBlockWrapToggle",
     "entry": "@botiverse/raft-ui/wip",
-    "description": "Switches its block between wrapping long lines and scrolling them sideways: a Base UI Toggle, pressed (`aria-pressed`, the yellow sticker) while the block scrolls. Place it in `CodeBlockActions`, before Copy. It changes only its own block. The consumer gives the icon and the `aria-label`.",
+    "description": "Switches its block between wrapping long lines and scrolling them sideways: a Base UI Toggle, pressed (`aria-pressed`, the yellow sticker) while the block scrolls. Place it in `CodeBlockActions`, before Copy. It changes only its own block. It renders nothing until a line is wider than the block's `CodeBlockPre`, which measures it: with no such line, wrapping changes nothing. The consumer gives the icon and the `aria-label`.",
     "native": true,
     "props": [
       {

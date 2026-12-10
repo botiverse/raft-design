@@ -17,6 +17,9 @@ const CORNERS = [
 type CodeBlockContextValue = {
   wrap: boolean;
   setWrap: (wrap: boolean) => void;
+  /** Whether a line is wider than the `pre`, so wrapping changes anything. `CodeBlockPre` measures it. */
+  longLines: boolean;
+  setLongLines: (longLines: boolean) => void;
 };
 
 const CodeBlockContext = createContext<CodeBlockContextValue | null>(null);
@@ -35,7 +38,8 @@ export type CodeBlockProps = useRender.ComponentProps<"div"> & {
 export function CodeBlock({ className, render, defaultWrap = false, ...props }: CodeBlockProps) {
   const { root } = codeBlock();
   const [wrap, setWrap] = useState(defaultWrap);
-  const context = useMemo(() => ({ wrap, setWrap }), [wrap]);
+  const [longLines, setLongLines] = useState(false);
+  const context = useMemo(() => ({ wrap, setWrap, longLines, setLongLines }), [wrap, longLines]);
   const defaultProps: useRender.ElementProps<"div"> = {
     className: root({ className }),
   };
@@ -182,7 +186,9 @@ export function CodeBlockPre({
   "aria-label": ariaLabel = "Code",
   ...props
 }: CodeBlockPreProps) {
-  const wrap = useContext(CodeBlockContext)?.wrap ?? false;
+  const context = useContext(CodeBlockContext);
+  const wrap = context?.wrap ?? false;
+  const setLongLines = context?.setLongLines;
   const { preWrap } = codeBlock();
   // The pre mounted now (a callback ref), measured again whenever it resizes
   // or its content changes: highlighting that swaps the `code`, or code that
@@ -194,7 +200,22 @@ export function CodeBlockPre({
   const [overflowing, setOverflowing] = useState(false);
   useLayoutEffect(() => {
     if (!pre) return;
-    const measure = () => setOverflowing(pre.scrollWidth > pre.clientWidth);
+    const measure = () => {
+      const overflows = pre.scrollWidth > pre.clientWidth;
+      setOverflowing(overflows);
+      if (!setLongLines) return;
+      if (!wrap) {
+        setLongLines(overflows);
+        return;
+      }
+      // A wrapping pre never overflows, so measure it unwrapped for a moment:
+      // set back before the browser paints, and before a ResizeObserver
+      // looks again, so nothing flickers or observes it.
+      const whiteSpace = pre.style.whiteSpace;
+      pre.style.whiteSpace = "pre";
+      setLongLines(pre.scrollWidth > pre.clientWidth);
+      pre.style.whiteSpace = whiteSpace;
+    };
     const resize = new ResizeObserver(measure);
     const observe = () => {
       resize.disconnect();
@@ -213,7 +234,7 @@ export function CodeBlockPre({
     };
     // `wrap` observes again, which measures again: switching between wrapping
     // and scrolling adds or removes the Tab stop at once.
-  }, [pre, wrap]);
+  }, [pre, wrap, setLongLines]);
   const defaultProps: useRender.ElementProps<"pre"> = overflowing
     ? { tabIndex: 0, role: "region", "aria-label": ariaLabel }
     : {};
@@ -242,8 +263,9 @@ export type CodeBlockWrapToggleProps = Omit<
  * Switches its block between wrapping long lines and scrolling them
  * sideways: a Base UI Toggle, pressed (`aria-pressed`, the yellow sticker)
  * while the block scrolls. Place it in `CodeBlockActions`, before Copy. It
- * changes only its own block. The consumer gives the icon and the
- * `aria-label`.
+ * changes only its own block. It renders nothing until a line is wider than
+ * the block's `CodeBlockPre`, which measures it: with no such line, wrapping
+ * changes nothing. The consumer gives the icon and the `aria-label`.
  */
 export function CodeBlockWrapToggle({
   className,
@@ -262,6 +284,9 @@ export function CodeBlockWrapToggle({
     [onPressedChange, setWrap],
   );
   if (!context) throw new Error("CodeBlockWrapToggle must be used within CodeBlock.");
+  // No line is wider than the block: wrapping changes nothing, so a toggle
+  // would do nothing.
+  if (!context.longLines) return null;
   const { wrapToggle } = codeBlock();
 
   return (

@@ -31,7 +31,7 @@ code-block/compositions/shiki
 - `CodeBlockHeader`: the optional top bar, with a hairline under it.
   - `CodeBlockTitle`: the file name, in Space Mono.
   - `CodeBlockActions`: the actions at its right end.
-    - `CodeBlockWrapToggle`: the toggle, just before Copy, that makes a wrapping block scroll sideways instead. Work in progress: import it from `@botiverse/raft-ui/wip`.
+    - `CodeBlockWrapToggle`: the toggle, just before Copy, that makes a wrapping block scroll sideways instead. It appears only while a line is wider than the block. Work in progress: import it from `@botiverse/raft-ui/wip`.
 - `CodeBlockBody`: the code panel. Render the code in a `CodeBlockPre` with its `code` inside it. Required.
 - `CodeBlockPre`: the code's `pre`, keyboard-reachable while it scrolls ([Accessibility](#accessibility)).
 - `CodeBlockAction`: a 32px icon button with `radius-chip` (34px with `radius-control` with a mouse), like every control embedded in a frame. You provide its icon and what it does.
@@ -68,6 +68,7 @@ code-block/compositions/animated-copy
 - **Where people read code as code, long lines scroll sideways** inside the body and don't wrap: a diff, a full code view. This is the default, without `defaultWrap`. Wrapping breaks the columns indented code is aligned in, which is why IDEs and GitHub keep lines unwrapped on wide screens. Plain text opened in the file viewer wraps for a reason of its own ([File viewer](../../../../../design/components/overview.md#file-viewer)).
 - A wrapped line goes on at the start of the next line, and a run with no space in it, such as a long URL or token, breaks wherever it has to (`white-space: pre-wrap`, `overflow-wrap: anywhere`). The continuation doesn't keep the line's indentation: CSS has no way to indent each line by its own leading whitespace, and the `pre` holds the code as text, so there is no line element to indent. The code keeps its whitespace, and Copy copies the lines as they are, without the wraps.
 - **The wrap toggle.** A block that wraps has a `CodeBlockWrapToggle` in its header, immediately before Copy. Pressing it makes that one block scroll sideways instead; pressing it again wraps it. Pressed, it is the yellow sticker of a pressed toggle, as a `PanelToggleAction` is ([Panel](../panel/panel.md#states)), and like every selected control it keeps that look under the pointer ([States](../../../../../design/foundations/states.md#hover-and-press)). It changes only its own block and isn't remembered: every block starts wrapped, for everyone, and the next message's blocks still wrap. A block that scrolls by default has no toggle.
+- **The toggle appears only while a line is wider than the block.** When every line fits, wrapping changes nothing, and a toggle that does nothing when pressed is noise in every short snippet. `CodeBlockPre` measures the lines as they would be unwrapped, again whenever the block resizes or its code changes, so a block that a narrower window makes too narrow gains the toggle, and one that becomes wide enough loses it.
 - After a copy, the copy icon turns into a check, then back after a moment, as in [CopyableCode](../copyable-code/copyable-code.md).
 
 ## Content
@@ -88,6 +89,6 @@ code-block/compositions/animated-copy
 - Set code in Space Mono, `text-mono-code`.
 - Put the block on `layer-code`, with a `line-hairline` border and `radius-container`.
 - Put the actions 6px from the block's corner, 4px apart. Without a header they sit in a column of their own beside the code, as wide as the actions, so no line runs under them however many there are, and the block is at least tall enough to keep 6px under them. In a header they are centered in its 40px and 6px from its end ([Shape](../../../../../design/foundations/shape.md#inside-a-frame)).
-- Wrap code in a message, and give it the wrap toggle. Keep code that is read as code (a diff, a full code view) scrolling, with no toggle.
+- Wrap code in a message, and give it the wrap toggle. Render its code in `CodeBlockPre`: the toggle shows only when `CodeBlockPre` has measured a line wider than the block, so without it the toggle never appears. Keep code that is read as code (a diff, a full code view) scrolling, with no toggle.
 - Put the wrap toggle immediately before Copy, so Copy stays in the corner where people reach for it.
 - Draw the wrap toggle with Lucide `move-horizontal`, the same in both states: pressing it makes the lines scroll sideways, so the icon shows that, not wrapping. A `text-wrap` icon lit up while the lines don't wrap would read backwards. It is a pressed toggle, so the yellow sticker says it is pressed, as on a `PanelToggleAction`; don't fill the icon or swap in a second drawing ([Iconography](../../../../../design/foundations/iconography.md#meanings): one icon per concept, outline only).
