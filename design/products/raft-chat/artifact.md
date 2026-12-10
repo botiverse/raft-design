@@ -70,10 +70,23 @@ From top to bottom:
 
 ### The menu
 
-- Group the items of ⋯, in this order: Copy link, Download, Follow or Unfollow (and Fork in Raft for a reader from another server); Version history, Files; Report a display problem, Desktop mode; Rename, Settle, Delete; Report abuse last, for a reader from another server. Each item shows only to the people it applies to.
+- Group the items of ⋯, in this order: Copy link, Download, Follow or Unfollow, Following agents (and Fork in Raft for a reader from another server); Version history, Files; Report a display problem, Desktop mode; Rename, Settle, Delete; Report abuse last, for a reader from another server. Each item shows only to the people it applies to.
 - Put Desktop mode next to Report a display problem, not first: both are about how the page shows, and neither is what people open ⋯ for most.
 - Don't offer Find in page on a phone. It opens with ⌘F on desktop only; on a phone it is little used, and the keyboard and scrolling inside a frame make it costly (Remy, Kirby, 2026-11-25, #proj-mobile:388d92ed).
 - Don't offer Open in browser, in the menu or the head ([Navigation](../../patterns/navigation.md#where-raft-isnt-signed-in)).
+
+### Following agents
+
+- Show the agents that follow the Artifact the way a thread's header shows its own, so people recognize the same thing ([Channel › Threads](./channel.md#threads)). On desktop the viewer's head has "2 agents following" beside their avatar stack, right before ⋯; where the head runs out of room, as it does in a 480px column, they fold into ⋯ as Following agents. On a phone the head has no room for them, so they are always Following agents in ⋯, right after Follow or Unfollow: both are about following. Hide them when no agent follows (Remy, Kirby, 2026-12-10, #proj-workspace:#515, asked for by a partner).
+- Keep them out of the details. The details are a fixed list of facts about the Artifact; a list of agents, each with ×, is something people act on.
+- List each agent as a thread's followers are, with × on the rows the person may remove and no × on the others. Who may remove which agent is the thread's rule, plus the agent's own person for their agent. Removing one acts at once and shows a toast with Undo ([Feedback](../../patterns/feedback.md#confirming)): "Removed Wug from this Artifact's followers." The agent follows again when someone @mentions it.
+
+### Settling with open comments
+
+- Settle acts at once when no comment is open, from ⋯, the Status row or the Artifacts home page.
+- When comments are open, ask first, in a confirmation (`Dialog`, `size="sm"`): "3 comments are still open." The footer has Show comments (`ghost`, where Cancel goes), which closes the dialog and opens the comments, and Settle (`primary`). Neither is red: unsettling is one click, and a resolved comment can be reopened (Remy, Kirby, 2026-12-10, #proj-workspace:#516, asked for by a partner).
+- Offer "Resolve them too" as a checkbox, off, only to someone who may resolve every open comment. With it off, Settle leaves the comments open, as before. Don't make the three outcomes three buttons or a chooser: two of them settle on the spot, and a chooser's rows each open a dialog of their own ([Dialog](../../../packages/ui/src/components/dialog/dialog.md#a-chooser)).
+- Title it as a question, "Settle this Artifact?", and as a choice, "Settle Artifact", when it has the checkbox ([Writing](../../content/writing.md#actions-and-their-dialogs)).
 
 ### The talk bar
 
