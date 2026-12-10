@@ -1,15 +1,16 @@
 /**
  * @vitest-environment jsdom
  *
- * Code in a message wraps its long lines; where people read code as code it
- * scrolls them sideways (code-block.md, "Behavior"). `defaultWrap` on
- * CodeBlock picks the start, and CodeBlockWrapToggle, before Copy, switches
- * that one block: pressed (`aria-pressed`) means the block scrolls. The
- * toggle shows only while a line is wider than the block. jsdom has no layout,
+ * A code block scrolls its long lines sideways; in a message, its
+ * CodeBlockWrapToggle, before Copy, wraps them (code-block.md, "Behavior"):
+ * pressed (`aria-pressed`) means the block wraps. `defaultWrap` starts a block
+ * wrapped; `wrap` with `onWrapChange` lets the app hold the choice and
+ * remember it. The toggle shows only while a line is wider than the block. jsdom has no layout,
  * so this checks the classes and the pressed state against a stubbed layout
  * (below); whether a line really wraps is a layout question for a browser.
  */
-import { afterAll, afterEach, beforeAll, describe, expect, test } from "vite-plus/test";
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vite-plus/test";
+import { useCallback, useState } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
   CodeBlock,
@@ -88,7 +89,7 @@ function Block({
     <CodeBlock data-testid={name} {...props}>
       <CodeBlockHeader>
         <CodeBlockActions>
-          <CodeBlockWrapToggle aria-label={`Don't Wrap Lines (${name})`} />
+          <CodeBlockWrapToggle aria-label={`Wrap Lines (${name})`} />
           <CodeBlockAction aria-label="Copy code" />
         </CodeBlockActions>
       </CodeBlockHeader>
@@ -103,63 +104,89 @@ function Block({
 
 const preOf = (name: string) =>
   screen.getByTestId(name).querySelector<HTMLElement>("[data-slot=code-block-pre]")!;
+const toggleOf = (name: string) => screen.getByRole("button", { name: `Wrap Lines (${name})` });
 
 describe("CodeBlock wrap", () => {
-  test("a block with defaultWrap wraps, and its toggle is a named, unpressed toggle", () => {
-    render(<Block name="message" defaultWrap />);
-    const toggle = screen.getByRole("button", { name: "Don't Wrap Lines (message)" });
+  test("a block scrolls by default, and its toggle is a named, unpressed toggle", () => {
+    render(<Block name="message" />);
+    const toggle = toggleOf("message");
     expect(toggle.getAttribute("aria-pressed")).toBe("false");
     expect(toggle.getAttribute("data-slot")).toBe("code-block-wrap-toggle");
     expect(toggle.getAttribute("type")).toBe("button");
+    expect(preOf("message").className).toBe("shiki");
+    expect(screen.getByTestId("message").hasAttribute("data-wrap")).toBe(false);
+  });
 
+  test("pressing the toggle wraps the block; pressing it again makes it scroll", () => {
+    render(<Block name="message" />);
+    const toggle = toggleOf("message");
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(toggle.hasAttribute("data-pressed")).toBe(true);
     const pre = preOf("message");
     expect(pre.classList).toContain("whitespace-pre-wrap");
     expect(pre.classList).toContain("wrap-anywhere");
     expect(pre.classList).toContain("shiki");
     expect(screen.getByTestId("message").hasAttribute("data-wrap")).toBe(true);
-  });
-
-  test("pressing the toggle makes the block scroll; pressing it again wraps", () => {
-    render(<Block name="message" defaultWrap />);
-    const toggle = screen.getByRole("button", { name: "Don't Wrap Lines (message)" });
-
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute("aria-pressed")).toBe("true");
-    expect(toggle.hasAttribute("data-pressed")).toBe(true);
-    expect(preOf("message").classList).not.toContain("whitespace-pre-wrap");
-    expect(preOf("message").classList).not.toContain("wrap-anywhere");
-    expect(preOf("message").className).toBe("shiki");
-    expect(screen.getByTestId("message").hasAttribute("data-wrap")).toBe(false);
 
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-pressed")).toBe("false");
-    expect(preOf("message").classList).toContain("whitespace-pre-wrap");
+    expect(preOf("message").className).toBe("shiki");
   });
 
-  test("without defaultWrap a block scrolls as before, with the toggle pressed", () => {
-    render(<Block name="file" />);
-    expect(
-      screen.getByRole("button", { name: "Don't Wrap Lines (file)" }).getAttribute("aria-pressed"),
-    ).toBe("true");
-    expect(preOf("file").className).toBe("shiki");
-    expect(screen.getByTestId("file").hasAttribute("data-wrap")).toBe(false);
+  test("with defaultWrap a block starts wrapped, with the toggle pressed", () => {
+    render(<Block name="wrapped" defaultWrap />);
+    expect(toggleOf("wrapped").getAttribute("aria-pressed")).toBe("true");
+    expect(preOf("wrapped").classList).toContain("whitespace-pre-wrap");
   });
 
-  test("the toggle changes only its own block", () => {
+  test("a block that holds its own state changes only itself", () => {
     render(
       <>
-        <Block name="first" defaultWrap />
-        <Block name="second" defaultWrap />
+        <Block name="first" />
+        <Block name="second" />
       </>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Don't Wrap Lines (first)" }));
-    expect(preOf("first").classList).not.toContain("whitespace-pre-wrap");
+    fireEvent.click(toggleOf("first"));
+    expect(preOf("first").classList).toContain("whitespace-pre-wrap");
+    expect(preOf("second").classList).not.toContain("whitespace-pre-wrap");
+    expect(toggleOf("second").getAttribute("aria-pressed")).toBe("false");
+  });
+
+  test("with wrap and onWrapChange the app holds the choice, and every block follows it", () => {
+    const onWrapChange = vi.fn();
+    function Messages() {
+      const [wrap, setWrap] = useState(false);
+      const change = useCallback((next: boolean) => {
+        onWrapChange(next);
+        setWrap(next);
+      }, []);
+      return (
+        <>
+          <Block name="first" wrap={wrap} onWrapChange={change} />
+          <Block name="second" wrap={wrap} onWrapChange={setWrap} />
+        </>
+      );
+    }
+    render(<Messages />);
+    fireEvent.click(toggleOf("first"));
+    expect(onWrapChange).toHaveBeenCalledWith(true);
+    expect(preOf("first").classList).toContain("whitespace-pre-wrap");
     expect(preOf("second").classList).toContain("whitespace-pre-wrap");
-    expect(
-      screen
-        .getByRole("button", { name: "Don't Wrap Lines (second)" })
-        .getAttribute("aria-pressed"),
-    ).toBe("false");
+    expect(toggleOf("second").getAttribute("aria-pressed")).toBe("true");
+
+    fireEvent.click(toggleOf("second"));
+    expect(preOf("first").className).toBe("shiki");
+  });
+
+  test("a controlled block doesn't change until the app changes wrap", () => {
+    const onWrapChange = vi.fn();
+    render(<Block name="held" wrap={false} onWrapChange={onWrapChange} />);
+    fireEvent.click(toggleOf("held"));
+    expect(onWrapChange).toHaveBeenCalledWith(true);
+    expect(preOf("held").className).toBe("shiki");
+    expect(toggleOf("held").getAttribute("aria-pressed")).toBe("false");
   });
 
   test("a block whose lines all fit has no toggle, wrapping or not", () => {
@@ -169,22 +196,29 @@ describe("CodeBlock wrap", () => {
         <Block name="short-file" code="pnpm install" />
       </>,
     );
-    expect(screen.queryByRole("button", { name: /Don't Wrap Lines/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Wrap Lines/ })).toBeNull();
     expect(screen.getByTestId("short").hasAttribute("data-wrap")).toBe(true);
     expect(preOf("short").classList).toContain("whitespace-pre-wrap");
   });
 
   test("a wrapping block measures its lines unwrapped, and leaves no inline style behind", () => {
     render(<Block name="message" defaultWrap />);
-    expect(screen.getByRole("button", { name: "Don't Wrap Lines (message)" })).toBeTruthy();
+    expect(toggleOf("message")).toBeTruthy();
     expect(preOf("message").getAttribute("style")).toBeFalsy();
     // Wrapped, its lines fit: it doesn't scroll, so it adds no Tab stop.
     expect(preOf("message").hasAttribute("tabindex")).toBe(false);
   });
 
+  test("a scrolling block with a long line is a region the keyboard can reach", () => {
+    render(<Block name="message" />);
+    expect(preOf("message").getAttribute("tabindex")).toBe("0");
+    fireEvent.click(toggleOf("message"));
+    expect(preOf("message").hasAttribute("tabindex")).toBe(false);
+  });
+
   test("the toggle styles its pressed state as a pressed toggle: the yellow sticker", () => {
-    render(<Block name="message" defaultWrap />);
-    const toggle = screen.getByRole("button", { name: "Don't Wrap Lines (message)" });
+    render(<Block name="message" />);
+    const toggle = toggleOf("message");
     expect(toggle.className).toContain("data-pressed:bg-selected");
     expect(toggle.className).toContain("data-pressed:border-sticker-ink");
     expect(toggle.className).toContain("rounded-chip");

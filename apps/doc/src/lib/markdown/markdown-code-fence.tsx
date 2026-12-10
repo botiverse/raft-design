@@ -9,7 +9,7 @@ import {
   CodeBlockTitle,
 } from "@botiverse/raft-ui";
 import { CodeCopyAction } from "#/lib/code-block/code-copy-action.tsx";
-import { CodeWrapToggle } from "#/lib/code-block/code-wrap-toggle.tsx";
+import { CodeWrapToggle, MessageCodeBlock } from "#/lib/code-block/code-wrap-toggle.tsx";
 import { ShikiHighlightedCode } from "#/lib/code-block/shiki-highlighted-code.tsx";
 
 function extractCodeText(children: ReactNode): string {
@@ -43,34 +43,36 @@ function extractCodeLanguage(children: ReactNode): string | null {
   return language;
 }
 
-function CodeFence({ children, wrap }: { children: ReactNode; wrap: boolean }) {
+/** A fenced block. In a message it has the wrap toggle, and wraps as people last chose. */
+function CodeFence({ children, message }: { children: ReactNode; message: boolean }) {
   const code = extractCodeText(children);
   const language = extractCodeLanguage(children);
+  const Block = message ? MessageCodeBlock : CodeBlock;
 
   return (
-    <CodeBlock defaultWrap={wrap}>
+    <Block>
       <CodeBlockHeader>
         {language ? <CodeBlockTitle>{language}</CodeBlockTitle> : null}
         <CodeBlockActions>
-          {wrap ? <CodeWrapToggle /> : null}
+          {message ? <CodeWrapToggle /> : null}
           <CodeCopyAction code={code} />
         </CodeBlockActions>
       </CodeBlockHeader>
       <CodeBlockBody>
         <ShikiHighlightedCode code={code} language={language} />
       </CodeBlockBody>
-    </CodeBlock>
+    </Block>
   );
 }
 
 /**
- * Renders a fenced block in a message as a highlighted code panel whose long lines wrap, with
- * the toggle that makes it scroll before Copy (code-block.md, "Behavior"). Mapped to `pre`
- * rather than `code`, so the whole fence is available in one place and blocks without a
- * language work the same way.
+ * Renders a fenced block in a message as a highlighted code panel whose long lines scroll
+ * sideways, with the toggle that wraps them before Copy; the choice is remembered on the device
+ * for every message's code (code-block.md, "Behavior"). Mapped to `pre` rather than `code`, so
+ * the whole fence is available in one place and blocks without a language work the same way.
  */
 export const MarkdownCodeFence: Components["pre"] = ({ children }) => (
-  <CodeFence wrap>{children}</CodeFence>
+  <CodeFence message>{children}</CodeFence>
 );
 
 /**
@@ -78,5 +80,5 @@ export const MarkdownCodeFence: Components["pre"] = ({ children }) => (
  * lines scroll sideways, with no wrap toggle.
  */
 export const DocCodeFence: Components["pre"] = ({ children }) => (
-  <CodeFence wrap={false}>{children}</CodeFence>
+  <CodeFence message={false}>{children}</CodeFence>
 );
