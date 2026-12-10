@@ -1,3 +1,10 @@
+## Unreleased
+
+### Fixed
+
+- **Other content in a code block's body stays under the code**: since 0.119.0 every child of `CodeBlockBody` was placed in its first row, so an element after the code, such as a "Show all" link, was drawn over the code. Now only `CodeBlockActions` and the element right after it share the first row; anything else takes a row of its own below.
+  - Docs: https://raft-design.botiverse.build/components/code-block/#rules
+
 ## [0.119.0](https://github.com/botiverse/raft-design/compare/v0.118.1...v0.119.0) (2026-12-10)
 
 ### Changed
