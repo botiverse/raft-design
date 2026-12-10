@@ -6,7 +6,7 @@ import type { VariantProps } from "../../lib/tv";
 export const badge = tv({
   slots: {
     root: [
-      "inline-flex h-[22px] w-fit min-w-0 max-w-full shrink-0 items-center gap-1 overflow-hidden whitespace-nowrap rounded-chip px-1.5 select-none",
+      "inline-flex h-control-compact w-fit min-w-0 max-w-full shrink-0 items-center gap-1 overflow-hidden whitespace-nowrap rounded-(--control-radius-compact) px-1.5 select-none",
       "font-sans text-caption font-semibold normal-case tracking-normal",
       "[&_svg]:size-3.5 [&_svg]:shrink-0 **:data-[slot='spinner']:size-3 **:data-[slot='spinner']:text-xs",
       "*:data-[slot=status]:lead-dot",
@@ -32,16 +32,11 @@ export const badge = tv({
       },
       // A soft fill: a highlight, with no edge.
       soft: {
-        root: [
-          "md:pointer-fine:h-5 md:pointer-fine:rounded-sticker",
-          "text-foreground",
-          "enabled:hover:overlay-medium enabled:active:overlay-medium",
-        ],
+        root: ["text-foreground", "enabled:hover:overlay-medium enabled:active:overlay-medium"],
       },
       // A hairline label in machine type.
       outline: {
         root: [
-          "md:pointer-fine:h-5 md:pointer-fine:rounded-sticker",
           "font-mono text-mono-meta font-normal",
           "bg-transparent text-foreground-muted inset-ring inset-ring-line-hairline",
           "enabled:hover:bg-fill-medium enabled:active:bg-fill-medium",
