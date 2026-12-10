@@ -224,6 +224,48 @@ it("with a mouse: hidden at rest, shown on hover and while focus is in the block
   expect(opacity(actions)).toBe("0");
 });
 
+it("anything else in the body takes a row of its own under the code", async () => {
+  show(
+    <>
+      <CodeBlock>
+        <CodeBlockBody>
+          <CodeBlockActions>
+            <CodeBlockAction aria-label="Copy code" data-testid="with-copy">
+              {ICON}
+            </CodeBlockAction>
+          </CodeBlockActions>
+          <CodeBlockPre data-testid="with-pre">
+            <code>{"line one\nline two\nline three"}</code>
+          </CodeBlockPre>
+          <button type="button" data-testid="with-more">
+            Show all
+          </button>
+        </CodeBlockBody>
+      </CodeBlock>
+      <CodeBlock>
+        <CodeBlockBody>
+          <CodeBlockPre data-testid="bare-pre">
+            <code>{"line one\nline two\nline three"}</code>
+          </CodeBlockPre>
+          <button type="button" data-testid="bare-more">
+            Show all
+          </button>
+        </CodeBlockBody>
+      </CodeBlock>
+    </>,
+  );
+  const withPre = screen.getByTestId("with-pre").getBoundingClientRect();
+  // The code and the actions share the first row.
+  expect(screen.getByTestId("with-copy").getBoundingClientRect().top).toBeLessThan(withPre.bottom);
+  expect(screen.getByTestId("with-more").getBoundingClientRect().top).toBeGreaterThanOrEqual(
+    withPre.bottom - 0.5,
+  );
+  const barePre = screen.getByTestId("bare-pre").getBoundingClientRect();
+  expect(screen.getByTestId("bare-more").getBoundingClientRect().top).toBeGreaterThanOrEqual(
+    barePre.bottom - 0.5,
+  );
+});
+
 // Last: see setCoarsePointer.
 it("on a touch screen: shown at rest, since nothing hovers there", async () => {
   await setCoarsePointer(true);

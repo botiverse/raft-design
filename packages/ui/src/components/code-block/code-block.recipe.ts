@@ -37,8 +37,11 @@ export const codeBlock = tv({
       "hidden",
     ],
     body: [
-      // One cell: the code and the actions over it.
-      "relative grid min-w-0 grid-cols-[minmax(0,1fr)] items-start *:col-start-1 *:row-start-1",
+      // One column. The actions and the code right after them share the
+      // first row, the actions over the code; anything else in the body (a
+      // "Show all" under the code) takes a row of its own below.
+      "relative grid min-w-0 grid-cols-[minmax(0,1fr)] items-start *:col-start-1",
+      "*:data-[slot=code-block-actions]:row-start-1 [&>[data-slot=code-block-actions]+*]:row-start-1",
       // Native scroll, an allowed exception (scroll-area.md#native-scrolling): the
       // `<pre>` holds phrasing content only, and is often the highlighter's own.
       "p-4 font-mono [&_pre]:overflow-x-auto",
