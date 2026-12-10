@@ -1,3 +1,22 @@
+## [0.116.6](https://github.com/botiverse/raft-design/compare/v0.116.5...v0.116.6) (2026-12-10)
+
+### Fixed
+
+- **Paused, the video's time is the frame on screen** (`@botiverse/raft-ui/wip`, `useVideoPlayback`, `useVideoTime`): paused, `getCurrentTime()`, `useVideoTime` and the frame steps read the frame the picture shows (the browser's `requestVideoFrameCallback` `mediaTime`), not the video's clock. Before, a paused clock could sit just short of a frame's edge while the picture already showed that frame, so a step went to the frame already showing and a comment took the frame before it. Played to the end, `useVideoTime` reads the length, so the time and the scrubber reach the end. ([#1654](https://github.com/botiverse/raft-design/pull/1654))
+  - Why: on a Mac, a 25 fps file's paused clock sat 0.6 ms short of the frame on screen.
+  - Docs: https://raft-design.botiverse.build/patterns/video/
+
+### Added
+
+- **`frameMomentTime`, `videoFrameTime`** (`@botiverse/raft-ui/wip`): `frameMomentTime` is the time a comment stores for a frame (its middle, to the millisecond), taking the frame a time falls in the same way `frameStepTime` does; `videoFrameTime(element, frameRate)` is the time of the frame on screen, for a caller that keeps its own seek queue. ([#1654](https://github.com/botiverse/raft-design/pull/1654))
+  - Why: a step and a comment must never disagree on which frame is showing, so Raft uses the package's own rule instead of a copy.
+
+### Design System
+
+- **A video's frame rate comes from its file's headers**: step by the rate the container states (MP4 `stts`, WebM DefaultDuration), measuring it as it plays only where the file doesn't say; paused, "the current frame" is the frame on screen. ([#1653](https://github.com/botiverse/raft-design/pull/1653), [#1654](https://github.com/botiverse/raft-design/pull/1654))
+  - Why: a measured rate arrives only after the first play and is capped by the screen (a 120 fps video on a 60 Hz display measures 60).
+  - Docs: https://raft-design.botiverse.build/patterns/video/
+
 ## [0.116.5](https://github.com/botiverse/raft-design/compare/v0.116.4...v0.116.5) (2026-12-09)
 
 ### Fixed
