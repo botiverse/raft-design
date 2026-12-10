@@ -47,7 +47,7 @@ export const codeBlock = tv({
     wrapToggle: [
       "inline-flex shrink-0 items-center justify-center",
       "focus-visible:outline-none",
-      "size-8 rounded-chip border-[1.5px] border-transparent text-foreground",
+      "size-8 rounded-chip md:pointer-fine:size-control md:pointer-fine:rounded-control border-[1.5px] border-transparent text-foreground",
       "hover:bg-fill-medium active:bg-fill-medium",
       "data-pressed:border-sticker-ink data-pressed:bg-selected data-pressed:text-sticker-ink data-pressed:ring-[1.5px] data-pressed:ring-sticker-edge",
       "data-pressed:hover:bg-selected data-pressed:active:bg-selected data-pressed:active:overlay-sticker-medium",
