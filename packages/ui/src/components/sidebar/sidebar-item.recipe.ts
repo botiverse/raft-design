@@ -10,19 +10,33 @@ export const sidebarItemRecipe = tv({
     // as the row. SidebarList spaces the rows 2px apart and pads its ends by 8px.
     // The content sits 12px inside the shape on both sides (--cell-pad-x,
     // 20px from the row's edges): the icon or avatar and the count, @ sticker
-    // or time never touch the shape. A sticker's 1.5px outer edge leaves
-    // 10.5px of the shape around its ink.
+    // or time never touch the shape. The count's and the @ sticker's 1px
+    // outer edge (a labeled sticker under 24px: shape.md#stroke-widths)
+    // leaves 11px of the shape around its ink.
     // Below md the row is a phone list of places (Home, Members, Settings):
     // at least 44px for a finger, in the ListRow title type (16/24 600).
     // 10px top and bottom centres one 24px line in 44, so a wrapping row
     // starts its first line where a one-line row's sits.
     sidebarItem: [
-      "group/sidebar-item flex w-full items-center text-left",
+      "group/sidebar-item flex w-full items-center text-left select-none",
       listCell,
       "h-(--row-height) gap-2 rounded-none border-0 py-0",
+      // A long sidebar (hundreds of channels) laid out every row on each
+      // relayout: 115ms per relayout at 300 rows. Off-screen rows skip layout
+      // and paint. Until a row is first laid out, its content box is one line
+      // tall (1lh), so a one-line row is exactly as tall as a laid-out one
+      // inside whatever padding it has (the phone's 10px, a wrapping row's
+      // centring padding); `auto` then keeps the measured height, for a row
+      // whose text wraps.
+      // Paint containment clips at the row's box, so the margin keeps the
+      // selected sticker's 1.5px outer edge, which reaches past the row's top
+      // and bottom into the list's 2px gap; where the margin isn't supported,
+      // rows lay out as before rather than lose that edge.
+      "supports-[overflow-clip-margin:2px]:[content-visibility:auto] [overflow-clip-margin:2px]",
+      "[contain-intrinsic-block-size:auto_1lh]",
       // With a mouse the glyph is a 16px column on the glyph axis and the text
       // starts on the text axis; a 19px avatar hangs 3px into the gap.
-      "md:pointer-fine:*:data-[slot=avatar]:-mr-[3px]",
+      "md:pointer-fine:*:data-[slot=avatar]:mr-[-3px]",
       "md:py-0 md:[@media(max-height:600px)]:py-0",
       "max-md:h-auto max-md:min-h-11 max-md:py-2.5",
       "font-sans text-subhead font-medium text-foreground",
@@ -56,8 +70,18 @@ export const sidebarItemRecipe = tv({
       "shrink-1000 text-footnote font-normal text-foreground-muted",
       "group-data-active/sidebar-item:text-sticker-ink",
     ],
+    // The meta and the name are one line of two sizes and faces, so the
+    // meta's letters stand on the name's baseline
+    // (alignment.md#text-of-different-sizes-on-one-line). Both are centered
+    // in the row, and a centered text's baseline sits (ascent - descent) / 2
+    // below the middle: Space Grotesk's is 0.692em, Space Mono's 0.759em, so
+    // the 12px meta stood 1px above a phone's 16px name (0.3px beside a
+    // desktop's 14px). It moves down by the difference; a wrapping row sets
+    // its texts at the top instead and is left as it was.
     sidebarItemMeta: [
       "ml-auto shrink-0",
+      "translate-y-[calc((0.692*var(--text-subhead)-0.759*1em)/2)] max-md:translate-y-[calc((0.692*var(--text-body)-0.759*1em)/2)]",
+      "group-data-[wrap=true]/sidebar-item:translate-y-0",
       "font-mono text-mono-meta font-normal tabular-nums text-foreground-hint",
       "group-data-active/sidebar-item:text-sticker-ink",
     ],
@@ -67,7 +91,7 @@ export const sidebarItemRecipe = tv({
       "has-[svg]:px-0",
       "[&_svg]:shrink-0 [&_svg]:translate-y-0",
       "size-5 min-w-5 rounded-sticker border-0 p-0",
-      "bg-you text-sticker-ink inset-ring-[1.5px] inset-ring-sticker-ink ring-[1.5px] ring-sticker-edge",
+      "select-none bg-you text-sticker-ink inset-ring inset-ring-sticker-ink ring ring-sticker-edge",
       "[&_svg]:size-[13px] [&_svg]:stroke-2",
     ],
     sidebarItemMetaIcon: [
@@ -81,13 +105,17 @@ export const sidebarItemRecipe = tv({
       "shrink-0",
       "h-5 min-w-5 items-center justify-center gap-0 rounded-sticker border-0 px-1.5 py-0",
       "data-[slot=sidebar-item-count]:px-1.5",
-      "bg-attention text-sticker-ink inset-ring-[1.5px] inset-ring-sticker-ink ring-[1.5px] ring-sticker-edge",
+      "bg-attention text-sticker-ink inset-ring inset-ring-sticker-ink ring ring-sticker-edge",
       "font-mono text-mono-meta font-bold tabular-nums tracking-normal",
     ],
     sidebarItemCountSeparator: ["mx-0.5 opacity-60"],
+    // Words on the baseline and the icon centered: an inline-flex box whose
+    // items are centered takes its baseline from its first item, here the
+    // icon's bottom edge, and in a meta ("12 · 2") that made the line 2px
+    // taller and set the meta's letters 1px lower than its own line.
     sidebarItemThreadCount: [
-      "inline-flex items-center gap-0.5",
-      "[&>svg]:size-3 [&>svg]:shrink-0 [&>svg]:translate-y-0",
+      "inline-flex items-baseline gap-0.5",
+      "[&>svg]:size-3 [&>svg]:shrink-0 [&>svg]:translate-y-0 [&>svg]:self-center",
     ],
   },
   variants: {

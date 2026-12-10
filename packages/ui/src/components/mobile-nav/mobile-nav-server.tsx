@@ -13,9 +13,14 @@ import {
 } from "react";
 import type { ComponentPropsWithRef, MouseEvent, PointerEvent, ReactNode, Ref } from "react";
 import { Popover as BasePopover } from "@base-ui/react/popover";
+import { isHTMLElement } from "../../lib/owner-window";
+import { PopupAnchorCloseProvider, usePopupCloseAction } from "../../lib/popup-anchor-dismiss";
 import { TOUCH_DRAG_HOLD_MS, TOUCH_DRAG_TOLERANCE_PX } from "../../lib/touch-drag";
 import { tv } from "../../lib/tv";
-import { PopoverContent } from "../popover/popover";
+import { PopoverContentWithDefaultPadding } from "../popover/popover";
+import { ScrollArea } from "../scroll-area/scroll-area";
+import { scrollToElement } from "../scroll-area/scroll-to-element";
+import type { ScrollAreaProps } from "../scroll-area/types";
 import type { PopoverContentProps, PopoverProps } from "../popover/popover";
 import { MobileNavItem } from "./mobile-nav";
 import type { MobileNavItemProps } from "./mobile-nav";
@@ -36,18 +41,29 @@ const mobileNavServer = tv({
     ],
     content: [
       "flex flex-col",
-      "w-[calc(var(--anchor-width)-16px)] min-w-0",
-      "max-h-[min(60dvh,calc(var(--available-height)-env(safe-area-inset-top,0px)))]",
+      "w-[calc(var(--anchor-width)-16px)] min-w-0 max-w-(--available-width)",
+      // 60% of the screen, or the floor (one whole server row plus the parts
+      // after the list) where that is taller; never past the room there is,
+      // where the whole popover scrolls instead.
+      "max-h-[min(max(60dvh,var(--mobile-nav-server-popover-floor,0px)),calc(var(--available-height)-env(safe-area-inset-top,0px)))]",
     ],
-    list: ["flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain p-1"],
+    // The popover's parts in a ScrollArea that shrinks to the popover: it
+    // scrolls only when even the floor doesn't fit (a column with no gap, so
+    // its gutters move nothing).
+    scroll: ["flex min-h-0 flex-col"],
+    // At least one whole two-line server row (the option height plus the
+    // slug's line) and the list's own padding.
+    list: [
+      "flex min-h-[calc(var(--spacing-option)+var(--text-mono-meta--line-height)+(--spacing(2)))] flex-1 flex-col p-1",
+    ],
     group: ["flex shrink-0 flex-col p-1"],
     row: [
       "flex w-full shrink-0 cursor-default select-none items-center",
-      "text-left outline-none transition-colors",
+      "text-left outline-none",
       "min-h-option gap-2.5 rounded-chip px-2.5 py-option-inset",
       "font-sans text-callout font-medium text-foreground",
       "hover:bg-brand-soft active:bg-brand-soft focus-visible:bg-brand-soft",
-      "aria-[current=true]:font-bold",
+      "aria-current:font-bold",
       "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&>svg:not([class*='size-'])]:size-4",
       "[&>svg]:text-foreground-muted",
       "*:data-[slot=avatar]:size-5 *:data-[slot=avatar]:shrink-0",
@@ -64,7 +80,7 @@ const mobileNavServer = tv({
     ],
     destination: [
       "relative flex min-w-0 cursor-default select-none flex-col items-center justify-center",
-      "outline-none transition-colors",
+      "outline-none",
       "gap-1 rounded-chip px-1 py-2",
       "font-sans text-footnote font-medium text-foreground",
       "hover:bg-brand-soft active:bg-brand-soft focus-visible:bg-brand-soft",
@@ -91,15 +107,33 @@ function useMobileNavServerContext(part: string) {
 export type MobileNavServerPopoverProps = Omit<PopoverProps, "handle">;
 
 /** The root: owns the popover's open state, like `Popover` (`open`, `onOpenChange`). */
-export function MobileNavServerPopover(props: MobileNavServerPopoverProps) {
+export function MobileNavServerPopover({
+  actionsRef,
+  onOpenChange,
+  ...props
+}: MobileNavServerPopoverProps) {
   const [handle] = useState(() => BasePopover.createHandle<unknown>());
   const triggerRef = useRef<HTMLElement | null>(null);
   const context = useMemo(() => ({ handle, triggerRef }), [handle]);
+  const {
+    actionsRef: mergedActionsRef,
+    close,
+    closeAsOutsidePress,
+    onOpenChange: handleOpenChange,
+  } = usePopupCloseAction(actionsRef, onOpenChange);
 
   return (
-    <MobileNavServerContext value={context}>
-      <BasePopover.Root data-slot="mobile-nav-server-popover" handle={handle} {...props} />
-    </MobileNavServerContext>
+    <PopupAnchorCloseProvider close={close} closeAsOutsidePress={closeAsOutsidePress}>
+      <MobileNavServerContext value={context}>
+        <BasePopover.Root
+          data-slot="mobile-nav-server-popover"
+          handle={handle}
+          actionsRef={mergedActionsRef}
+          onOpenChange={handleOpenChange}
+          {...props}
+        />
+      </MobileNavServerContext>
+    </PopupAnchorCloseProvider>
   );
 }
 
@@ -244,58 +278,233 @@ export function MobileNavServerItem({
   );
 }
 
-export type MobileNavServerPopoverContentProps = PopoverContentProps;
+export type MobileNavServerPopoverContentProps = Omit<PopoverContentProps, "collisionPadding"> & {
+  /**
+   * Additional space to maintain from the edge of the collision boundary: 8px
+   * from the window's edge, and 8px from a frame inset where a shell keeps one.
+   * A value you pass is kept as it is.
+   * @default 8
+   */
+  collisionPadding?: PopoverContentProps["collisionPadding"];
+};
 
 /**
  * The popover above the tab bar, 8px from each side of it and 8px above it,
- * as tall as its content and at most 60% of the screen. It stops below the
- * top safe area (a notch in a standalone web app): Base UI's collision padding
- * takes only pixels, so the height cap subtracts `env(safe-area-inset-top)`.
- * The bottom needs none: the tab bar under the popover already pads the
- * bottom safe area. A column:
+ * as tall as its content and at most 60% of the screen. The one exception:
+ * the list always keeps one whole server row, so where the parts after it
+ * leave less, the popover grows past 60% as far as that row needs (the
+ * floor, measured from its children into `--mobile-nav-server-popover-floor`).
+ * Where even that doesn't fit, the whole popover scrolls, the footer and the
+ * pages with it: the children sit in a ScrollArea
+ * (`data-slot="mobile-nav-server-popover-scroll"`) inside the popup. It stops below the top safe area (a notch in a standalone
+ * web app): Base UI's collision padding takes only pixels, so the height cap
+ * subtracts `env(safe-area-inset-top)`. The bottom needs none: the tab bar
+ * under the popover already pads the bottom safe area. A column:
  * `MobileNavServerPopoverList` takes the room left and scrolls, and the
  * destinations and the footer after it stay in view.
+ *
+ * Focus on open goes to the current server's row (`aria-current="true"` in
+ * the list), which the list has already scrolled into view, so focusing it
+ * never scrolls the list back to the top. A touch opens it with focus on the
+ * popover itself, without scrolling, so no keyboard comes up. `initialFocus`
+ * overrides this.
  */
 export function MobileNavServerPopoverContent({
   anchor,
   side = "top",
   align = "center",
   sideOffset = 8,
-  collisionPadding = 8,
+  collisionPadding,
+  initialFocus,
   className,
+  children,
+  ref,
   ...props
 }: MobileNavServerPopoverContentProps) {
   const { triggerRef } = useMobileNavServerContext("MobileNavServerPopoverContent");
-  const { content } = mobileNavServer();
-  const tabBar = useCallback(() => {
-    const trigger = triggerRef.current;
-    return trigger?.closest("[data-slot=mobile-nav-root]") ?? trigger;
-  }, [triggerRef]);
+  const { content, scroll } = mobileNavServer();
+  const popupRef = useRef<HTMLDivElement | null>(null);
+  // A ref shell rather than a callback so Base UI also resolves it in its
+  // post-commit effect when the popover mounts initially open.
+  const tabBar = useMemo(
+    () => ({
+      get current() {
+        const trigger = triggerRef.current;
+        return trigger?.closest("[data-slot=mobile-nav-root]") ?? trigger ?? null;
+      },
+    }),
+    [triggerRef],
+  );
+  const setRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      popupRef.current = node;
+      assignRef(ref, node);
+      if (!node) return;
+      return () => {
+        popupRef.current = null;
+        assignRef(ref, null);
+      };
+    },
+    [ref],
+  );
+  const setScrollRef = useCallback((node: HTMLDivElement | null) => {
+    if (node) return keepOneRow(node);
+  }, []);
+  // The default would focus the first row, and focusing it scrolls the list
+  // back to the top, away from the current server.
+  const focusCurrent = useCallback((openType: string) => {
+    if (openType === "touch") return true;
+    return popupRef.current?.querySelector<HTMLElement>(CURRENT_ROW) ?? true;
+  }, []);
 
   return (
-    <PopoverContent
+    <PopoverContentWithDefaultPadding
       data-slot="mobile-nav-server-popover-content"
       anchor={anchor ?? tabBar}
       side={side}
       align={align}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
+      defaultCollisionPadding={8}
+      initialFocus={initialFocus ?? focusCurrent}
       className={content({ className })}
+      ref={setRef}
       {...props}
-    />
+    >
+      <ScrollArea
+        data-slot="mobile-nav-server-popover-scroll"
+        overscroll="contain"
+        // No Tab stop of its own: every row takes focus and scrolls into view.
+        tabIndex={-1}
+        ref={setScrollRef}
+        className={scroll()}
+      >
+        {children}
+      </ScrollArea>
+    </PopoverContentWithDefaultPadding>
   );
 }
 
-export type MobileNavServerPopoverListProps = ComponentPropsWithRef<"div">;
+const LIST_SLOT = "mobile-nav-server-popover-list";
+const CURRENT_ROW = `[data-slot=${LIST_SLOT}] [aria-current="true"]`;
 
-/** The server list: takes the room left in the popover and scrolls inside it. */
+const GUTTERS_SLOT = "scroll-area-gutters";
+
+/** Padding and border along the block axis. */
+function blockFrame(element: HTMLElement) {
+  const style = getComputedStyle(element);
+  return (
+    parseFloat(style.paddingTop) +
+    parseFloat(style.paddingBottom) +
+    parseFloat(style.borderTopWidth) +
+    parseFloat(style.borderBottomWidth)
+  );
+}
+
+/**
+ * Writes the popover's floor onto the popup, its height with the list at its
+ * one-row minimum: the list's `min-height` plus the height of every other
+ * part in the scroll area, and the popup's and the area's own padding and
+ * border. Watched as the parts change.
+ */
+function keepOneRow(area: HTMLElement) {
+  const popup = area.parentElement;
+  const measure = () => {
+    if (!popup) return;
+    let floor = blockFrame(popup) + blockFrame(area);
+    for (const child of area.children) {
+      if (!isHTMLElement(child) || child.dataset.slot === GUTTERS_SLOT) continue;
+      const style = getComputedStyle(child);
+      if (style.display === "none" || style.position === "absolute" || style.position === "fixed")
+        continue;
+      floor += parseFloat(style.marginTop) + parseFloat(style.marginBottom);
+      floor +=
+        child.dataset.slot === LIST_SLOT
+          ? parseFloat(style.minHeight) || 0
+          : child.getBoundingClientRect().height;
+    }
+    popup.style.setProperty("--mobile-nav-server-popover-floor", `${floor}px`);
+  };
+  // The list's own size follows the floor, so it is not watched.
+  const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+  const watch = () => {
+    resize?.disconnect();
+    for (const child of area.children) {
+      if (isHTMLElement(child) && child.dataset.slot !== LIST_SLOT) resize?.observe(child);
+    }
+    measure();
+  };
+  const mutation = new MutationObserver(watch);
+  mutation.observe(area, { childList: true });
+  watch();
+  return () => {
+    resize?.disconnect();
+    mutation.disconnect();
+  };
+}
+
+/**
+ * Opens the list on the current server: scrolls it, and only it, to the row
+ * with `aria-current="true"` at once, with no animation, and again as the
+ * list takes its final size, until people scroll or press in it themselves.
+ */
+function openOnCurrent(list: HTMLElement) {
+  let pinned = true;
+  const show = () => {
+    if (!pinned) return;
+    const current = list.querySelector('[aria-current="true"]');
+    if (!current) return;
+    const offset = parseFloat(getComputedStyle(list).paddingBottom) || 0;
+    scrollToElement(list, current, "vertical", { block: "nearest", offset });
+  };
+  const release = () => {
+    pinned = false;
+  };
+  const events = ["pointerdown", "touchstart", "wheel", "keydown"] as const;
+  for (const type of events) list.addEventListener(type, release, { passive: true });
+  const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(show);
+  resize?.observe(list);
+  show();
+  return () => {
+    resize?.disconnect();
+    for (const type of events) list.removeEventListener(type, release);
+  };
+}
+
+export type MobileNavServerPopoverListProps = ScrollAreaProps;
+
+/** The server list: takes the room left in the popover and scrolls inside it,
+ *  a ScrollArea (a column with no gap, so its gutters move nothing). It is
+ *  never shorter than one whole two-line row, and it opens scrolled to the
+ *  current server's row (`aria-current="true"`), with no animation. */
 export function MobileNavServerPopoverList({
   className,
+  ref,
   ...props
 }: MobileNavServerPopoverListProps) {
   const { list } = mobileNavServer();
+  const setRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      assignRef(ref, node);
+      if (!node) return;
+      const stop = openOnCurrent(node);
+      return () => {
+        stop();
+        assignRef(ref, null);
+      };
+    },
+    [ref],
+  );
   return (
-    <div data-slot="mobile-nav-server-popover-list" className={list({ className })} {...props} />
+    <ScrollArea
+      data-slot="mobile-nav-server-popover-list"
+      ref={setRef}
+      overscroll="contain"
+      // No Tab stop of its own: every row takes focus and scrolls into view.
+      tabIndex={-1}
+      {...props}
+      className={list({ className })}
+    />
   );
 }
 
@@ -418,7 +627,7 @@ export type MobileNavServerPopoverRowBodyProps = ComponentPropsWithRef<"span">;
 
 /**
  * The text of a two-line row: `MobileNavServerPopoverRowLabel`, then
- * `MobileNavServerPopoverRowDescription` under it. The second line adds its
+ * `MobileNavServerPopoverRowSubtitle` under it. The second line adds its
  * own height and nothing else; the avatar and the trailing check or count
  * center on both lines.
  */
@@ -436,13 +645,13 @@ export function MobileNavServerPopoverRowBody({
   );
 }
 
-export type MobileNavServerPopoverRowDescriptionProps = ComponentPropsWithRef<"span">;
+export type MobileNavServerPopoverRowSubtitleProps = ComponentPropsWithRef<"span">;
 
 /** A row's second line, such as a server's address: muted Space Mono; truncates. */
-export function MobileNavServerPopoverRowDescription({
+export function MobileNavServerPopoverRowSubtitle({
   className,
   ...props
-}: MobileNavServerPopoverRowDescriptionProps) {
+}: MobileNavServerPopoverRowSubtitleProps) {
   const { rowDescription } = mobileNavServer();
   return (
     <span

@@ -1,7 +1,7 @@
 ---
 title: 组件
 summary: raft-ui 的两层组件（任何应用都需要的核心组件，以及承载 Raft 产品概念的协作组件）、如何选择组件，以及哪些东西由已有组件拼成。
-sourceHash: 041b3f33
+sourceHash: bf5aab4f
 ---
 
 # 组件
@@ -80,7 +80,7 @@ raft-ui 的组件分两层。**核心（Core）**是任何应用都需要的部�
 | 很多值中选一个 | 一个可以输入文字来筛选列表的字段，手机上也一样（[ComboboxSelect](../../packages/ui/src/components/combobox-select/combobox-select.md)）。如果人只选不输入，用 [Select](../../packages/ui/src/components/select/select.md)：ComboboxSelect 总会弹出手机键盘 |
 | 几个值中选几个 | 多选：每项前面有一个复选框，字段里显示已选的值（带 `multiple` 的 [Select](../../packages/ui/src/components/select/select.md)） |
 | 很多值中选几个（人、Agent、标签） | 带搜索的多选：已选的值在字段里变成标签片，可以接着在后面输入（带 `multiple` 的 [ComboboxSelect](../../packages/ui/src/components/combobox-select/combobox-select.md)，或带标签片的 [Combobox](../../packages/ui/src/components/combobox/combobox.md)） |
-| 筛选一个列表 | 筛选器：从显示当前值的 [PickerTriggerButton](../../packages/ui/src/components/picker-trigger-button/picker-trigger-button.md) 打开的下拉选择或组合框。人很少设置、凭习惯设置的筛选，用一个始终写着「筛选」 的按钮，旁边放一个 [FilterChip](../../packages/ui/src/components/filter-chip/filter-chip.md)（[Select › 筛选器](../../packages/ui/src/components/select/select.md#which-filter-button)） |
+| 筛选一个列表页面 | 一个 Filter 按钮，即一个 [FilterMenu](../../packages/ui/src/components/filter-menu/filter-menu.md)：先是字段，再是字段的值；已应用的筛选显示为工具栏下方的标签片；在手机上是一个底部面板（[Select › 筛选器](../../packages/ui/src/components/select/select.md#filters)）。其他地方的单个筛选：一个显示自己值的 [PickerTriggerButton](../../packages/ui/src/components/picker-trigger-button/picker-trigger-button.md)，有几个值时用 [TagFilter](../../packages/ui/src/components/tag-filter/tag-filter.md) |
 | 原地修改某一项的一个属性 | [DescriptionList](../../packages/ui/src/components/description-list/description-list.md) 里的值打开一个选择器 |
 
 SegmentedControl 和 Tabs 看起来很像，由内容决定用哪个：分段控件用另一种方式显示同样的内容（Board 或 List），标签页切换到不同的内容。
@@ -94,8 +94,7 @@ SegmentedControl 和 Tabs 看起来很像，由内容决定用哪个：分段控
 | 这个人刚做的事有了结果 | [Toast](../../packages/ui/src/components/toast/toast.md) | 几秒 |
 | 他们需要在操作前知道 | [Banner](../../packages/ui/src/components/banner/banner.md)，放在对话框或表单里 | 一直显示 |
 | 某个面板里有东西失败了：Agent 无法启动，会话的某项设置没保存上 | 面板头部下方的通栏提示（`PanelNotice`，[Panel](../../packages/ui/src/components/panel/panel.md)） | 直到问题解决或被关闭 |
-| 这个人在某个面板里打开了一种模式，并用一个操作结束它 | 面板头部下方的一条深色条（[ModeBar](../../packages/ui/src/components/mode-bar/mode-bar.md)），带有结束这种模式的操作 | 直到他们结束它 |
-| 他们正在 Artifact 上评论，或者在上面有草稿 | 不用 ModeBar：Artifact 查看器底部的一条横条，放「选元素」、撤销和重做、「放弃」以及「发送 N 条」（[评论](../patterns/comments.md#commenting-on-an-artifact)） | 评论期间，或者还有草稿时 |
+| 他们正在 Artifact 上评论，或者在上面有草稿 | Artifact 查看器底部的一条横条，放「选元素」、撤销和重做、「放弃」以及「发送 N 条」（[评论](../patterns/comments.md#commenting-on-an-artifact)） | 评论期间，或者还有草稿时 |
 | 整个服务器的状态：计算机离线、配额快满、有更新 | 通知中心（[NotificationCenter](../../packages/ui/src/components/notification-center/notification-center.md)），铃铛上显示提醒圆点 | 直到状态改变 |
 | 别处发生了这个人应该看到的事 | 动态（[ActivityInbox](../../packages/ui/src/components/activity-inbox/activity-inbox.md)）；它的入口显示提醒圆点或数字 | 直到被读过 |
 | Agent 需要审批 | 会话里的操作卡片（[MessageActionCard](../../packages/ui/src/components/message-action-card/message-action-card.md)） | 直到被处理 |
@@ -115,16 +114,19 @@ SegmentedControl 和 Tabs 看起来很像，由内容决定用哪个：分段控
 | 悬停时显示一个人或 Agent | 个人资料卡（[PreviewCard](../../packages/ui/src/components/preview-card/preview-card.md)） |
 | 悬停在标签片上时，显示应用链接到的条目 | 条目卡片（[PreviewCard](../../packages/ui/src/components/preview-card/preview-card.md#item-card)） |
 | 点击或长按时显示一组操作 | [DropdownMenu](../../packages/ui/src/components/dropdown-menu/dropdown-menu.md) |
+| 做一件事的几种方式，每种都要一行说明才能从中选择（Add members › Add agent：Create agent、Connect an external agent） | 选择对话框：一个小的 [Dialog](../../packages/ui/src/components/dialog/dialog.md#a-chooser)，由行组成，每种方式一行，各自打开那种方式自己的对话框。只靠名称就够分清时，用 DropdownMenu |
 | 点击时选一个值 | [Select](../../packages/ui/src/components/select/select.md)，值多时带搜索 |
 | 点击时选几个值 | 多选，值多时带搜索。选中一个值不会关闭列表 |
 | 点击时做一点输入 | [Popover](../../packages/ui/src/components/popover/popover.md) |
+| 第一次进入一个屏幕时的导览，一次一站 | [CoachMark](../../packages/ui/src/components/coach-mark/coach-mark.md)：锚定在目标上的弹出层，没有遮罩（[引导提示](../patterns/coach-marks.md)） |
 | 人要看一会儿的详情和设置 | [Drawer](../../packages/ui/src/components/drawer/drawer.md) |
 | 一次填完的大表单 | 宽的 [Dialog](../../packages/ui/src/components/dialog/dialog.md)；见[表单](../patterns/forms.md#the-large-form-dialog) |
 | 从顶栏打开的短列表：Working now、通知、服务器列表 | [Popover](../../packages/ui/src/components/popover/popover.md)，手机上也一样。在手机上，服务器列表锚定在顶栏下方（[导航](../patterns/navigation.md#servers)） |
 | 手机上的简短说明 | 底部面板（[Drawer](../../packages/ui/src/components/drawer/drawer.md)） |
-| 手机上有多个字段、长列表或多个步骤的对话框 | 占屏幕高度 90% 的面板；做决定、只供阅读的内容或单个输入框仍用居中的对话框（[Dialog](../../packages/ui/src/components/dialog/dialog.md#on-a-phone)） |
+| 手机上列表页面的筛选 | 一个列出各个字段的底部面板，某个字段的值是在面板里推入的一页，底部有 Done（[FilterMenu](../../packages/ui/src/components/filter-menu/filter-menu.md#on-a-phone)）。其他所有的值列表仍然是下拉选择自己的列表 |
+| 手机上有多个字段、长列表或多个步骤的对话框 | 按内容定高的面板，最高占屏幕的 90%；做决定、只供阅读的内容或单个输入框仍用居中的对话框（[Dialog](../../packages/ui/src/components/dialog/dialog.md#on-a-phone)） |
 | 确认 | `size="sm"` 的 [Dialog](../../packages/ui/src/components/dialog/dialog.md#variants)，400px，与 AlertDialog 同宽，带 Cancel 和确认按钮；见[反馈](../patterns/feedback.md#confirming)。Raft Chat 改用 [AlertDialog](../../packages/ui/src/components/alert-dialog/alert-dialog.md) 的地方列在 [Raft Chat](../products/raft-chat/README.md#overlays) 里 |
-| 任务详情 | 居中对话框，960px 宽，手机上全屏：Dialog 四种尺寸之外的一个工作空间浮层（[任务](../patterns/tasks.md)，[Dialog](../../packages/ui/src/components/dialog/dialog.md#variants)） |
+| 任务详情；给 Agent 发送 prompt | 居中对话框，960px 宽，手机上全屏：Dialog 四种尺寸之外的一个工作空间浮层（[任务](../patterns/tasks.md)，[Dialog](../../packages/ui/src/components/dialog/dialog.md#variants)）；在任务页面上，任务则是页面这一行的一列（[打开的任务](../patterns/tasks.md#the-open-task)） |
 
 - 每个居中浮层背后都放遮罩：对话框、确认、搜索、任务详情、大表单。浮层怎么运动，见[动效](../foundations/motion.md#usage)。
 
@@ -137,6 +139,7 @@ SegmentedControl 和 Tabs 看起来很像，由内容决定用哪个：分段控
 | 布局已知 | [Skeleton](../../packages/ui/src/components/skeleton/skeleton.md) |
 | 时长未知，也没有布局可以占位 | 像素加载指示器（[Spinner](../../packages/ui/src/components/spinner/spinner.md)） |
 | 百分比已知 | [Progress](../../packages/ui/src/components/progress/progress.md) |
+| 页面或网页视图在它的顶栏下面加载 | 顶栏底边上的一条细线（[PageLoadingLine](../../packages/ui/src/components/page-loading-line/page-loading-line.md)），不用 Progress 进度条 |
 | 由按钮发起的等待 | 按钮的加载状态（[Button](../../packages/ui/src/components/button/button.md)） |
 
 - 这些都不要用粉色。它们是被动的，而粉色表示有东西在等这个人处理。
@@ -155,6 +158,22 @@ SegmentedControl 和 Tabs 看起来很像，由内容决定用哪个：分段控
 | 搜索找到的消息 | 搜索结果行（[Search](../../packages/ui/src/components/search/search.md)） |
 | 一个任务 | [TaskCard](../../packages/ui/src/components/task-card/task-card.md)，在看板或列表里 |
 
+### 滚动 {#scrolling}
+
+由一个问题决定：会滚动的元素由谁渲染。由你渲染时，用 ScrollArea，不要用带 `overflow-auto` 或 `overflow-y-auto` 的元素：原生滚动条因平台而异，传统滚动条出现时会占用布局的空间，列表的内缩就会变得不均匀，行里的控件也会移动。由另一个组件渲染时，绑定那个元素。
+
+| 情况 | 使用 |
+| --- | --- |
+| 在固定大小的框里滚动的列表、窗格或长条 | [ScrollArea](../../packages/ui/src/components/scroll-area/scroll-area.md)：尺寸放在 `className` 上，grid、flex、间隔和内边距放在 `contentClassName` 上（[替换原生滚动容器](../../packages/ui/src/components/scroll-area/scroll-area.md#replacing-a-native-scroller)） |
+| 面板标题栏下方的内容 | `PanelScrollViewport`（[Panel](../../packages/ui/src/components/panel/panel.md#anatomy)）：带面板尺寸设置的 ScrollArea |
+| 比所在的框更宽的一行 | `orientation="horizontal"` 的 ScrollArea；如果也比框更高，用 `orientation="both"` |
+| 比容器宽的表格 | 在外面包一层 `TableScroll`（[Table › 宽表格](../../packages/ui/src/components/table/table.md#wide-tables)） |
+| `<textarea>` | `ScrollAreaTextarea`；在表单里，带上输入框的外观（[Textarea › 会滚动的输入框](../../packages/ui/src/components/textarea/textarea.md#a-field-that-scrolls)） |
+| 另一个组件渲染的元素，比如虚拟列表自己的滚动容器 | `useScrollAreaContainer` 和 `ScrollAreaGutters`（[自己渲染的容器](../../packages/ui/src/components/scroll-area/scroll-area.md#your-own-container)） |
+| 会话或消息列里的消息 | [MessageList](../../packages/ui/src/components/message-list/message-list.md)：从 768px 起是 ScrollArea，更窄时用手机自己的滚动，这是允许的原生滚动情况之一（[行为](../../packages/ui/src/components/message-list/message-list.md#behavior)） |
+
+- 只在 [ScrollArea](../../packages/ui/src/components/scroll-area/scroll-area.md#native-scrolling) 列出的情况下保留原生滚动，比如代码的 `<pre>`，并在上一行用 `// raft-ui: native-scroll <reason>` 注释说明是哪一种：其他所有原生滚动都会被 lint 规则 `raft-ui/prefer-scroll-area` 报告（[Lint 规则](../about/use-raft-ui.md#lint-rules)）。
+
 ## 由已有部件拼成 {#built-from-existing-parts}
 
 产品里有些东西没有自己的设计：它们由已有组件拼成。按这里的描述构建，不要新增颜色、形状或线。每多一个容器、颜色或线，人就要多学一样东西，系统也要多维护一样在浅色和深色、手机和桌面端之间保持一致的东西；而组合出来的东西会自动继承各部件的状态、深色模式和无障碍支持。
@@ -163,7 +182,7 @@ SegmentedControl 和 Tabs 看起来很像，由内容决定用哪个：分段控
 
 ### 任务详情 {#task-details}
 
-一个居中的 [Dialog](../../packages/ui/src/components/dialog/dialog.md)，960px 宽，是 Dialog 四种尺寸之外的一个工作空间浮层：一条显示所在地方和任务编号的栏，标题和描述，一行属性（Status、Assignee、Created by）放在 [DescriptionList](../../packages/ui/src/components/description-list/description-list.md) 里，从消息创建的任务还有它的 Source，折叠起来的 [Timeline](../../packages/ui/src/components/timeline/timeline.md) 里是 History，然后是任务的讨论和一个 [Composer](../../packages/ui/src/components/composer/composer.md)。它的尺寸和那条栏见[任务](../patterns/tasks.md#structure)。
+一个居中的 [Dialog](../../packages/ui/src/components/dialog/dialog.md)，960px 宽，是 Dialog 四种尺寸之外的一个工作空间浮层：一条显示所在地方和任务编号的栏，标题和描述，一行属性（Status、Assignee、Created by）放在 [DescriptionList](../../packages/ui/src/components/description-list/description-list.md) 里，从消息创建的任务还有它的 Source，折叠起来的 [Timeline](../../packages/ui/src/components/timeline/timeline.md) 里是 History，然后是任务的讨论和一个 [Composer](../../packages/ui/src/components/composer/composer.md)。它的尺寸和那条栏见[任务](../patterns/tasks.md#structure)。从任务页面打开时，同样的部分放在页面这一行的一列里，而不是对话框里，栏里有 Expand（[打开的任务](../patterns/tasks.md#the-open-task)）。
 
 ### 文件查看器 {#file-viewer}
 
@@ -172,7 +191,7 @@ SegmentedControl 和 Tabs 看起来很像，由内容决定用哪个：分段控
 - **每种类型的工具栏都一样：** 类型徽标、文件名，然后是按固定顺序排列的操作（Comments、Copy、Download，最后是 Close）。不适用于某个文件的操作省略掉，其余的保持顺序。
 - **在手机上**，工具栏保留文件名、一个 More 菜单和 Close。Comments、Copy 和 Download 移进菜单；如果只有 Download 这一个操作，它仍作为单独的按钮。类型徽标和图库计数去掉，因为文件名需要空间，而缩略图已经显示了位置。
 - **评论**：查看器渲染的文档上的评论放在旁边的边栏里，与对应段落对齐；查看器较窄时，段落旁的标记会在底部面板里打开评论（[评论](../patterns/comments.md)）。
-- **纯文本**放在 [CodeBlock](../../packages/ui/src/components/code-block/code-block.md) 的框里，行会自动换行。查看器里的文件是从上往下读的，页内查找必须能找到每一行。消息里的代码片段也自动换行，并有一个开关可以改成横向滚动（[CodeBlock](../../packages/ui/src/components/code-block/code-block.md#behavior)）。
+- **纯文本**放在 [CodeBlock](../../packages/ui/src/components/code-block/code-block.md) 的框里，但会自动换行。查看器里的文件是从上往下读的，页内查找必须能找到每一行。消息里的代码片段仍然横向滚动。
 - **图片**保留舞台区域、上一张和下一张，以及工具栏下方的缩略图。
 
 ```example
@@ -181,7 +200,7 @@ lightbox/compositions/attachment-preview-shell
 
 ### 链接卡片、转发的消息、引用预览 {#link-cards-forwarded-messages-quoted-previews}
 
-文件卡片（[MessageAttachment](../../packages/ui/src/components/message-attachment/message-attachment.md)）的结构，加上消息（[MessageItem](../../packages/ui/src/components/message-item/message-item.md)）的头部：[MessageEmbed](../../packages/ui/src/components/message-embed/message-embed.md)、[MessageForwardedBundle](../../packages/ui/src/components/message-forwarded-bundle/message-forwarded-bundle.md)、[MessageQuotedPreview](../../packages/ui/src/components/message-quoted-preview/message-quoted-preview.md)。应用预览的链接不属于这些：它是正文里的引用标签片，详情在悬停卡片里（[应用链接](../patterns/navigation.md#app-links)）。
+消息里的卡片共用一个框、一种内边距、两档宽度和一种标题，出自 [MessageEmbed](../../packages/ui/src/components/message-embed/message-embed.md) 旁边的 recipe（[消息里的卡片](../patterns/cards-in-messages.md)）：[MessageEmbed](../../packages/ui/src/components/message-embed/message-embed.md)、[MessageForwardedBundle](../../packages/ui/src/components/message-forwarded-bundle/message-forwarded-bundle.md)。文件卡片（[MessageAttachment](../../packages/ui/src/components/message-attachment/message-attachment.md)）是带名字的小块，不是这种卡片；引用的消息（[MessageQuotedPreview](../../packages/ui/src/components/message-quoted-preview/message-quoted-preview.md)）是正文旁边的一条竖线，带消息（[MessageItem](../../packages/ui/src/components/message-item/message-item.md)）的头部。应用预览的链接不属于这些：它是正文里的引用标签片，详情在悬停卡片里（[应用链接](../patterns/navigation.md#app-links)）。
 
 ```example
 message-forwarded-bundle/compositions/forwarded-bundle
@@ -197,22 +216,28 @@ message-quoted-preview/compositions/quoted-preview
 
 ### 翻译、已读和收藏标记 {#translation-read-and-saved-markers}
 
-消息下方那一行里再加一个小标签片（Saved），或者一行简短的 Space Mono 文字：翻译放在原文下方，"Read" 作为一行状态，放在私信最后一条消息下方（[MessageTranslation](../../packages/ui/src/components/message-translation/message-translation.md)）。不要为它们新增颜色。
+消息下方那一行里再加一个小标签片（Saved），或者一行简短的文字：翻译的状态用 Space Mono，放在原文下方；"Read" 作为一行状态，用 `text-caption`，放在私信最后一条消息下方，它是一句话（[MessageTranslation](../../packages/ui/src/components/message-translation/message-translation.md)）。不要为它们新增颜色。
 
 ```example
 message-translation/compositions/translation-showcase
 ```
 
-### 选中消息时的工具栏 {#toolbar-for-selected-messages}
+### 选中多项时的工具栏 {#toolbar-for-selected-items}
 
-选中消息时，一个工具栏浮在原来消息输入框的位置，在会话底部居中，不论多宽都排成一行：数量（"3 selected"）、Copy link、Forward、一个 More 菜单（Generate image、Copy MD），最后是结束选择的 ×（cindyz，2026-10-28，任务 #173）。在 thread 里，数量前面有一个全选复选框，数量的文字写明它的状态：部分选中时是「−」和「3 selected」，一条都没选时是空框和「0 selected」，全部选中时是「✓」和「All 169 selected」。一条都没选时点它会全选；部分选中或全部选中时点它会清空。所以它不会在部分选中时突然换成全部选中。清空到 0 条以后工具栏仍然留着，Copy link 和 Forward 变成不可用，直到点 × 结束选择（cindyz，2026-11-03，#triage:#175）。只有 thread 里有：在 thread 里，人们常常要把整段讨论都选上；频道太长，「全部」没有意义。复选框要配着旁边的数量文字一起读，文字说明框里显示的状态。因为在浮动工具栏里，它下面没有一列消息的复选框可以说明它的作用，这一点和列表表头里的全选框不同。消息菜单里的 Select message 开始选择；每条消息会出现一个复选框（[MessageItem](../../packages/ui/src/components/message-item/message-item.md)）。它是一个浮动工具栏，在任何输入方式下都高 36px，即悬停工具栏在触屏上的尺寸：里面的按钮 28px，距工具栏边缘 4px，按钮之间间隔 4px，使用 `radius-chip`（[形状](../foundations/shape.md#inside-a-frame)）。
+选中多项时（要转发的消息、要批量修改的任务、要启动或停止的一台计算机上的 Agent），一个工具栏浮在列表或会话底部，居中，不论多宽都排成一行：[SelectionToolbar](../../packages/ui/src/components/selection-toolbar/selection-toolbar.md)，采用 BatchBar 样式（Noel；stdrc，2026-11-10，#wg-task-v2）。消息、任务和 Agent 共用它，所以在哪里选择看起来都一样。依次是：数量（"3 selected"）、可选的提示（"1 will be skipped"）、这个界面自己的操作、有操作移进去时出现的 More，最后是结束选择的 ×。消息的操作按大家选消息的原因排列：先是 Forward，然后是 Generate image（也是把消息分享出去的一种方式），最后是两个复制操作 Copy link 和 Copy Markdown（Noel，stdrc，2026-11-10）。后三个是次要操作：最先移进 More（cindyz，2026-10-28，任务 #173）。任务的操作是：Status、Assignee、Nudge，然后是次要的 Follow 和 Delete，一行放不下时它们最先移进 More（Noel，2026-11-10）。Computers 页面上一台计算机的 Agent 的操作是：Start、Stop、Restart / reset，然后是次要的 Change model，它最先移进 More（Jasper，2026-11-14，slock #14940）。
 
-- 它和会话两侧的距离与消息输入框相同，所以从不比它取代的消息输入框更宽：桌面端和手机上都是 20px，因为在手机上，消息那一栏和它的消息输入框也保持 20px（[页面结构](../patterns/page-structure.md#one-edge-per-column)）。它浮在距底部 12px 的地方。
-- 数量排在最前：它说明这些操作作用于什么，数量变化时会被读出。工具栏的无障碍名称保持不变（"Selected message actions"）。
-- Forward 是唯一的主按钮：人选中消息就是为了转发。Copy link 留在它旁边；其余的都在 More 里，所以这一行从不换行。Copy link 放得下时才显示标签，否则只显示图标；还是没有空间，就移进 More。只有连这样都放不下时（在最窄的手机上，用一种文字较长的语言显示一个较长的数量），Forward 才只显示图标。数量从不让位。
-- × 结束选择，放在最后，和浮动工具栏的关闭按钮一样；Escape 的作用相同。Cancel 不是对消息的操作，所以不和这些操作放在一起。之后焦点回到会话里：回到消息输入框；没有消息输入框的地方，回到开始选择的那条消息。
-- 在触屏上，按钮仍是 28px，每个按钮的点击区域是 44px，朝相邻按钮只伸出间隔的一半，所以点在两个按钮之间会落到较近的那个上（[MessageItem](../../packages/ui/src/components/message-item/message-item.md)）。
-- 工具栏浮在那里时，会话让最后一条消息不被它挡住。
+在消息列里和 Computers 页面的 Agent 列表里，数量前面有一个全选复选框，数量的文字写明它的状态：部分选中时是「−」和「3 selected」，一条都没选时是空框和「0 selected」，全部选中时是「✓」和「All 169 selected」。一条都没选时点它会全选；部分选中或全部选中时点它会清空。所以它不会在部分选中时突然换成全部选中。清空到 0 条以后工具栏仍然留着，操作变成不可用，直到点 × 结束选择（cindyz，2026-11-03，#triage:#175）。只有消息列和 Computers 页面的 Agent 列表里有：在消息列里，人们常常要把整段讨论都选上；一台计算机的 Agent 是一个有限的列表，「全部」的意思很清楚；而频道太长，「全部」没有意义。复选框要配着旁边的数量文字一起读，文字说明框里显示的状态。因为在浮动工具栏里，它下面没有一列复选框可以说明它的作用，这一点和列表表头里的全选框不同。它是工具栏的控件之一，所以方向键能到达它。消息菜单里的 Select message 开始选择；每条消息会出现一个复选框（[MessageItem](../../packages/ui/src/components/message-item/message-item.md)）。
+
+- 它是一个浮动面板，外框和所有浮动面板一样：`radius-container`、`layer-popover`、`line-seam` 外圈和 `shadow-float`（[层级](../foundations/elevation.md)）。它和标题栏一样高，两端留标题栏的留白（`header-height` 和 `header-air`）：桌面端用鼠标时 44px，手机和触屏上 56px。它在一列的底部替代消息输入框，所以用标题栏的尺寸（Noel）。它浮在列表或会话底部上方 12px（再加上安全区域），和会话里其他浮动控件一样，在手机底部导航之上，和两侧保持消息输入框的 20px，所以从不比它取代的消息输入框更宽（[页面结构](../patterns/page-structure.md#one-edge-per-column)）。
+- 数量排在最前，`text-callout` 粗体，数字和其他数量一样用 Space Mono：它说明这些操作作用于什么，数量变化时会被读出。工具栏的无障碍名称保持不变（"Selected message actions"）。
+- 用鼠标时，每个按钮都是 `md` ghost 按钮，16px 图标加标签，相隔 4px；会打开菜单的按钮多一个 12px 的下箭头，菜单向上打开。在手机和触屏上，按钮是标题栏的栏按钮，44px（`bar-button-size`），并排，只显示图标，图标是标题栏的大小 22px（`control-icon-size`），没有下箭头：这样 360px 的手机上放得下数量、四个按钮和 ×（Noel，2026-11-10）。没有主按钮：选中多项时，没有哪个操作比其他的更重要（stdrc，2026-11-10）。这取代了之前「Forward 是唯一的主按钮」的规则。
+- 它从不折行：第二行会盖住它下面的消息。这一行放不进它所浮的宽度时（量出来的，而不是按断点猜的），各部分一步一步按这个顺序让位：提示（屏幕阅读器仍会读出）、次要操作从末尾起移进 More、标签从末尾起隐藏（第一个操作 Forward 的最后隐藏；之后它是一个图标方块，标签作为工具提示）、然后其他操作从末尾起移进 More。数量和 × 从不让位（[一行放不下时](../patterns/responsive.md#when-a-row-runs-out-of-room)）。
+- × 结束选择，放在最后，和浮动工具栏的关闭按钮一样；Escape 的作用相同。Cancel 不是对这些项目的操作，所以不和这些操作放在一起。之后焦点回到会话里：回到消息输入框；没有消息输入框的地方，回到开始选择的那一项（[移动焦点](../foundations/accessibility.md#moving-focus)）。
+- 选中消息的图片正在渲染时，Generate image 显示加载指示器和「Rendering…」，再按一次会停止渲染并保留选择。渲染进度就是数量后面的提示，也就是最先让位的那一项。× 总是结束选择，正在渲染时先停止渲染（Kirby，2026-11-14，#proj-raft-ui:#256）。
+- 每个复制操作，Copy link 和 Copy Markdown 都一样，成功后会在自己身上短暂显示一个对勾图标和「Copied」，不论它在行里还是在 More 里，然后恢复原样：同一类操作给出同样的反馈（Kirby，2026-11-14，#proj-raft-ui:#256）。
+- 整个工具栏是一个 Tab 停靠点：左右方向键在它的控件之间移动，包括全选复选框（Base UI Toolbar）。
+- 在长按不打开菜单的列表上，比如任务列表和看板的卡片，长按（500ms，移动不超过 10px，和所有长按一样：[状态](../foundations/states.md)）开始选择并选中那一项。消息的长按仍打开消息菜单（[对话](../patterns/conversation.md)），消息的选择从菜单里的 Select message 开始：一个手势只做一件事（Noel，2026-11-10）。选择期间，轻点切换一项的选中状态。复选框只在选择期间显示：触屏上不会因悬停而出现。用鼠标时每个按钮的点击区域朝相邻按钮只伸出间隔的一半，所以点在两个按钮之间会落到较近的那个上；触屏上每个 44px 的按钮就是它自己的点击区域。
+- 工具栏浮在那里时，列表或会话让最后一项不被它挡住。
 
 ```example
 message-item/compositions/selection-showcase
@@ -230,6 +255,7 @@ message-item/compositions/selection-showcase
 - 行之间用 `line-hairline` 分隔。
 - 数字用 Space Mono，右对齐。
 - 有人会想换顺序的列，从列标题给行排序（[Table › 排序](../../packages/ui/src/components/table/table.md#sorting)）。
+- 比容器宽的表格放在 `TableScroll` 里横向滚动，不要让页面横向滚动（[Table › 宽表格](../../packages/ui/src/components/table/table.md#wide-tables)）。
 
 ### 选择日期 {#picking-a-date}
 

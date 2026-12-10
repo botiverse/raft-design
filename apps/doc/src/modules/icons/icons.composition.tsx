@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { TaskStatusIcon } from "@botiverse/raft-ui";
 import {
   ArtifactIcon,
   ChatIcon,
@@ -6,9 +7,9 @@ import {
   DirectMessageIcon,
   FeedbackIcon,
   MessageIcon,
-  TaskStatusIcon,
+  PrivateIcon,
   ThreadIcon,
-} from "@botiverse/raft-ui";
+} from "@botiverse/ricons";
 
 function IconGridItem({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -44,6 +45,9 @@ export function IconsComposition() {
       </IconGridItem>
       <IconGridItem label="Artifact">
         <ArtifactIcon className="size-[18px] text-foreground" />
+      </IconGridItem>
+      <IconGridItem label="Private">
+        <PrivateIcon className="size-[18px] text-foreground" />
       </IconGridItem>
       <IconGridItem label="Todo">
         <TaskStatusIcon status="todo" className="size-[18px] text-foreground" />

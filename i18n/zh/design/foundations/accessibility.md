@@ -1,7 +1,7 @@
 ---
 title: 无障碍
 summary: 每个 Raft 产品都遵守的规则，让它在任何视力、键盘、读屏软件、触屏或动效设置下都能用：对比度、焦点、点击区域、动效、语义、触屏和语言，以及实现这些规则的组件。
-sourceHash: 3e9f7b11
+sourceHash: 5f5f6996
 ---
 
 # 无障碍
@@ -43,14 +43,26 @@ token 的取值保证文字不必再逐个表面检查；见[颜色](./color.md#
 - 如果一行里只有其中的控件可交互，把这一行渲染为 `<div>`，这样 Tab 会跳到控件上，而不是停在一个什么也不做的行上（[状态](./states.md#usage)）。
 - 在操作的工具提示或菜单项里用 [Kbd](../../packages/ui/src/components/kbd/kbd.md) 显示快捷键。快捷键用符号书写时（⌘K），像 `KbdShortcut` 那样，用视觉隐藏的文字把它说出来：Command K。不要用 `kbd` 或 `span` 上的 `aria-label`：它们没有角色，读屏软件会忽略这个名称。
 
+## 移动焦点 {#moving-focus}
+
+焦点是输入的去处。代码在没人要求时移动焦点，人们就会输入到错误的地方，读屏软件会从正在读的内容跳走，手机的键盘会盖住半个屏幕。所以焦点在人要求时才移动，其余时候代码不去动它（artin 和 Scout，2026-11-10，#triage:e5eea7eb）。
+
+- **不要从别人正在操作的地方拿走焦点。** 焦点在输入框里，或在打开着的菜单、弹出层或模态浮层（对话框、底部面板、图片查看器）里时，来自其他任何地方的请求都不移动它；来自同一个浮层内部的请求仍然可以。焦点在打开的浮层里，说明有人正在用它，拿走焦点会让它在人眼前关掉（Lagoon 和 Scout，2026-11-10，#triage:e5eea7eb）。侧面板、消息列面板或另一个窗口不算：它们不是浮层，所以焦点跟着人的点击走，它们旁边的消息输入框仍然可以获得焦点。教会我们这一点的是频道加载完成时出现的消息输入框：它从别人刚刚点过的搜索框里抢走了焦点（slock #13897）。
+- **只有人的操作才能把焦点移到页面的另一部分。** 他们选择的点击、按键或命令可以把焦点移到任何地方：切换频道会把焦点放进那个频道的消息输入框。某个东西挂载或数据到达只是一个软请求，要让位于上一条规则。
+- **延迟的请求在情况变化时取消。** 等待一帧、一个计时器或一个响应的请求，如果在这期间人把焦点放到了别处，或者来了一个更新的请求，就丢弃。否则它会迟到，落在人已经离开的地方。
+- **只在焦点丢失时才把它还回去。** 某个东西关闭时，只有在焦点落到了页面本身（`<body>`）或一个已经不存在的元素上时，才把焦点还给打开它的东西。如果人已经去了别处，就让焦点留在他们那里。离开服务器只放开焦点：它在视图卸载之前失焦，不还给任何东西，这也让离开保持快速（slock #13757、#13777）。
+- **如果会弹出屏幕键盘，就不要在输入框出现时聚焦它。** 键盘会盖住半个屏幕。在触屏上，输入框只有在被点按时，或者点按的控件下一步只能是在这个输入框里输入时，才获得焦点：点 Reply 把焦点放进回复框，点 Rename 放进名称框，在标签栏上再次点按「搜索」放进搜索框（[导航](../patterns/navigation.md#search-on-a-phone)）。打开某个东西来阅读，比如评论面板，或打开一个输入框只是其中一项的对话框，都不聚焦输入框：在触屏上传入 `initialFocus={!coarse}`（Jasper，2026-11-10，#triage:#278）。点按要求的焦点必须在这次点按自己的处理函数里移动：iOS Safari 只为在点按中同步调用的 `focus()` 打开键盘，所以点按之后才挂载的输入框要在同一个处理函数里挂载（比如用 `flushSync`）并在那里聚焦；等一帧再聚焦，键盘就不会打开。接了硬件键盘的平板不会打开屏幕键盘，所以在应用能判断键盘存在的地方，它可以像桌面端一样聚焦输入框，iOS 和 Android 应用就能判断。网页无法可靠地判断，所以在网页上每个触屏都算。
+
+raft-ui 替你完成了其中大部分。[Dialog](../../packages/ui/src/components/dialog/dialog.md) 和 [Drawer](../../packages/ui/src/components/drawer/drawer.md) 打开期间锁定焦点，让后面的页面不可交互，关闭时把焦点还给它们的触发按钮。用它们来构建模态浮层，而不是用自己写的标记，这样这些规则无需任何人再写一遍就能成立。
+
 ## 点击区域 {#hit-targets}
 
 手指没有鼠标指针精确，点不中的目标会让人觉得坏了。
 
 - 每个触屏目标在两个方向上都至少 44px（[间距](./spacing.md#hit-targets)）。
-- 用点击区域达到 44px，而不是用绘制出来的图形。32px 的 [Button](../../packages/ui/src/components/button/button.md) 和 20px 的 [Checkbox](../../packages/ui/src/components/checkbox/checkbox.md) 把透明的 `::after` 扩展到 44px，这样布局保持紧凑，目标依然够大。工具栏行里的字段在触屏上是 32px，它通过输入框达到 44px（[InputGroup](../../packages/ui/src/components/input-group/input-group.md#sizes)）。
+- 用点击区域达到 44px，而不是用绘制出来的图形。32px 的 [Button](../../packages/ui/src/components/button/button.md)、密集状态行上 22px 的操作（`compact`）和 20px 的 [Checkbox](../../packages/ui/src/components/checkbox/checkbox.md) 把透明的 `::after` 扩展到 44px，这样布局保持紧凑，目标依然够大。工具栏行里的字段在触屏上是 32px，它通过输入框达到 44px（[InputGroup](../../packages/ui/src/components/input-group/input-group.md#sizes)）。
 - 不要扩展正文中的行内链接和引用标签：它们跟随文字行。
-- 只用鼠标指针操作的桌面端控件可以更小：侧栏行 34px，导航条项 36px，栏里的图标按钮 28px，浮动工具栏 42px、其中按钮 34px；在桌面端（768px 起且使用鼠标或触控板），默认控件（比如输入框）34px。触屏在任何宽度下都保持 44px（[间距](./spacing.md#heights)），弹出列表中的行除外，它们在触屏上是 36px，用鼠标时是 34px（[间距](./spacing.md#hit-targets)）。
+- 只用鼠标指针操作的桌面端控件可以更小：侧栏行 34px，导航条项 36px，栏里的图标按钮 28px（行上只有图标的操作不论用什么指针都是 28px，点击区域 44px），浮动工具栏 42px、其中按钮 34px（选中多项时的工具栏和标题栏一样是 44px）；在桌面端（768px 起且使用鼠标或触控板），默认控件（比如输入框）34px。触屏在任何宽度下都保持 44px（[间距](./spacing.md#heights)），弹出列表中的行除外，它们在触屏上是 36px，用鼠标时是 34px（[间距](./spacing.md#hit-targets)）。
 - [ToggleGroup](../../packages/ui/src/components/toggle-group/toggle-group.md) 的项是 32px（用鼠标时 34px），且不扩展点击区域。在它们支持之前，不要在触屏上用切换组。
 
 ## 动效 {#motion}
@@ -101,7 +113,7 @@ Raft 一看就是几个小时，动效会让人头晕，或让人从正在读的
 
 - 只在能悬停的设备上显示悬停样式。Tailwind 的 `hover:` 变体只在 `@media (hover: hover)` 下生效，所以用它，而不是裸写 `:hover`（[动效](./motion.md#usage)）。
 - 触屏上不显示消息的悬停工具栏；长按打开消息菜单（[响应式布局](../patterns/responsive.md)、[ContextMenu](../../packages/ui/src/components/context-menu/context-menu.md)）。
-- 触屏上不要依赖工具提示。把说明写在界面里，或在长按时显示（[Tooltip](../../packages/ui/src/components/tooltip/tooltip.md#accessibility)）。预览卡片在触屏上不会打开，所以把它的触发器做成真正的链接（[PreviewCard](../../packages/ui/src/components/preview-card/preview-card.md)）。
+- 触屏上不要依赖工具提示。raft-ui 的 Tooltip 在触屏上长按时打开，在 `focusableWhenDisabled` 的按钮上也是，所以禁用按钮的原因在手机上也能看到；但只有在找它的人才会发现长按，所以每个人都必须读到的内容要写在界面里（[Tooltip](../../packages/ui/src/components/tooltip/tooltip.md#touch-screens)）。预览卡片在触屏上不会打开，所以把它的触发器做成真正的链接（[PreviewCard](../../packages/ui/src/components/preview-card/preview-card.md)）。
 - 在触屏上，手指先静止按住 500ms、再移动，才开始拖拽，这样滚动列表时不会移动卡片、行或服务器，静止按住则打开菜单。所有能拖动的列表都用同一个按住时长，任务卡片也一样（[触屏上的拖动](./states.md#dragging-on-a-touch-screen)、[拖放](../patterns/drag-and-drop.md#starting-a-drag)）。
 - 不要让滑动成为关闭某样东西的唯一方式：抽屉和面板保留 ×、返回或一个按钮，轻提示会自己关闭，也能用 Esc 关闭（[Drawer](../../packages/ui/src/components/drawer/drawer.md#accessibility)、[Toast](../../packages/ui/src/components/toast/toast.md#behavior)）。
 - 一个已知的、有意保留的缺口：在触屏上，看得见但不能拖动的人没有办法看到合并消息自己的时间。对话只在向左拖动时显示它（[对话](../patterns/conversation.md#dates-and-grouping)），而另一条路，消息菜单里的日期行，已经去掉了（artin，2026-11-04，#triage:530f8c36）。上面关于滑动的规则说的是操作和关闭东西；时间是信息，不是操作，所以这条规则并不严格适用，而且一组标题栏里的时间仍然能定位这条消息。读屏软件会在每条消息的名称里读到它的时间。不要把这个缺口当成被遗忘的东西随手补上：它是知情之下留着的，补上它是一个设计决定。
@@ -120,6 +132,7 @@ Raft 一看就是几个小时，动效会让人头晕，或让人从正在读的
 改动上线之前，按人们实际使用的方式检查它：
 
 - 只用键盘操作：Tab 能到达一切，用键盘移动时焦点始终可见，Esc 能关闭打开的东西。
+- 在输入框里输入，然后让改动在它周围加载或打开：焦点留在你输入的地方（[移动焦点](#moving-focus)）。
 - 读无障碍树：每个控件都有角色、以可见文字开头的名称，以及它的状态。
 - 打开减弱动态效果：什么都不动，加载仍然看得出是在加载。
 - 在触屏或触屏模拟下试用：每个目标都是 44px，没有东西需要悬停。

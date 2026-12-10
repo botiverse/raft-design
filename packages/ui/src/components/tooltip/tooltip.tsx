@@ -1,16 +1,38 @@
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import { Children, Fragment, isValidElement } from "react";
+import {
+  Children,
+  Fragment,
+  createContext,
+  isValidElement,
+  useCallback,
+  useContext,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { BASE_COLLISION_PADDING, usePopupCollision } from "../../lib/frame-insets";
+import {
+  PopupAnchorCloseProvider,
+  usePopupAnchorDismiss,
+  usePopupCloseAction,
+} from "../../lib/popup-anchor-dismiss";
 import { tv } from "../../lib/tv";
+import { useMergedRef } from "../../lib/use-merged-ref";
 import type { StyledProps } from "../../lib/styled-props";
 import { useThemeScopeProps } from "../../lib/theme/theme-scope";
+import { usePortalContainerProps } from "../../lib/portal-container";
 import { isInlinePart } from "../../lib/inline-part";
+import { useTooltipTouch } from "./tooltip-touch";
 
 const tooltip = tv({
   slots: {
     trigger: ["select-none"],
-    positioner: ["isolate z-50 pointer-events-none outline-none"],
+    positioner: [
+      "isolate z-popup pointer-events-none outline-none",
+      "data-anchor-hidden:invisible",
+    ],
     content: [
       "pointer-events-none relative inline-block max-w-[min(20rem,var(--available-width,20rem))] min-w-0 px-2.5 py-1",
       "origin-(--transform-origin) outline-none",
@@ -19,14 +41,15 @@ const tooltip = tv({
       "data-ending-style:scale-[0.99] data-ending-style:opacity-0",
       "data-instant:transition-none",
       "motion-reduce:transition-none",
-      "rounded-chip bg-layer-hud text-foreground-on-hud",
+      "rounded-chip bg-layer-hud text-foreground-on-hud selection-on-dark",
+      "select-none",
       "font-sans font-medium",
       "shadow-float",
       "has-data-[slot=kbd]:py-1 has-data-[slot=kbd]:pr-2.5",
     ],
     body: [
       "block min-w-0 text-footnote whitespace-normal wrap-break-word",
-      "**:data-[slot=kbd]:relative **:data-[slot=kbd]:z-10 **:data-[slot=kbd]:ml-1.5",
+      "**:data-[slot=kbd]:relative **:data-[slot=kbd]:z-raised **:data-[slot=kbd]:ml-1.5",
       "**:data-[slot=kbd-group]:ml-1.5 [&_[data-slot=kbd-group]_[data-slot=kbd]]:ml-0",
       "**:data-[slot=kbd]:h-4 **:data-[slot=kbd]:min-w-4 **:data-[slot=kbd]:px-1 **:data-[slot=kbd]:py-0",
       "[&_[data-slot=kbd][data-glyph=icon]]:px-0",
@@ -45,6 +68,12 @@ const tooltip = tv({
     ],
   },
   variants: {
+    longPress: {
+      true: {
+        trigger: ["[&:not(a[href])]:[-webkit-touch-callout:none]"],
+      },
+      false: {},
+    },
     hasLeadingIcon: {
       true: {
         body: ["flex items-center gap-x-1.5"],
@@ -62,26 +91,167 @@ export function TooltipProvider({ delay = 0, ...props }: TooltipProviderProps) {
 
 export type TooltipProps = BaseTooltip.Root.Props;
 
-export function Tooltip(props: TooltipProps) {
-  return <BaseTooltip.Root {...props} />;
+type TooltipHandle = BaseTooltip.Handle<unknown>;
+
+type TooltipTouchContextValue = {
+  /** What a trigger opens its tooltip through on a touch screen (tooltip-touch.ts). */
+  handle: TooltipHandle;
+  /** Records that a touch opened the tooltip, until it closes. */
+  markTouchOpen(): void;
+};
+
+const TooltipTouchContext = createContext<TooltipTouchContextValue | null>(null);
+
+export function Tooltip({ actionsRef, handle: handleProp, onOpenChange, ...props }: TooltipProps) {
+  const { actionsRef: mergedActionsRef, close } = usePopupCloseAction(actionsRef);
+  const [ownHandle] = useState<TooltipHandle>(() => BaseTooltip.createHandle());
+  const handle = handleProp ?? ownHandle;
+  const touchOpenRef = useRef(false);
+  const touch = useMemo(
+    () => ({
+      handle,
+      markTouchOpen() {
+        touchOpenRef.current = true;
+      },
+    }),
+    [handle],
+  );
+  const handleOpenChange = useCallback<NonNullable<TooltipProps["onOpenChange"]>>(
+    (open, details) => {
+      // A tap is followed by the browser's mouse events for it, and their
+      // mouseleave reads as the pointer leaving: a tooltip a touch opened
+      // stays until a tap elsewhere, Esc or its own timer closes it.
+      if (!open && touchOpenRef.current && details.reason === "trigger-hover") {
+        details.cancel();
+        return;
+      }
+      if (!open) touchOpenRef.current = false;
+      onOpenChange?.(open, details);
+    },
+    [onOpenChange],
+  );
+  return (
+    <PopupAnchorCloseProvider close={close}>
+      <TooltipTouchContext.Provider value={touch}>
+        <BaseTooltip.Root
+          actionsRef={mergedActionsRef}
+          handle={handle}
+          onOpenChange={handleOpenChange}
+          {...props}
+        />
+      </TooltipTouchContext.Provider>
+    </PopupAnchorCloseProvider>
+  );
 }
 
-export type TooltipTriggerProps = StyledProps<BaseTooltip.Trigger.Props>;
+export type TooltipTriggerProps = StyledProps<BaseTooltip.Trigger.Props> & {
+  /**
+   * On a touch screen, holding the trigger for 500ms opens the tooltip, on a
+   * disabled trigger too (`focusableWhenDisabled`). By default it does,
+   * unless the touch is in a link (its own long-press menu) or inside an
+   * element that owns the long press (`data-long-press-owner`: a
+   * `ContextMenuTrigger`, a touch-draggable item, an app's long-press row).
+   * `false` turns it off; `true` takes the hold even inside an owner, for a
+   * disabled button whose reason must show there: the owner doesn't open.
+   */
+  openOnLongPress?: boolean;
+  /**
+   * On a touch screen, a tap opens the tooltip and the next tap closes it.
+   * Only for a button that exists to explain (an ⓘ), whose tap does nothing
+   * else. Its click no longer closes the tooltip (`closeOnClick` is `false`
+   * unless set).
+   * @default false
+   */
+  openOnTap?: boolean;
+};
 
-export function TooltipTrigger({ className, ...props }: TooltipTriggerProps) {
-  const { trigger } = tooltip();
+const InsideTooltipTriggerContext = createContext(false);
+
+/**
+ * Whether this renders as (or inside) a `TooltipTrigger`: a part that adds a
+ * tooltip of its own by default, such as `MessageItemToolbarButton`, leaves it
+ * out when the caller already wraps it in one, so the element never opens two.
+ */
+export function useInsideTooltipTrigger() {
+  return useContext(InsideTooltipTriggerContext);
+}
+
+type TouchHandlers = ReturnType<typeof useTooltipTouch>;
+
+/** The touch handlers run after the caller's own handler of the same event. */
+function withTouchHandlers(
+  touch: TouchHandlers,
+  props: Partial<Record<keyof TouchHandlers, unknown>>,
+) {
+  const merged = { ...touch };
+  for (const key of Object.keys(touch) as (keyof TouchHandlers)[]) {
+    const own = props[key];
+    if (typeof own !== "function") continue;
+    const ours = touch[key] as (event: unknown) => void;
+    merged[key] = ((event: unknown) => {
+      own(event);
+      ours(event);
+    }) as never;
+  }
+  return merged;
+}
+
+export function TooltipTrigger({
+  className,
+  openOnLongPress,
+  openOnTap = false,
+  closeOnClick,
+  id: idProp,
+  ...props
+}: TooltipTriggerProps) {
+  const reactId = useId();
+  const id = idProp ?? `base-ui-${reactId}`;
+  const root = useContext(TooltipTouchContext);
+  const handle: TooltipHandle | null = props.handle ?? root?.handle ?? null;
+  const touchEnabled = handle != null && !props.disabled;
+  const longPress = touchEnabled ? (openOnLongPress ?? "auto") : false;
+  const touch = useTooltipTouch({
+    longPress,
+    tap: touchEnabled && openOnTap,
+    isOpen: () => handle?.isOpen ?? false,
+    open: () => {
+      if (!handle) return;
+      if (root?.handle === handle) root.markTouchOpen();
+      handle.open(id);
+    },
+    close: () => handle?.close(),
+  });
+  const { trigger } = tooltip({ longPress: longPress !== false });
   const childSlot = isValidElement<{ "data-slot"?: string }>(props.render)
     ? props.render.props["data-slot"]
     : undefined;
   const slot = (props as { "data-slot"?: string })["data-slot"] ?? childSlot ?? "tooltip-trigger";
 
-  return <BaseTooltip.Trigger data-slot={slot} className={trigger({ className })} {...props} />;
+  return (
+    <InsideTooltipTriggerContext.Provider value>
+      <BaseTooltip.Trigger
+        data-slot={slot}
+        className={trigger({ className })}
+        id={id}
+        closeOnClick={closeOnClick ?? !openOnTap}
+        data-tooltip-long-press={longPress === true ? "" : undefined}
+        {...props}
+        {...withTouchHandlers(touch, props)}
+      />
+    </InsideTooltipTriggerContext.Provider>
+  );
 }
 
 export type TooltipPortalProps = BaseTooltip.Portal.Props;
 
 export function TooltipPortal(props: TooltipPortalProps) {
-  return <BaseTooltip.Portal data-slot="tooltip-portal" {...useThemeScopeProps(props)} />;
+  return (
+    <BaseTooltip.Portal
+      data-slot="tooltip-portal"
+      data-raft-ui-overlay=""
+      {...useThemeScopeProps(usePortalContainerProps(props, false))}
+    />
+  );
 }
 
 type TooltipArrowProps = StyledProps<BaseTooltip.Arrow.Props>;
@@ -222,6 +392,7 @@ function TooltipFramePositioner({
   collisionBoundary,
   collisionPadding,
   container,
+  ref,
   ...props
 }: TooltipPositionerProps) {
   // The padding a caller passes keeps clear of the insets too, with no gap.
@@ -231,8 +402,11 @@ function TooltipFramePositioner({
     collisionPadding ?? BASE_COLLISION_PADDING,
     container,
     0,
+    props.anchor,
   );
-  return <BaseTooltip.Positioner {...collision} {...props} />;
+  const dismissRef = usePopupAnchorDismiss(props.anchor, "close-on-gone");
+  const [mergedRef] = useMergedRef(collision.ref, dismissRef, ref);
+  return <BaseTooltip.Positioner {...collision} {...props} ref={mergedRef} />;
 }
 
 export function TooltipContent({

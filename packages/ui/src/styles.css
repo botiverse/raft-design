@@ -5,6 +5,9 @@
 @import "./components/steps/otter-indicator.css";
 @import "./components/virtual-list/styles/virtual-list.css";
 @import "./components/scroll-area/scroll-area.css";
+/* The small-size marks of ricons' icons (packages/icons), so an app that loads
+   this stylesheet needs no import of ricons' own. */
+@import "@botiverse/ricons/styles.css";
 
 /* `dark:` follows the nearest explicit mode class, and before hydration the
    system preference. A `.light` island inside a dark page re-enters light
@@ -43,6 +46,60 @@
    the state, `focus-visible:keyboard:outline-2`. Anchored on the element's own
    class, so it costs WebKit no ancestor dependency on unrelated elements. */
 @custom-variant keyboard (&:not(:where(:root[data-input-modality="pointer"] *)));
+
+/* A trigger while the popup it opened floats over the page: a popover, a
+   menu, a dialog or a sheet (design/foundations/states.md#open). Read from
+   the trigger's own ARIA, which Base UI's Popover, Menu, Dialog and Drawer
+   triggers set from the popup's real open state, so the look can't drift from
+   the popup. A field's list (`listbox`) isn't one: a field shows its value. */
+@custom-variant open-popup (&:is([aria-haspopup="dialog"], [aria-haspopup="menu"], [aria-haspopup="true"])[aria-expanded="true"]);
+
+/* A short head (design/foundations/spacing.md#heights): every header takes
+   `header-height-short` in a window shorter than 600px, and in the phone layout
+   (below 768px) on a screen shorter than 700px, such as an iPhone SE (667) or a
+   Surface Duo's outer screen (678); a phone of about 844 keeps the full head.
+   The phone's condition reads the screen, not the window, as the apps do: a
+   browser's own bars would otherwise shrink the head on every phone in Safari.
+   The desktop layout keeps the window's 600px only. Stack it on a head's
+   height: `short-head:h-(--header-height-short)`. */
+@custom-variant short-head {
+  @media (max-height: 600px), (width < 48rem) and (max-device-height: 699.98px) {
+    @slot;
+  }
+}
+
+/* Selected text (design/foundations/color.md#text-selection). One rule for every
+   surface: the fill is --selection, which shows on the surface it is on, and
+   the text takes --selection-foreground, the strongest text of the surface's
+   tone: ink on a light surface, the light foreground on a dark one. A
+   highlight takes custom properties from the selected element, so a .dark or
+   .light island follows its own mode. Text that kept its own color vanished
+   on a light fill (a toast's, 1.03:1) or lost contrast under the dark wash (a
+   hint, 3.5:1) (Artea, 2026-12-02, #proj-raft-ui:#344, #345). */
+@layer base {
+  ::selection {
+    background-color: var(--selection);
+    color: var(--selection-foreground);
+  }
+}
+
+/* A dark surface in light mode (the HUD, a label over an image) selects as
+   dark mode does: brand over the surface at 22%, the text the surface's light
+   type. Ink on a light fill there read as a hole in the surface (Artea,
+   2026-12-02, #proj-raft-ui:#344). Put it on the surface; its text inherits it. */
+@utility selection-on-dark {
+  --selection: var(--selection-dark);
+  --selection-foreground: var(--foreground-on-hud);
+}
+
+/* A surface in the selection's own yellow (a search hit, a mention of you):
+   the yellow wash of dark mode doesn't show on it, so there it is ink at 10%
+   (selection-brand), and its text stays ink. In light mode the page's
+   selection already shows on it. */
+@utility selection-on-brand {
+  --selection: var(--selection-brand);
+  --selection-foreground: var(--sticker-ink);
+}
 
 @theme {
   --color-black: oklch(0 0 0);
@@ -200,6 +257,34 @@
   }
 }
 
+/* Raft Design System layer order (design/foundations/elevation.md#layer-order).
+   Each name is an ordinary Tailwind `z-*` utility (`z-raised`, `max-md:z-chrome`,
+   `before:z-below`) and a variable for CSS (`var(--z-index-sticky)`). In-page
+   layers stay below 50, where the overlays begin; nothing sits above toasts or
+   the drag lift. `z-below`, `z-base` and `z-raised` are local: the component's
+   root is `isolate`, so they rank parts inside it only. A component that needs
+   a third local layer orders it by DOM order inside its own `isolate`.
+   Static, so every variable exists for an app's own CSS whether or not a
+   utility uses it. `z-index-named.test.ts` keeps the order. */
+@theme static {
+  --z-index-below: -1;
+  --z-index-base: 0;
+  --z-index-raised: 1;
+  --z-index-control: 10;
+  --z-index-sticky: 20;
+  --z-index-float: 30;
+  --z-index-chrome: 35;
+  --z-index-cover: 40;
+  --z-index-app: 45;
+  --z-index-scrollbar: 49;
+  --z-index-popup: 50;
+  --z-index-dialog: 50;
+  --z-index-dialog-layer: 60;
+  --z-index-lightbox: 70;
+  --z-index-toast: 80;
+  --z-index-drag: 999;
+}
+
 @theme inline {
   /* A drag settling: the drop and cancel glide, siblings sliding apart, a
      layout reflowing on a drop (design/foundations/motion.md). */
@@ -259,6 +344,7 @@
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
   --color-selection: var(--selection);
+  --color-selection-foreground: var(--selection-foreground);
   --color-brand-hover: var(--brand-hover);
   --color-brand-active: var(--brand-active);
   --color-you: var(--you);
@@ -425,6 +511,39 @@
      MessageAttachment. */
   --spacing-control-embedded: var(--control-embedded-size);
   --spacing-embedded-inset: var(--control-embedded-inset);
+  /* ─── Component sizes shared with the apps ─────────────────────────────────
+     Utilities for the component tokens (design/foundations/tokens.md#component-tokens).
+     A recipe that reads one adds no breakpoint of its own for that property,
+     except on a line under a `// web-only: <reason>` comment
+     (size-tokens.test.ts checks both).
+
+     `control-small` (32 / 34 on a desktop): Button md and icon-md,
+     PickerTriggerButton, FilterChip, Tabs, ToggleGroup, InputGroup md,
+     Combobox, AppLinkCard, TasksPanel's view switch. */
+  --spacing-control-small: var(--control-height-small);
+  /* `control-compact` (22px; 20 on a desktop): Button compact, an action on
+     a dense status line, as tall as the status chip beside it. */
+  --spacing-control-compact: var(--control-height-compact);
+  /* `row-action` (28px; the bar button's 28px on a desktop): Button icon-sm,
+     an icon-only action on a line of a row or a card. */
+  --spacing-row-action: var(--row-action-size);
+  /* A row with an avatar and a preview: at least `list-row` (56px; no floor
+     with a mouse), `list-row-inset` (8px) above and below its content.
+     Consumers: ListRow default, InboxItem, SearchEntity. */
+  --spacing-list-row: var(--list-row-min-height);
+  --spacing-list-row-inset: var(--list-row-inset);
+  /* The 35px column a message's or a list row's avatar sits in, and its
+     12px gap to the text. Consumers: MessageItem, ListRow's and InboxItem's
+     skeletons, InboxItem's leading slot. */
+  --spacing-avatar-column: var(--avatar-column-size);
+  --spacing-avatar-column-gap: var(--avatar-column-gap);
+  /* The toolbar over a list: at least `list-toolbar` (49px with its seam on
+     a phone and a touch screen; the 44px header on a desktop),
+     `list-toolbar-air` (8px) above and below its small controls.
+     Consumers: TasksPanel's toolbar, Activity's controls, ConversationPanel's
+     tab row. */
+  --spacing-list-toolbar: var(--list-toolbar-height);
+  --spacing-list-toolbar-air: var(--list-toolbar-air);
   /* ─── Timeline rhythm ───────────────────────────────────────────────────────
      Two steps between the lines of a conversation, measured from text to text
      (design/foundations/spacing.md#timeline-rhythm): `timeline-message` (16px)
@@ -489,6 +608,14 @@
   initial-value: 0px;
 }
 
+/* A frameless text button's label from its edge (button.tsx), the same way:
+   not inherited, so only the button that declares it moves. */
+@property --label-inset {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* A reference chip's own type size, kept as a length so a smaller note inside
    it can measure itself against the label (message-reference.recipe.ts). */
 @property --message-reference-em {
@@ -506,6 +633,25 @@
 
 body {
   position: relative;
+}
+
+/* The browser puts a small space (1/8 em) where Chinese, Japanese or Korean
+   text meets a Latin letter or a digit, so mixed text reads as written with
+   spaces even where nobody typed one: people's own messages, names, and any
+   string a translator wrote without them (design/foundations/typography.md#mixed-cjk-and-latin).
+   Chromium's initial value is `no-autospace`, so it has to be set. Inherited,
+   so it reaches fields and the composer too. The space is drawn, not inserted:
+   copied text is unchanged, and a space someone typed is not doubled. Code
+   keeps exactly the characters it has. */
+:root {
+  text-autospace: normal;
+}
+
+code,
+kbd,
+samp,
+pre {
+  text-autospace: no-autospace;
 }
 
 /* Browser autofill paints its own fill over a field (Chrome's pale blue,
@@ -647,28 +793,18 @@ textarea:-webkit-autofill:disabled {
   background-image: linear-gradient(var(--located-fill), var(--located-fill));
 }
 
+/* Held by a tour stop: full info-soft while the coach mark on it is open, no
+   fade, no timeout (design/foundations/states.md#located). CoachMark sets
+   data-located="held" on its target and removes it when the stop closes. */
+[data-located="held"]:not(.list-cell),
+.list-cell[data-located="held"]::before {
+  animation: raft-located-still 1s linear infinite;
+}
+
 /* Reduced motion: the same 2s, held still, then off without a fade. */
 @media (prefers-reduced-motion: reduce) {
   [data-located] {
     --located-animation: raft-located-still;
-  }
-}
-
-/* An icon drawn twice: a drawn icon whose mark gets lost at 16px carries a
-   second mark for small sizes (design/foundations/iconography.md). The svg is
-   its own size container; below 18px the small mark replaces the default one.
-   Without this stylesheet, the small mark's display="none" keeps the default. */
-[data-icon-sizes] {
-  container-type: inline-size;
-}
-
-@container (width < 18px) {
-  [data-icon-mark="default"] {
-    display: none;
-  }
-
-  [data-icon-mark="small"] {
-    display: inline;
   }
 }
 
@@ -679,13 +815,39 @@ textarea:-webkit-autofill:disabled {
   opacity: var(--opacity-dimmed);
 }
 
+/* A list popup's height (design/foundations/elevation.md#popups): a menu, a
+   select or combobox list, or a popover with a PopoverBody stays on the side
+   it asks for and shrinks to the room there, scrolling its list, as long as
+   that room holds `--popup-list-min-height` (five rows); only then does it
+   flip, and it opens beside its trigger only when neither side holds it.
+   Base UI's flip() measures the popup as it is drawn, so:
+   - on the pass that picks the side, the first on every open, the popup is
+     at most `--popup-list-min-height` tall, and flip() asks whether that
+     fits, not whether the whole list does. Base UI seeds
+     `--available-height` with `100vh` until size() has measured the room,
+     and a measured room is always less (the window's padding at least): the
+     second term is the minimum while the seed is there, and many windows
+     tall once the room is measured;
+   - after, it stops 4px short of `--available-height`. Base UI's flip() keeps
+     1-2px more padding than size() (its bias toward the asked side), so a
+     popup exactly `--available-height` tall overflows flip()'s edge and flips
+     away from a side it fits; 4px short, the side it is on keeps fitting.
+   Never past the room it has: once measured, the cap is that room. */
+@utility max-h-popup-list {
+  max-height: min(
+    calc(var(--available-height) - 4px),
+    calc(var(--popup-list-min-height) + (100vh - var(--available-height)) * 10000)
+  );
+}
+
 /* Content fades (design/foundations/spacing.md#edges-fade): a mask, never a
    colour gradient, so whatever is behind the content (a row's hover or
    located fill, a card, a tint) shows through the fade unchanged.
    mask-fade-t / mask-fade-b fade the top or bottom edge over fade-content
    (48px), where content is cut: a fold, a glimpse. mask-fade-x fades the
    sides of a strip that scrolls sideways over fade-edge (24px), on the side
-   its data-overflow names (start, end or both) and nowhere without it.
+   its data-overflow names (start, end or both; logical, so mirrored in
+   right-to-left) and nowhere without it.
    mask-fade-t-edge / mask-fade-b-edge take the edge length instead, for a
    fold too short to give 48px to the fade. */
 @utility mask-fade-t {
@@ -710,6 +872,13 @@ textarea:-webkit-autofill:disabled {
   }
   &[data-overflow="end"] {
     mask-image: linear-gradient(to left, transparent, oklch(0 0 0) var(--fade-edge));
+  }
+  /* start and end are logical: in right-to-left the start is the right side. */
+  &[data-overflow="start"]:dir(rtl) {
+    mask-image: linear-gradient(to left, transparent, oklch(0 0 0) var(--fade-edge));
+  }
+  &[data-overflow="end"]:dir(rtl) {
+    mask-image: linear-gradient(to right, transparent, oklch(0 0 0) var(--fade-edge));
   }
   &[data-overflow="both"] {
     mask-image: linear-gradient(
@@ -801,8 +970,8 @@ textarea:-webkit-autofill:disabled {
    cards) and a row whose menu is open.
    overlay-medium: hover on small controls and press on everything; on a colour
    sticker overlay-sticker-medium, on the frame overlay-frame-medium.
-   Use the bg-fill-* colours instead on a transparent control whose fill fades
-   in with transition-colors. */
+   Use the bg-fill-* colours instead on a transparent control. Neither fades:
+   hover and press change at once (design/foundations/motion.md). */
 /* Theme decorations on the frame (themes.css): the theme's sprites on the top
    bar's right and above the rail's foot; none without a decorated theme. */
 /* The top bar's strip (190px) ends --frame-decor-top-end (72px if unset)
@@ -893,8 +1062,9 @@ textarea:-webkit-autofill:disabled {
   --list-cell: 1;
 }
 
-/* The scrollbar of a scroller that holds list cells (design/patterns/
-   lists.md): an 8px classic scrollbar with a 4px thumb, so a cell's
+/* For a native scroller of list cells that can't be a ScrollArea
+   (design/patterns/lists.md; raft-ui's own list scrollers are ScrollAreas,
+   whose overlay scrollbar takes no room): an 8px classic scrollbar with a 4px thumb, so a cell's
    end inset can come out of the scrollbar's own width and its fill sits 8px
    from both edges of the list. Styling ::-webkit-scrollbar makes Chromium
    draw this classic, always-visible 8px bar even where the platform's own

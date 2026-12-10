@@ -1,0 +1,69 @@
+[
+  {
+    "name": "Timecode",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "A time in a video, in mono figures that don't shift as they change.",
+    "native": true,
+    "props": [
+      {
+        "name": "precision",
+        "type": "TimecodePrecision",
+        "required": false,
+        "default": "\"milliseconds\"",
+        "description": "How finely its times read: `m:ss.mmm` (the default), or `m:ss` where there is no room for milliseconds.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "TimecodeCurrent",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The time the video is at.",
+    "native": true,
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "description": "The time, in seconds (a video element's `currentTime`).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "TimecodeDuration",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The length of the video, after the current time and a slash, in the hint colour.",
+    "native": true,
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "description": "The length of the video, in seconds (a video element's `duration`).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  }
+]

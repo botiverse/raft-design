@@ -32,7 +32,8 @@ alert-dialog/compositions/confirm-action
 - `AlertDialogContent`: the centered surface, at most 400px wide, the width of a `size="sm"` [Dialog](../dialog/dialog.md#variants), so every confirmation is one width, with the scrim (`AlertDialogOverlay`) behind it. Required.
 - `AlertDialogHeader`: the title row, with an optional `AlertDialogClose` (×).
 - `AlertDialogTitle`: the title. Required.
-- `AlertDialogBody` and `AlertDialogDescription`: what will happen.
+- `AlertDialogBody`: the content under the header, in the base ink (`foreground`).
+- `AlertDialogDescription`: what will happen, in `foreground-muted`. It takes only a `HelperText`, made with `helperText(content, { why, about })`, and renders its `why` and `about` as `data-why` and `data-about`; a confirmation's line is usually `consequence` ([Writing › Helper text](../../../../../design/content/writing.md#helper-text)).
 - `AlertDialogFooter`: the buttons in one row at the end, Cancel then the commit button, on a phone as on a desktop. Only when they don't fit on one line do they stack full width, the commit button on top and Cancel framed, as in [Dialog](../dialog/dialog.md#the-footer).
 - `AlertDialogCancel`: a ghost button that closes the dialog; framed when the buttons stack. Required.
 - `AlertDialogAction`: the confirm button. It is a Button and doesn't close the dialog by itself: close it when the action finishes.
@@ -53,11 +54,12 @@ Deleting something large, such as an agent or a server, also asks for its name t
 ## Behavior
 
 - It appears and disappears without animation, over the scrim, like every centered dialog ([Dialog](../dialog/dialog.md#behavior)).
+- Mounted already open (`open` or `defaultOpen`), it opens one commit after it mounted, before the first paint, as [Dialog](../dialog/dialog.md#behavior), [Drawer](../drawer/drawer.md#behavior) and [Lightbox](../lightbox/lightbox.md#behavior) do, so a confirmation mounted open together with one of them still stacks in its order over them (#proj-frontend:#121).
 - Esc and Cancel close it without acting.
 
 ## Content
 
-- Title it with the action and the thing it acts on, as a question: Delete box?
+- Title it with the words of the button that opened it and a question mark, since it only asks whether to go on: Delete box opens Delete box? ([Writing](../../../../../design/content/writing.md#actions-and-their-dialogs)).
 - Say in one or two sentences what happens, in plain words: "Box leaves every channel."
 - Label the confirm button with the title's verb: Stop for Stop Wug?. Keep the object when it can't be undone, on the red button: Delete agent. Label the other button Cancel ([Writing](../../../../../design/content/writing.md#actions-and-their-dialogs)).
 

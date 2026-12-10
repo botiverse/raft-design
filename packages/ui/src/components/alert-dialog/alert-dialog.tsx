@@ -7,8 +7,12 @@ import { headEdgePull } from "../../lib/head-edges";
 import { stackedActions, useStackedActions } from "../../lib/stacked-actions";
 import { tv } from "../../lib/tv";
 import type { StyledProps } from "../../lib/styled-props";
+import { helperTextSlot } from "../../lib/helper-text";
+import type { HelperTextSlotProps } from "../../lib/helper-text";
 import { useThemeScopeProps } from "../../lib/theme/theme-scope";
-import { useParentOverlayKind, withOverlayLayer } from "../../lib/overlay-depth";
+import { usePortalContainerProps } from "../../lib/portal-container";
+import { useStackedOnKind, withOverlayLayer } from "../../lib/overlay-depth";
+import { useOpenAfterMount } from "../../lib/use-open-after-mount";
 import { Button } from "../button/index";
 import { DialogSheetReset } from "../dialog/dialog-sheet-context";
 import type { ButtonProps } from "../button/index";
@@ -17,9 +21,9 @@ const alertDialog = tv({
   slots: {
     // A centred modal appears and goes without motion (Raft DS: only sheets
     // slide; a dialog is simply there).
-    overlay: ["fixed inset-0 z-50 bg-layer-backdrop"],
+    overlay: ["fixed inset-0 z-dialog bg-layer-backdrop"],
     content: [
-      "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] -translate-1/2 outline-none",
+      "fixed top-1/2 left-1/2 z-dialog grid w-[calc(100%-2rem)] -translate-1/2 outline-none",
       decisionWidth,
       "overflow-clip rounded-dialog bg-layer-popover text-foreground",
       "shadow-float ring-1 ring-line-seam",
@@ -32,7 +36,7 @@ const alertDialog = tv({
     body: [
       "min-w-0",
       "px-(--surface-inset) pt-1.5 pb-(--surface-inset) first:pt-(--surface-inset)",
-      "font-sans text-subhead text-foreground-muted",
+      "font-sans text-subhead text-foreground",
     ],
     // As DialogFooter: one row, on a phone too; it stacks full width, the
     // commit button on top, only when the row doesn't fit (stackedActions).
@@ -55,9 +59,18 @@ const alertDialog = tv({
 
 export type AlertDialogProps = BaseDialog.Root.Props;
 
-export function AlertDialog({ children, ...props }: AlertDialogProps) {
+export function AlertDialog({
+  open,
+  defaultOpen,
+  onOpenChange,
+  children,
+  ...props
+}: AlertDialogProps) {
+  // Opens a commit after mount as Dialog and Drawer do, so surfaces mounted
+  // open together keep the order they open in (lib/overlay-depth).
+  const openProps = useOpenAfterMount({ open, defaultOpen, onOpenChange });
   return (
-    <BaseDialog.Root data-slot="alert-dialog" {...props}>
+    <BaseDialog.Root data-slot="alert-dialog" {...openProps} {...props}>
       {withOverlayLayer("dialog", props.modal !== false, children)}
     </BaseDialog.Root>
   );
@@ -72,7 +85,13 @@ export function AlertDialogTrigger(props: AlertDialogTriggerProps) {
 export type AlertDialogPortalProps = BaseDialog.Portal.Props;
 
 export function AlertDialogPortal(props: AlertDialogPortalProps) {
-  return <BaseDialog.Portal data-slot="alert-dialog-portal" {...useThemeScopeProps(props)} />;
+  return (
+    <BaseDialog.Portal
+      data-slot="alert-dialog-portal"
+      data-raft-ui-overlay=""
+      {...useThemeScopeProps(usePortalContainerProps(props, true))}
+    />
+  );
 }
 
 export type AlertDialogCloseProps = Omit<BaseDialog.Close.Props, "render"> &
@@ -110,7 +129,7 @@ export function AlertDialogClose({
 export type AlertDialogOverlayProps = StyledProps<BaseDialog.Backdrop.Props>;
 
 export function AlertDialogOverlay({ className, ...props }: AlertDialogOverlayProps) {
-  const nested = useParentOverlayKind() != null;
+  const nested = useStackedOnKind() != null;
   const { overlay } = alertDialog({ nested });
 
   return (
@@ -196,9 +215,15 @@ export function AlertDialogTitle({ className, ...props }: AlertDialogTitleProps)
   );
 }
 
-export type AlertDialogDescriptionProps = StyledProps<BaseDialog.Description.Props>;
+export type AlertDialogDescriptionProps = HelperTextSlotProps<
+  StyledProps<BaseDialog.Description.Props>
+>;
 
-export function AlertDialogDescription({ className, ...props }: AlertDialogDescriptionProps) {
+export function AlertDialogDescription({
+  className,
+  children,
+  ...props
+}: AlertDialogDescriptionProps) {
   const { description } = alertDialog();
 
   return (
@@ -206,6 +231,7 @@ export function AlertDialogDescription({ className, ...props }: AlertDialogDescr
       data-slot="alert-dialog-description"
       className={description({ className })}
       {...props}
+      {...helperTextSlot("AlertDialogDescription", children)}
     />
   );
 }

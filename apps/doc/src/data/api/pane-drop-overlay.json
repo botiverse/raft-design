@@ -1,0 +1,44 @@
+[
+  {
+    "name": "PaneDropOverlay",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "Where a dragged tab will land, as the area the new pane will take: an edge shades that half of the pane, its tab bar included, and the middle shades the whole pane, each with its words in a HUD chip. The shade is the one look for a place, `DropPlaceholder`, on the strong fill because it lies over live content. Hidden from assistive technology: the drag's announcements say where the tab is.",
+    "native": true,
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": "Words in place of the zone's own, such as \"Split right of the conversation\".",
+        "from": "raft-ui"
+      },
+      {
+        "name": "messages",
+        "type": "Partial<PaneDropOverlayMessages>",
+        "required": false,
+        "from": "raft-ui"
+      },
+      {
+        "name": "portal",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Render in a portal (the nearest `PortalContainerProvider`'s container, else `document.body`), `fixed` above live pages laid over the panes. Off: `absolute` in the pane's own positioned parent.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "rect",
+        "type": "PaneDropRect",
+        "required": true,
+        "description": "The pane's box in client px (`portal`) or in its positioned parent's px: the whole pane, its tab bar included.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "zone",
+        "type": "PaneDropZone",
+        "required": true,
+        "from": "raft-ui"
+      }
+    ]
+  }
+]

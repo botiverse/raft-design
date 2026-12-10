@@ -71,7 +71,7 @@
         "name": "actionsRef",
         "type": "RefObject<PopoverRootActions | null>",
         "required": false,
-        "description": "A ref to imperative actions. - `unmount`: Manually unmounts the popover. Call this after any externally controlled closing animation finishes. - `close`: Closes the popover imperatively when called.",
+        "description": "A ref to imperative actions. - `unmount`: Ends the closing phase of the popover after an externally controlled closing animation finishes. Call `preventUnmountOnClose()` in `onOpenChange` first, otherwise the popover completes closing on its own. Whether it leaves the DOM is decided by `keepMounted` on the portal. - `close`: Closes the popover imperatively when called.",
         "from": "base-ui"
       },
       {
@@ -137,9 +137,17 @@
   {
     "name": "MobileNavServerPopoverContent",
     "entry": "@botiverse/raft-ui/wip",
-    "description": "The popover above the tab bar, 8px from each side of it and 8px above it, as tall as its content and at most 60% of the screen. It stops below the top safe area (a notch in a standalone web app): Base UI's collision padding takes only pixels, so the height cap subtracts `env(safe-area-inset-top)`. The bottom needs none: the tab bar under the popover already pads the bottom safe area. A column: `MobileNavServerPopoverList` takes the room left and scrolls, and the destinations and the footer after it stay in view.",
+    "description": "The popover above the tab bar, 8px from each side of it and 8px above it, as tall as its content and at most 60% of the screen. The one exception: the list always keeps one whole server row, so where the parts after it leave less, the popover grows past 60% as far as that row needs (the floor, measured from its children into `--mobile-nav-server-popover-floor`). Where even that doesn't fit, the whole popover scrolls, the footer and the pages with it: the children sit in a ScrollArea (`data-slot=\"mobile-nav-server-popover-scroll\"`) inside the popup. It stops below the top safe area (a notch in a standalone web app): Base UI's collision padding takes only pixels, so the height cap subtracts `env(safe-area-inset-top)`. The bottom needs none: the tab bar under the popover already pads the bottom safe area. A column: `MobileNavServerPopoverList` takes the room left and scrolls, and the destinations and the footer after it stay in view.",
     "native": true,
     "props": [
+      {
+        "name": "collisionPadding",
+        "type": "Padding",
+        "required": false,
+        "default": "8",
+        "description": "Additional space to maintain from the edge of the collision boundary: 8px from the window's edge, and 8px from a frame inset where a shell keeps one. A value you pass is kept as it is.",
+        "from": "raft-ui"
+      },
       {
         "name": "container",
         "type": "HTMLElement | ShadowRoot | RefObject<HTMLElement | ShadowRoot | null>",
@@ -150,6 +158,14 @@
         "name": "portalProps",
         "type": "PopoverPortalProps",
         "required": false,
+        "from": "raft-ui"
+      },
+      {
+        "name": "size",
+        "type": "\"default\" | \"item\"",
+        "required": false,
+        "default": "\"default\"",
+        "description": "`item` for a popover about an app's item, such as the question before its link previews are shown: 400px, and `PopoverBody`, `PopoverTitle` and `PopoverActions` take a card's parts and 12px inset, like the item card (PreviewCard `size=\"item\"`). Choose it by what the popover is about, not by its parts.",
         "from": "raft-ui"
       },
       {
@@ -196,14 +212,6 @@
         "required": false,
         "default": "'clipping-ancestors'",
         "description": "An element or a rectangle that delimits the area that the popup is confined to.",
-        "from": "base-ui"
-      },
-      {
-        "name": "collisionPadding",
-        "type": "Padding",
-        "required": false,
-        "default": "8",
-        "description": "Additional space to maintain from the edge of the collision boundary.",
         "from": "base-ui"
       },
       {
@@ -272,9 +280,122 @@
   {
     "name": "MobileNavServerPopoverList",
     "entry": "@botiverse/raft-ui/wip",
-    "description": "The server list: takes the room left in the popover and scrolls inside it.",
+    "description": "The server list: takes the room left in the popover and scrolls inside it, a ScrollArea (a column with no gap, so its gutters move nothing). It is never shorter than one whole two-line row, and it opens scrolled to the current server's row (`aria-current=\"true\"`), with no animation.",
     "native": true,
-    "props": []
+    "props": [
+      {
+        "name": "actionsRef",
+        "type": "((instance: ScrollAreaActions | null) => void | (() => void | { [UNDEFINED_VOID_ONLY]: never; }) | DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES]) | RefObject<ScrollAreaActions | null>",
+        "required": false,
+        "description": "Methods to scroll from code that the container doesn't have natively.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The scrolling content, in ScrollArea's own container.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "contentClassName",
+        "type": "string",
+        "required": false,
+        "description": "Class of a content element around `children`, inside the container: put padding and the content's own layout (grid, flex, `gap`, `stack-y-*`) here, so the scrollbars stay at the edges and the gutters layer is never one of the laid-out children. Only with it, `contentStyle` or `fade` is there one.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "contentRef",
+        "type": "RefObject<HTMLElement | null>",
+        "required": false,
+        "description": "An element whose size is the content's, watched for size changes (such as a hidden mirror of a textarea's text). Without it each element child of the container is watched, and children added or removed.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "contentStyle",
+        "type": "CSSProperties",
+        "required": false,
+        "description": "Style of the content element; renders it, as `contentClassName` does.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "fade",
+        "type": "boolean",
+        "required": false,
+        "description": "Fade the content out toward an edge that has more past it. The scrollbars don't fade.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "hideDelay",
+        "type": "number",
+        "required": false,
+        "description": "How long the scrollbars stay after scrolling stops, in ms. At least 100 with `trigger=\"scroll\"`.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onEdgeChange",
+        "type": "(edges: ScrollAreaEdges) => void",
+        "required": false,
+        "description": "Called when the area reaches or leaves an edge, and after mounting when the content overflows.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onScroll",
+        "type": "UIEventHandler<HTMLDivElement>",
+        "required": false,
+        "description": "The container's scroll events.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "orientation",
+        "type": "ScrollAreaOrientation",
+        "required": false,
+        "description": "The directions the area scrolls in. Content too wide for a vertical area is cut off.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "overscroll",
+        "type": "ScrollAreaOverscroll",
+        "required": false,
+        "description": "What a scroll that reaches the end does: stop there with no bounce (`none`, the default), stop there but let Mac trackpads and iOS bounce the area (`contain`), or carry on to the page behind (`auto`, which leaves the container's own `overscroll-behavior` alone). Only in the directions the area overflows right now.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "railInset",
+        "type": "ScrollAreaRailInset",
+        "required": false,
+        "description": "Room in px the scrollbars keep clear at each end, such as a sticky header's height, so they don't run over it. Also settable in CSS, on the root: `--r-scroll-area-rail-inset-{top,bottom,left,right}`, which don't inherit.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Another element in place of ScrollArea's own `<div>`, as the container (an element or a function that gets the props). It must hold children: the gutters are its first child.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "size",
+        "type": "ScrollAreaSize",
+        "required": false,
+        "description": "Thumb thickness: `small` is 5px, `medium` 7px; both grow while pointed at or dragged.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "tabIndex",
+        "type": "number",
+        "required": false,
+        "description": "The container's: by default `0` while there is something to scroll.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "trigger",
+        "type": "ScrollAreaTrigger",
+        "required": false,
+        "description": "When the scrollbars show. They always show while scrolling or dragging.",
+        "from": "raft-ui"
+      }
+    ]
   },
   {
     "name": "MobileNavServerPopoverGroup",
@@ -293,12 +414,12 @@
   {
     "name": "MobileNavServerPopoverRowBody",
     "entry": "@botiverse/raft-ui/wip",
-    "description": "The text of a two-line row: `MobileNavServerPopoverRowLabel`, then `MobileNavServerPopoverRowDescription` under it. The second line adds its own height and nothing else; the avatar and the trailing check or count center on both lines.",
+    "description": "The text of a two-line row: `MobileNavServerPopoverRowLabel`, then `MobileNavServerPopoverRowSubtitle` under it. The second line adds its own height and nothing else; the avatar and the trailing check or count center on both lines.",
     "native": true,
     "props": []
   },
   {
-    "name": "MobileNavServerPopoverRowDescription",
+    "name": "MobileNavServerPopoverRowSubtitle",
     "entry": "@botiverse/raft-ui/wip",
     "description": "A row's second line, such as a server's address: muted Space Mono; truncates.",
     "native": true,

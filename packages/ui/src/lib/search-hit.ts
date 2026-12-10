@@ -10,6 +10,6 @@
  */
 export const searchHit = [
   "[font:inherit]",
-  "rounded-sticker bg-you px-[2px] py-px box-decoration-clone",
+  "rounded-sticker bg-you px-[2px] py-px box-decoration-clone selection-on-brand",
   "text-sticker-ink",
 ];

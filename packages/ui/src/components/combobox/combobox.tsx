@@ -4,21 +4,32 @@ import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Check, X } from "lucide-react";
 import { chipRemoveBase } from "../../lib/chip-remove";
 import { usePopupCollision } from "../../lib/frame-insets";
+import { LIST_POPUP_COLLISION_AVOIDANCE, LIST_POPUP_MAX_HEIGHT } from "../../lib/list-popup";
+import {
+  PopupAnchorCloseProvider,
+  usePopupAnchorDismiss,
+  usePopupCloseAction,
+} from "../../lib/popup-anchor-dismiss";
+import { cn } from "../../lib/cn";
 import { tv } from "../../lib/tv";
+import { useMergedRef } from "../../lib/use-merged-ref";
 import { useOverflowTitle } from "../../lib/use-overflow-title";
 import type { StyledProps } from "../../lib/styled-props";
 import { useThemeScopeProps } from "../../lib/theme/theme-scope";
+import { usePortalContainerProps } from "../../lib/portal-container";
 import { Button } from "../button/index";
+import { ScrollAreaGutters } from "../scroll-area/scroll-area-gutters";
+import { useScrollAreaContainer } from "../scroll-area/use-scroll-area-container";
 
 const combobox = tv({
   slots: {
     trigger: [
       "inline-flex select-none items-center justify-between",
-      "outline-none transition-colors",
+      "outline-none",
       "**:data-[slot='button-content']:w-full **:data-[slot='button-content']:justify-between",
       "[&>span[data-slot='combobox-trigger-content']]:min-w-0 [&>span[data-slot='combobox-trigger-content']]:flex-1",
       "[&>span[data-slot='combobox-trigger-content']>svg]:shrink-0",
-      "h-8 md:pointer-fine:h-control gap-1.5 rounded-control border-transparent bg-transparent px-2.5",
+      "h-control-small gap-1.5 rounded-control border-transparent bg-transparent px-2.5",
       "text-control font-semibold text-foreground-muted",
       "inset-ring inset-ring-line-seam hover:bg-transparent",
       "data-has-value:bg-info-soft data-has-value:text-foreground data-has-value:inset-ring-0 data-has-value:hover:bg-info-soft",
@@ -33,7 +44,6 @@ const combobox = tv({
     ],
     triggerIndicator: [
       "ml-auto flex shrink-0 items-center justify-center",
-      "transition-[background-color,color] duration-100",
       "[&>svg]:shrink-0",
       "rounded-sticker text-foreground-hint opacity-100",
       "[&>svg]:size-3.5 [&>svg]:stroke-2 [&>svg_*]:stroke-2",
@@ -42,9 +52,9 @@ const combobox = tv({
       "flex min-w-0 items-center gap-2",
       "outline-none",
       "[&>svg]:pointer-events-none [&>svg]:shrink-0",
-      "**:data-[slot='combobox-clear']:size-control-embedded [&_[data-slot='combobox-clear']]:px-0 **:data-[slot='combobox-clear']:shrink-0",
+      "**:data-[slot='combobox-clear']:size-control-embedded **:data-[slot='combobox-clear']:px-0 **:data-[slot='combobox-clear']:shrink-0",
       "[&>[data-slot=combobox-clear]:last-child]:me-[calc(var(--control-embedded-inset)-0.75rem-1px)]",
-      "[&_[data-slot='combobox-trigger-indicator']]:size-4",
+      "**:data-[slot='combobox-trigger-indicator']:size-4",
       "[&_[data-slot='combobox-trigger-indicator']>svg]:shrink-0",
       "min-h-control rounded-(--control-radius) border-[1.5px] border-line-field bg-layer-card px-3 py-0",
       "font-sans text-body text-foreground",
@@ -60,10 +70,16 @@ const combobox = tv({
       "[&>svg]:size-4 [&>svg]:shrink-0",
       "first:rounded-t-container has-focus-visible:keyboard:inset-ring-2 has-focus-visible:keyboard:inset-ring-foreground",
     ],
-    input: ["w-full outline-none"],
-    positioner: ["isolate z-50 outline-none"],
+    input: ["w-full outline-none", "not-focus:text-ellipsis read-only:text-ellipsis"],
+    positioner: [
+      "isolate z-popup outline-none",
+      "data-anchor-hidden:invisible data-anchor-hidden:pointer-events-none",
+    ],
     content: [
-      "h-auto max-h-(--available-height) min-w-[220px] overflow-hidden",
+      // A list popup: it shrinks and scrolls on its side before it flips
+      // (lib/list-popup.ts), its list shrinking in the column.
+      LIST_POPUP_MAX_HEIGHT,
+      "flex h-auto min-w-[220px] flex-col overflow-hidden",
       "max-w-[min(var(--available-width),max(var(--anchor-width),24rem))]",
       "outline-none",
       "rounded-container bg-layer-popover text-foreground",
@@ -71,10 +87,12 @@ const combobox = tv({
     ],
     header: ["flex items-center justify-between px-3", "gap-2 py-1.5 pr-1.5 pl-4"],
     separator: ["h-px shrink-0 border-0", "bg-line-hairline"],
-    list: ["max-h-64 overflow-y-auto overscroll-contain", "flex flex-col p-1 scroll-py-1"],
+    listFrame: ["min-h-0"],
+    // A ScrollArea container (absolute gutters): useScrollAreaContainer gives it its overflow.
+    list: ["max-h-64 min-h-0", "flex flex-col p-1 scroll-py-1"],
     item: [
       "flex w-full shrink-0 cursor-default select-none items-center justify-between overflow-hidden",
-      "text-left outline-none transition-colors",
+      "text-left outline-none",
       "min-h-option gap-2.5 rounded-chip px-2.5 py-option-inset",
       "font-sans text-callout font-medium text-foreground wrap-anywhere",
       "bg-transparent hover:bg-brand-soft data-highlighted:bg-brand-soft",
@@ -91,7 +109,7 @@ const combobox = tv({
     label: ["m-0", "font-sans text-caption font-bold text-foreground-hint"],
     clear: [
       "inline-flex items-center justify-center",
-      "pointer-events-none opacity-0 outline-none transition-[background-color,color] duration-100",
+      "pointer-events-none opacity-0 outline-none",
       "data-visible:pointer-events-auto data-visible:opacity-100",
       "h-7 min-w-0 rounded-chip px-2",
       "font-sans text-control font-semibold text-foreground-muted",
@@ -112,8 +130,19 @@ const combobox = tv({
       "[&>:not([data-slot=combobox-chip-remove])]:min-w-0 [&>:not([data-slot=combobox-chip-remove])]:truncate",
       "h-control-embedded gap-1.5 rounded-chip bg-fill-muted pr-0.5 pl-2",
       "text-footnote font-semibold text-foreground",
+      // sm: a 24px tag, as in a filter (TagFilter): on the page, with an edge.
+      "data-[size=sm]:h-6 data-[size=sm]:gap-1 data-[size=sm]:pr-[3px] data-[size=sm]:pl-2",
+      "data-[size=sm]:bg-layer-canvas data-[size=sm]:text-caption data-[size=sm]:ring-1 data-[size=sm]:ring-line-seam",
     ],
-    chipRemove: [...chipRemoveBase, "size-[calc(var(--control-embedded-size)-4px)]"],
+    chipRemove: [
+      ...chipRemoveBase,
+      "size-[calc(var(--control-embedded-size)-4px)]",
+      // In a 24px tag the × is 18px, 3px inside each edge, so its hover fill
+      // never touches the tag's edge (Artea, 2026-12-02, #proj-raft-ui:#346).
+      // By touch its tap area grows to 24px without changing how it looks.
+      "in-data-[size=sm]:size-[18px] in-data-[size=sm]:rounded-sticker in-data-[size=sm]:[&>svg]:size-3",
+      "relative pointer-coarse:in-data-[size=sm]:after:absolute pointer-coarse:in-data-[size=sm]:after:inset-[-3px] pointer-coarse:in-data-[size=sm]:after:content-['']",
+    ],
   },
   variants: {
     inputOwner: {
@@ -141,7 +170,13 @@ type ComboboxContextValue = {
 };
 
 const ComboboxContext = createContext<ComboboxContextValue>({ hasValue: false, visible: false });
+
+/** Whether the Combobox around holds a value: for parts built on it elsewhere in raft-ui (TagFilter). */
+export function useComboboxHasValue() {
+  return use(ComboboxContext).hasValue;
+}
 const ComboboxInputOwnerContext = createContext<"control" | "group">("group");
+const ComboboxInputValueContext = createContext<unknown>(undefined);
 
 function hasClearableValue(value: unknown) {
   if (Array.isArray(value)) {
@@ -173,14 +208,22 @@ export type ComboboxProps<
 > = BaseCombobox.Root.Props<Value, Multiple>;
 
 export function Combobox<Value, Multiple extends boolean | undefined = false>({
+  actionsRef,
   defaultInputValue,
   defaultValue,
   inputValue,
   onInputValueChange,
+  onOpenChange,
   onValueChange,
   value,
   ...props
 }: ComboboxProps<Value, Multiple>) {
+  const {
+    actionsRef: mergedActionsRef,
+    close,
+    closeAsOutsidePress,
+    onOpenChange: handleOpenChange,
+  } = usePopupCloseAction(actionsRef, onOpenChange);
   const [uncontrolledInputValue, setUncontrolledInputValue] = useState<unknown>(
     defaultInputValue ?? "",
   );
@@ -219,18 +262,24 @@ export function Combobox<Value, Multiple extends boolean | undefined = false>({
   );
 
   return (
-    <ComboboxContext.Provider value={contextValue}>
-      <BaseCombobox.Root
-        data-slot="combobox"
-        defaultInputValue={defaultInputValue}
-        defaultValue={defaultValue}
-        inputValue={inputValue}
-        value={value}
-        onInputValueChange={handleInputValueChange}
-        onValueChange={handleValueChange}
-        {...props}
-      />
-    </ComboboxContext.Provider>
+    <PopupAnchorCloseProvider close={close} closeAsOutsidePress={closeAsOutsidePress}>
+      <ComboboxContext.Provider value={contextValue}>
+        <ComboboxInputValueContext value={resolvedInputValue}>
+          <BaseCombobox.Root
+            data-slot="combobox"
+            actionsRef={mergedActionsRef}
+            defaultInputValue={defaultInputValue}
+            defaultValue={defaultValue}
+            inputValue={inputValue}
+            value={value}
+            onInputValueChange={handleInputValueChange}
+            onOpenChange={handleOpenChange}
+            onValueChange={handleValueChange}
+            {...props}
+          />
+        </ComboboxInputValueContext>
+      </ComboboxContext.Provider>
+    </PopupAnchorCloseProvider>
   );
 }
 
@@ -332,12 +381,20 @@ export type ComboboxInputProps = StyledProps<BaseCombobox.Input.Props> & {
 export function ComboboxInput({
   suppressPasswordManager,
   className,
+  ref,
+  title,
   ...props
 }: ComboboxInputProps) {
   const inputOwner = use(ComboboxInputOwnerContext);
+  // Read so a value set from outside (no input event) renders, and the
+  // overflow title measures it again.
+  use(ComboboxInputValueContext);
+  const overflowRef = useOverflowTitle(ref, title);
   const { input } = combobox({ inputOwner });
   return (
     <BaseCombobox.Input
+      ref={overflowRef}
+      title={title}
       data-slot="combobox-input"
       className={input({
         className: [suppressPasswordManager && "keeper-ignore", className],
@@ -354,7 +411,13 @@ export function ComboboxInput({
 export type ComboboxPortalProps = BaseCombobox.Portal.Props;
 
 export function ComboboxPortal(props: ComboboxPortalProps) {
-  return <BaseCombobox.Portal data-slot="combobox-portal" {...useThemeScopeProps(props)} />;
+  return (
+    <BaseCombobox.Portal
+      data-slot="combobox-portal"
+      data-raft-ui-overlay=""
+      {...useThemeScopeProps(usePortalContainerProps(props, true))}
+    />
+  );
 }
 
 export type ComboboxPopupProps = ComponentPropsWithRef<"div">;
@@ -396,10 +459,20 @@ function ComboboxFramePositioner({
   collisionBoundary,
   collisionPadding,
   container,
+  ref,
   ...props
 }: ComboboxFramePositionerProps) {
-  const collision = usePopupCollision(collisionPadding, collisionBoundary, 8, container);
-  return <BaseCombobox.Positioner {...collision} {...props} />;
+  const collision = usePopupCollision(
+    collisionPadding,
+    collisionBoundary,
+    8,
+    container,
+    undefined,
+    props.anchor,
+  );
+  const dismissRef = usePopupAnchorDismiss(props.anchor, "close-on-hidden");
+  const [mergedRef] = useMergedRef(collision.ref, dismissRef, ref);
+  return <BaseCombobox.Positioner {...collision} {...props} ref={mergedRef} />;
 }
 
 export type ComboboxContentProps = StyledProps<BaseCombobox.Popup.Props> &
@@ -432,7 +505,7 @@ export function ComboboxContent({
   alignOffset = 0,
   anchor,
   arrowPadding,
-  collisionAvoidance,
+  collisionAvoidance = LIST_POPUP_COLLISION_AVOIDANCE,
   collisionBoundary,
   collisionPadding,
   disableAnchorTracking,
@@ -479,9 +552,40 @@ export function ComboboxContent({
 
 export type ComboboxListProps = StyledProps<BaseCombobox.List.Props>;
 
-export function ComboboxList({ className, ...props }: ComboboxListProps) {
-  const { list } = combobox();
-  return <BaseCombobox.List data-slot="combobox-list" className={list({ className })} {...props} />;
+/**
+ * The scrolling list, a ScrollArea container with absolute gutters: the
+ * overlay scrollbar lies on a frame around it, since Base UI owns the list's
+ * children (items can be a function of each item). The list is never a Tab
+ * stop: focus stays in the input, as Base UI manages it.
+ */
+export function ComboboxList({ className, ref, style, ...props }: ComboboxListProps) {
+  const { list, listFrame } = combobox();
+  const { containerProps, frameProps, guttersProps } = useScrollAreaContainer<HTMLDivElement>({
+    containerRef: ref,
+    guttersPosition: "absolute",
+    overscroll: "contain",
+  });
+  const ownStyle = useMemo(
+    () => ({ ...containerProps.style, ...style }),
+    [containerProps.style, style],
+  );
+  return (
+    <div
+      {...frameProps}
+      data-slot="combobox-list-frame"
+      className={listFrame({ className: frameProps.className })}
+    >
+      <BaseCombobox.List
+        data-slot="combobox-list"
+        {...containerProps}
+        tabIndex={-1}
+        {...props}
+        style={ownStyle}
+        className={list({ className: cn(containerProps.className, className) })}
+      />
+      <ScrollAreaGutters {...guttersProps} />
+    </div>
+  );
 }
 
 export type ComboboxItemProps = StyledProps<BaseCombobox.Item.Props>;
@@ -589,9 +693,44 @@ export function ComboboxChips({ className, ...props }: ComboboxChipsProps) {
   );
 }
 
-export type ComboboxChipProps = StyledProps<BaseCombobox.Chip.Props>;
+/**
+ * The classes of a tag, its × and the trigger's count, for a part that must
+ * measure them without rendering Base UI's parts (TagFilter's ruler). Not
+ * exported from the package.
+ */
+export function comboboxTagClasses() {
+  const { chip, chipRemove, triggerCount } = combobox();
+  return { chip: chip(), chipRemove: chipRemove(), triggerCount: triggerCount() };
+}
 
-export function ComboboxChip({ className, ref, title, ...props }: ComboboxChipProps) {
+/**
+ * The classes of the list's search row, its options, their check, a group's
+ * heading, a separator and the empty state, for a list that is not a Base UI
+ * Combobox but must look like one (FilterMenu's two levels). Not exported
+ * from the package.
+ */
+export function comboboxListClasses() {
+  const { inputGroup, input, item, itemIndicator, empty, separator, groupLabel, list } = combobox({
+    inputOwner: "group",
+  });
+  return {
+    inputGroup: inputGroup(),
+    input: input(),
+    item: item(),
+    itemIndicator: itemIndicator(),
+    empty: empty(),
+    separator: separator(),
+    groupLabel: groupLabel(),
+    list: list(),
+  };
+}
+
+export type ComboboxChipProps = StyledProps<BaseCombobox.Chip.Props> & {
+  /** `md` (default): the tag in a Combobox field. `sm`: the 24px tag of a filter (TagFilter). */
+  size?: "md" | "sm";
+};
+
+export function ComboboxChip({ className, ref, title, size = "md", ...props }: ComboboxChipProps) {
   const { chip } = combobox();
   const overflowRef = useOverflowTitle(ref, title);
   return (
@@ -599,6 +738,7 @@ export function ComboboxChip({ className, ref, title, ...props }: ComboboxChipPr
       ref={overflowRef}
       title={title}
       data-slot="combobox-chip"
+      data-size={size}
       className={chip({ className })}
       {...props}
     />

@@ -42,6 +42,11 @@ A hand-off is one of the moves a task already has. There is no separate hand-off
 | Let it go | Release it; it goes back to unclaimed | "Bugen released #25 "Fix onboarding copy"" |
 | Ask for a decision or a look | Assign it to them, keep it In progress, and say in the task's discussion exactly what is needed | "Bugen assigned #25 "Fix onboarding copy" to Martin" |
 
+- **Assigning a task to someone is a message from whoever did it.** Putting work on another person is something one person does to another, so it shows their avatar, name and time like any message, and its body is a card: the move and to whom on the first line ("Assigned to Martin", "Reassigned from Otter to Martin", "Assigned back to Kirby"), the task under it in gray, then the reason, if there is one, in full, at body size, never cut. An event line can't carry a sender's face or a whole sentence (stdrc, 2026-11-20, #proj-raft-ui:d3e24e8d: "whoever did it, it's theirs").
+- When the task is assigned to you, your name in the card is the mention sticker, as an @ in a message is. To anyone else it's a plain name.
+- Handing it back is another such message from the person who hands it back. The earlier card stays as it was, not faded: the conversation already shows, in order, that the turn is over.
+- A move with a reason that puts work on no one (moved to Backlog with its reason) is the same message, with "Moved to Backlog" on the first line.
+- A move about yourself or the task's state, with nothing to say (claimed, released, a status change, unassigned), stays one event line.
 - Agents move their own finished work to Done and send the result to the person who asked, where they asked. They give a task to a person only when that person asked to see it first or the task is blocked on their decision or input: a task on a person is waiting on them. This is what the Raft agent guide tells every agent. The product doesn't enforce it: any status can be set from any status, by people and agents ([Tasks](../patterns/tasks.md#rules)).
 - Mention the person who has to act next. A mention reaches only people in the place, so the person has to be a member of it.
 - Hand a whole session over, not only a task, with "Take over a local session" in the desktop app: it creates a Raft agent in the same project folder and sends it a briefing drawn from a local Claude Code or Codex session. The person reads the briefing before it is sent.
@@ -104,6 +109,14 @@ The product ships these actions:
 | View only | Folded; the header says why this person can't act |
 | Done | Folded to its header, with Done and who confirmed it and when: Committed by Martin · 11:02, then a link to what was created |
 
+## Questions: the agent asks, a person answers
+
+Not every card is a yes. An agent that needs a decision it can't make alone asks a question, and the person answers it in the conversation ([Questions](../patterns/questions.md)). The shape follows the question, not the card: one short single choice is a row of buttons in the message, anything else is a card with the questions in it.
+
+- A question is never an approval with a different button. Approvals ask whether the agent may act; questions ask what the agent should do, and the answer is content the agent reads, not a permission.
+- Answering is the person's, once: the first answer wins, and a later one is refused. Everyone else in the conversation sees the question and its answer, and knows who was waited on.
+- A question that ends unanswered leaves a line saying so, who was asked and that the agent was told. Don't leave a card that looks like it is still waiting.
+
 ## The record afterwards
 
 Nothing about a hand-off is lost when it is over.
@@ -148,4 +161,5 @@ The component doc for [MessageActionCard](../../packages/ui/src/components/messa
 
 - [Tasks](../patterns/tasks.md): the five statuses, task details and tasks in a conversation.
 - [Conversation](../patterns/conversation.md): the timeline, grouping and threads.
+- [Questions](../patterns/questions.md): how an agent asks for a decision and how the answer is shown.
 - [Writing about agents](./writing-about-agents.md): how event lines and agents' messages are worded.

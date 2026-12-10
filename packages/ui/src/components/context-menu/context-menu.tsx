@@ -1,25 +1,32 @@
 import { ContextMenu as BaseContextMenu } from "@base-ui/react";
+import { createContext, useCallback, useContext, useState } from "react";
 import type { ComponentPropsWithRef } from "react";
+import { cn } from "../../lib/cn";
 import { usePopupCollision } from "../../lib/frame-insets";
+import { SUBMENU_POSITION } from "../../lib/list-popup";
+import { MenuPinnedFooterPortal, MenuScroll } from "../../lib/menu-scroll";
+import { useMergedRef } from "../../lib/use-merged-ref";
+import type { PopupAnchor } from "../../lib/popup-boundary";
 import { tv } from "../../lib/tv";
 import { Kbd } from "../kbd/index";
 import type { KbdProps } from "../kbd/index";
 import type { StyledProps } from "../../lib/styled-props";
 import { useThemeScopeProps } from "../../lib/theme/theme-scope";
+import { usePortalContainerProps } from "../../lib/portal-container";
 
 const contextMenu = tv({
   slots: {
     trigger: ["select-none"],
-    positioner: ["isolate z-50 outline-none"],
+    positioner: ["isolate z-popup outline-none"],
     content: [
-      "flex flex-col max-h-(--available-height) overflow-hidden",
+      "flex flex-col max-h-(--available-height) max-w-(--available-width) overflow-hidden",
       "outline-none",
       "min-w-60 gap-0 rounded-container bg-layer-popover p-1 text-foreground",
       "shadow-float ring-1 ring-line-seam",
     ],
     item: [
       "flex w-full cursor-default select-none items-center",
-      "text-left outline-none transition-colors",
+      "text-left outline-none",
       "min-h-option gap-2.5 rounded-chip px-2.5 py-option-inset",
       "font-sans text-callout font-medium text-foreground",
       "hover:bg-brand-soft data-highlighted:bg-brand-soft",
@@ -30,7 +37,7 @@ const contextMenu = tv({
     ],
     radioItem: [
       "flex w-full cursor-default select-none items-center",
-      "text-left outline-none transition-colors",
+      "text-left outline-none",
       "min-h-option gap-2.5 rounded-chip px-2.5 py-option-inset",
       "font-sans text-callout font-medium text-foreground",
       "hover:bg-brand-soft data-highlighted:bg-brand-soft",
@@ -41,7 +48,7 @@ const contextMenu = tv({
     ],
     submenuTrigger: [
       "flex w-full cursor-default select-none items-center",
-      "text-left outline-none transition-colors",
+      "text-left outline-none",
       "min-h-option gap-2.5 rounded-chip px-2.5 py-option-inset",
       "font-sans text-callout font-medium text-foreground",
       "hover:bg-brand-soft data-highlighted:bg-brand-soft data-popup-open:bg-brand-soft",
@@ -51,6 +58,8 @@ const contextMenu = tv({
     ],
     itemLabel: ["min-w-0 flex-1 truncate text-left"],
     footer: ["px-3 py-2 text-xs text-foreground-muted tabular-nums"],
+    pinnedFooter: ["flex shrink-0 flex-col", "px-1 pb-1"],
+    pinnedFooterSeparator: ["mt-0"],
     label: ["px-2.5 pt-2 pb-1", "font-sans text-caption font-bold text-foreground-hint"],
     shortcut: [
       "ml-auto",
@@ -65,26 +74,93 @@ const contextMenu = tv({
   },
 });
 
+/**
+ * Where the menu was opened, in window coordinates: the point Base UI anchors
+ * it to, which it keeps to itself. The trigger records it (a right-click, or the
+ * press a long press starts with), and the positioner gives it to the frame
+ * insets as the menu's anchor, so a menu opened in the window's top band keeps
+ * clear of its corners (lib/frame-insets.ts). A submenu has none: its anchor
+ * is its trigger.
+ */
+type OpenPoint = {
+  read: () => { x: number; y: number } | null;
+  record: (event: { clientX: number; clientY: number }) => void;
+};
+
+function openPoint(): OpenPoint {
+  let at: { x: number; y: number } | null = null;
+  return {
+    read: () => at,
+    record: (event) => {
+      at = { x: event.clientX, y: event.clientY };
+    },
+  };
+}
+
+const ContextMenuPointContext = createContext<OpenPoint | null>(null);
+
+function pointAnchor(point: OpenPoint): PopupAnchor {
+  return () => {
+    const at = point.read();
+    if (!at) return null;
+    return {
+      getBoundingClientRect: () => ({ top: at.y, bottom: at.y, left: at.x, right: at.x }),
+    };
+  };
+}
+
 export type ContextMenuProps = BaseContextMenu.Root.Props;
 
 export function ContextMenu(props: ContextMenuProps) {
-  return <BaseContextMenu.Root data-slot="context-menu" {...props} />;
+  const [point] = useState(openPoint);
+  return (
+    <ContextMenuPointContext.Provider value={point}>
+      <BaseContextMenu.Root data-slot="context-menu" {...props} />
+    </ContextMenuPointContext.Provider>
+  );
 }
 
 export type ContextMenuSubmenuProps = BaseContextMenu.SubmenuRoot.Props;
 
 export function ContextMenuSubmenu(props: ContextMenuSubmenuProps) {
-  return <BaseContextMenu.SubmenuRoot data-slot="context-menu-submenu" {...props} />;
+  return (
+    <ContextMenuPointContext.Provider value={null}>
+      <BaseContextMenu.SubmenuRoot data-slot="context-menu-submenu" {...props} />
+    </ContextMenuPointContext.Provider>
+  );
 }
 
 export type ContextMenuTriggerProps = StyledProps<BaseContextMenu.Trigger.Props>;
 
-export function ContextMenuTrigger({ className, ...props }: ContextMenuTriggerProps) {
+export function ContextMenuTrigger({
+  className,
+  onContextMenu,
+  onPointerDown,
+  ...props
+}: ContextMenuTriggerProps) {
   const { trigger } = contextMenu();
+  const point = useContext(ContextMenuPointContext);
+  const recordPress = useCallback(
+    (event: Parameters<NonNullable<ContextMenuTriggerProps["onPointerDown"]>>[0]) => {
+      point?.record(event);
+      onPointerDown?.(event);
+    },
+    [point, onPointerDown],
+  );
+  const recordContextMenu = useCallback(
+    (event: Parameters<NonNullable<ContextMenuTriggerProps["onContextMenu"]>>[0]) => {
+      point?.record(event);
+      onContextMenu?.(event);
+    },
+    [point, onContextMenu],
+  );
   return (
     <BaseContextMenu.Trigger
       data-slot="context-menu-trigger"
+      data-long-press-owner=""
       className={trigger({ className })}
+      onPointerDown={recordPress}
+      onContextMenu={recordContextMenu}
       {...props}
     />
   );
@@ -93,7 +169,13 @@ export function ContextMenuTrigger({ className, ...props }: ContextMenuTriggerPr
 export type ContextMenuPortalProps = BaseContextMenu.Portal.Props;
 
 export function ContextMenuPortal(props: ContextMenuPortalProps) {
-  return <BaseContextMenu.Portal data-slot="context-menu-portal" {...useThemeScopeProps(props)} />;
+  return (
+    <BaseContextMenu.Portal
+      data-slot="context-menu-portal"
+      data-raft-ui-overlay=""
+      {...useThemeScopeProps(usePortalContainerProps(props, true))}
+    />
+  );
 }
 
 type ContextMenuFramePositionerProps = BaseContextMenu.Positioner.Props & {
@@ -102,14 +184,26 @@ type ContextMenuFramePositionerProps = BaseContextMenu.Positioner.Props & {
 
 // Inside the portal, so it mounts each time the popup opens and reads the
 // frame insets then: 8px from each inset, and from the window's edge elsewhere.
+// With no `anchor` of the caller's, the menu's anchor is the point it opened at.
 function ContextMenuFramePositioner({
   collisionBoundary,
   collisionPadding,
   container,
+  ref,
   ...props
 }: ContextMenuFramePositionerProps) {
-  const collision = usePopupCollision(collisionPadding, collisionBoundary, 8, container);
-  return <BaseContextMenu.Positioner {...collision} {...props} />;
+  const point = useContext(ContextMenuPointContext);
+  const [opened] = useState(() => (point ? pointAnchor(point) : undefined));
+  const collision = usePopupCollision(
+    collisionPadding,
+    collisionBoundary,
+    8,
+    container,
+    undefined,
+    props.anchor ?? opened,
+  );
+  const [mergedRef] = useMergedRef(collision.ref, ref);
+  return <BaseContextMenu.Positioner {...collision} {...props} ref={mergedRef} />;
 }
 
 export type ContextMenuContentProps = StyledProps<BaseContextMenu.Popup.Props> &
@@ -117,18 +211,43 @@ export type ContextMenuContentProps = StyledProps<BaseContextMenu.Popup.Props> &
     Pick<
       BaseContextMenu.Positioner.Props,
       | "align"
-      | "alignOffset"
       | "anchor"
       | "arrowPadding"
-      | "collisionAvoidance"
       | "collisionBoundary"
       | "disableAnchorTracking"
       | "positionMethod"
-      | "side"
-      | "sideOffset"
-      | "sticky"
     >
   > & {
+    /**
+     * Which side of its anchor the popup goes on: the menu to the right of the
+     * point, a submenu beside its item, to the end side.
+     * @default "right" ("inline-end" in a submenu)
+     */
+    side?: BaseContextMenu.Positioner.Props["side"];
+    /**
+     * Distance between the anchor and the popup in pixels.
+     * @default 0 (4 in a submenu)
+     */
+    sideOffset?: BaseContextMenu.Positioner.Props["sideOffset"];
+    /**
+     * Offset along the alignment axis in pixels. A submenu's takes back the
+     * popup's 4px inset, so that its first item is level with its item.
+     * @default 0 (-4 in a submenu)
+     */
+    alignOffset?: BaseContextMenu.Positioner.Props["alignOffset"];
+    /**
+     * How the popup keeps inside the window: the menu shifts and never flips;
+     * a submenu flips to the other side of its item, never above or below it.
+     * @default CONTENT_COLLISION_AVOIDANCE (SUBMENU_POSITION.collisionAvoidance in a submenu)
+     */
+    collisionAvoidance?: BaseContextMenu.Positioner.Props["collisionAvoidance"];
+    /**
+     * Keep the popup in the window even when its anchor leaves it. A submenu
+     * is sticky, so that where it fits on neither side of its item it slides
+     * along the window's edge.
+     * @default false (true in a submenu)
+     */
+    sticky?: BaseContextMenu.Positioner.Props["sticky"];
     /**
      * Additional space to maintain from the edge of the collision boundary: 8px
      * from the window's edge, and 8px from a frame inset where a shell keeps one.
@@ -145,47 +264,63 @@ const CONTENT_COLLISION_AVOIDANCE: BaseContextMenu.Positioner.Props["collisionAv
   fallbackAxisSide: "none",
 };
 
+/**
+ * The menu: its items scroll inside the room the positioner leaves it
+ * (`--available-height`), with their edges faded, and a
+ * `ContextMenuPinnedFooter` stays below them. `className` is the popup's
+ * (its width); the items are laid out in a column inside the scroller.
+ */
 export function ContextMenuContent({
   align = "start",
-  alignOffset = 0,
+  alignOffset,
   anchor,
   arrowPadding,
-  collisionAvoidance = CONTENT_COLLISION_AVOIDANCE,
+  collisionAvoidance,
   collisionBoundary,
   collisionPadding,
   disableAnchorTracking,
   positionMethod = "fixed",
-  side = "right",
-  sideOffset = 0,
+  side,
+  sideOffset,
   sticky,
   portalProps,
   className,
+  children,
   ...props
 }: ContextMenuContentProps) {
   const { positioner, content } = contextMenu();
+  // The menu opens at the point and slides along the window's edge; a submenu
+  // (no point: `ContextMenuSubmenu` clears it) opens beside its item, as a
+  // DropdownMenu's does (lib/list-popup.ts, SUBMENU_POSITION).
+  const submenu = useContext(ContextMenuPointContext) === null;
   return (
     <ContextMenuPortal {...portalProps}>
       <ContextMenuFramePositioner
         align={align}
-        alignOffset={alignOffset}
+        alignOffset={alignOffset ?? (submenu ? SUBMENU_POSITION.alignOffset : 0)}
         anchor={anchor}
         arrowPadding={arrowPadding}
-        collisionAvoidance={collisionAvoidance}
+        collisionAvoidance={
+          collisionAvoidance ??
+          (submenu ? SUBMENU_POSITION.collisionAvoidance : CONTENT_COLLISION_AVOIDANCE)
+        }
         collisionBoundary={collisionBoundary}
         collisionPadding={collisionPadding}
         container={portalProps?.container}
         disableAnchorTracking={disableAnchorTracking}
         positionMethod={positionMethod}
-        side={side}
-        sideOffset={sideOffset}
-        sticky={sticky}
+        side={side ?? (submenu ? SUBMENU_POSITION.side : "right")}
+        sideOffset={sideOffset ?? (submenu ? SUBMENU_POSITION.sideOffset : 0)}
+        sticky={sticky ?? (submenu ? SUBMENU_POSITION.sticky : undefined)}
         className={positioner()}
       >
         <BaseContextMenu.Popup
           data-slot="context-menu-content"
-          className={content({ className })}
+          className={content({ className: cn("p-0", className) })}
           {...props}
-        />
+        >
+          <MenuScroll slot="context-menu">{children}</MenuScroll>
+        </BaseContextMenu.Popup>
       </ContextMenuFramePositioner>
     </ContextMenuPortal>
   );
@@ -225,6 +360,34 @@ export type ContextMenuFooterProps = StyledProps<ComponentPropsWithRef<"div">>;
 export function ContextMenuFooter({ className, ...props }: ContextMenuFooterProps) {
   const { footer } = contextMenu();
   return <div data-slot="context-menu-footer" className={footer({ className })} {...props} />;
+}
+
+export type ContextMenuPinnedFooterProps = StyledProps<ComponentPropsWithRef<"div">>;
+
+/**
+ * Items kept below the menu's scrolling items, after a separator, however
+ * long the list is: an action on the whole list. Write it among the items,
+ * as the menu's last child; it is drawn below the scroller and comes last
+ * for the arrow keys too.
+ */
+export function ContextMenuPinnedFooter({
+  className,
+  children,
+  ...props
+}: ContextMenuPinnedFooterProps) {
+  const { pinnedFooter, pinnedFooterSeparator } = contextMenu();
+  return (
+    <MenuPinnedFooterPortal>
+      <div
+        data-slot="context-menu-pinned-footer"
+        className={pinnedFooter({ className })}
+        {...props}
+      >
+        <ContextMenuSeparator className={pinnedFooterSeparator()} />
+        {children}
+      </div>
+    </MenuPinnedFooterPortal>
+  );
 }
 
 export type ContextMenuSubmenuTriggerProps = StyledProps<BaseContextMenu.SubmenuTrigger.Props>;

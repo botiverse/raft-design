@@ -3,7 +3,6 @@ import { useCallback, useId, useState } from "react";
 import {
   Avatar,
   AvatarFallback,
-  Badge,
   Button,
   DropdownMenu,
   DropdownMenuContent,
@@ -27,6 +26,7 @@ import {
 import {
   AppLinkCard,
   AppLinkCardActions,
+  AppLinkCardBadge,
   AppLinkCardBody,
   AppLinkCardEyebrow,
   AppLinkCardHeader,
@@ -98,7 +98,7 @@ export function AppLinkCardInMessageComposition() {
                   </a>
                 </AppLinkCardTitle>
                 <AppLinkCardMeta>
-                  <Badge appearance="soft">{approved ? "Approved" : "Review requested"}</Badge>
+                  <AppLinkCardBadge>{approved ? "Approved" : "Review requested"}</AppLinkCardBadge>
                   <span>Jasper · +112 −8</span>
                 </AppLinkCardMeta>
               </AppLinkCardBody>
@@ -127,6 +127,11 @@ export function AppLinkCardInMessageComposition() {
                   }
                 >
                   View changes
+                  <ArrowUpRight
+                    data-icon="inline-end"
+                    role="img"
+                    aria-label="(opens in a new tab)"
+                  />
                 </Button>
                 <Button variant="outline" disabled={approved} onClick={handleApprove}>
                   Approve
@@ -165,7 +170,7 @@ export function AppLinkCardInMessageComposition() {
                   </a>
                 </AppLinkCardTitle>
                 <AppLinkCardMeta>
-                  <Badge appearance="soft">Merged</Badge>
+                  <AppLinkCardBadge>Merged</AppLinkCardBadge>
                   <span>Martin · +803 −498</span>
                 </AppLinkCardMeta>
               </AppLinkCardBody>

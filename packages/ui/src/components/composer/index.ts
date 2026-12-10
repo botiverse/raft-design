@@ -105,3 +105,6 @@ export type {
   ComposerSuggestionTriggerMatch,
   UseComposerSuggestionsParams,
 } from "./use-composer-suggestions";
+
+export { ComposerAnchor, ComposerAnchorRemove } from "./composer-anchor";
+export type { ComposerAnchorProps, ComposerAnchorRemoveProps } from "./composer-anchor";

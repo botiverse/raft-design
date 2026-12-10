@@ -1,7 +1,7 @@
 ---
 title: 状态
 summary: 悬停、按下、焦点、选中、被定位、未读、禁用、错误、忙碌和自动填充的样子，所有组件通用。
-sourceHash: d48e11c5
+sourceHash: d80fe3ff
 ---
 
 # 状态
@@ -12,7 +12,7 @@ sourceHash: d48e11c5
 
 - **悬停和按下是加一层叠加层，分两档。** 它们从不改变填充色，见 [动效](./motion.md)。供人阅读的大块内容悬停用浅档，小控件悬停用中档，所有可点击的东西按下都用中档（[悬停与按下](#hover-and-press)）。选中的项不响应悬停，输入字段不做悬停。可点击的文字没有可以叠加的底框，所以悬停时改为加下划线（[可点击文字](#clickable-text)）。有一个具名的例外：可折叠的分组标题只变深（[可折叠的分组标题](#collapsible-group-headings)）。
 - **选中有三种含义，对应三种样子。** 导航中的当前位置是黄色（`selected`，每套主题里都是：[主题](./themes.md#signals)；在外框上，比如导航条，它用主题的外框颜色），内容中被单独标出的项是青色，选定的值是墨色。
-- **禁用在哪里都一个样**，也不响应悬停和按下。
+- **禁用在哪里都一个样**，也不响应悬停和按下。一个例外：靠颜色表示「开」或「选中」的控件，禁用时保留那个颜色，这样开和关不会只差在位置上（[Switch](../../packages/ui/src/components/switch/switch.md#states)）。
 
 ## 用法 {#usage}
 
@@ -22,15 +22,16 @@ sourceHash: d48e11c5
 | 按下 | 一律用中档，行和卡片也一样：`fill-medium`，彩色贴纸上用 `sticker-medium`，外框上用 `fill-frame-medium`（[颜色](./color.md#hover-overlays)）。文字按钮按下时点亮它的点击区域 |
 | 焦点 | 见 [焦点](#focus) |
 | 选中：导航 | 一张黄色贴纸：侧栏的行、分段控件、标签页、标签栏的图标。浅色模式下在黄色外框上，导航条的选中项是白色贴纸；深色模式下是黄色。外框上的选中项是主题的 `layer-frame-active`，所以其他主题会给它换颜色（无聊灰里是灰色） |
+| 打开 | 弹出层、菜单、对话框或底部面板正打开着的按钮，保持它的按下档位；侧面板正显示着的按钮，是按下的切换按钮那样的黄色贴纸。由按钮自己的 `aria-expanded` 或 `aria-pressed` 决定（[打开](#open)） |
 | 选中：内容 | `info-soft`：当前打开的项、生效中的筛选条件、页面内搜索打开期间的当前匹配项 |
 | 被定位 | `info-soft` 持续 2 秒并淡出：跳转把人带到的那一项（[被定位](#located)） |
 | 选中：值 | 墨色：勾选的复选框或单选按钮。在菜单里，当前值带一个对勾，文字加粗 |
 | 未读 | 文字加粗，加一个粉色计数。有人提及这个人时，用黄色的 @ 标记代替计数。在图标上，是一个粉色像素点。选中的项两者都不显示 |
-| 禁用 | 填充 `fill-muted`，边框 `line-hairline` 或 `foreground-disabled`，文字 `foreground-disabled`。按钮、带边框的图标按钮、输入框、选择框、复选框、单选按钮、开关、分段控件和标签页都一样。无边框的图标按钮和外框上的无边框按钮不加填充也不加边框：只把图标和文字变成 `foreground-disabled`。列表行保留填充：只把文字和图标变成 `foreground-disabled`。不响应悬停和按下 |
+| 禁用 | 填充 `fill-muted`，边框 `line-hairline` 或 `foreground-disabled`，文字 `foreground-disabled`。按钮、带边框的图标按钮、输入框、选择框、复选框、单选按钮、开关和标签页都一样。无边框的图标按钮和外框上的无边框按钮不加填充也不加边框：只把图标和文字变成 `foreground-disabled`。列表行保留填充：只把文字和图标变成 `foreground-disabled`，行里的图片（头像、标志）变淡到 `opacity-dimmed`，这样禁用的行里没有任何东西看起来还能用。在 [ChoiceList](../../packages/ui/src/components/choice-list/choice-list.md#states) 里，名称下面说明这一行为什么不能选的那行只降到 `foreground-hint`，保持可读；别的列表行不这样做。靠颜色表示「开」或「选中」的控件，禁用时保留那个颜色，因为灰色的开和灰色的关只差位置：打开的开关保留黄色贴纸和白色圆钮，整体变淡到 `opacity-dimmed`（[Switch](../../packages/ui/src/components/switch/switch.md#states)）；分段控件和 toggle group 选中的那一块保留黄色。勾选的复选框和选中的单选按钮靠各自的标记表示，用灰色外观。不响应悬停和按下 |
 | 仅展示 | 一行里只有控件可以交互（设置里带开关的行、侧栏里的这台计算机）时，这一行不是按钮：渲染为 `<div>`，行本身没有悬停和按下，焦点只落在控件上 |
 | 错误 | 输入框加 `danger-strong` 边框，并加一行文字说明怎么改。在对话框里用横幅。整个服务器的问题放进通知中心，见 [反馈](../patterns/feedback.md) |
 | 忙碌 | 按钮里放一个像素加载指示器，标签写明正在做什么。其他地方，加载指示器与它所替代的东西匹配：在一行文字里，保持这一行的高度；替代面板或列表的内容时，用 `md` 或 `lg`，配一行 `text-callout` 或 `text-body`、`foreground-muted` 的文字（[Spinner](../../packages/ui/src/components/spinner/spinner.md#size)）。在原地忙碌的东西上，比如正在上传的图片或正在准备的预览，盖一层 `layer-veil` 覆盖层，加载指示器用默认颜色（[表面](./color.md#surfaces)） |
-| 变淡 | 已删除、离线或仍在等待：60%，`opacity-dimmed`。被拖动的项原来的位置是 40%（[变淡](#dimmed)） |
+| 变淡 | 已删除、离线或仍在等待，或打开但禁用的开关：60%，`opacity-dimmed`。被拖动的项原来的位置是 40%（[变淡](#dimmed)） |
 
 ## 悬停与按下 {#hover-and-press}
 
@@ -56,12 +57,30 @@ sourceHash: d48e11c5
 - **黄色高亮是弹出层的光标，不是一种灰。** 它跟随指针，也跟随键盘。深色模式下是 20% 黄色：16% 时只有 5.0，比弹出层旁边按钮的悬停还弱。
 - **输入字段不做悬停。** 输入字段的状态是它的光标、焦点环和错误；悬停会对一个用来输入的东西说「点这里执行操作」。选择框的触发器和顶栏的搜索框画成输入字段的样子，所以也不做悬停；按下时仍叠加中档。
 - **只有一个信号。** 悬停从不在表面上再加第二种变化：除了叠加层，不改边框、阴影或填充。一个例外：无边框控件的图标或标签静止时是 `foreground-muted` 或 `foreground-hint`（输入字段的清除按钮和下拉箭头按钮、系统消息的展开按钮、图标按钮），悬停时这些内容随叠加层一起变成 `foreground`，就像可点击文字变成墨色一样；是内容在回应，表面并没有变化两次。
-- **媒体悬停用 `ink-8`。** 消息里的图片没有可以叠加档位的静止填充，打开它的按钮盖住整张图片（`MessageImageGalleryPreview`）：悬停时渐显 `bg-ink-8`（`transition-colors duration-75 hover:bg-ink-8`，不新增 token，按透明控件的规则）。浅色模式下墨色接近黑色，图片变暗；深色模式下墨色接近白色，图片变亮，和深色模式下其他所有悬停的方向一致。不要用 `brightness` 滤镜做媒体的悬停：它是相乘的，所以一张深色照片（深色页面上常见的那种）只变化了大约 255 级中的 1 级，完全看不出悬停。
+- **媒体悬停用 `ink-8`。** 消息里的图片没有可以叠加档位的静止填充，打开它的按钮盖住整张图片（`MessageImageGalleryPreview`）：悬停时叠上 `bg-ink-8`，和所有悬停一样立即出现（[动效](./motion.md#principles)），不新增 token。打开个人资料的头像也是媒体：它在脸上叠同样的 `ink-8`，在它角上的灯下面（[Avatar](../../packages/ui/src/components/avatar/avatar.md#behavior)）。浅色模式下墨色接近黑色，图片变暗；深色模式下墨色接近白色，图片变亮，和深色模式下其他所有悬停的方向一致。不要用 `brightness` 滤镜做媒体的悬停：它是相乘的，所以一张深色照片（深色页面上常见的那种）只变化了大约 255 级中的 1 级，完全看不出悬停。
+- **可按的卡片里的媒体，在上面叠卡片的档位。** 卡片的档位是它的背景，在内容下面，所以文字和图标保持墨色；卡片里不透明的图片（截图、封面图）会挡住这层背景，结果只有它周围的那几行会变。所以卡片在图片上也叠同样的档位，悬停时浅档，按下时中档，整张卡片一起变化（[MessageEmbed](../../packages/ui/src/components/message-embed/message-embed.md#behavior)，`MessageEmbedCover`）。放在图片上的徽标和按钮仍在它上面；图片本身留在文档流里，所以档位画在它上面。这是卡片的档位，不是媒体自己的 `ink-8`：鼠标指针作用的不只是这张图片，而是整张卡片。自己没有填充的部分（例如卡片背景上的文字）不再叠第二层档位：卡片的那一层已经透了出来。
 - **只在指针能悬停时生效。** 所有悬停都放在 `@media (hover: hover)` 下：Tailwind 的 `hover:` 已经这样做，CSS 文件里的 `:hover` 规则也包在同一个查询里。在触屏上，悬停会一直停留在最后点过的东西上。
 
-自身有填充的东西，用叠加层工具类（`overlay-subtle`、`overlay-medium`、`overlay-sticker-medium`、`overlay-frame-medium`）；透明的控件、填充用 `transition-colors` 渐显的，用颜色类（`bg-fill-subtle`、`bg-fill-medium`、`bg-fill-frame-medium`）。
+自身有填充的东西，用叠加层工具类（`overlay-subtle`、`overlay-medium`、`overlay-sticker-medium`、`overlay-frame-medium`）；透明的控件用颜色类（`bg-fill-subtle`、`bg-fill-medium`、`bg-fill-frame-medium`）。两者都不淡变：悬停和按下立即变化（[动效](./motion.md#principles)）。
 
 列表的行（动态项、侧栏行、搜索结果、带 `cell` 的 ListRow）把这些状态画在一个内缩的圆角形状上，而不是整行，并用自己的 token：`fill-cell-hover` 和 `fill-cell-press` 在浅色模式下就是浅档和中档，在深色模式下更重一些（7.5% 和 12% 纸面色），让更小的形状在深色表面上也看得出来。上面的全局档位不变（[列表](../patterns/lists.md)）。
+
+## 打开 {#open}
+
+打开某个东西的按钮，在那个东西打开期间一直显示自己是打开的：人总能看出屏幕上的东西是从哪个按钮出来的，也知道再按一次会把它关掉。有这条规则之前，通知中心在列表打开时亮起，Working now 的头像变灰，导航条上的帮助变成一个选中的地方，而幽灵按钮的弹出层什么也不显示：做同一件事的四个按钮，给出四种反应（stdrc，2026-12-08，#proj-raft-ui:#354）。
+
+**两种样子，按打开的东西去哪里来分。**
+
+| 它打开的东西 | 打开期间的按钮 | 原因 |
+| --- | --- | --- |
+| **浮**在页面上的东西：弹出层、菜单、对话框、底部面板（通知中心、Working now、服务器列表、关注者、⋯、帮助、排序选择器） | 保持它的按下档位：无边框按钮或 `PanelAction` 上用 `fill-medium`，描边按钮上用 `overlay-medium`，外框上（顶栏、导航条）用 `fill-frame-medium`，粉色、橙色或红色按钮上用 `sticker-medium` | 浮起的东西紧挨着它的按钮，在它外面按一下、按 Escape 或做出选择，它就消失。它只需要说明自己来自哪个按钮，而按下档位已经在说「这个按钮」：它就是那次按下，保持住了 |
+| **成为页面一部分**的东西：侧面板（任务、文件、频道详情、评论栏） | 按下的切换按钮那样的黄色贴纸（`PanelToggleAction`，`aria-pressed`）：`bg-selected`，`sticker-ink` 的边框和文字，`sticker-edge` 外圈 | 面板占一列，人在别处工作时它也一直在：页面现在有了它，所以它是开或关，是一个切换按钮 |
+
+- **黄色表示「现在是页面的一部分，在你所在的地方」。** 它是导航里选中的地方（导航条项、侧栏行、标签页），也是正在显示的侧面板。弹出层或菜单不是一个地方，也不改变它下面的页面，所以它从不把自己的按钮变黄，在导航条上也不会：帮助和「更多」打开一个菜单，保持 `fill-frame-medium`；铃铛打开一个浮起的列表，也一样。黄色只留给一种意思，人才能信任它。
+- **状态来自打开状态本身，从不来自它的副本。** raft-ui 从按钮自己的 ARIA 画出它：`aria-haspopup`（`dialog`、`menu` 或 `true`）加上 `aria-expanded="true"` 是一个打开的弹出层（`open-popup:` 变体），`aria-pressed="true"` 是一个按下的切换按钮。Base UI 的 Popover、Menu、Dialog 和 Drawer 的触发按钮按弹出层的真实状态设置这些属性，所以渲染成触发按钮的 `Button`、`PanelAction` 或 `AppRailItem` 不用自己加 class 或 prop 就有这个样子，也不可能在弹出层关着时显示为打开。不要为了表示弹出层打开而传 `aria-pressed={open}`、`selected={open}` 或 `open && "bg-…"` 这样的 class：那是状态的第二份副本，副本之间会对不上，而且 `aria-pressed` 和 `selected` 说的是别的意思（开着、在这里）。不通过 Base UI 触发按钮打开弹出层的按钮，自己设置 `aria-haspopup` 和 `aria-expanded`，读屏软件本来也需要它们。
+- **切换按钮和打开按钮靠 ARIA 区分。** 切换按钮（`aria-pressed`）一直开着，直到再按一次，不管人另外做了什么：侧面板、Expand、评论模式。打开按钮（`aria-expanded`）在它的弹出层关闭时一起关闭。用能说出实际会发生什么的那一种：侧面板是切换按钮，弹出层不是。侧面板的黄色来自 `PanelToggleAction`；加了 `aria-pressed` 的普通 `Button`（快捷回应、正在进行的听写、评分）不会变黄，保持它自己的按下样子。
+- **不算在内的。** 画成输入字段的选择框、组合框和字段自带的选择器（`aria-haspopup="listbox"`）是输入字段：它们显示自己的值，列表挂在字段下面（[输入字段不做悬停](#hover-and-press)）。筛选器的按钮（`PickerTriggerButton`）打开的是同一类列表，但它是按钮，所以和其他按钮一样保持按下档位。悬停卡片跟着指针，指针离开就消失，所以没有要标记的按钮。从菜单项打开的对话框，屏幕上已经没有留下要标记的按钮。侧栏的切换按钮改变布局，而侧栏大部分时间都开着，所以这个切换按钮会整天亮着：它改为换图标（[导航](../patterns/navigation.md)）。原地展开的可折叠区块（disclosure：有 `aria-expanded`、没有 `aria-haspopup`）转动它的 V 形箭头。
+- **菜单打开的行保持 `fill-subtle`**（[菜单打开的行](#hover-and-press)），它的 ⋯ 在上面保持按下档位：行说明是哪一项，按钮说明是哪个控件。
 
 ## 可点击文字 {#clickable-text}
 
@@ -91,6 +110,7 @@ sourceHash: d48e11c5
 - **持续期间不响应悬停，但按下照常显示。** 指针常常就停在这一项落下的地方，灰色的悬停会盖住青色，所以被定位的项不响应悬停。按下是一次操作，照常叠加中档。
 - **在这一项出现在屏幕上时开始**，也就是把它带进视野的滚动之后，而不是发起跳转时：在列表还在加载时就结束的高亮，没人看得到。新消息和加载出的新一页不会让它重新开始；新的一次跳转会，跳到同一项也会。
 - **减弱动态效果：**同样的 2 秒，静止保持，然后直接消失、不淡出（[动效](./motion.md)）。
+- **导览的一站会让它一直保持。** 引导提示的目标在这一站打开期间一直保持完整的 `info-soft` 底色（列表行上是 `fill-cell-selected`），不淡出，这一站关闭时才去掉（[引导提示](../patterns/coach-marks.md#the-target)）：这个人是在读关于它的说明，不是在找它。这是唯一不会超时的定位标记。raft-ui 的 CoachMark 会在目标上设置 `data-located="held"`，也会把它去掉；不要手动设置。
 - **不表示成功。** 批量修改涉及的行是被定位，不是绿色：回执已经说明修改成功，高亮只是指出是哪些行。
 - **它只是一种视觉。** 读屏软件看不到高亮，键盘用户也需要的不只是颜色。用键盘发起的跳转还要把焦点移到这一项上（`tabIndex={-1}`，滚动之后 `focus({ preventScroll: true })`），让键盘和读屏用户落在那里。用指针发起的跳转不移动焦点，比如焦点仍留在输入框里。
 - **这一项上的焦点是内嵌的环。** 获得焦点的项画内嵌的环（`outline-none focus-visible:keyboard:inset-ring-2 focus-visible:keyboard:inset-ring-foreground`，[焦点](#focus)），从不用浏览器的 outline：浏览器把 outline 画在这一项外面，还带着它自己的圆角，所以在消息上它框住的是行上方的透明间隙，而不是行的填充，到行边缘就结束的滚动区域还会把它截掉。环在这一项里面，和高亮一样用这一项的形状：在消息上是直角，在列表行上是内缩的圆角形状，其他情况用这一项自己的圆角。和所有焦点环一样，它只在键盘输入之后显示，所以它只标出用键盘发起的跳转；焦点在，它就在，青色淡去之后也在。本身是按钮或链接的项（动态项、搜索结果、收藏里的行）把焦点放在那个控件上，显示它已有的焦点环。
@@ -102,6 +122,7 @@ sourceHash: d48e11c5
 存在但不活跃的东西，比如已删除 Agent 的头像、离线的槽位、仍在等待的消息或标签片、正在修改的任务，以 60% 绘制，用 `opacity-dimmed` 工具类（`opacity-dimmed` token，0.6）。
 
 - **两个数值，两种含义。** 60% 表示「在这里，但不活跃」。40% 表示「它原来在这里」：只有被拖动的项原来的位置用它（`data-drag-origin`，[拖放](../patterns/drag-and-drop.md#where-it-came-from)），所以两者永远不会被看成一样。不要给任何一种含义用别的数值，比如 30% 或 70%。
+- **打开但禁用的开关只变淡，不变灰。** 它在这里，也是开着的，只是不能更改：60% 表示不活跃，保留的黄色表示开（[Switch](../../packages/ui/src/components/switch/switch.md#states)）。
 - **已删除的人或 Agent 既变灰又变淡**（`grayscale` 加 `opacity-dimmed`）：他们的颜色就是他们的身份，灰色表示已经不在了。
 - **在原地加载的东西盖覆盖层，而不是变淡。** 正在上传的图片或正在准备的预览盖一层 `layer-veil` 覆盖层和一个加载指示器（[忙碌](#usage)），这样它读起来是「正在处理」，而不是「不活跃」。
 
@@ -126,6 +147,7 @@ sourceHash: d48e11c5
 - 输入不是我们能看到的指针时，所有焦点环都显示：在任何输入之前（页面刚加载；键盘用户还没按 Tab），焦点到达前没有按键或按下时（读屏软件的浏览光标、定时器），以及读屏软件合成一次按下时（VoiceOver、TalkBack）。只有真实的指针按下，或在其他输入之前的真实鼠标移动，才会隐藏焦点环。键盘和读屏软件用户永远不会失去它（[WCAG 2.4.7](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)）。
 - 复合控件给整组加焦点环：输入框（composer）、带前缀或后缀的输入框、多选字段。只有组内某个元素获得键盘焦点时（`has-focus-visible`）整组才显示焦点环，组内有任意焦点（`focus-within`）不算：点击搜索框的清除按钮不会让搜索框显示焦点环。
 - 复选框或单选按钮给方框加焦点环。由一个隐藏的原生 input 驱动。
+- 元素周围有东西会裁掉超出它的框的部分时，保持焦点环完整：滚动的行或列表（`overflow` 即使只在一个方向滚动，也会在两个方向上裁切）、边缘渐隐（蒙版也会裁切）、带 `overflow-hidden` 的框。只剩两条边的焦点环读起来不像焦点环。先让出空间：容器在自己的框里用内边距留出焦点环伸出的距离（`focus-ring` 是 4px），再用负外边距还回去，这样它的内容仍在内容的边缘上，焦点环留在元素外面，和一排贴纸标签一样。容器让不出空间时（菜单的搜索行、侧栏的行），把焦点环画在元素里面，即内嵌焦点环（`focus-visible:keyboard:inset-ring-2 focus-visible:keyboard:inset-ring-foreground`）。元素的内容一直延伸到两侧时，比如下划线标签的文字，在内容周围单独画一个形状作焦点环，放在容器让出的空间里（[Tabs](../../packages/ui/src/components/tabs/tabs.md#focus)）（raft-design #1447）。
 
 raft-ui 用 `installInputModality()` 实现这条规则。[ThemeProvider](../about/use-raft-ui.md#theme-and-dark-mode) 会安装它，所以用 ThemeProvider 的应用不需要自己写代码。它在 `document.documentElement` 上维护 `data-input-modality`：没有依据之前不设置，之后是 `pointer`、`keyboard` 或 `virtual`。只有值为 `pointer` 时，styles.css 才会清空 `focus-ring`，浅色和深色模式、浅色或深色局部区域都一样；其他任何值，以及没有值时，都显示焦点环。
 
@@ -146,12 +168,14 @@ raft-ui 用 `installInputModality()` 实现这条规则。[ThemeProvider](../abo
 
 在触屏上，对一个可以移动的项，一次长按可能有两种意思：打开它的菜单，或把它拿起来。按住不动是菜单；按住再移动是拖动。iOS 就是这样区分两者的，这样菜单和拖动永远不会争抢同一时刻。
 
-- 手指按住不动 500ms 后进入待拖动状态，这正是 raft-ui 的长按菜单（`ContextMenuTrigger`）打开、iOS 长按触发的时刻，所以菜单和待拖动的项同时出现。Android 自己的长按在 400ms 触发：它的菜单先出现，一直保留到拖动开始。
+- 手指按住不动 500ms 后进入待拖动状态，这正是 raft-ui 的长按菜单（`ContextMenuTrigger`）打开、触屏上工具提示打开（[Tooltip](../../packages/ui/src/components/tooltip/tooltip.md#touch-screens)）、iOS 长按触发的时刻，所以菜单和待拖动的项同时出现。长按属于拥有它的那一层：可拖动的项或长按菜单（标有 `data-long-press-owner`）里面的工具提示，把按住留给它们。Android 自己的长按在 400ms 触发：它的菜单先出现，一直保留到拖动开始。
 - 之后手指第一次移动 10px 时开始拖动。
 - 在 500ms 到之前手指移动超过 10px（那是滚动），或第二根手指按下（那是捏合），就放开这个项。
 - 按住后不移动就抬起手指，菜单保持打开，什么都不移动。
 - 拖动开始时关闭这个项的菜单。由拥有菜单的组件关闭它：应用在可拖动的项上放了自己的菜单，就在拖动的 `onDragStart` 里关闭（`SortableTabsList` 会把它传下去）。
+- 一格标签栏里的标签页在按住后手指抬起时才打开菜单，手指按着时不打开：按住后再移动就只是拖动，在各格之间移动的标签页下面从不打开菜单（[标签页与分栏](../patterns/tabs-and-panes.md#dragging)；标签页原型 v9，#proj-workspace:#480，待 stdrc 确认）。
 - 所有能用触屏拖动的东西（侧栏的行、标签页、任务卡片、消息输入框里的附件）用同样的按住时长、距离和容差：raft-ui 的 `useDragSensors` 承载这些值（`useHoldThenMoveTouchSensor`，旁边还有一个把手指交给它处理的指针传感器）。鼠标或触控笔仍然在移动 6px 后开始拖动，不需要按住。拖动的其余部分，从拿起的副本到放下，见[拖放](../patterns/drag-and-drop.md)。
+- 唯一的例外是浮在页面上、没有菜单、也不在任何滚动内容里的拖动把手，比如助理的 Ottie：手指在它上面移动只可能是想移动它，所以第一次移动 10px 时就开始拖动，不需要按住。移动不到 10px 的轻点会打开它。在这里要求按住半秒，只会拖慢手指放在它上面唯一可能的意图，手机系统自己的悬浮按钮也不这样做（Grace 和 Jasper，2026-11-12，#proj-assistant:#24）。这样的把手用 `touch-none`，浏览器就不会把最初的 10px 当成滚动；列表里的或带菜单的东西仍然要按住，并保持可以滚动（见下）。
 - 不要让按住的项选中文字或打开平台自带的标注菜单（`select-none`、`-webkit-touch-callout: none`），并保持它可以滚动（`touch-manipulation`，不是 `touch-none`）。
 
 ## 自动填充 {#autofill}

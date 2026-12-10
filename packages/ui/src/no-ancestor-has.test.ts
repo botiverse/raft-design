@@ -105,7 +105,9 @@ const BASELINE_TOKENS: Record<string, number> = {
   // A Spinner in place of the icon, for something pending, takes the icon's
   // column (3).
   "components/banner/banner.tsx": 11,
-  "components/button/button.tsx": 4,
+  // A ghost text button's label inset is 10px, not 12, with a leading icon,
+  // read from its own child (self-subject, 1).
+  "components/button/button.tsx": 5,
   "components/card/card.recipe.ts": 7,
   "components/composer/composer-attachment.recipe.ts": 7,
   "components/files/files.recipe.ts": 7,
@@ -126,14 +128,20 @@ const BASELINE_TOKENS: Record<string, number> = {
   "components/message-replies/message-replies.recipe.ts": 1,
   "components/notification-center/notification-center.tsx": 1,
   "components/panel/panel-header.recipe.ts": 0,
+  // Under 480px the actions take a line of their own when one has a label,
+  // read from their own children (self-subject); a lone × stays put. The
+  // first icon button's pull is a custom property they set on themselves (5).
+  "components/panel/panel-notice.tsx": 5,
   // A split action's root tints its main part while its menu is open, read
   // from its own child (self-subject, a custom property the part reads).
   "components/panel/panel-split-action.recipe.ts": 1,
   "components/picker-trigger-button/picker-trigger-button.tsx": 2,
+  // With a PopoverBody the panel takes the list popup's height cap, read from
+  // its own child (self-subject).
+  "components/popover/popover.tsx": 1,
   "components/sidebar/sidebar-item.recipe.ts": 2,
   "components/sidebar/sidebar-section.recipe.ts": 1,
   "components/task-card/task-card-status.recipe.ts": 1,
-  "components/toast/toast.tsx": 1,
   "components/tooltip/tooltip.tsx": 2,
   // The inline chip box takes 4.5px at each end with a leading icon or
   // spinner, read from the chip's own children (self-subject). It moved here

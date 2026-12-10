@@ -4,10 +4,12 @@ import { tv } from "../../lib/tv";
 import type { VariantProps } from "../../lib/tv";
 import { LabelAsterisk, LabelOptional } from "../label/label";
 import type { StyledProps } from "../../lib/styled-props";
+import { helperTextSlot } from "../../lib/helper-text";
+import type { HelperTextSlotProps } from "../../lib/helper-text";
 
 const field = tv({
   slots: {
-    // SaveStatus makes up this 6px to sit 4px under the control
+    // A SaveStatus error makes up this 6px to sit 4px under the control
     // (save-status.tsx): change both together.
     root: ["group/field flex flex-col gap-1.5"],
     // A control centers on the FIRST line of its label, with or without a
@@ -71,7 +73,18 @@ export function FieldItem({ size, className, ...props }: FieldItemProps) {
 }
 
 type LabelMarker =
-  | { required?: boolean; optional?: never }
+  | {
+      /**
+       * Draws an asterisk after the label.
+       *
+       * @deprecated Don't mark required fields: mark the optional ones with
+       * `optional`, and put `required` or `aria-required` on the control, so
+       * a screen reader still says so. The prop still draws the asterisk; it
+       * will be removed in a later release.
+       */
+      required?: boolean;
+      optional?: never;
+    }
   | {
       /**
        * Marks the field optional. `true` adds "(optional)", 4px after the
@@ -117,15 +130,16 @@ export function FieldLabel({
   );
 }
 
-export type FieldDescriptionProps = StyledProps<BaseField.Description.Props>;
+export type FieldDescriptionProps = HelperTextSlotProps<StyledProps<BaseField.Description.Props>>;
 
-export function FieldDescription({ className, ...props }: FieldDescriptionProps) {
+export function FieldDescription({ className, children, ...props }: FieldDescriptionProps) {
   const { description } = field();
   return (
     <BaseField.Description
       data-slot="field-description"
       className={description({ className })}
       {...props}
+      {...helperTextSlot("FieldDescription", children)}
     />
   );
 }

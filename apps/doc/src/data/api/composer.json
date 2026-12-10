@@ -225,8 +225,16 @@
   {
     "name": "ComposerDropOverlayPrompt",
     "entry": "@botiverse/raft-ui",
+    "description": "The label with the files-and-upload icon cluster above the caller's text.",
     "native": true,
     "props": [
+      {
+        "name": "children",
+        "type": "string | number | bigint | boolean | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | Promise<string | number | bigint | boolean | React.ReactPortal | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | null | undefined>",
+        "required": true,
+        "description": "What the prompt says, such as \"Drop files to attach\": the caller's copy, in its locale.",
+        "from": "raft-ui"
+      },
       {
         "name": "render",
         "type": "ReactElement | ((props, state) => ReactElement)",
@@ -378,9 +386,9 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"lg\" | \"xl\" | \"icon-md\" | \"icon-lg\" | DeprecatedButtonSize",
+        "type": "\"md\" | \"compact\" | \"lg\" | \"xl\" | \"icon-sm\" | \"icon-md\" | \"icon-lg\" | DeprecatedButtonSize",
         "required": false,
-        "description": "`md` (32px) and `icon-md` for rows, cards, banners, toolbars and panel headers; `lg` and `icon-lg` (the control height) for dialog footers, forms and beside a field; `xl` for a full-width call to action. The size follows the place: see Button › Size by place.",
+        "description": "`md` (32px) and `icon-md` for rows, cards, banners, toolbars and panel headers; `lg` and `icon-lg` (the control height) for dialog footers, forms and beside a field; `xl` for a full-width call to action; `icon-sm` (28px, a 44px hit area) for an icon-only action on a line of a row or a card, such as a comment header's More, never in a toolbar; `compact` (22px, 20px with a mouse on a desktop, a 44px touch target) for an action on a dense status line, such as Retry after an agent's status chip. The size follows the place: see Button › Size by place.",
         "from": "raft-ui"
       },
       {
@@ -495,14 +503,135 @@
   {
     "name": "ComposerSuggestionList",
     "entry": "@botiverse/raft-ui",
+    "description": "The suggestions' popup. It renders in a portal, like other popups, so a scrolling region around the composer doesn't cut it off; it is as wide as its anchor and 8px above it, and goes below it when there isn't room above. Mount it while it is open: it has no open state of its own, and focus stays in the composer. It hides while the composer is scrolled out of its region. Where it is rendered it leaves a `hidden` span, which counts for its siblings' `:last-child` and `space-y-*`. The list is a ScrollArea: `ref`, `className`, `render` and the native props (the listbox's role and id) are the scrolling element's.",
     "native": true,
     "props": [
+      {
+        "name": "actionsRef",
+        "type": "((instance: ScrollAreaActions | null) => void | (() => void | { [UNDEFINED_VOID_ONLY]: never; }) | DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES]) | RefObject<ScrollAreaActions | null>",
+        "required": false,
+        "description": "Methods to scroll from code that the container doesn't have natively.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "anchor",
+        "type": "Element | VirtualElement | RefObject<Element | null> | (() => Element | VirtualElement | null)",
+        "required": false,
+        "default": "The nearest positioned ancestor of where the list is rendered (`ComposerRoot`, or the box around the composer).",
+        "description": "What the list is placed against: as wide as it, 8px above it, or below it when there isn't room above.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The scrolling content, in ScrollArea's own container.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "container",
+        "type": "HTMLElement | ShadowRoot | RefObject<HTMLElement | ShadowRoot | null>",
+        "required": false,
+        "description": "Where the list is rendered: the body, or the overlay it is opened in, as other popups.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "contentClassName",
+        "type": "string",
+        "required": false,
+        "description": "Class of a content element around `children`, inside the container: put padding and the content's own layout (grid, flex, `gap`, `stack-y-*`) here, so the scrollbars stay at the edges and the gutters layer is never one of the laid-out children. Only with it, `contentStyle` or `fade` is there one.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "contentRef",
+        "type": "RefObject<HTMLElement | null>",
+        "required": false,
+        "description": "An element whose size is the content's, watched for size changes (such as a hidden mirror of a textarea's text). Without it each element child of the container is watched, and children added or removed.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "contentStyle",
+        "type": "CSSProperties",
+        "required": false,
+        "description": "Style of the content element; renders it, as `contentClassName` does.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "fade",
+        "type": "boolean",
+        "required": false,
+        "description": "Fade the content out toward an edge that has more past it. The scrollbars don't fade.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "hideDelay",
+        "type": "number",
+        "required": false,
+        "description": "How long the scrollbars stay after scrolling stops, in ms. At least 100 with `trigger=\"scroll\"`.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onEdgeChange",
+        "type": "(edges: ScrollAreaEdges) => void",
+        "required": false,
+        "description": "Called when the area reaches or leaves an edge, and after mounting when the content overflows.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onScroll",
+        "type": "UIEventHandler<HTMLDivElement>",
+        "required": false,
+        "description": "The container's scroll events.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "orientation",
+        "type": "ScrollAreaOrientation",
+        "required": false,
+        "description": "The directions the area scrolls in. Content too wide for a vertical area is cut off.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "overscroll",
+        "type": "ScrollAreaOverscroll",
+        "required": false,
+        "description": "What a scroll that reaches the end does: stop there with no bounce (`none`, the default), stop there but let Mac trackpads and iOS bounce the area (`contain`), or carry on to the page behind (`auto`, which leaves the container's own `overscroll-behavior` alone). Only in the directions the area overflows right now.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "railInset",
+        "type": "ScrollAreaRailInset",
+        "required": false,
+        "description": "Room in px the scrollbars keep clear at each end, such as a sticky header's height, so they don't run over it. Also settable in CSS, on the root: `--r-scroll-area-rail-inset-{top,bottom,left,right}`, which don't inherit.",
+        "from": "raft-ui"
+      },
       {
         "name": "render",
         "type": "ReactElement | ((props, state) => ReactElement)",
         "required": false,
-        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
-        "from": "base-ui"
+        "description": "Another element in place of ScrollArea's own `<div>`, as the container (an element or a function that gets the props). It must hold children: the gutters are its first child.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "size",
+        "type": "ScrollAreaSize",
+        "required": false,
+        "description": "Thumb thickness: `small` is 5px, `medium` 7px; both grow while pointed at or dragged.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "tabIndex",
+        "type": "number",
+        "required": false,
+        "description": "The container's: by default `0` while there is something to scroll.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "trigger",
+        "type": "ScrollAreaTrigger",
+        "required": false,
+        "description": "When the scrollbars show. They always show while scrolling or dragging.",
+        "from": "raft-ui"
       }
     ]
   },
@@ -686,6 +815,36 @@
         "type": "(items: string[]) => void",
         "required": true,
         "from": "raft-ui"
+      }
+    ]
+  },
+  {
+    "name": "ComposerAnchor",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "What the message being written is attached to, shown at the top of the Composer above the input: a time in a video (`at 0:42.567`), later a passage or a frame. A direct child of `Composer`, before `ComposerInput`: its left edge lands on the input's text and its top on the input's first line, so it needs no padding of its own. The caller writes its text and icon.",
+    "native": true,
+    "props": [
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "ComposerAnchorRemove",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The × at the end of a ComposerAnchor: send the message without it. Name it (`aria-label`). A press with the mouse or a tap leaves the caret in the input, so the person goes on typing.",
+    "native": true,
+    "props": [
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
       }
     ]
   }

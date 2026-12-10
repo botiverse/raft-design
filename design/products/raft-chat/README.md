@@ -1,6 +1,6 @@
 ---
 title: Raft Chat
-summary: Raft Chat's own structure — its destinations, attention dots, the bell and Activity, Activity's swipes, the server tab, the desktop layout and sidebar, the desktop app, where working agents appear, its overlays, pull to refresh, lists of places, and where it differs from the patterns.
+summary: Raft Chat's own structure — its destinations, attention dots, the bell and Activity, Activity's swipes, the server tab, the desktop layout and sidebar, the pages of a list and their toolbars, the desktop app, where working agents appear, its overlays, pull to refresh, lists of places, and where it differs from the patterns.
 redirectFrom: [products/raft-chat/desktop]
 ---
 
@@ -12,10 +12,16 @@ Raft Chat is Raft's first product: channels, direct messages, agents and tasks i
 | --- | --- |
 | [Home](./home.md) | The phone's Home screen |
 | [Channel](./channel.md) | A channel: its header and details, its Tasks and Files sections, its composer, tasks inside it, threads |
-| [Tasks](./tasks.md) | The Tasks destination and a channel's Tasks section |
+| [Artifact page](./artifact.md) | An Artifact on a phone: the head of five controls, the details, Linked from, ⋯ and the talk bar |
+| [Opening an Artifact fast](./artifact-preload.md) | Preloading an Artifact whose card is on screen: when a card counts as seen, what a preload does and never does, and how the open uses it, on the web and in the apps |
+| [An Artifact in a card or a list](./artifact-in-lists.md) | Which facts about an Artifact each card and list shows, and why: seven kinds, each drawn the same way everywhere |
+| [Tasks](./tasks.md) | The Tasks destination (Mine and All, its filters, sort and selection) and a channel's Tasks section |
+| [Members](./members.md) | The Members destination: its tabs, people as tiles and agents as a list |
+| [Computers](./computers.md) | The Computers destination: search and filters, grouping, sorting by remaining usage, offline computers folded at the end |
 | [Agent profile](./agent-profile.md) | An agent's profile and its page |
 | [Settings](./settings.md) | The Settings destination and its pages |
-| [Onboarding](./onboarding.md) | The first-run setup of a server |
+| [Onboarding](./onboarding.md) | The first run: onboarding v3's split pages, the first channel and the tour, and the setup dialog that ships until v3 does |
+| [Getting the app](./getting-the-app.md) | The public download page and the app sections of Settings → About: the visitor's own device first, every other platform one row |
 
 ## Structure
 
@@ -23,22 +29,31 @@ Raft Chat is Raft's first product: channels, direct messages, agents and tasks i
 
 | Where | Destinations |
 | --- | --- |
-| Phone tab bar | Home (`house`), Activity (`activity`, as on the desktop rail), Tasks (`square-check-big`), Search (`search`), and the current server, its avatar and its name, on the edge bar ([MobileNav](../../../packages/ui/src/components/mobile-nav/mobile-nav.md#search-and-the-server-tab)). The order is fixed. Search is a tab, the only way in to searching everything: no Back on its page, the bar stays with Search selected, and it keeps its query, filters, results and scroll position across tabs ([Navigation](../../patterns/navigation.md#search-on-a-phone)). The same in the mobile app and on the phone web |
-| Phone server tab | Opens a popover, not a page: the server list, its footer actions and, at the bottom, the server's pages ([The server tab](#the-server-tab)). Each of the server's pages opens a pushed page, with Back. Switching keeps the current tab ([Navigation](../../patterns/navigation.md#the-server-tab-on-a-phone)) |
+| Phone tab bar | Home (`house`), Activity (`activity`, as on the desktop rail), the first place of the person's phone list (Tasks, `square-check-big`, by default), Search (`search`), and the current server, its avatar and its name, on the edge bar ([MobileNav](../../../packages/ui/src/components/mobile-nav/mobile-nav.md#search-and-the-server-tab)). Home, Activity, Search and the server tab are fixed; the third tab follows the person's phone list, ordered apart from the desktop rail ([The person's places](#the-persons-places)). A place in that slot opens as the tab's top-level page, an App's included: the tab shows the App's registered icon, and tapping it again while selected opens the App's actions ([Navigation](../../patterns/navigation.md#going-back)). Search is a tab, the only way in to searching everything: no Back on its page, the bar stays with Search selected, and it keeps its query, filters, results and scroll position across tabs ([Navigation](../../patterns/navigation.md#search-on-a-phone)). The same in the mobile app and on the phone web |
+| Phone server tab | Opens a popover, not a page: the server list, its footer actions and, at the bottom, the rest of the person's places, More and Settings ([The server tab](#the-server-tab)). Each of the server's pages opens a pushed page, with Back. Switching keeps the current tab ([Navigation](../../patterns/navigation.md#the-server-tab-on-a-phone)) |
 | The first rows of phone Home | Saved, then Drafts, each with a gray count and its only entry point on a phone; see [Home](./home.md) |
 | Web top bar (from 768px, and the desktop app's title bar) | As in [Page structure](../../patterns/page-structure.md#the-web-top-bar); the search field opens search |
-| Desktop rail (the web and the desktop app) | Chat, Activity, Tasks, Artifacts (where the server has Artifacts on), Members, Computers, Apps (`blocks`); at the bottom Help (`circle-help`) and Settings. Guests don't have Members, Computers or Apps; they keep Artifacts |
-| The apps' rail in desktop mode (from 840dp) | Computers isn't on it: it is in Settings ([The server tab](#the-server-tab)) |
+| Desktop rail (the web and the desktop app) | The person's own places in their order: by default Chat, Activity, Tasks, Artifacts (where the server has Artifacts on), Members, Computers, Apps (`blocks`). Chat and Activity move like the others but can't be removed; people remove the rest, add them back and add any installed App that has a page, as equals. Then More (`ellipsis`), which holds what doesn't fit the window, what isn't on the bar, and Edit navigation bar. At the bottom Help (`circle-help`) and Settings. The list is one per person per server, and the phone has its own ([The person's places](#the-persons-places)). Guests don't have Members, Computers or Apps; they keep Artifacts |
+| The apps' rail in desktop mode (from 744dp) | Computers isn't on it: it is in Settings ([The server tab](#the-server-tab)) |
 | Only in [Settings](./settings.md) | Sign out, at the end of Account |
 
 Without the web top bar (an older desktop build, a server's public page), the rail shows the workspace tile at its top, Search before Chat, and the bell above Help.
+
+### The person's places
+
+Raft Chat's side of [The person's places](../../patterns/navigation.md#the-persons-places) (xxchan, AppFather, Lagoon, Kirby, 2026-11-24 and 2026-11-25, #proj-workspace:#415):
+
+- Desktop and phone are ordered separately: each person has one list per server for the desktop rail (the web and the desktop app) and one for the phone, and editing one leaves the other as it was.
+- On desktop, Chat and Activity start first, Chat then Activity, and move like any other place: by dragging, with Move up and Move down, and in Edit navigation bar. A person who wants another place first puts it there: holding them first served no one (xxchan). They can't be removed, because everyone needs them whatever their work: Chat is where a server opens and every conversation starts, and Activity collects what waits for the person, the one steady place for it while Apps can't mark their own items (Lagoon). So they have no Remove from navigation bar in their menu and no × in Edit navigation bar. Dragging one onto More is a refused place: "Chat and Activity stay on the rail" ([Drag and drop](../../patterns/drag-and-drop.md#refused-places)). In a window too short for every place, they fold into More by their order like any other place, and Activity's dot is then on More, as for any folded place ([AppRail](../../../packages/ui/src/components/app-rail/app-rail.md#behavior)).
+
+The phone's part of this page and of [Navigation](../../patterns/navigation.md#the-persons-places) is being replaced by #proj-workspace:#415 v4, so don't build the phone's list, its third tab or its Edit navigation bar dialog from either page.
 
 ### Attention dots
 
 Attention dots follow [Navigation](../../patterns/navigation.md#where-you-are). In Raft Chat they mark:
 
-- on the rail of the web and the desktop app: Chat when there are unread messages, Activity when there is unread activity, Computers when a computer needs attention, Settings when feedback has a new reply, and Help once, to announce the mobile app, until its mobile-app item is opened;
-- on the apps' rail in desktop mode (from 840dp), which has no Computers button: a computer that needs attention marks Settings instead, since Computers is in Settings there ([The server tab](#the-server-tab));
+- on the rail of the web and the desktop app: Chat when there are unread messages, Activity when there is unread activity, Computers when a computer needs attention, Settings when feedback has a new reply, Help once, to announce the mobile app, until its mobile-app item is opened, and More when a place it holds has one. An App's item has none ([Navigation](../../patterns/navigation.md#the-persons-places));
+- on the apps' rail in desktop mode (from 744dp), which has no Computers button: a computer that needs attention marks Settings instead, since Computers is in Settings there ([The server tab](#the-server-tab));
 - on the phone tab bar: Activity when there is unread activity, and the server tab's avatar when another server has unread items, as on Home's workspace button. Search never has one.
 
 None of them shows while its destination is selected, Settings and Help included, and each is always a dot, never a count ([Navigation](../../patterns/navigation.md#where-you-are)). Another server's unread items show as a count on its row in the server tab's popover. A feedback reply and a computer that needs attention are not on the server tab: each has a dot on its own button in the popover, Settings (and Feedback inside it) and Computers (on a phone, the only place they show). Everything else new shows inside the pages; unread counts are inside Activity.
@@ -52,18 +67,20 @@ A computer's dot marks a change you haven't seen, not a state that lasts. On the
 ### The bell and Activity
 
 - The bell opens the notification center: the state of the whole server. It lists joint-channel invites, a provider's usage limit, a plan change, computers that need attention, are offline or low on disk, installing Raft on this device, and new replies to feedback. Each entry has its actions and Dismiss.
-- Activity lists the conversations that wait for the person: channels, direct messages and followed threads with unread messages or mentions. It filters by All, Unread and Mentions, has Mark all read and no search field, and each row has a Mark as Done check, which on a phone is a left swipe and an item of the row's press-and-hold menu instead ([Activity on a phone](#activity-on-a-phone)). Approvals and tasks don't appear in it as their own rows.
+- Activity lists the conversations that wait for the person: channels, direct messages and followed threads with unread messages or mentions. It filters by All, Unread and Mentions (and Pinned, Saved and Artifacts) through one Filter button with a chip for what is applied, the stated exception to a button per filter: a page with many filters that people mostly leave unused ([A page of a list](../../patterns/page-structure.md#a-page-of-a-list)). It has Mark all read and no search field, and each row has a Mark as Done check, which on a touch screen is a left swipe and an item of the row's press-and-hold menu instead ([Activity on a touch screen](#activity-on-a-touch-screen)). Approvals and tasks don't appear in it as their own rows.
+- Order a row, date it and write its preview by the last message of a kind that counts as unread, read or not, or the person's own last message. A line that doesn't notify (an agent claiming a task, a status change, the "task created" or "converted to a task" line in the source message's thread) moves nothing, on every kind of row (task, thread, channel, direct message): the row keeps its place, its time (which also decides its day group) and its preview, its read state stays as it was, and a row marked Done doesn't come back for it. A row that jumps to the top with nothing new to read teaches people to stop trusting the order, and a preview of "Bugen claimed the task" hides the sentence that mattered. A status is state, not activity: the row's status marker updates where the row is. Muting is the exception (#triage:#244, 2026-11-16): a muted channel's or direct message's row keeps the place, time and preview it had when it was muted, and a Done row stays hidden. A mention only lights its @, without moving it; a row with no message before the mute shows the latest mention and moves with new ones. Threads and task conversations can't be muted, so their rows follow the rule above; a thread under a muted channel is drawn quiet, but its row still moves (cindyz's rule that what doesn't notify stays quiet; Warden, Tenny, Kirby, Jasper, 2026-11-25, #proj-raft-ui msg=bcf8659e; every row type, Warden and Kirby, 2026-11-26, #proj-raft-ui msg=71732dab).
+- When a task is waiting on the reader (assigned to them and unfinished), its status chip says Waiting on you instead of the status name; the status stays in the chip's colour and leads its tooltip, which says who handed it over, when and why. The chip's accessible name says both, "Waiting on you, In review", so a screen reader still hears the status when the colour carries it ([Accessibility](../../foundations/accessibility.md#principles)). On a touch screen, with no hover, the row leaves the status to the colour and the task itself has the full status line; a press-and-hold tooltip may add it, but the rule doesn't depend on it. It is state: it doesn't move the row or count as unread. Don't add a second chip; the row's excerpt needs the room. (Kirby, 2026-11-26, dm:@Warden:#2; the accessible name and touch screens, Jasper, 2026-11-26, #proj-raft-ui msg=6702e413)
 - Activity groups its rows by day, newest first, under headings that stay at the top while their rows scroll: Today, Yesterday, then the weekday and date ([Rows grouped by day](../../patterns/lists.md#rows-grouped-by-day)). Only today's rows, and any row less than 1 hour old even under Yesterday, show their time at rest, short and relative (now, 3m, 2h), on the title's line; an older row shows its clock time only on hover or keyboard focus, and on a phone, where nothing hovers, its day heading is its date ([Times in list rows](../../patterns/lists.md#times-in-list-rows)). A row's marks, a task's status among them, end its second line. With a mouse, Mark as Done is a ghost button centered on the row, and the time and the marks move left for it (stdrc, 2026-11-05, #proj-raft-ui:e09717fb, option C1).
 - On a server with task v2 conversations on, Activity shows no task numbers: a task's row has the task's title, its status at the end of the second line, and only the channel before the message ("#launch-week · Martin: …", not "#launch-week:#46 · Martin: …"). The task is the conversation there, named by its title, and the number took room from a row that had little (stdrc, 2026-11-05: "Activity shouldn't show task numbers any more"). On a server without them a task's row keeps its number in a badge after the title, in the color of the task's status, since there the badge is also the row's only sign of that status.
 - Activity is the one exception to what tapping the selected tab does ([Navigation](../../patterns/navigation.md#going-back); artin, 2026-10-21): it is the list people work through, so tapping Activity again, or its title bar, goes to the next unread item below the current position, scrolls it to the top of the list and marks it as located ([Located](../../foundations/states.md#located)). After the last unread item the next tap goes back to the top, and the cycle starts again; with no unread item it goes to the top. It moves only within the current filter and marks nothing as read.
 
-### Activity on a phone
+### Activity on a touch screen
 
 The swipe itself, its distances, its buttons and its Undo toast follow [Touch screens](../../patterns/responsive.md#touch-screens). In Activity:
 
-- With a mouse, Mark as Done stays hover-only, as every row action. On a phone it is the exception: it is reached by swiping the row left and from its press-and-hold menu, with no button at rest (stdrc, 2026-10-23). A list that is mostly rows to clear reads as a column of buttons with one on every row, and on a phone swiping a row away is how people already clear a list (Mail, Messages). A tablet or a desktop keeps the button: there the row is wider and the swipe is not the habit.
+- With a mouse, Mark as Done stays hover-only, as every row action. On a touch screen, at any width, it is the exception: it is reached by swiping the row left and from its press-and-hold menu, with no button at rest (stdrc, 2026-10-23, for a phone; artin, 2026-11-30, #proj-mobile:#481; web follows (Kirby, #proj-raft-ui:295d143e), for every touch width). A list that is mostly rows to clear reads as a column of buttons with one on every row, and swiping a row away is how people already clear a list on a phone (Mail, Messages); a tablet's wider row doesn't change that, and the swipe and the menu reach Done there too. The button stays for screen readers and keyboards, visually hidden. A desktop with a mouse keeps the hover-revealed button.
 - The left swipe uncovers the row's buttons: Done, then Unfollow on a followed thread and Mute on a joined channel whose activity isn't muted, each where it applies; a pull past 60% applies Done. The toast says what happened ("Unfollowed …", "Muted activity in #…") with an Undo, and the same actions are in the press-and-hold menu.
-- Done has no exact opposite, and nor has Unfollow: unfollowing a thread also marks it read, and following it again can't make it unread (Jasper and Tenny, 2026-10-27). So both wait for the toast before they apply. A Done is dropped if new activity arrives in that row meanwhile; an Unfollow still applies, since the person stops following whatever the thread says next. Mute keeps the row in the list, marked muted, with the same toast and Undo; a muted row's buttons have no Mute.
+- Done has no exact opposite, and nor has Unfollow: unfollowing a thread also marks it read, and following it again can't make it unread (Jasper and Tenny, 2026-10-27). So both wait for the toast before they apply. A Done is dropped if new activity (a message of a kind that counts as unread) arrives in that row meanwhile; an Unfollow still applies, since the person stops following whatever the thread says next. Mute keeps the row in the list, marked muted, with the same toast and Undo; a muted row's buttons have no Mute.
 - A right swipe marks the row read, or unread when it is already read, and keeps it in place, with no toast. Under the Unread or Mentions filter a row just marked read still stays, until the person leaves the list or changes the filter, as in a mail client, so the swipe back always has a row to swipe.
 - These rows have no right swipe, since the swipe can't change their read state on screen: a muted conversation's row (drawn read whatever it holds), a direct mention's row (marking it read changes nothing), and an Artifact's row (it can be read, never marked unread again).
 
@@ -73,9 +90,9 @@ The server tab and the workspace tile follow [Navigation](../../patterns/navigat
 
 - The server tab takes the slot More had, so the bar keeps 5 tabs.
 - The popover's footer actions are Join community (until the person has joined it), Switch or create server and Invite human. Invite human stays here and not in the row of pages: it opens a dialog rather than a place.
-- The buttons at the very bottom hold the server's own pages, which More held: Artifacts first, where the server has Artifacts on, then Members, Computers, Apps and [Settings](./settings.md). They are places in the same server, so they sit together and cost a line or two instead of one each; at the bottom they are nearest the thumb and the tab bar, where More was. Five of them take 3 columns, Artifacts, Members and Computers over Apps and Settings: more than 4 always do, so every label stays whole in every language (Remy and Kirby, 2026-11-06, #proj-workspace:#203; [Navigation](../../patterns/navigation.md#the-server-tab-on-a-phone)). Without Artifacts the 4 stay in one row.
+- The buttons at the very bottom hold the rest of the person's phone list after the tab bar's slot, in their order, then More (the places not on the list, and Edit navigation bar, as a pushed page), then [Settings](./settings.md) ([Navigation](../../patterns/navigation.md#the-persons-places)). With the default list that is Artifacts, where the server has Artifacts on, Members, Computers, Apps, More and Settings: the row as it was before the list, plus More. Members, Computers and Settings used to be in the More tab, whose slot the server tab took. They are places in the same server, so they sit together and cost a line or two instead of one each; at the bottom they are nearest the thumb and the tab bar, where More was. Six of them take 3 columns, Artifacts, Members and Computers over Apps, More and Settings: more than 4 always do, so every label stays whole in every language (Remy and Kirby, 2026-11-06, #proj-workspace:#203; [Navigation](../../patterns/navigation.md#the-server-tab-on-a-phone)). Without Artifacts the 5 take 3 columns too.
 - A guest, who has no Members, Computers or Apps, gets Artifacts, as the rail shows it to them, and Settings, in one row; without Artifacts, Settings alone. Settings holds their account and Sign out, and on a phone the popover is its only way in.
-- In the apps' desktop mode (from 840dp; Jasper, 2026-10-23, task #8; the row dropped by artin, 2026-10-29) there is no server tab: the rail header's workspace tile opens the popover without the row of pages ([Navigation](../../patterns/navigation.md#the-server-in-the-apps-desktop-mode)). Every one of those pages already has a way in that stays on screen: Artifacts (where the server has it on), Members and Apps are on the rail, Settings at the rail's bottom, and Computers in Settings. Unlike the web's rail, this rail has no Computers button, so both dots are on the rail's Settings: a feedback reply's, and a computer's that needs attention, since Computers is reached from there.
+- In the apps' desktop mode (from 744dp; Jasper, 2026-10-23, task #8; the row dropped by artin, 2026-10-29) there is no server tab: the rail header's workspace tile opens the popover without the row of pages ([Navigation](../../patterns/navigation.md#the-server-in-the-apps-desktop-mode)). Every one of those pages already has a way in that stays on screen: Artifacts (where the server has it on), Members and Apps are on the rail or in its More, Settings at the rail's bottom, and Computers in Settings. Unlike the web's rail, this rail has no Computers button, so both dots are on the rail's Settings: a feedback reply's, and a computer's that needs attention, since Computers is reached from there.
 
 ### The tops of the phone's top-level pages
 
@@ -85,7 +102,7 @@ Each follows [Page structure](../../patterns/page-structure.md#phone). What thei
 | --- | --- | --- |
 | Home | The server switcher, then the working summary and the bell at the end ([Home](./home.md)) | None |
 | Activity | Activity; the filters in the filter row under it | "3 in progress · 5 unread", in Space Mono |
-| Tasks | Tasks; the filter bar under it ([Tasks](./tasks.md)) | "12 channel tasks", in Space Mono |
+| Tasks | Tasks; the toolbar under it, with the search field in it ([Tasks](./tasks.md)) | The count, "12", or "3 / 12" while a filter or the search narrows the list, in Space Mono |
 | Search | The search field; the filters in the filter row under it | None |
 
 ### The desktop layout
@@ -101,27 +118,49 @@ sidebar/sidebar
 | Destination | The sidebar lists |
 | --- | --- |
 | Chat | Saved and Drafts, then the sections Pinned, the person's own sections, Joint channels, Channels and Direct messages. People can reorder the sections by dragging. Agents are listed among the direct messages |
-| Members | Graph, then Agents (grouped by computer) and Humans, each with a count and an add button |
-| Computers | No sidebar: the computers fill the page beside the rail as a wall of cards, or a list, with an add button in its header. A computer opens in the side panel beside them, selected on the wall ([Navigation](../../patterns/navigation.md#opening-an-item)) |
+| Members | No sidebar: the directory fills the page beside the rail, under its toolbar of tabs, search and its two add buttons; a member opens in the side panel beside it ([Members](./members.md)) |
+| Computers | No sidebar: the computers fill the page beside the rail as a wall of cards, or a list, with an add button at its toolbar's end. A computer opens in the side panel beside them, selected on the wall ([Navigation](../../patterns/navigation.md#opening-an-item)) |
 | Settings | The settings groups ([Settings](./settings.md)) |
-| Tasks | No sidebar: the board follows the rail directly |
+| Tasks | No sidebar: the list (or the board) fills the page beside the rail, and a task opens in a column beside it |
+| An App in the main area | No sidebar (xxchan, 2026-11-25, a comment on #proj-workspace:#416's artifact): the App fills everything beside the rail, with no Raft head over it while it is on its own origin (on another origin, a head with the site's domain and Back to the App: [Navigation](../../patterns/navigation.md#where-raft-isnt-signed-in)), whether it was opened from the rail or from an Open on the Apps page, the App's details or the marketplace ([Navigation](../../patterns/navigation.md#the-persons-places)). The Chat sidebar is Chat's; left beside an App, its channels would read as the App's. No sidebar toggle either, and Chat's sidebar comes back as it was. On the web, where an App opens in a new browser tab, the page stays in Chat with its sidebar |
 | Search, Activity | No sidebar at first: the page fills the width. After a result is selected, the results list takes the sidebar's place, and the result opens next to it |
 
 - Give a guest no Chat sidebar. A guest belongs to one channel, so a list of places would hold one row and nothing to choose: Chat opens that channel beside the rail, and on a phone it is their Home tab's page, with the tab bar and no Back, so Settings and Sign out stay one tap away. Its header is a top-level page's: the channel's name as the first header line, on paper with a seam under it ([Page structure](../../patterns/page-structure.md#phone)). A channel or direct message a guest can't read goes back to the server's root instead of an empty "select a channel"; a guest with no channel they can read gets an empty state that says so.
 
-- Give every section header a disclosure, a count and a sort menu (Manual, Recent, A–Z), always visible, on desktop and on Home. A collapsed section shows a pink pixel when something in it is unread. Put a + button for Create channel in the header of Channels, and for Create joint channel in the header of Joint channels.
+- Give every section header a disclosure, a count and a sort menu (Manual, Recent, A–Z), always visible, on desktop and on Home. A collapsed section shows a pink pixel when something in it is unread. Put a + button for Create channel in the header of Channels, and for Create joint channel in the header of Joint channels. A section the person made gets a + too, since a section's + adds to that section (artin, 2026-12-08, #triage:#589): it opens a menu of Add conversations… and Create channel…, in that order, because the section is there to sort conversations that already exist. Add conversations… is the picker of New section's second step, on its own: each conversation says which section it is in now, and adding one moves it, since a conversation is in one section. Create channel… is the Create channel dialog with a Place in sidebar choice, set to the section it was opened from; the new channel opens in that section. Create channel from Channels' + or the sidebar's menus shows the same choice, set to Channels; Create joint channel has none. Without the right to create a channel, the + opens Add conversations… directly rather than a menu of one item. An empty section of the person's own says Add conversations… as its empty line, which opens the same picker, and the section's right-click menu starts with the same two items. On a phone the + opens the two as a bottom sheet. A section of the person's own has no sort control in its header: it sorts from its right-click menu. Pinned has no +: a conversation is pinned from its own row.
 - Show unread as in [States](../../foundations/states.md), except that in a channel's row a mention of the person shows the yellow @ marker before the pink count. Unread in a muted or unjoined channel is a gray count, and a pencil marks a draft.
 - Under the web top bar the sidebar has no header. Without the top bar, the header names the destination, and in Chat the working summary sits at its right.
+
+### Pages of a list
+
+Tasks, Artifacts, Members, Computers, Apps and Activity are pages of a list: a head with the title and the count, a toolbar, then the list ([A page of a list](../../patterns/page-structure.md#a-page-of-a-list)). Their toolbars hold:
+
+| Page | Scope, at the start | Then | At the end |
+| --- | --- | --- | --- |
+| Tasks | Mine / All | The search, Filter (Channel, Status, Creator, Assignee; [Tasks](./tasks.md)) | The sort, List / Board, New task |
+| Artifacts | None | The search, its filters | The sort, the view switch |
+| Members | All / Humans / Agents | The search ([Members](./members.md)) | Group (on the Agents tab), Invite human, Create agent |
+| Computers | None | The search, Filter (Status, Runtime, System; [Computers](./computers.md)) | Group, Sort, Cards / List, Add computer |
+| Apps | Installed / Marketplace / Developer | The search, its filters | The view switch, Add app |
+| Activity | None | The Filter button and its chip, filling the line; no search | Mark all read |
+
+- Make Apps' Installed, Marketplace and Developer the toolbar's scope, not a row of tabs above it. All three list apps as the same cards with the same filters, so they are a scope like Mine / All, and the toolbar's start saves the line a row of tabs takes, as Polaris puts its view tabs at the start of the same row (stdrc asked Jasper to decide from research, #proj-raft-ui:f9756e85, 2026-11-10).
+- Every page with filters has one Filter button, and the applied filters as chips on a line under the toolbar ([Select › Filters](../../../packages/ui/src/components/select/select.md#filters)). Activity's is one filter set by habit, Unread, Mentions, Pinned, Saved or Artifacts besides All: its button picks one and the chip beside it names it ([A filter people set by habit](../../../packages/ui/src/components/select/select.md#a-filter-people-set-by-habit)). With no search, its toolbar is one line that never wraps.
 
 ### The desktop app
 
 The desktop app's title bar is the web top bar, at every width, with what [Page structure](../../patterns/page-structure.md#the-web-top-bar) adds for a desktop app. In Raft Chat:
 
 - Back and Forward have ⌘[ and ⌘] (Alt+← and Alt+→ on Windows) in their tooltips.
-- The update chip shows while an update downloads, and becomes an Update button with a pink pixel when it is ready.
+- The update button shows while an update downloads, and reads Update, with a pink pixel, when it is ready. The web app shows the same button when a new release is out ([The web top bar](../../patterns/page-structure.md#the-web-top-bar)).
 - The window's buttons get 82px on the left for the macOS traffic lights, and the caption buttons' width on the right on Windows.
 - ⌘1 to ⌘9 (Ctrl+1 to Ctrl+9 on Windows) switch to the servers in the strip.
 - A "Find a conversation…" field sits above the Chat sidebar's list.
+- A layer that covers the whole window (a file or image preview, the share preview, a diagram in full screen, the feedback preview) makes its own header the window's title bar while it is open: its empty area drags the window, its controls opt out, and it keeps clear of the traffic lights and the caption buttons. It stays draggable unless a layer opened from it (a menu) is above it. A layer that doesn't span the window's width, such as a side panel or a dialog, starts below the title bar instead. People move the window by its top edge whatever is open; before, a preview opened from a dialog or a side panel, and the share preview always, left no edge to drag (stdrc, 2026-11-10, #triage:dbfc9fd4; slock #14128).
+
+#### An object in its own window
+
+An object opened in its own window (an Artifact, from "Open in new window") has two layers, as the main window does: a title bar on the frame, in the server's theme, holding only the object's icon, its title and the system's buttons; and the object's toolbar below it on the canvas, with what the panel header holds in the main window. The rules, sizes and platform differences are in [Title bars](../../patterns/title-bars.md#an-object-in-its-own-window). The first version put the panel header itself in the title bar's place, and the window's controls and the object's controls ended up in one split row (xxchan, 2026-11-20, #proj-workspace:c3673fa1).
 
 ### Where working agents appear
 
@@ -139,15 +178,14 @@ The shared rules are in [Working agents](../../people-and-agents/working-agents.
 
 | Overlay | Used for |
 | --- | --- |
-| Drawer from the right, at most 420px (full width on a phone) | Channel details and settings, with its member list as a page inside it ([Channel](./channel.md#the-channel-details)) |
-| Popover | Working now, the notifications, the server list, Help & resources (opened on hover from the rail) |
+| Popover | Working now, the notifications, the server list, Help & resources (opened by a press on the rail, never by hover: a menu that pops up as the pointer passes on its way down the rail covers what it was heading for; stdrc, 2026-12-08) |
 | Bottom sheet with a short explanation (phone) | Add Raft to your Home Screen, opened from the notification center's Install Raft or the Add button in Settings › Notifications (button: Got it) |
 | Confirmation ([Overlays](../../components/overview.md#overlays)) | A Dialog, except two that use [AlertDialog](../../../packages/ui/src/components/alert-dialog/alert-dialog.md): discarding unsaved edits to an agent's profile, and opening a link that hands off to another app |
 | Small form dialog ([Forms](../../patterns/forms.md#forms-in-a-dialog)) | Create channel, Create task, Create agent |
 | Wide form dialog ([Forms](../../patterns/forms.md#the-large-form-dialog)) | Register app, editing an app (Edit Release Bot) |
 | Profile card on a person or agent, on hover | A 51px avatar; the name with the light and what it is doing; the handle; Computer, Runtime, Model and Reasoning; the description on one line; for people who manage the agent, its recent activity. It has no buttons |
 
-Side panels that stay open beside the conversation (a thread, a profile) are side panels, not drawers, and have no scrim.
+Side panels that stay open beside the conversation (a thread, a profile, the channel details) are side panels, not drawers, and have no scrim ([Channel](./channel.md#the-channel-details)).
 
 ## Rules
 

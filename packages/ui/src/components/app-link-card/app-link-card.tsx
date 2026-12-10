@@ -1,65 +1,41 @@
-import type { ComponentPropsWithRef } from "react";
+import { useMemo } from "react";
+import type { ComponentPropsWithRef, CSSProperties } from "react";
+import { fillOnSurface, oklchToRgb, parseHexColor } from "../../lib/fill-contrast";
 import { tv } from "../../lib/tv";
-import { messageEmbed } from "../message-embed/message-embed.recipe";
+import { Badge } from "../badge/badge";
+import type { BadgeProps } from "../badge/badge";
+import { messageCard, messageEmbed } from "../message-embed/message-embed.recipe";
 import { Skeleton } from "../skeleton/skeleton";
 
 const appLinkCard = tv({
   slots: {
-    // The card in the message, on the frame of a link card (MessageEmbed):
-    // as wide as the hover card (400px) and never wider than the message.
-    // In the phone layout it takes the message's width, so its buttons get
-    // all the room a finger has. It keeps the gap a table or an image keeps
-    // in the text (Markdown), and none at the message's top or bottom.
-    root: [
-      "flex w-full max-w-[400px] min-w-0 flex-col max-md:max-w-none",
-      "my-2 first:mt-0 last:mb-0",
+    // The card in the message, on an item card's frame (MessageEmbed
+    // size="item"). It keeps the gap a table or an image keeps in the text
+    // (Markdown), and none at the message's top or bottom.
+    root: ["flex flex-col", "my-2 first:mt-0 last:mb-0"],
+    // The app's colour for its badge: only the fill, the type that reads on
+    // it, and a hairline ring where the fill is too close to the card to keep
+    // an edge. In forced colours the badge is the tone's, as without one.
+    badgeFill: [
+      "not-forced-colors:bg-(--badge-fill) not-forced-colors:text-(--badge-fill-text)",
+      "not-forced-colors:inset-ring",
+      "[--badge-ring:var(--badge-ring-light)] dark:[--badge-ring:var(--badge-ring-dark)]",
+      "not-forced-colors:inset-ring-(--badge-ring)",
     ],
-    // Raft's frame: the app's registered icon and its name, then the host,
-    // above everything the app sends. Raft draws it from what it stores for
-    // the app, never from the card's content, so an app's card can't pass for
-    // a person's words or a system message.
-    header: [
-      "flex min-w-0 items-center gap-1.5",
-      "border-b border-line-hairline px-4 py-2",
-      "font-sans text-caption text-foreground-muted",
-    ],
-    icon: [
-      "inline-flex size-4 shrink-0 items-center justify-center",
-      "*:size-full *:shrink-0 [&>img]:rounded-[2px] [&>img]:object-cover",
-    ],
-    name: ["min-w-0 truncate", "font-semibold text-foreground"],
-    // The host loses its start, never its end: the end is the part that says
-    // where the link goes.
-    host: ["flex min-w-0 items-baseline", "before:shrink-0 before:pe-1.5 before:content-['·']"],
-    hostText: ["min-w-0 truncate"],
-    body: ["flex min-w-0 flex-col gap-1.5", "px-4 py-3 last:pb-4"],
-    // The item and its buttons as on the hover card (PreviewCard, size="item"):
-    // a reader who has seen one reads the other.
-    eyebrow: ["m-0 truncate", "font-mono text-mono-meta text-foreground-muted"],
-    // The title opens the item: its link keeps the title's ink and is
-    // underlined on hover, like a sender's name.
-    title: [
-      "m-0 line-clamp-2",
-      "font-sans text-headline font-bold text-foreground",
-      "[&_a]:rounded-[2px] [&_a]:decoration-[1.5px] [&_a]:underline-offset-[3px] [&_a]:hover:underline",
-      "[&_a]:outline-none [&_a]:focus-visible:shadow-focus",
-    ],
-    meta: [
-      "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1",
-      "m-0 font-sans text-callout text-foreground-muted",
-    ],
-    actions: ["flex flex-wrap items-center justify-end gap-2", "px-4 pb-3 last:pb-4"],
     // The placeholder's lines take the line heights of the parts they stand
     // for, so the card that replaces it is the same size when its title takes
     // two lines and it has buttons (a Button at its default size, 32px).
     placeholderLine: ["flex h-lh items-center"],
-    placeholderButton: ["h-8 md:pointer-fine:h-control w-28 rounded-control"],
+    placeholderButton: ["h-control-small w-28 rounded-control"],
   },
 });
 
+// Every other part is the shared card part (messageCard), the same as on the
+// hover card (PreviewCard size="item"): a reader who has seen one reads the
+// other, and a change to one is a change to both.
 function frame(className: string | undefined) {
   const { root } = appLinkCard();
-  return messageEmbed().root({ className: root({ className }) });
+  return messageEmbed({ size: "item" }).root({ className: root({ className }) });
 }
 
 export type AppLinkCardProps = ComponentPropsWithRef<"div">;
@@ -88,7 +64,8 @@ export function AppLinkCardPlaceholder({
   children,
   ...props
 }: AppLinkCardPlaceholderProps) {
-  const { body, eyebrow, title, meta, actions, placeholderLine, placeholderButton } = appLinkCard();
+  const { body, eyebrow, title, meta, actions } = messageCard();
+  const { placeholderLine, placeholderButton } = appLinkCard();
   return (
     <div
       data-slot="app-link-card-placeholder"
@@ -124,24 +101,24 @@ export type AppLinkCardHeaderProps = ComponentPropsWithRef<"div">;
 
 /** Raft's row at the top: `AppLinkCardIcon`, `AppLinkCardName`, then `AppLinkCardHost`. */
 export function AppLinkCardHeader({ className, ...props }: AppLinkCardHeaderProps) {
-  const { header } = appLinkCard();
-  return <div data-slot="app-link-card-header" className={header({ className })} {...props} />;
+  const { source } = messageCard();
+  return <div data-slot="app-link-card-header" className={source({ className })} {...props} />;
 }
 
 export type AppLinkCardIconProps = ComponentPropsWithRef<"span">;
 
 /** The app's registered icon, the image Raft stores and serves: one child at 16px. */
 export function AppLinkCardIcon({ className, ...props }: AppLinkCardIconProps) {
-  const { icon } = appLinkCard();
-  return <span data-slot="app-link-card-icon" className={icon({ className })} {...props} />;
+  const { sourceIcon } = messageCard();
+  return <span data-slot="app-link-card-icon" className={sourceIcon({ className })} {...props} />;
 }
 
 export type AppLinkCardNameProps = ComponentPropsWithRef<"span">;
 
 /** The app's name as Raft stores it. One line, truncated. */
 export function AppLinkCardName({ className, ...props }: AppLinkCardNameProps) {
-  const { name } = appLinkCard();
-  return <span data-slot="app-link-card-name" className={name({ className })} {...props} />;
+  const { sourceName } = messageCard();
+  return <span data-slot="app-link-card-name" className={sourceName({ className })} {...props} />;
 }
 
 export type AppLinkCardHostProps = ComponentPropsWithRef<"span">;
@@ -151,10 +128,10 @@ export type AppLinkCardHostProps = ComponentPropsWithRef<"span">;
  * the end, which says where the link goes, stays.
  */
 export function AppLinkCardHost({ className, children, ...props }: AppLinkCardHostProps) {
-  const { host, hostText } = appLinkCard();
+  const { sourceHost, sourceHostText } = messageCard();
   return (
-    <span data-slot="app-link-card-host" className={host({ className })} {...props}>
-      <span dir="rtl" className={hostText()}>
+    <span data-slot="app-link-card-host" className={sourceHost({ className })} {...props}>
+      <span dir="rtl" className={sourceHostText()}>
         <span dir="ltr">{children}</span>
       </span>
     </span>
@@ -165,7 +142,7 @@ export type AppLinkCardBodyProps = ComponentPropsWithRef<"div">;
 
 /** The item: `AppLinkCardEyebrow`, `AppLinkCardTitle`, `AppLinkCardMeta`, in that order. */
 export function AppLinkCardBody({ className, ...props }: AppLinkCardBodyProps) {
-  const { body } = appLinkCard();
+  const { body } = messageCard();
   return <div data-slot="app-link-card-body" className={body({ className })} {...props} />;
 }
 
@@ -173,7 +150,7 @@ export type AppLinkCardEyebrowProps = ComponentPropsWithRef<"p">;
 
 /** The app's id for the item, above the title. One line, truncated. */
 export function AppLinkCardEyebrow({ className, ...props }: AppLinkCardEyebrowProps) {
-  const { eyebrow } = appLinkCard();
+  const { eyebrow } = messageCard();
   return <p data-slot="app-link-card-eyebrow" className={eyebrow({ className })} {...props} />;
 }
 
@@ -184,16 +161,100 @@ export type AppLinkCardTitleProps = ComponentPropsWithRef<"p">;
  * to the item in it: the title opens the item, in the title's ink.
  */
 export function AppLinkCardTitle({ className, ...props }: AppLinkCardTitleProps) {
-  const { title } = appLinkCard();
+  const { title } = messageCard();
   return <p data-slot="app-link-card-title" className={title({ className })} {...props} />;
 }
 
 export type AppLinkCardMetaProps = ComponentPropsWithRef<"div">;
 
-/** One state in a neutral Badge, then muted details. Wraps when it runs out of room. */
+/** One state in an `AppLinkCardBadge`, then muted details. Wraps when it runs out of room. */
 export function AppLinkCardMeta({ className, ...props }: AppLinkCardMetaProps) {
-  const { meta } = appLinkCard();
+  const { meta } = messageCard();
   return <div data-slot="app-link-card-meta" className={meta({ className })} {...props} />;
+}
+
+// The card's surface, `layer-card` in tokens.json, in each mode, as oklch:
+// the badge's ring is decided against it (app-link-card.test.tsx keeps the
+// two equal).
+export const APP_LINK_CARD_SURFACE = {
+  light: [1, 0, 0],
+  dark: [0.2596, 0.0037, 106.65],
+} as const;
+
+// The hover card's surface (PreviewCard), `layer-popover` in tokens.json:
+// the same white in light mode, a step lighter than the card in dark mode.
+export const APP_LINK_HOVER_CARD_SURFACE = {
+  light: [1, 0, 0],
+  dark: [0.2802, 0.0036, 106.63],
+} as const;
+
+const SURFACES = {
+  card: {
+    light: oklchToRgb(...APP_LINK_CARD_SURFACE.light),
+    dark: oklchToRgb(...APP_LINK_CARD_SURFACE.dark),
+  },
+  popover: {
+    light: oklchToRgb(...APP_LINK_HOVER_CARD_SURFACE.light),
+    dark: oklchToRgb(...APP_LINK_HOVER_CARD_SURFACE.dark),
+  },
+};
+
+const FILL_TEXT = { black: "oklch(0 0 0)", white: "oklch(1 0 0)" } as const;
+
+/** The badge's custom properties for an app's fill, or null for no valid `#RRGGBB`. */
+function badgeFillStyle(fill: string | undefined, surface: keyof typeof SURFACES) {
+  const rgb = fill === undefined ? null : parseHexColor(fill);
+  if (!rgb) return null;
+  const light = fillOnSurface(rgb, SURFACES[surface].light);
+  const dark = fillOnSurface(rgb, SURFACES[surface].dark);
+  return {
+    "--badge-fill": fill,
+    "--badge-fill-text": FILL_TEXT[light.text],
+    "--badge-ring-light": light.ring ? "var(--line-hairline)" : "transparent",
+    "--badge-ring-dark": dark.ring ? "var(--line-hairline)" : "transparent",
+  } as CSSProperties;
+}
+
+export type AppLinkCardBadgeProps = Omit<BadgeProps, "appearance"> & {
+  /**
+   * The app's colour for the badge, `#RRGGBB`. Only the fill changes: the
+   * type is black or white, whichever reads better on it, the same in light
+   * and dark mode, with a hairline ring where the fill is too close to the
+   * card's surface. Without it, or with any other value, and in forced
+   * colours, the badge is the soft Badge of its `variant`.
+   */
+  fill?: string;
+  /**
+   * The surface the badge is on, which its ring is decided against: `card`,
+   * the card in a message, or `popover`, the hover card an app link opens
+   * (`PreviewCardMeta`). Only matters with `fill`.
+   */
+  surface?: "card" | "popover";
+};
+
+/**
+ * The item's state in `AppLinkCardMeta`, or in the `PreviewCardMeta` of the
+ * hover card an app link opens: a soft Badge in the app's words. `variant` is
+ * its tone; `fill` takes the app's colour for it.
+ */
+export function AppLinkCardBadge({
+  fill,
+  surface = "card",
+  className,
+  style,
+  ...props
+}: AppLinkCardBadgeProps) {
+  const fillStyle = useMemo(() => {
+    const vars = badgeFillStyle(fill, surface);
+    return vars && { ...vars, ...style };
+  }, [fill, surface, style]);
+  if (!fillStyle) {
+    return <Badge appearance="soft" className={className} style={style} {...props} />;
+  }
+  const { badgeFill } = appLinkCard();
+  return (
+    <Badge appearance="soft" className={badgeFill({ className })} style={fillStyle} {...props} />
+  );
 }
 
 export type AppLinkCardActionsProps = ComponentPropsWithRef<"div">;
@@ -203,6 +264,6 @@ export type AppLinkCardActionsProps = ComponentPropsWithRef<"div">;
  * last, with a More menu (⋯) to their left for the rest.
  */
 export function AppLinkCardActions({ className, ...props }: AppLinkCardActionsProps) {
-  const { actions } = appLinkCard();
+  const { actions } = messageCard();
   return <div data-slot="app-link-card-actions" className={actions({ className })} {...props} />;
 }

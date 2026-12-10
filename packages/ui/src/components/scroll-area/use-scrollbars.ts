@@ -15,6 +15,7 @@ import {
   thumbPlacement,
 } from "./scroll-geometry";
 import type { ScrollMetrics } from "./scroll-geometry";
+import { ownerWindow } from "../../lib/owner-window";
 
 /** What React renders from: whether each rail exists. Nothing else about the scrollbars renders. */
 export type ScrollRails = {
@@ -46,9 +47,12 @@ function writeVar(element: HTMLElement, name: string, value: string) {
 
 const px = (value: number) => `${value}px`;
 
-/** Rounds to the device pixel grid, so the thumb's edges are crisp and don't shimmer between frames. */
-function snap(value: number): number {
-  const ratio = (typeof window !== "undefined" && window.devicePixelRatio) || 1;
+/**
+ * Rounds to the device pixel grid, so the thumb's edges are crisp and don't shimmer between frames.
+ * The grid is the one of the window the container is in, which may be on another screen.
+ */
+function snap(value: number, view: Window | undefined): number {
+  const ratio = (typeof window !== "undefined" && view?.devicePixelRatio) || 1;
   return Math.round(value * ratio) / ratio;
 }
 
@@ -277,7 +281,13 @@ export function useScrollbars({
     frame: 0,
     /** The pending frame measures the layout (an observer reported a change), not only draws. */
     frameMeasures: false,
-    idleTimer: undefined as ReturnType<typeof setTimeout> | undefined,
+    idleTimer: undefined as number | undefined,
+    /**
+     * The window of the bound container, which the frame and the idle timer are asked of: another
+     * window's under PortalContainerProvider, whose frames keep running while the page's window is
+     * hidden and its own stop.
+     */
+    view: undefined as (Window & typeof globalThis) | undefined,
     layout: {
       clientHeight: 0,
       clientWidth: 0,
@@ -327,6 +337,7 @@ export function useScrollbars({
     const current = state.current;
     const { fade: fadeContent, onEdgeChange: notify } = latest.current;
     const { layout } = current;
+    const view = typeof window === "undefined" ? undefined : ownerWindow(container);
     // The offset first: it brings the layout up to date, so the scroll sizes after it are free.
     const scrollTop = container.scrollTop;
     const scrollLeft = Math.abs(container.scrollLeft);
@@ -352,7 +363,7 @@ export function useScrollbars({
         : null;
       if (!element || !placement) continue;
       const rail = axis === "y" ? layout.railY : layout.railX;
-      const length = snap(thumbLength(placement.ratio, rail, layout.minLength));
+      const length = snap(thumbLength(placement.ratio, rail, layout.minLength), view);
       // Inline travel is toward the inline end: the left in right-to-left layouts.
       const sign = axis === "x" && current.rtl ? -1 : 1;
       writeVar(element, "--r-scroll-area-thumb-length", px(length));
@@ -360,7 +371,7 @@ export function useScrollbars({
         writeVar(element, "--r-scroll-area-thumb-travel", px(sign * Math.max(0, rail - length)));
         continue;
       }
-      const at = sign * snap(thumbOffset(placement.progress, rail, length));
+      const at = sign * snap(thumbOffset(placement.progress, rail, length), view);
       writeVar(
         element,
         "transform",
@@ -435,11 +446,12 @@ export function useScrollbars({
         applyClasses();
         draw();
       };
-      if (typeof requestAnimationFrame !== "function") {
+      const view = current.view ?? (typeof window === "undefined" ? undefined : window);
+      if (typeof view?.requestAnimationFrame !== "function") {
         run();
         return;
       }
-      current.frame = requestAnimationFrame(run);
+      current.frame = view.requestAnimationFrame(run);
     },
     [applyClasses, draw],
   );
@@ -456,16 +468,21 @@ export function useScrollbars({
       if (!container || !root) return;
       const current = state.current;
       const axes = latest.current.orientation;
+      const sticky = latest.current.guttersPosition === "sticky";
+      const gutters = guttersRef.current;
       if (layout) {
         const position = latest.current.guttersPosition;
-        current.timeline = timelineDrives(container, root, guttersRef.current, position);
+        current.timeline = timelineDrives(container, root, gutters, position);
         const style = getComputedStyle(container);
         current.rtl = axes !== "vertical" && style.direction === "rtl";
-        if (position === "sticky") {
-          // The gutters layer starts at the content box: these lay it over the padding box.
-          writeVar(root, "--r-scroll-area-padding-top", style.paddingTop || "0px");
-          writeVar(root, "--r-scroll-area-padding-left", style.paddingLeft || "0px");
-          writeVar(root, "--r-scroll-area-padding-right", style.paddingRight || "0px");
+        if (sticky) {
+          // The gutters layer starts at the content box: these lay it over the padding box. On the
+          // layer, its only reader (they don't inherit), not the root, whose content would restyle.
+          if (gutters) {
+            writeVar(gutters, "--r-scroll-area-padding-top", style.paddingTop || "0px");
+            writeVar(gutters, "--r-scroll-area-padding-left", style.paddingLeft || "0px");
+            writeVar(gutters, "--r-scroll-area-padding-right", style.paddingRight || "0px");
+          }
           warnStickyLayout(container, style);
         }
         const min = Number.parseFloat(
@@ -478,9 +495,19 @@ export function useScrollbars({
       cache.clientWidth = container.clientWidth;
       cache.scrollHeight = container.scrollHeight;
       cache.scrollWidth = container.scrollWidth;
-      // Sticky gutters hang from a zero-height layer, so they are sized from the viewport's size.
-      writeVar(root, "--r-scroll-area-viewport-height", px(cache.clientHeight));
-      writeVar(root, "--r-scroll-area-viewport-width", px(cache.clientWidth));
+      // Sticky gutters hang from a zero-height layer, so they are sized from the viewport's size,
+      // and a sticky `fade` mask is one viewport large. Written only where they are read (they
+      // don't inherit): on the root, every frame of a window resize restyled all of its content.
+      if (sticky) {
+        const height = px(cache.clientHeight);
+        // The gutters read only the height.
+        if (gutters) writeVar(gutters, "--r-scroll-area-viewport-height", height);
+        const masked = latest.current.fade ? (fadeRef?.current ?? null) : null;
+        if (masked) {
+          writeVar(masked, "--r-scroll-area-viewport-height", height);
+          writeVar(masked, "--r-scroll-area-viewport-width", px(cache.clientWidth));
+        }
+      }
 
       const sizes = { ...cache, scrollLeft: 0, scrollTop: 0 };
       const next: ScrollRails = {
@@ -499,7 +526,7 @@ export function useScrollbars({
       applyClasses();
       draw();
     },
-    [applyClasses, containerRef, draw, guttersRef, rootRef],
+    [applyClasses, containerRef, draw, fadeRef, guttersRef, rootRef],
   );
   useLayoutEffect(() => {
     remeasure.current = () => measure(true);
@@ -510,8 +537,9 @@ export function useScrollbars({
     const current = state.current;
     current.scrolling = true;
     scheduleFrame(false);
-    clearTimeout(current.idleTimer);
-    current.idleTimer = setTimeout(() => {
+    const view = current.view ?? window;
+    view.clearTimeout(current.idleTimer);
+    current.idleTimer = view.setTimeout(() => {
       current.scrolling = false;
       applyClasses();
     }, latest.current.hideDelay);
@@ -532,8 +560,25 @@ export function useScrollbars({
       content: HTMLElement | null,
       root: HTMLElement | null,
     ): (() => void) => {
+      const view = ownerWindow(container);
+      const current = state.current;
+      if (current.view && current.view !== view) {
+        // A container in another window: what is pending in the old one is asked again here.
+        current.view.clearTimeout(current.idleTimer);
+        if (current.frame !== 0) current.view.cancelAnimationFrame(current.frame);
+        current.frame = 0;
+        current.scrolling = false;
+      }
+      current.view = view;
       container.addEventListener("scroll", handleScroll, { passive: true });
-      measure(true);
+      // Where a ResizeObserver will watch the sizes, the first measure waits for the next frame
+      // like every later one: read here, inside the commit that mounts the area, clientHeight and
+      // scrollHeight forced the page's whole pending layout (a server's sidebar and conversation
+      // mounting at once: ~120ms of layout in a trace, #proj-frontend:#40). The frame runs before
+      // the paint that first shows the area, in the layout the browser does anyway, so nothing is
+      // drawn unmeasured. Without one, measure now.
+      if (typeof view.ResizeObserver === "undefined") measure(true);
+      else scheduleFrame(true);
       // The root can be another component's element (sticky gutters in VirtualList's scroller),
       // which renders its className without this hook: the classes written here are written
       // again, in the same task, whenever that render replaces them.
@@ -544,12 +589,12 @@ export function useScrollbars({
         container.removeEventListener("scroll", handleScroll);
         classes?.disconnect();
       };
-      if (typeof ResizeObserver === "undefined") return stopListening;
-      // Measured in the next frame, not in the notification: measuring writes the viewport's size
-      // and the padding on the root, which size the (observed) gutters, and renders a gutter that
+      if (typeof view.ResizeObserver === "undefined") return stopListening;
+      // Measured in the next frame, not in the notification: measuring writes the viewport's height
+      // and the padding on the gutters layer, which size the (observed) gutters, and renders a gutter that
       // comes or goes. Written here, they resize observed elements again in the same frame, and
       // when nothing deeper than them was reported that is a "ResizeObserver loop" error.
-      const observer = new ResizeObserver(() => scheduleFrame(true));
+      const observer = new view.ResizeObserver(() => scheduleFrame(true));
       state.current.observer = observer;
       for (const element of [
         container,
@@ -615,7 +660,8 @@ export function useScrollbars({
     const container = containerRef.current;
     const content = contentRef?.current ?? null;
     const root = rootRef.current;
-    const key = [bind, orientation, fade, guttersPosition];
+    // The gutters layer too: a new one has none of the sizes measuring writes on it.
+    const key = [bind, orientation, fade, guttersPosition, guttersRef.current];
     const current = binding.current;
     if (
       current &&
@@ -663,8 +709,9 @@ export function useScrollbars({
   useEffect(() => {
     const current = state.current;
     return () => {
-      clearTimeout(current.idleTimer);
-      if (current.frame !== 0) cancelAnimationFrame(current.frame);
+      const view = current.view ?? window;
+      view.clearTimeout(current.idleTimer);
+      if (current.frame !== 0) view.cancelAnimationFrame(current.frame);
       current.frame = 0;
       current.frameMeasures = false;
       // Under StrictMode the area mounts again: don't leave it scrolling with no timer to stop it.

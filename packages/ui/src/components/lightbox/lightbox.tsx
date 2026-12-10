@@ -2,34 +2,43 @@ import { Dialog } from "@base-ui/react/dialog";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { useCallback, useRef, useState } from "react";
-import type { ReactNode, RefObject } from "react";
+import { createContext, useCallback, useContext, useRef, useState } from "react";
+import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { cn } from "../../lib/cn";
 import type { SlotElementProps } from "../../lib/data-attributes";
 import { headEdgePull } from "../../lib/head-edges";
+import { useOpenAfterMount } from "../../lib/use-open-after-mount";
+import { OverlayLayer, useStackedOnKind } from "../../lib/overlay-depth";
+import { PopupSheetReset } from "../../lib/popup-boundary";
 import { tv } from "../../lib/tv";
+import { useMergedRef } from "../../lib/use-merged-ref";
 import type { StyledProps } from "../../lib/styled-props";
 import { useThemeScopeProps } from "../../lib/theme/theme-scope";
+import { usePortalContainerProps, usePortalWindow } from "../../lib/portal-container";
+import { isHTMLElement, ownerWindow } from "../../lib/owner-window";
 import { Button } from "../button/button";
 import type { ButtonProps } from "../button/button";
+import { ScrollArea } from "../scroll-area/scroll-area";
+import type { ScrollAreaProps } from "../scroll-area/types";
 
 const lightbox = tv({
   slots: {
-    backdrop: ["fixed inset-0 z-70 bg-layer-backdrop data-closed:hidden"],
+    portal: ["relative isolate z-lightbox"],
+    backdrop: ["fixed inset-0 bg-layer-backdrop data-closed:hidden"],
     content: [
-      "pointer-events-none fixed inset-0 z-71 flex flex-col data-closed:hidden",
+      "pointer-events-none fixed inset-0 flex flex-col data-closed:hidden",
       // Image shell: Close as a direct Content child pins top-right.
       // Use data-lightbox-close — Button overwrites data-slot to "button".
-      "*:data-lightbox-close:pointer-events-auto *:data-lightbox-close:absolute *:data-lightbox-close:z-20",
+      "*:data-lightbox-close:pointer-events-auto *:data-lightbox-close:absolute *:data-lightbox-close:z-raised",
       "*:data-lightbox-close:top-[calc(16px+env(safe-area-inset-top,0px))] *:data-lightbox-close:right-[calc(16px+env(safe-area-inset-right,0px))]",
     ],
     // In-flow chrome: title + actions row.
     header: [
       "pointer-events-auto shrink-0",
       "flex items-center gap-3 pb-3",
-      "pt-[calc(env(safe-area-inset-top,0px)+--spacing(3))]",
-      "pl-[calc(env(safe-area-inset-left,0px)+--spacing(4))]",
-      "pr-[calc(env(safe-area-inset-right,0px)+--spacing(4))]",
+      "pt-[calc(env(safe-area-inset-top,0px)+(--spacing(3)))]",
+      "pl-[calc(env(safe-area-inset-left,0px)+(--spacing(4)))]",
+      "pr-[calc(env(safe-area-inset-right,0px)+(--spacing(4)))]",
       "bg-transparent shadow-none",
       headEdgePull,
     ],
@@ -56,13 +65,20 @@ const lightbox = tv({
       "gap-1",
       "[&>[data-icon-inset]:nth-last-child(1_of_:not([data-base-ui-focus-guard],[aria-owns]))]:-mr-icon-inset",
     ],
+    body: [
+      "pointer-events-auto min-h-0 flex-1 overscroll-contain",
+      "bg-layer-canvas",
+      "focus-visible:shadow-none focus-visible:keyboard:outline-2 focus-visible:keyboard:-outline-offset-2 focus-visible:keyboard:outline-foreground",
+    ],
+    bodyContent: [
+      "pr-[env(safe-area-inset-right,0px)] pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)]",
+    ],
     stage: [
       "pointer-events-none relative flex min-h-0 flex-1 items-center justify-center overflow-hidden",
     ],
     media: ["pointer-events-auto max-h-[80vh] max-w-[86vw] border-0 bg-transparent shadow-none"],
     navigationButton: [
-      "pointer-events-auto absolute z-10 inline-flex items-center justify-center",
-      "transition-[background-color,color,opacity,box-shadow,transform] duration-150",
+      "pointer-events-auto absolute z-raised inline-flex items-center justify-center",
       "outline-[1px] outline-offset-2 outline-transparent",
       "data-[disabled=true]:cursor-default",
       "[&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -71,7 +87,7 @@ const lightbox = tv({
       "focus-visible:outline-transparent focus-visible:shadow-focus",
       "[&_svg]:size-5.5",
     ],
-    infoDock: ["pointer-events-none absolute right-6 bottom-20 left-6 z-10 flex justify-center"],
+    infoDock: ["pointer-events-none absolute inset-x-6 bottom-20  z-raised flex justify-center"],
     infoBar: [
       "pointer-events-auto flex items-center",
       "w-[clamp(144px,20vw,224px)] max-w-[calc(100vw-48px)] min-w-36",
@@ -88,34 +104,66 @@ const lightbox = tv({
       "pointer-coarse:*:data-[slot=button]:after:inset-y-[-9.5px]",
     ],
     thumbnailStrip: [
-      "pointer-events-none absolute right-0 bottom-4 left-0 z-10",
+      "pointer-events-none absolute inset-x-0 bottom-4  z-raised",
       "flex items-center justify-center gap-1.5",
     ],
     thumbnail: [
       "group/lightbox-thumb pointer-events-auto relative size-12 overflow-hidden",
-      "transition-[border-color,opacity,box-shadow] duration-150",
       "[&_img]:pointer-events-none [&_img]:size-full [&_img]:object-cover",
       "rounded-control border-[1.5px] opacity-100 shadow-none",
       "border-sticker-paper/40 hover:border-sticker-paper/80",
       "data-active:border-sticker-paper",
     ],
     thumbnailOverlay: [
-      "pointer-events-none absolute inset-0 block transition-colors duration-150",
+      "pointer-events-none absolute inset-0 block",
       "bg-layer-backdrop-nested group-hover/lightbox-thumb:bg-layer-backdrop-nested/70",
       "group-data-active/lightbox-thumb:bg-transparent",
     ],
     close: ["pointer-events-auto"],
   },
+  variants: {
+    nested: {
+      true: { backdrop: ["bg-layer-backdrop-nested"] },
+    },
+  },
 });
+
+// The root's `modal`, for LightboxContent's focus defaults.
+const LightboxModalContext = createContext<LightboxProps["modal"]>(true);
 
 export type LightboxProps<Payload = unknown> = Omit<
   Dialog.Root.Props<Payload>,
-  "actionsRef" | "children" | "handle"
+  "actionsRef" | "children" | "handle" | "modal"
 > & {
   children?: ReactNode;
+  /**
+   * Whether Cmd+W (Ctrl+W) closes the lightbox instead of the browser tab.
+   * @default true
+   */
   closeOnModW?: boolean;
+  /**
+   * How the lightbox holds the page while it is open.
+   * - `true`: focus is trapped in it and the page's scroll is locked. For an
+   *   image or a preview that fits the window.
+   * - `"trap-focus"`: document mode, for a file read top to bottom (a PDF, a
+   *   document, a diagram). Focus is still trapped, but the page's scroll is
+   *   not locked: the document's own body scrolls, and Base UI's lock would
+   *   only rewrite the page's `<html>` and `<body>` styles under it, again on
+   *   every resize. The scrim still covers the page.
+   * - `false`: nothing is held; focus can leave the lightbox.
+   *
+   * In every mode the content is neither `inert` nor hidden, so the browser's
+   * find in page reaches it.
+   * @default true
+   */
+  modal?: boolean | "trap-focus";
 };
 
+/**
+ * A full-screen viewer over the scrim for images and attachment previews,
+ * with previous and next, thumbnails and one button to close. Pass
+ * `modal="trap-focus"` for a file read top to bottom (document mode).
+ */
 export function Lightbox<Payload = unknown>({
   closeOnModW = true,
   defaultOpen = false,
@@ -139,20 +187,22 @@ export function Lightbox<Payload = unknown>({
     [onOpenChange, open],
   );
 
+  // Opens a commit after mount as Dialog, AlertDialog and Drawer do, so
+  // surfaces mounted open together keep the order they open in (lib/overlay-depth).
+  const openProps = useOpenAfterMount({ open, defaultOpen, onOpenChange: handleOpenChange });
+
   const modWClose =
     closeOnModW && effectiveOpen ? <LightboxModWClose dialogRef={dialogRef} /> : null;
 
   return (
-    <Dialog.Root
-      actionsRef={dialogRef}
-      defaultOpen={defaultOpen}
-      modal={modal}
-      onOpenChange={handleOpenChange}
-      open={open}
-      {...props}
-    >
+    <Dialog.Root actionsRef={dialogRef} modal={modal} {...openProps} {...props}>
       {modWClose}
-      {children}
+      {/* The lightbox draws its scrim in every mode, so it is a modal surface
+          for what opens from it, and stacks on the one it opens from
+          (elevation.md#stacked-overlays). */}
+      <OverlayLayer kind="dialog" modal>
+        <LightboxModalContext.Provider value={modal}>{children}</LightboxModalContext.Provider>
+      </OverlayLayer>
     </Dialog.Root>
   );
 }
@@ -162,6 +212,10 @@ type LightboxModWCloseProps = {
 };
 
 function LightboxModWClose({ dialogRef }: LightboxModWCloseProps) {
+  // In another window (PortalContainerProvider) the keys go to that window's
+  // document, not the page's, which is the hotkey's default.
+  const view = usePortalWindow();
+  const target = view && view !== window ? view.document : undefined;
   useHotkey(
     "Mod+W",
     (event) => {
@@ -170,6 +224,7 @@ function LightboxModWClose({ dialogRef }: LightboxModWCloseProps) {
       dialogRef.current?.close();
     },
     {
+      ...(target ? { target } : null),
       meta: {
         name: "Close lightbox",
         description: "Close the active lightbox before the browser closes the tab.",
@@ -186,31 +241,182 @@ export function LightboxTrigger(props: LightboxTriggerProps) {
   return <Dialog.Trigger data-slot="lightbox-trigger" {...props} />;
 }
 
-export type LightboxPortalProps = Dialog.Portal.Props;
+export type LightboxPortalProps = StyledProps<Dialog.Portal.Props>;
 
-export function LightboxPortal(props: LightboxPortalProps) {
-  return <Dialog.Portal data-slot="lightbox-portal" {...useThemeScopeProps(props)} />;
+/**
+ * The lightbox's own stacking context, at `z-lightbox` (70) above the page's dialogs
+ * and popups: the scrim, the content, and every Base UI popup opened from
+ * inside, which Base UI portals into this element by default, in DOM order.
+ * A popup's own `z-popup` then counts inside the lightbox, so it is drawn above
+ * the content instead of under the scrim, and a press on it is a press inside
+ * the lightbox.
+ */
+export function LightboxPortal({ className, ...props }: LightboxPortalProps) {
+  const { portal } = lightbox();
+  return (
+    <Dialog.Portal
+      data-slot="lightbox-portal"
+      data-raft-ui-overlay=""
+      {...useThemeScopeProps(
+        usePortalContainerProps({ ...props, className: portal({ className }) }, true),
+      )}
+    />
+  );
 }
 
 export type LightboxContentProps = StyledProps<Dialog.Popup.Props>;
 
+const BODY_SELECTOR = '[data-slot="lightbox-body"]';
+
+/** The browser's own steps: an arrow key's line, and the share of the view a page keeps. */
+const LINE_STEP = 40;
+const PAGE_FRACTION = 0.875;
+
+/**
+ * Where a key the browser scrolls with takes the body, or `null` for a key
+ * that doesn't scroll (or is the browser's own shortcut, such as Ctrl+Page Down).
+ */
+function scrollKeyTarget(event: KeyboardEvent<HTMLElement>, body: HTMLElement) {
+  const { altKey, ctrlKey, key, metaKey, shiftKey } = event;
+  if (altKey) return null;
+  const page = body.clientHeight * PAGE_FRACTION;
+  const { scrollLeft: left, scrollTop: top } = body;
+  const start = { left, top: 0 };
+  const end = { left, top: body.scrollHeight };
+  if (ctrlKey || metaKey) {
+    // Cmd+Up and Cmd+Down on a Mac, Ctrl+Home and Ctrl+End elsewhere.
+    if (key === "ArrowUp" || key === "Home") return start;
+    if (key === "ArrowDown" || key === "End") return end;
+    return null;
+  }
+  switch (key) {
+    case "ArrowUp":
+      return { left, top: top - LINE_STEP };
+    case "ArrowDown":
+      return { left, top: top + LINE_STEP };
+    case "ArrowLeft":
+      return { left: left - LINE_STEP, top };
+    case "ArrowRight":
+      return { left: left + LINE_STEP, top };
+    case "PageUp":
+      return { left, top: top - page };
+    case "PageDown":
+      return { left, top: top + page };
+    case " ":
+      return { left, top: shiftKey ? top - page : top + page };
+    case "Home":
+      return start;
+    case "End":
+      return end;
+    default:
+      return null;
+  }
+}
+
+/** Whether `element` takes the key itself: a text field edits with it, a button presses with Space. */
+function takesKey(element: Element, key: string) {
+  if (isHTMLElement(element) && element.isContentEditable) return true;
+  if (element.closest("input, textarea, select")) return true;
+  return key === " " && element.closest('button, summary, [role="button"]') !== null;
+}
+
+/** Whether `element`, or a parent of it inside `popup`, scrolls: the browser scrolls that one. */
+function inScroller(element: Element, popup: Element) {
+  for (let node: Element | null = element; node && node !== popup; node = node.parentElement) {
+    const { overflowX, overflowY } = ownerWindow(node).getComputedStyle(node);
+    if (/auto|scroll/.test(overflowY) && node.scrollHeight > node.clientHeight) return true;
+    if (/auto|scroll/.test(overflowX) && node.scrollWidth > node.clientWidth) return true;
+  }
+  return false;
+}
+
+/**
+ * Document mode doesn't lock the page, so a key that would scroll it from
+ * outside the body (focus on a toolbar button, or on the content after a tap)
+ * scrolls `LightboxBody` instead, and never the page under the scrim. A key
+ * from inside a scroller is that scroller's; a key a control uses, or one a
+ * handler already took (a menu's arrows), is left alone. A popup opened
+ * inside is portaled beside the content, so its keys never come here.
+ */
+function routeScrollKey(event: KeyboardEvent<HTMLElement>) {
+  const popup = event.currentTarget;
+  const target = event.target as Element;
+  if (event.defaultPrevented || !popup.contains(target)) return;
+  if (takesKey(target, event.key) || inScroller(target, popup)) return;
+  const body = popup.querySelector<HTMLElement>(BODY_SELECTOR);
+  // Without a body of its own (a ScrollArea of the caller's), the key does nothing.
+  const to = scrollKeyTarget(event, body ?? popup);
+  if (to === null) return;
+  event.preventDefault();
+  body?.scrollTo(to);
+}
+
+/**
+ * The full-screen layer, with the scrim behind it. Popups opened inside it
+ * are drawn above it (`LightboxPortal`). `initialFocus` and `finalFocus` are
+ * `false` by default, so focus doesn't move when it opens or closes, except
+ * in document mode (`modal="trap-focus"`): focus moves into the lightbox when
+ * it opens and back to `LightboxTrigger` when it closes. It lands on
+ * `LightboxBody`, so the keys that scroll scroll the document at once; on the
+ * first control when there is no body; and on the lightbox itself after a
+ * tap, so a phone shows no ring and opens no keyboard. A key that would
+ * scroll the page under the scrim scrolls the body instead.
+ *
+ * A lightbox opened from state passes `finalFocus={openerRef}` so focus goes
+ * back to what opened it.
+ */
 export function LightboxContent({
   className,
-  initialFocus = false,
-  finalFocus = false,
+  initialFocus,
+  finalFocus,
+  onKeyDown,
+  ref,
+  children,
   ...props
 }: LightboxContentProps) {
-  const { backdrop, content } = lightbox();
+  const documentMode = useContext(LightboxModalContext) === "trap-focus";
+  const nested = useStackedOnKind() != null;
+  const { backdrop, content } = lightbox({ nested });
+  const [setRef, getRef] = useMergedRef<HTMLDivElement>(ref);
+  // Base UI's own default, with LightboxBody first: the popup after a tap,
+  // otherwise the body, otherwise the first control (`true`).
+  const documentInitialFocus = useCallback(
+    (openType: string) => {
+      const popup = getRef();
+      if (openType === "touch") return popup;
+      return popup?.querySelector<HTMLElement>(BODY_SELECTOR) ?? true;
+    },
+    [getRef],
+  );
+  const handleKeyDown = useCallback<NonNullable<LightboxContentProps["onKeyDown"]>>(
+    (event) => {
+      onKeyDown?.(event);
+      if (documentMode) routeScrollKey(event);
+    },
+    [documentMode, onKeyDown],
+  );
   return (
     <LightboxPortal>
-      <Dialog.Backdrop data-slot="lightbox-backdrop" className={backdrop()} />
+      {/* Always rendered: Base UI skips the backdrop of a dialog opened under
+          another, which left a lightbox opened from a dialog without a scrim. */}
+      <Dialog.Backdrop
+        data-slot="lightbox-backdrop"
+        data-nested={nested ? "" : undefined}
+        forceRender
+        className={backdrop()}
+      />
       <Dialog.Popup
         data-slot="lightbox-content"
-        initialFocus={initialFocus}
-        finalFocus={finalFocus}
+        ref={setRef}
+        initialFocus={initialFocus ?? (documentMode ? documentInitialFocus : false)}
+        finalFocus={finalFocus ?? documentMode}
         className={content({ className })}
+        onKeyDown={handleKeyDown}
         {...props}
-      />
+      >
+        {/* Opened from a sheet, its popups keep to the window, not to the sheet under it. */}
+        <PopupSheetReset>{children}</PopupSheetReset>
+      </Dialog.Popup>
     </LightboxPortal>
   );
 }
@@ -321,6 +527,51 @@ export function LightboxActions({ render, className, ...props }: LightboxActions
       slot: "lightbox-actions",
     },
   });
+}
+
+export type LightboxBodyProps = Omit<ScrollAreaProps, "overscroll">;
+
+/**
+ * The scrolling body of a document-mode lightbox (`modal="trap-focus"`),
+ * under `LightboxToolbar`: a ScrollArea that fills the rest of the content
+ * (`min-h-0 flex-1`) on `layer-canvas`, the toolbar's surface. Pass a
+ * `className` for another surface (`bg-layer-sidebar`). It takes the pointer
+ * back from `LightboxContent`, which lets it through to the scrim, and never
+ * passes a scroll on to the page under the scrim (`overscroll-contain`, also
+ * while it has nothing to scroll; `overscroll-none` in `className` also stops
+ * the bounce). Every other ScrollArea prop, `render` included, is the area's.
+ *
+ * It is a tab stop even when it has nothing to scroll (`tabIndex={0}`), as it
+ * takes focus when the lightbox opens, and draws its focus ring inside its
+ * edge, which is the window's. Its content keeps clear of a phone's safe
+ * areas at the bottom and the sides, around the caller's own content box
+ * (`contentClassName`), so the scrollbar stays at the edge.
+ */
+export function LightboxBody({
+  children,
+  className,
+  contentClassName,
+  contentStyle,
+  ...props
+}: LightboxBodyProps) {
+  const { body, bodyContent } = lightbox();
+  return (
+    <ScrollArea
+      data-slot="lightbox-body"
+      tabIndex={0}
+      {...props}
+      className={body({ className })}
+      contentClassName={bodyContent()}
+    >
+      {contentClassName !== undefined || contentStyle !== undefined ? (
+        <div data-slot="lightbox-body-content" className={contentClassName} style={contentStyle}>
+          {children}
+        </div>
+      ) : (
+        children
+      )}
+    </ScrollArea>
+  );
 }
 
 export type LightboxStageProps = useRender.ComponentProps<"div">;

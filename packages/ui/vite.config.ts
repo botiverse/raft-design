@@ -50,6 +50,21 @@ const touchBrowser = ((): BrowserProviderOption => {
 
 export default defineConfig({
   plugins: [tailwindcss()],
+  resolve: {
+    // The tests read ricons from source, as tsconfig.json's `paths` does, so
+    // they need no build of packages/icons first. The package itself imports
+    // "@botiverse/ricons" (a dependency, so `pack` leaves it external).
+    alias: [
+      {
+        find: /^@botiverse\/ricons$/,
+        replacement: join(import.meta.dirname, "../icons/src/index.ts"),
+      },
+      {
+        find: /^@botiverse\/ricons\/styles\.css$/,
+        replacement: join(import.meta.dirname, "../icons/src/styles.css"),
+      },
+    ],
+  },
   test: {
     browser: {
       provider: playwright(),
@@ -74,11 +89,29 @@ export default defineConfig({
     },
   },
   pack: {
+    // Without tsconfig.json's `paths` to ricons' source (tsconfig.build.json).
+    tsconfig: "tsconfig.build.json",
     // Emit one ESM module per source module (mirrors src/) instead of one
     // ~620 KB index.mjs, so consumers' bundlers can drop unused components.
     // Paired with "sideEffects" in package.json.
     unbundle: true,
     plugins: [
+      {
+        // dist/index.mjs and dist/wip.mjs are the drag Escape guard plus
+        // `export * from "./<entry>-exports.mjs"`, as in src/: the bundler
+        // flattens the re-export into one import per component, and an entry
+        // in "sideEffects" keeps every import it has, so a consumer's bundler
+        // put each component the app used on any lazy page in the chunk that
+        // loads raft-ui first (src/index-exports.ts).
+        name: "raft-ui:entries-reexport-barrel",
+        generateBundle(_options: unknown, bundle: Record<string, { type: string; code?: string }>) {
+          for (const entry of ["index", "wip"]) {
+            const chunk = bundle[`${entry}.mjs`];
+            if (chunk?.type !== "chunk" || !bundle[`${entry}-exports.mjs`]) continue;
+            chunk.code = `import "./lib/drag-escape.mjs";\nexport * from "./${entry}-exports.mjs";\n`;
+          }
+        },
+      },
       {
         // Component CSS ships through styles.css (copied below), never through
         // the JS, so drop the relative `import "./x.css"` lines a component
@@ -99,15 +132,28 @@ export default defineConfig({
     },
     entry: {
       index: "src/index.ts",
+      // The entries' names, apart from the entries (which add the drag Escape
+      // guard): own modules, so dist/index.mjs stays the guard plus
+      // `export * from "./index-exports.mjs"` (src/index-exports.ts says why).
+      "index-exports": "src/index-exports.ts",
       cn: "src/lib/cn.ts",
       wip: "src/wip.ts",
+      "wip-exports": "src/wip-exports.ts",
+      lint: "src/lint/index.ts",
     },
     copy: [
+      {
+        from: "src/components/steps/ottie-assets/*.webp",
+        to: "dist/components/steps/ottie-assets",
+      },
       { from: "src/foundation.css", to: "dist", rename: "foundation.css" },
       { from: "src/tokens.json", to: "dist", rename: "tokens.json" },
+      { from: "src/tokens.resolved.json", to: "dist", rename: "tokens.resolved.json" },
       { from: "src/themes.css", to: "dist", rename: "themes.css" },
       { from: "src/styles.css", to: "dist", rename: "styles.css" },
       { from: "src/fonts.css", to: "dist", rename: "fonts.css" },
+      // Oxlint's `extends` takes a file path, so the recommended config ships as JSON.
+      { from: "src/lint/recommended.json", to: "dist/lint", rename: "recommended.json" },
       {
         from: "src/components/timeline/timeline.css",
         to: "dist/components/timeline",
@@ -146,7 +192,8 @@ export default defineConfig({
   lint: {
     options: {
       typeAware: true,
-      typeCheck: true,
+      // The type check is tsrs (`typecheck:tsrs`, CI's Type check step).
+      typeCheck: false,
     },
   },
   fmt: {},

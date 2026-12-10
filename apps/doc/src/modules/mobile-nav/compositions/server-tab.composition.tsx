@@ -12,7 +12,6 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import {
-  ArtifactIcon,
   Avatar,
   AvatarBadge,
   AvatarFallback,
@@ -36,10 +35,11 @@ import {
   MobileNavServerPopoverList,
   MobileNavServerPopoverRow,
   MobileNavServerPopoverRowBody,
-  MobileNavServerPopoverRowDescription,
+  MobileNavServerPopoverRowSubtitle,
   MobileNavServerPopoverRowLabel,
 } from "@botiverse/raft-ui/wip";
 import { SERVERS, TABS } from "../server-tab.fixtures";
+import { ArtifactIcon } from "@botiverse/ricons";
 
 const TOP_RIGHT: AvatarBadgeOffset = ["100%", 0];
 
@@ -141,9 +141,9 @@ export function MobileNavServerTabComposition() {
                     </Avatar>
                     <MobileNavServerPopoverRowBody>
                       <MobileNavServerPopoverRowLabel>{item.name}</MobileNavServerPopoverRowLabel>
-                      <MobileNavServerPopoverRowDescription>
+                      <MobileNavServerPopoverRowSubtitle>
                         {item.slug}
-                      </MobileNavServerPopoverRowDescription>
+                      </MobileNavServerPopoverRowSubtitle>
                     </MobileNavServerPopoverRowBody>
                     {item.id === serverId ? (
                       <Check aria-label="Current server" />

@@ -14,36 +14,67 @@ import { Spinner } from "../spinner/index";
 // disabled lays the medium hover tier on hover and press instead of changing fill.
 // A frameless icon button that is disabled only greys its icon: no box appears
 // (DS IconButton), while a disabled text button keeps the sunken fill.
+// Open (design/foundations/states.md#open): while the popover, menu, dialog
+// or sheet a button opened floats over the page, the button holds its press
+// tier, read from its own aria-expanded so it can't drift from the popup. A
+// side panel's toggle is PanelToggleAction, not a Button.
 const sticker = (fill: string) => [
   `border-sticker-ink ${fill} text-sticker-ink ring-[1.5px] ring-sticker-edge`,
   "hover:overlay-sticker-medium active:overlay-sticker-medium",
+  "open-popup:overlay-sticker-medium",
 ];
 const outline = (ink: string) => [
   `border-line-strong bg-layer-card ${ink}`,
   "hover:overlay-medium active:overlay-medium",
+  "open-popup:overlay-medium",
 ];
 
-// Three text sizes and two icon sizes, nothing in between, so a button reads
+// Three text sizes and three icon sizes, nothing in between, so a button reads
 // the same wherever it sits; the 32px ones (34px with a mouse on a desktop)
 // keep a 44px hit area through an overhanging ::after. An absolute ::after is
 // placed from the padding box, so each overhang adds the 1.5px border back:
 // 32 - 3 + 2 x (6 + 1.5) = 44, and with a mouse 34 - 3 + 2 x (5 + 1.5) = 44. `lg`, `icon-lg` and `xl` take the control height, 44px
 // (52px) on a phone and 34px (40px) with a mouse on a desktop, from the token layer; there
 // `lg` and `icon-lg` overhang by `control-hit` to keep 44px. `xs` and `sm`
-// are deprecated aliases of `md`, `icon-xs` and `icon-sm` of `icon-md`, kept
-// until raft-ui 1.0 (codemods/button-sizes.mjs renames them).
+// are deprecated aliases of `md`, and `icon-xs` of `icon-md`, kept until
+// raft-ui 1.0 (codemods/button-sizes.mjs renames them).
+// `icon-sm` is a row's action, the icon-only button on a line of a row or a
+// card (a comment header's More): 28px with every pointer (`row-action-size`,
+// the bar button's size on a desktop), a 16px icon, and a 44px hit area: past
+// each side by what it lacks of the control target (the control height plus
+// its hit inset, 44 with every pointer), plus the 1.5px border.
 // With a mouse on a desktop `md` is the control height (34px), the one
 // desktop size of a field, a select, a tab and a menu row (stdrc, 2026-11-04),
 // its hit area reaching the control's 44px.
+// `compact` is an action on a dense status line (the line under an agent's
+// name, the line under a row: Retry, Recheck, Undo): the size follows the line,
+// never the label beside it. Drawn `control-height-compact`, the status
+// chip's height (22px; 20px with a mouse on a desktop), at the chip's radius with a `text-caption` label and
+// a 14px icon (Iconography › Sizes: chips). On a touch screen its ::after
+// overhangs by 11px past each side plus the 1.5px border, 22 - 3 + 2 x 12.5 =
+// 44; with a mouse on a desktop by the control hit inset, as `md` does.
+// An icon marked `data-icon` that isn't an svg (an `<img>` mark) takes the
+// svg's size at that size, not the font's: 16px in `md`, 18px in `lg` and
+// `xl` (Iconography › Sizes). A `size-` class of its own still wins.
 const textMd = [
-  "h-8 md:pointer-fine:h-control gap-2 rounded-control px-3 py-0 text-control",
+  "h-control-small gap-2 rounded-control px-3 py-0 text-control",
   "has-data-[icon=inline-start]:pl-2.5 has-data-[icon=inline-end]:pr-2.5",
-  "[&_svg:not([class*='size-'])]:size-4 **:data-icon:size-[1em]",
+  "[&_svg:not([class*='size-'])]:size-4 [&_[data-icon]:not(svg):not([class*='size-'])]:size-4",
   "after:absolute after:inset-x-0 after:-inset-y-[calc(--spacing(1.5)+1.5px)]",
   "md:pointer-fine:after:-inset-y-[calc(var(--control-hit-inset)+1.5px)]",
 ];
+const textCompact = [
+  "h-control-compact gap-1.5 rounded-chip px-2 py-0 text-caption md:pointer-fine:rounded-sticker",
+  "[&_svg:not([class*='size-'])]:size-3.5 [&_[data-icon]:not(svg):not([class*='size-'])]:size-3.5",
+  "after:absolute after:inset-x-0 after:-inset-y-[calc(11px+1.5px)]",
+  "md:pointer-fine:after:-inset-y-[calc(var(--control-hit-inset)+1.5px)]",
+];
+const iconSm = [
+  "size-row-action rounded-chip p-0 [&_svg:not([class*='size-'])]:size-4",
+  "after:absolute after:-inset-[calc((var(--control-height)+2*var(--control-hit-inset)-var(--row-action-size))/2+1.5px)]",
+];
 const iconMd = [
-  "size-8 md:pointer-fine:size-control rounded-control p-0 [&_svg:not([class*='size-'])]:size-[18px]",
+  "size-control-small rounded-control p-0 [&_svg:not([class*='size-'])]:size-[18px]",
   "after:absolute after:-inset-[calc(--spacing(1.5)+1.5px)]",
   "md:pointer-fine:after:-inset-[calc(var(--control-hit-inset)+1.5px)]",
 ];
@@ -54,7 +85,6 @@ export const buttonVariants = tv({
       "relative inline-flex shrink-0 items-center justify-center",
       "whitespace-nowrap select-none",
       "rounded-none border-[1.5px] font-sans font-bold shadow-none",
-      "transition-colors duration-100",
       "outline-[1px] outline-offset-2 outline-transparent focus-visible:outline-transparent",
       "focus-visible:shadow-focus",
       "data-[loading=true]:cursor-wait data-[loading=true]:opacity-100",
@@ -63,18 +93,22 @@ export const buttonVariants = tv({
       // focusableWhenDisabled path (aria-disabled) keeps them so a wrapping
       // Tooltip can say why the action is unavailable, and mirrors every
       // disabled: class so both paths look the same: grey fill, no overlay,
-      // nothing that moves on hover or press.
+      // nothing that moves on hover or press. A busy button is aria-disabled
+      // too (it keeps its focus) but keeps its colors: data-loading marks it,
+      // so the grey skips it and its hover overlay stays off.
       "disabled:pointer-events-none aria-disabled:cursor-not-allowed",
       "disabled:transform-none aria-disabled:transform-none",
       "aria-disabled:hover:translate-none",
       "aria-disabled:active:translate-none aria-disabled:active:scale-none",
       "disabled:opacity-100 aria-disabled:opacity-100",
       "disabled:border-line-hairline disabled:bg-fill-muted disabled:bg-none disabled:text-foreground-disabled disabled:ring-0",
-      "aria-disabled:border-line-hairline aria-disabled:bg-fill-muted aria-disabled:bg-none aria-disabled:text-foreground-disabled aria-disabled:ring-0",
+      "aria-disabled:not-data-[loading=true]:border-line-hairline aria-disabled:not-data-[loading=true]:bg-fill-muted aria-disabled:not-data-[loading=true]:bg-none aria-disabled:not-data-[loading=true]:text-foreground-disabled aria-disabled:not-data-[loading=true]:ring-0",
+      "data-[loading=true]:bg-none",
     ],
     content:
-      "relative z-10 inline-flex min-w-0 max-w-full items-center justify-center gap-[inherit] data-[loading=true]:invisible",
-    loadingIndicator: "pointer-events-none absolute inset-0 z-10 flex items-center justify-center",
+      "relative z-raised inline-flex min-w-0 max-w-full items-center justify-center gap-[inherit] data-[loading=true]:invisible",
+    loadingIndicator:
+      "pointer-events-none absolute inset-0 z-raised flex items-center justify-center",
   },
   variants: {
     variant: {
@@ -93,6 +127,7 @@ export const buttonVariants = tv({
         root: [
           "border-transparent bg-transparent text-foreground",
           "hover:bg-fill-medium active:bg-fill-medium",
+          "open-popup:bg-fill-medium",
         ],
       },
       // Frameless, on the yellow frame (rail, top bar, desktop title bar): the
@@ -102,9 +137,9 @@ export const buttonVariants = tv({
         root: [
           "border-transparent bg-transparent text-foreground-on-frame",
           "hover:bg-fill-frame-medium active:bg-fill-frame-medium",
-          "aria-expanded:bg-fill-frame-medium data-popup-open:bg-fill-frame-medium",
+          "open-popup:bg-fill-frame-medium",
           "disabled:border-transparent disabled:bg-transparent",
-          "aria-disabled:border-transparent aria-disabled:bg-transparent",
+          "aria-disabled:not-data-[loading=true]:border-transparent aria-disabled:not-data-[loading=true]:bg-transparent",
         ],
       },
     },
@@ -112,12 +147,14 @@ export const buttonVariants = tv({
       xs: { root: textMd },
       sm: { root: textMd },
       md: { root: textMd },
+      // An action on a dense status line: see textCompact.
+      compact: { root: textCompact },
       // Dialog and sheet footers, forms.
       lg: {
         root: [
           "h-control gap-2 rounded-(--control-radius) px-4 py-0 text-subhead",
           "has-data-[icon=inline-start]:pl-3.5 has-data-[icon=inline-end]:pr-3.5",
-          "[&_svg:not([class*='size-'])]:size-[18px] **:data-icon:size-[1em]",
+          "[&_svg:not([class*='size-'])]:size-[18px] [&_[data-icon]:not(svg):not([class*='size-'])]:size-[18px]",
           "after:absolute after:inset-x-0 after:-inset-y-[calc(var(--spacing-control-hit)+1.5px)]",
         ],
       },
@@ -126,11 +163,11 @@ export const buttonVariants = tv({
       xl: {
         root: [
           "h-control-cta gap-2 rounded-control px-5 py-0 text-body",
-          "[&_svg:not([class*='size-'])]:size-[18px] **:data-icon:size-[1em]",
+          "[&_svg:not([class*='size-'])]:size-[18px] [&_[data-icon]:not(svg):not([class*='size-'])]:size-[18px]",
         ],
       },
       "icon-xs": { root: iconMd },
-      "icon-sm": { root: iconMd },
+      "icon-sm": { root: iconSm },
       "icon-md": { root: iconMd },
       "icon-lg": {
         root: [
@@ -162,13 +199,23 @@ export const buttonVariants = tv({
         ],
       },
     },
+    // A frameless text button aligns by its label: it declares how far the
+    // label sits inside its edge, and a line that starts with text pulls it
+    // out by that much (alignment.md › a shape beside plain text; PanelNotice).
+    {
+      variant: "ghost",
+      size: ["xs", "sm", "md"],
+      class: {
+        root: "[--label-inset:--spacing(3)] has-data-[icon=inline-start]:[--label-inset:--spacing(2.5)]",
+      },
+    },
     {
       variant: "ghost",
       size: ["icon-xs", "icon-sm", "icon-md", "icon-lg"],
       class: {
         root: [
           "disabled:border-transparent disabled:bg-transparent",
-          "aria-disabled:border-transparent aria-disabled:bg-transparent",
+          "aria-disabled:not-data-[loading=true]:border-transparent aria-disabled:not-data-[loading=true]:bg-transparent",
         ],
       },
     },
@@ -182,12 +229,16 @@ export const buttonVariants = tv({
     },
     {
       variant: "ghost",
-      size: ["icon-xs", "icon-sm", "icon-md"],
-      // Its icon box from its edge: 7px in a 32px button; with a mouse the
-      // button is the 34px control height, so 8px.
-      class: {
-        root: "[--icon-inset:calc((--spacing(8)-18px)/2)] md:pointer-fine:[--icon-inset:calc((var(--control-height)-18px)/2)]",
-      },
+      size: "icon-sm",
+      // Its 16px icon box from its edge: 6px in a 28px button.
+      class: { root: "[--icon-inset:calc((var(--row-action-size)-16px)/2)]" },
+    },
+    {
+      variant: "ghost",
+      size: ["icon-xs", "icon-md"],
+      // Its icon box from its edge: 7px in the 32px button, 8px in the 34px
+      // one with a mouse (`control-height-small`).
+      class: { root: "[--icon-inset:calc((var(--control-height-small)-18px)/2)]" },
     },
     // On the frame the controls are the frame item (`frame-item-height`: 36px, the 34px control height with a mouse) of the top bar
     // and title bar (DS `rf-topbar__ws`: 15/20 700, 10px each side), with a
@@ -201,7 +252,7 @@ export const buttonVariants = tv({
     },
     {
       variant: "on-frame",
-      size: ["icon-xs", "icon-sm", "icon-md"],
+      size: ["icon-xs", "icon-md"],
       class: {
         root: [
           "size-(--frame-item-height) after:-inset-[calc((44px-var(--frame-item-height))/2+1.5px)] [&_svg:not([class*='size-'])]:size-5",
@@ -214,18 +265,19 @@ export const buttonVariants = tv({
 
 const FRAMELESS = new Set(["ghost", "on-frame"]);
 const ICON_SIZES = new Set(["icon-xs", "icon-sm", "icon-md", "icon-lg"]);
+const LABEL_INSET_SIZES = new Set(["xs", "sm", "md"]);
 
 type ButtonVariantProps = VariantProps<typeof buttonVariants>;
 
-/** The Button sizes: `md`, `lg`, `xl`, `icon-md` and `icon-lg`. */
-export type ButtonSize = "md" | "lg" | "xl" | "icon-md" | "icon-lg";
+/** The Button sizes: `md`, `lg`, `xl`, `compact`, `icon-sm`, `icon-md` and `icon-lg`. */
+export type ButtonSize = "md" | "lg" | "xl" | "compact" | "icon-sm" | "icon-md" | "icon-lg";
 
 /**
- * Deprecated: `xs` and `sm` render as `md`, `icon-xs` and `icon-sm` as
- * `icon-md`. Removed in raft-ui 1.0; run
+ * Deprecated: `xs` and `sm` render as `md`, `icon-xs` as `icon-md`. Removed
+ * in raft-ui 1.0; run
  * `node node_modules/@botiverse/raft-ui/codemods/button-sizes.mjs <src>`.
  */
-export type DeprecatedButtonSize = "xs" | "sm" | "icon-xs" | "icon-sm";
+export type DeprecatedButtonSize = "xs" | "sm" | "icon-xs";
 
 export type ButtonProps = StyledProps<BaseButton.Props> &
   Omit<ButtonVariantProps, "size"> &
@@ -233,13 +285,25 @@ export type ButtonProps = StyledProps<BaseButton.Props> &
     /**
      * `md` (32px) and `icon-md` for rows, cards, banners, toolbars and panel
      * headers; `lg` and `icon-lg` (the control height) for dialog footers,
-     * forms and beside a field; `xl` for a full-width call to action. The size
-     * follows the place: see Button › Size by place.
+     * forms and beside a field; `xl` for a full-width call to action;
+     * `icon-sm` (28px, a 44px hit area) for an icon-only action on a line of
+     * a row or a card, such as a comment header's More, never in a toolbar;
+     * `compact` (22px, 20px with a mouse on a desktop, a 44px touch target)
+     * for an action on a dense status line, such as Retry after an agent's
+     * status chip. The size follows the place: see Button › Size by place.
      *
-     * `xs`, `sm`, `icon-xs` and `icon-sm` are deprecated aliases of `md` and
-     * `icon-md`, removed in raft-ui 1.0 (`codemods/button-sizes.mjs`).
+     * `xs`, `sm` and `icon-xs` are deprecated aliases of `md` and `icon-md`,
+     * removed in raft-ui 1.0 (`codemods/button-sizes.mjs`).
      */
-    size?: "md" | "lg" | "xl" | "icon-md" | "icon-lg" | DeprecatedButtonSize;
+    size?:
+      | "md"
+      | "lg"
+      | "xl"
+      | "compact"
+      | "icon-sm"
+      | "icon-md"
+      | "icon-lg"
+      | DeprecatedButtonSize;
     /**
      * Busy: shows the spinner and blocks activation (click, Enter, Space and
      * form submission) while keeping the button focusable. A busy button is
@@ -278,8 +342,11 @@ export function Button({
       data-icon-inset={
         FRAMELESS.has(variant ?? "default") && ICON_SIZES.has(size ?? "md") ? "" : undefined
       }
+      data-label-inset={variant === "ghost" && LABEL_INSET_SIZES.has(size ?? "md") ? "" : undefined}
       className={root({ className })}
-      data-loading={loading ? "true" : undefined}
+      // Busy, not disabled: what keeps the button's colors (see the recipe).
+      // A disabled button that is also loading greys like any disabled one.
+      data-loading={loading && !disabled ? "true" : undefined}
       disabled={disabled || loading}
       // A busy button must not drop the focus a press left on it: natively
       // disabling a focused button sends focus to <body>, and it doesn't come

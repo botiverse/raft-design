@@ -6,6 +6,8 @@ import { createPortal } from "react-dom";
 import { DragOverlay, defaultDropAnimationSideEffects, useDndContext } from "@dnd-kit/core";
 import type { DropAnimation, Modifier } from "@dnd-kit/core";
 import { cn } from "../../lib/cn";
+import { isNode, ownerDocument, ownerWindow } from "../../lib/owner-window";
+import { usePortalContainer } from "../../lib/portal-container";
 import { useTheme } from "../../lib/theme/use-theme";
 import { drag, LIFT_CLASS } from "./drag.recipe";
 
@@ -86,8 +88,16 @@ export function useDragSiblingTransition() {
 
 const KEYBOARD_OFFSET = `${DRAG_KEYBOARD_OFFSET_PX}px ${DRAG_KEYBOARD_OFFSET_PX}px`;
 
-function isKeyboardEvent(event: Event | null): event is KeyboardEvent {
-  return typeof KeyboardEvent !== "undefined" && event instanceof KeyboardEvent;
+/**
+ * Whether `event` is a key press: by its shape, not `instanceof KeyboardEvent`,
+ * which is false for an event of another window (PortalContainerProvider).
+ */
+export function isKeyboardEvent(event: Event | null): event is KeyboardEvent {
+  return (
+    event != null &&
+    event.type.startsWith("key") &&
+    typeof (event as KeyboardEvent).key === "string"
+  );
 }
 
 /**
@@ -126,10 +136,12 @@ export function cancelDrag(win: Window = window) {
 }
 
 /**
- * Above every raft-ui layer (popovers 50, a stacked dialog 60, toasts and the
- * lightbox 70) and an app's own top layers: the copy in the hand is always on
- * top. dnd-kit's own default.
+ * `--z-index-drag` (`z-drag`) as a number: above every raft-ui layer (popups
+ * and dialogs 50, a `layer={1}` dialog 60, the lightbox 70, toasts 80) and an
+ * app's own top layers, among the layers rendered in
+ * `document.body`, where the copy goes by default. dnd-kit's own default.
  */
+// raft-ui: z-index --z-index-drag as a number: the DragOverlay of dnd-kit takes its zIndex as a number.
 export const DRAG_LIFT_Z_INDEX = 999;
 
 const noSubscribe = () => () => {};
@@ -137,13 +149,14 @@ const clientBody = () => document.body;
 const serverBody = () => null;
 
 /**
- * For a component whose copy goes to `document.body` unless it is told
- * otherwise: `undefined` is the body (once on the client, so hydration
- * matches), `null` is in place, and an element is that element.
+ * Where the copy goes: `undefined` is the nearest PortalContainerProvider's
+ * container, else the body (once on the client, so hydration matches), `null`
+ * is in place, and an element is that element.
  */
-export function useLiftContainer(container: Element | DocumentFragment | null | undefined) {
+function useLiftContainer(container: Element | DocumentFragment | null | undefined) {
   const body = useSyncExternalStore(noSubscribe, clientBody, serverBody);
-  return container === undefined ? body : container;
+  const provided = usePortalContainer();
+  return container === undefined ? (provided ?? body) : container;
 }
 
 export type DragLiftProps = {
@@ -166,10 +179,15 @@ export type DragLiftProps = {
    */
   autoScroll?: boolean;
   /**
-   * Render the copy in another element, such as `document.body` when an
-   * ancestor has a transform (a drawer, a dialog), which would offset a
-   * `position: fixed` copy. It keeps the theme scope it was rendered in
-   * (`light` / `dark`), as raft-ui's portals do. By default it renders in place.
+   * Where the copy renders: `document.body` by default (the nearest
+   * `PortalContainerProvider`'s container under one), so no ancestor holds
+   * it in, neither a stacking context (a ScrollArea, an `isolate`) it couldn't
+   * rise out of nor a transform (a drawer, a dialog) that would offset a
+   * `position: fixed` copy. Another element renders it there, and `null` in
+   * place. It keeps the theme scope it was rendered in (`light` / `dark`), as
+   * raft-ui's portals do, and the item's writing direction (`dir`). Nothing
+   * else is inherited from where it was picked up (font, colour, custom
+   * properties a container sets): give the copy its own styles.
    */
   container?: Element | DocumentFragment | null;
   /** @default DRAG_LIFT_Z_INDEX (999) */
@@ -199,8 +217,16 @@ export function DragLift({
 }: DragLiftProps) {
   const { lift } = drag();
   const { resolvedMode } = useTheme();
+  const target = useLiftContainer(container);
   const reduced = useSyncExternalStore(subscribeReducedMotion, reducedMotion, () => false);
-  const { activatorEvent } = useDndContext();
+  const { activatorEvent, activeNode } = useDndContext();
+  // A copy in the body inherits nothing from where it was picked up; carry
+  // the writing direction over, as the theme is. Read once per drag: the
+  // active node doesn't change during one, and this renders on every move.
+  const dir = useMemo(
+    () => (activeNode ? ownerWindow(activeNode).getComputedStyle(activeNode).direction : undefined),
+    [activeNode],
+  );
   // By keyboard the copy sits a little down and right of its place, so the
   // dashed outline under it shows. Drawn on the copy, not the overlay dnd-kit
   // measures, so it moves no drop target.
@@ -229,12 +255,12 @@ export function DragLift({
   return (
     <>
       <DragSession autoScroll={autoScroll} />
-      {container
+      {target
         ? createPortal(
-            <div data-slot="drag-lift-portal" className={cn("contents", resolvedMode)}>
+            <div data-slot="drag-lift-portal" className={cn("contents", resolvedMode)} dir={dir}>
               {overlay}
             </div>,
-            container,
+            target,
           )
         : overlay}
     </>
@@ -264,34 +290,40 @@ function DragSession({ autoScroll }: { autoScroll: boolean }) {
 
   useEffect(() => {
     if (!dragging) return;
-    const root = document.documentElement;
+    // The document the drag started in: another window's under
+    // PortalContainerProvider, whose pointer, focus and frames are its own.
+    const target = activatorEvent?.target;
+    const origin = isNode(target) ? target : null;
+    const doc = ownerDocument(origin);
+    const view = ownerWindow(origin);
+    const root = doc.documentElement;
     root.setAttribute("data-dragging", "");
     if (activatorEvent && !viaKeyboard) trackPointer(activatorEvent as PointerEvent);
     const onMove = (event: PointerEvent | TouchEvent) => trackPointer(event);
     // Cancel paths dnd-kit leaves open: the window losing focus (a switch to
     // another app), and the tab going hidden for a sensor that misses it.
-    const onBlur = () => cancelDrag();
+    const onBlur = () => cancelDrag(view);
     const onVisibility = () => {
-      if (document.visibilityState === "hidden") cancelDrag();
+      if (doc.visibilityState === "hidden") cancelDrag(view);
     };
-    window.addEventListener("pointermove", onMove, { capture: true, passive: true });
-    window.addEventListener("touchmove", onMove, { capture: true, passive: true });
-    window.addEventListener("blur", onBlur);
-    document.addEventListener("visibilitychange", onVisibility);
+    view.addEventListener("pointermove", onMove, { capture: true, passive: true });
+    view.addEventListener("touchmove", onMove, { capture: true, passive: true });
+    view.addEventListener("blur", onBlur);
+    doc.addEventListener("visibilitychange", onVisibility);
     let frame = 0;
     const tick = () => {
-      if (pointer.known) autoScrollAt(pointer.x, pointer.y);
-      frame = requestAnimationFrame(tick);
+      if (pointer.known) autoScrollAt(pointer.x, pointer.y, doc);
+      frame = view.requestAnimationFrame(tick);
     };
-    if (autoScroll && !viaKeyboard) frame = requestAnimationFrame(tick);
+    if (autoScroll && !viaKeyboard) frame = view.requestAnimationFrame(tick);
     return () => {
       root.removeAttribute("data-dragging");
       pointer.known = false;
-      window.removeEventListener("pointermove", onMove, { capture: true });
-      window.removeEventListener("touchmove", onMove, { capture: true });
-      window.removeEventListener("blur", onBlur);
-      document.removeEventListener("visibilitychange", onVisibility);
-      cancelAnimationFrame(frame);
+      view.removeEventListener("pointermove", onMove, { capture: true });
+      view.removeEventListener("touchmove", onMove, { capture: true });
+      view.removeEventListener("blur", onBlur);
+      doc.removeEventListener("visibilitychange", onVisibility);
+      view.cancelAnimationFrame(frame);
     };
   }, [dragging, viaKeyboard, autoScroll, activatorEvent]);
 
@@ -299,7 +331,7 @@ function DragSession({ autoScroll }: { autoScroll: boolean }) {
 }
 
 function scrollable(element: Element) {
-  const style = getComputedStyle(element);
+  const style = ownerWindow(element).getComputedStyle(element);
   return {
     x: /(auto|scroll)/.test(style.overflowX) && element.scrollWidth > element.clientWidth,
     y: /(auto|scroll)/.test(style.overflowY) && element.scrollHeight > element.clientHeight,
@@ -318,10 +350,14 @@ function scrollDelta(start: number, end: number, at: number, position: number, m
   return 0;
 }
 
-/** Scrolls the nearest area under the point that can still scroll toward the edge it is near. */
-export function autoScrollAt(x: number, y: number) {
-  let element = document.elementFromPoint(x, y);
-  while (element && element !== document.documentElement && element !== document.body) {
+/**
+ * Scrolls the nearest area under the point that can still scroll toward the
+ * edge it is near: in `doc`, the page's document by default.
+ */
+export function autoScrollAt(x: number, y: number, doc: Document = document) {
+  const view = ownerWindow(doc);
+  let element = doc.elementFromPoint(x, y);
+  while (element && element !== doc.documentElement && element !== doc.body) {
     const can = scrollable(element);
     if (can.x || can.y) {
       const rect = element.getBoundingClientRect();
@@ -350,13 +386,13 @@ export function autoScrollAt(x: number, y: number) {
     }
     element = element.parentElement;
   }
-  const page = document.scrollingElement ?? document.documentElement;
+  const page = doc.scrollingElement ?? doc.documentElement;
   const dy = scrollDelta(
     0,
-    window.innerHeight,
+    view.innerHeight,
     y,
     page.scrollTop,
-    page.scrollHeight - window.innerHeight - 1,
+    page.scrollHeight - view.innerHeight - 1,
   );
-  if (dy) window.scrollBy(0, dy);
+  if (dy) view.scrollBy(0, dy);
 }

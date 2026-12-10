@@ -8,14 +8,12 @@ export const inboxItem = tv({
       "has-data-[slot=inbox-item-selection]:grid-cols-[auto_minmax(0,1fr)_auto]",
       "has-data-[slot=inbox-item-leading]:grid-cols-[auto_minmax(0,1fr)_auto]",
       "has-data-[slot=inbox-item-selection]:has-data-[slot=inbox-item-leading]:grid-cols-[auto_auto_minmax(0,1fr)_auto]",
-      "gap-x-3 gap-y-0 rounded-none border-0 py-3",
-      // With a mouse a rich row keeps 8px above and below its content, as a
-      // search result does, so a two-line item is 60 and the list reads at
-      // the desktop's density (stdrc, 2026-11-04).
-      "md:pointer-fine:py-2",
-      // On a touch screen an item is the rich row (ListRow default): at least
-      // 56px, 8px above and below its content, in either density.
-      "pointer-coarse:min-h-14 pointer-coarse:py-2",
+      "gap-x-3 gap-y-0 rounded-none border-0",
+      // The rich row (`list-row` tokens, shared with the apps): 8px above and
+      // below its content at every width and with every pointer, so a
+      // two-line item is 60 with a mouse (stdrc, 2026-11-04); at least 56px
+      // on a touch screen, no floor with a mouse, in either density.
+      "min-h-list-row py-list-row-inset",
       listCell,
       listCellStates,
       "data-[active=true]:before:bg-fill-cell-selected",
@@ -23,24 +21,24 @@ export const inboxItem = tv({
       "has-[[data-slot=inbox-item-open]:focus-visible]:keyboard:before:inset-ring-2 has-[[data-slot=inbox-item-open]:focus-visible]:keyboard:before:inset-ring-foreground",
       "not-data-[density=compact]:has-data-[slot=inbox-item-trailing]:[--inbox-item-content-display:grid] not-data-[density=compact]:has-data-[slot=inbox-item-trailing]:[--inbox-item-content-end:-1]",
     ],
-    itemTrigger: ["absolute inset-0 z-0 outline-none"],
+    itemTrigger: ["absolute inset-0 z-base outline-none"],
     itemLeading: [
-      "pointer-events-none relative z-10 flex size-9 shrink-0 items-center justify-center",
+      "pointer-events-none relative z-raised flex size-avatar-column shrink-0 items-center justify-center",
     ],
     // The thread badge on the leading visual: the presence light's corner and
     // overhang (2.5px past a 35px avatar or tile), larger so its icon reads.
     // The ring is the canvas, so it reads as cut out of the row like a light.
     itemLeadingBadge: [
-      "absolute -right-0.5 -bottom-0.5 z-10 inline-flex size-3.5 items-center justify-center",
+      "absolute -right-0.5 -bottom-0.5 z-raised inline-flex size-3.5 items-center justify-center",
       "rounded-[3px] border border-sticker-ink outline-2 outline-layer-canvas outline-solid",
       "bg-layer-canvas bg-[linear-gradient(var(--info-soft),var(--info-soft))] text-foreground",
       "[&_svg]:size-2.5 [&_svg]:shrink-0",
     ],
     // As wide as its 20px checkbox, so the box doesn't overhang the slot
     // into the shape's padding; centred on the first line as the 16px slot was.
-    itemSelection: ["relative z-10 flex size-5 shrink-0 items-center justify-center"],
+    itemSelection: ["relative z-raised flex size-5 shrink-0 items-center justify-center"],
     itemContent: [
-      "pointer-events-none relative z-10 min-w-0 flex-1 text-left",
+      "pointer-events-none relative z-raised min-w-0 flex-1 text-left",
       "-col-start-3 col-end-(--inbox-item-content-end) row-start-1",
       "[display:var(--inbox-item-content-display,block)] grid-cols-subgrid",
     ],
@@ -65,7 +63,7 @@ export const inboxItem = tv({
       "[&>svg]:text-foreground-hint",
     ],
     itemTrailing: [
-      "pointer-events-none relative z-10 col-[-2/-1] row-start-1",
+      "pointer-events-none relative z-raised col-[-2/-1] row-start-1",
       "flex shrink-0",
       "mt-0 flex-col items-end gap-2 pt-px",
       "max-md:flex-col max-md:items-end max-md:gap-2",
@@ -76,18 +74,26 @@ export const inboxItem = tv({
       "group-data-[unread=true]/inbox-item:after:block",
       "*:not-data-[reveal=hover]:opacity-[calc(1-var(--inbox-item-reveal-aside,0)*var(--inbox-item-revealed,0))] after:opacity-[calc(1-var(--inbox-item-reveal-aside,0)*var(--inbox-item-revealed,0))]",
       "*:not-data-[reveal=hover]:mr-(--inbox-item-aside-room,0px) after:mr-(--inbox-item-aside-room,0px)",
-      "*:not-data-[reveal=hover]:transition-opacity after:transition-opacity",
       "pointer-fine:has-[>[data-reveal=hover]]:[--inbox-item-reveal-aside:1]",
       "pointer-coarse:has-[>[data-reveal=hover]]:[--inbox-item-aside-room:--spacing(11)]",
       "group-hover/inbox-item:[--inbox-item-revealed:1] group-focus-within/inbox-item:[--inbox-item-revealed:1]",
       "group-data-[active=true]/inbox-item:[--inbox-item-revealed:1] group-data-popup-open/inbox-item:[--inbox-item-revealed:1]",
       "has-[>[data-reveal=hover]_[data-popup-open]]:[--inbox-item-revealed:1]",
     ],
-    // A row's width less its 40px of inline padding is what a container query
-    // sees, so 320px here is a row narrower than 360px. Named, so a container
-    // around a row with no InboxItemLine can't swap it: the word stays.
-    itemStatusWord: ["shrink-0 @max-[320px]/inbox-item-row:hidden"],
-    itemStatusPixel: ["hidden items-center @max-[320px]/inbox-item-row:inline-flex"],
+    // The pixel takes the word's place in two cases. `data-status-pixel`: the
+    // line has measured that the word would leave its message less than its
+    // room (inbox-item-status-room.ts). The row query: a row's width less its
+    // 40px of inline padding is what a container query sees, so 320px here is
+    // a row narrower than 360px. Named, so a container around a row with no
+    // InboxItemLine can't swap it: the word stays.
+    itemStatusWord: [
+      "shrink-0",
+      "@max-[320px]/inbox-item-row:hidden group-data-status-pixel/inbox-item-line:hidden",
+    ],
+    itemStatusPixel: [
+      "hidden items-center",
+      "@max-[320px]/inbox-item-row:inline-flex group-data-status-pixel/inbox-item-line:inline-flex",
+    ],
     itemListGroup: ["flex flex-col gap-0.5", "mt-1.5 first:mt-0"],
     itemListHeading: [
       "mb-0.5 px-(--surface-inset) py-1",
@@ -100,10 +106,14 @@ export const inboxItem = tv({
       "font-mono text-mono-meta text-foreground-hint",
     ],
     itemLine: [
-      "flex h-(--text-callout--line-height) min-w-0 items-center gap-2",
+      "group/inbox-item-line flex h-(--text-callout--line-height) min-w-0 items-center gap-2",
       "*:not-data-[slot=inbox-item-marks]:min-w-0 *:not-data-[slot=inbox-item-marks]:flex-1",
       "*:data-[slot=inbox-item-marks]:empty:hidden",
     ],
+    // Inline in the excerpt's line: it doesn't cut on its own, so a short name
+    // never loses letters while the message still has room; the line's one
+    // ellipsis ends what doesn't fit.
+    itemLocation: ["mr-1", "text-foreground-hint"],
     itemBody: [
       "col-span-full nth-[-n+2]:col-[1/2]",
       "line-clamp-2",
@@ -166,8 +176,8 @@ export const inboxItem = tv({
     reveal: {
       hover: {
         itemActions: [
-          "absolute top-0 right-0 z-10",
-          "pointer-events-none opacity-0 transition-opacity",
+          "absolute top-0 right-0 z-raised",
+          "pointer-events-none opacity-0",
           "group-hover/inbox-item:pointer-events-auto group-hover/inbox-item:opacity-100",
           "group-focus-within/inbox-item:pointer-events-auto group-focus-within/inbox-item:opacity-100",
           "group-data-[active=true]/inbox-item:pointer-events-auto group-data-[active=true]/inbox-item:opacity-100",
@@ -175,7 +185,8 @@ export const inboxItem = tv({
           "has-data-popup-open:pointer-events-auto has-data-popup-open:opacity-100",
           "pointer-coarse:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:only:static",
         ],
-        itemTimestamp: ["[display:var(--inbox-item-time-display,none)]"],
+        // Nothing hovers on a touch screen: there it shows at rest.
+        itemTimestamp: ["[display:var(--inbox-item-time-display,none)] pointer-coarse:inline"],
       },
     },
   },

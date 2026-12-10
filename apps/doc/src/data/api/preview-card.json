@@ -8,7 +8,7 @@
         "name": "actionsRef",
         "type": "RefObject<PreviewCardRootActions | null>",
         "required": false,
-        "description": "A ref to imperative actions. - `unmount`: Unmounts the preview card popup. - `close`: Closes the preview card imperatively when called.",
+        "description": "A ref to imperative actions. - `unmount`: Ends the closing phase of the preview card after an externally controlled closing animation finishes. Call `preventUnmountOnClose()` in `onOpenChange` first, otherwise the preview card completes closing on its own. Whether it leaves the DOM is decided by `keepMounted` on the portal. - `close`: Closes the preview card imperatively when called.",
         "from": "base-ui"
       },
       {
@@ -97,7 +97,7 @@
       },
       {
         "name": "size",
-        "type": "\"profile\" | \"item\"",
+        "type": "\"item\" | \"profile\"",
         "required": false,
         "default": "\"profile\"",
         "description": "`item` for an app's item card (a title, a state and buttons): 400px instead of a profile's 300px. Choose it by what the card shows, not by its parts.",
@@ -207,7 +207,7 @@
     ]
   },
   {
-    "name": "PreviewCardDescription",
+    "name": "PreviewCardSubtitle",
     "entry": "@botiverse/raft-ui",
     "native": true,
     "props": []
@@ -319,9 +319,17 @@
   {
     "name": "PreviewCardBody",
     "entry": "@botiverse/raft-ui/wip",
-    "description": "The item card's block: the id line, the title and the details row, in that order.",
+    "description": "The item card's block: the id line, the title and the details row, in that order. Its parts are a card's in a message (AppLinkCard), so the two read the same. It scrolls when the card runs out of room (the popup is a flex column capped at `--available-height`): a ScrollArea that shrinks while the actions and the footer keep their height, with its edges faded. `className` is the content's, as before it scrolled; `scrollClassName`, `ref` and the native props are the scroller's.",
     "native": true,
-    "props": []
+    "props": [
+      {
+        "name": "scrollClassName",
+        "type": "string",
+        "required": false,
+        "description": "Classes for the scroller around the body's content (`className` is the content's).",
+        "from": "raft-ui"
+      }
+    ]
   },
   {
     "name": "PreviewCardEyebrow",

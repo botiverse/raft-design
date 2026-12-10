@@ -5,6 +5,9 @@ import { afterEach, expect, test, vi } from "vite-plus/test";
 import { Button } from "../button/button";
 import { ChoiceList } from "./choice-list";
 import type { ChoiceListItem } from "./choice-list";
+import { helperText } from "../../lib/helper-text";
+
+const h = (content: string) => helperText(content, { why: "consequence", about: "machine" });
 
 // What a ChoiceList draws and how its search and choice behave, without layout.
 // Keyboard, Tab order, clicks on the row and row heights need a real browser:
@@ -32,17 +35,28 @@ function makeItems(count: number, extra?: (name: string) => Partial<ChoiceListIt
 }
 
 const DESCRIBED_ITEMS: ChoiceListItem[] = [
-  { value: "a", label: "atlas", description: ["4 GB free", "3 agents"] },
+  { value: "a", label: "atlas", description: [h("4 GB free"), h("3 agents")] },
   { value: "b", label: "borealis" },
 ];
 
 const LINE_ITEMS: ChoiceListItem[] = [
-  { value: "a", label: "atlas", description: [null, "3 agents", "", false] },
-  { value: "b", label: "borealis", description: ["one", "two", "three"] },
-  { value: "c", label: "cassini", description: "" },
+  { value: "a", label: "atlas", description: [null, h("3 agents"), h(""), false] },
+  { value: "b", label: "borealis", description: [h("one"), h("two"), h("three")] },
+  { value: "c", label: "cassini", description: h("") },
+];
+
+const META_ITEMS: ChoiceListItem[] = [
+  { value: "a", label: "atlas", meta: ["120 GB free · 3 agents"] },
+  { value: "b", label: "borealis", description: h("Moves in one step"), meta: "48 GB free" },
+  { value: "c", label: "cassini", description: [h("one"), h("two")], meta: "dropped" },
+  { value: "d", label: "dione", meta: [null, "", false, "8 GB free", "1 agent", "no room"] },
 ];
 
 const WITH_DISABLED_ITEMS = [...makeItems(2), { value: "x", label: "xenon", disabled: true }];
+const WITH_DISABLED_MEDIA: ChoiceListItem[] = [
+  { value: "a", label: "atlas", media: <span>A</span> },
+  { value: "x", label: "xenon", media: <span>X</span>, disabled: true },
+];
 
 const NO_ITEMS: ChoiceListItem[] = [];
 
@@ -362,6 +376,126 @@ test("actions follow their rows through a search", () => {
   ).toEqual(["Details for europa", "Details for hubble"]);
 });
 
+test("meta lines are data in the description's tier, after the description, two lines at most in all", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  render(<Single items={META_ITEMS} />);
+  const rows = document.querySelectorAll("[data-slot=choice-list-item]");
+  const lines = (row: Element) =>
+    [
+      ...row.querySelectorAll("[data-slot^=choice-list-description],[data-slot=choice-list-meta]"),
+    ].map((el) => `${el.getAttribute("data-slot")}:${el.textContent}`);
+  expect(lines(rows[0]!)).toEqual(["choice-list-meta:120 GB free · 3 agents"]);
+  expect(lines(rows[1]!)).toEqual([
+    "choice-list-description:Moves in one step",
+    "choice-list-meta:48 GB free",
+  ]);
+  expect(lines(rows[2]!)).toEqual(["choice-list-description:one", "choice-list-description:two"]);
+  expect(lines(rows[3]!)).toEqual(["choice-list-meta:8 GB free", "choice-list-meta:1 agent"]);
+  expect(warn).toHaveBeenCalledWith(
+    expect.stringContaining("more than 2 description and meta lines together"),
+  );
+  const meta = rows[0]!.querySelector("[data-slot=choice-list-meta]")!;
+  expect(meta.className.split(/\s+/)).toEqual(
+    expect.arrayContaining(["truncate", "text-footnote", "font-normal", "text-foreground-muted"]),
+  );
+  warn.mockRestore();
+});
+
+test("a radio is described by its description lines, then its meta lines", () => {
+  render(<Single items={META_ITEMS} />);
+  const describedText = (name: string) => {
+    const ids = screen.getByRole("radio", { name }).getAttribute("aria-describedby") ?? "";
+    return ids
+      .split(" ")
+      .map((id) => document.getElementById(id)?.textContent)
+      .join("|");
+  };
+  expect(describedText("atlas")).toBe("120 GB free · 3 agents");
+  expect(describedText("borealis")).toBe("Moves in one step|48 GB free");
+  // The meta that doesn't fit is not drawn, so it describes nothing.
+  expect(screen.getByRole("radio", { name: "cassini" }).getAttribute("aria-describedby")).toMatch(
+    /-description$/,
+  );
+});
+
+const GROUPED_META_ITEMS: ChoiceListItem[] = [
+  {
+    value: "a",
+    label: "atlas",
+    meta: {
+      groups: [
+        <span key="marks" data-testid="marks">
+          CC
+        </span>,
+        ["4 agents", null, "RAM 69% used", "", "Disk 22% used"],
+      ],
+    },
+  },
+  {
+    value: "b",
+    label: "borealis",
+    description: h("Moves in one step"),
+    meta: [{ groups: [["3 agents", "RAM 12% used"]] }, "dropped"],
+  },
+  { value: "c", label: "cassini", meta: [{ groups: [null, [false, ""], []] }, "8 GB free"] },
+];
+
+test("a meta line in groups wraps by groups: each fact whole, no cut, one line of the two", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  render(<Single items={GROUPED_META_ITEMS} />);
+  const [atlas, borealis, cassini] = document.querySelectorAll("[data-slot=choice-list-item]");
+  const line = atlas!.querySelector("[data-slot=choice-list-meta]")!;
+  expect(line.hasAttribute("data-grouped")).toBe(true);
+  // Wraps rather than cuts, so it is clipped only at its start (the dots) and has no title.
+  expect(line.className.split(/\s+/)).toEqual(
+    expect.arrayContaining(["overflow-x-clip", "text-footnote", "text-foreground-muted"]),
+  );
+  expect(line.className.split(/\s+/)).not.toContain("truncate");
+  expect(line.firstElementChild!.className.split(/\s+/)).toEqual(
+    expect.arrayContaining(["ms-[-0.65em]", "flex", "flex-wrap"]),
+  );
+  const groups = [...line.querySelectorAll("[data-slot=choice-list-meta-group]")];
+  expect(groups).toHaveLength(2);
+  expect(groups[0]!.contains(screen.getByTestId("marks"))).toBe(true);
+  // The facts the caller gave, the empty ones left out, each one a whole that never breaks.
+  const facts = [...groups[1]!.querySelectorAll("[data-slot=choice-list-meta-fact]")];
+  expect(facts.map((fact) => fact.textContent)).toEqual([
+    "4 agents\u00a0·",
+    "RAM 69% used\u00a0·",
+    "Disk 22% used",
+  ]);
+  for (const fact of facts) expect(fact.className.split(/\s+/)).toContain("whitespace-nowrap");
+  // Each group starts with its dot, the first one hidden from a screen reader too.
+  const dots = groups.map((group) => group.firstElementChild!);
+  expect(dots.map((dot) => dot.textContent)).toEqual(["·", "·"]);
+  expect(dots.map((dot) => dot.getAttribute("aria-hidden"))).toEqual(["true", null]);
+
+  // A line in groups is one of the row's two lines: after the description it is the second.
+  expect(
+    [
+      ...borealis!.querySelectorAll(
+        "[data-slot^=choice-list-description],[data-slot=choice-list-meta]",
+      ),
+    ].map((el) => el.textContent),
+  ).toEqual(["Moves in one step", "·3 agents\u00a0· RAM 12% used"]);
+  // A line whose groups have nothing to show isn't drawn, and leaves its place to the next.
+  expect(
+    [...cassini!.querySelectorAll("[data-slot=choice-list-meta]")].map((el) => [
+      el.hasAttribute("data-grouped"),
+      el.textContent,
+    ]),
+  ).toEqual([[false, "8 GB free"]]);
+  warn.mockRestore();
+});
+
+test("a radio is described by its meta line in groups", () => {
+  render(<Single items={GROUPED_META_ITEMS} />);
+  const ids = screen.getByRole("radio", { name: "atlas" }).getAttribute("aria-describedby") ?? "";
+  expect(ids).toMatch(/-meta$/);
+  const described = document.getElementById(ids)!;
+  expect(described.contains(document.querySelector("[data-grouped]"))).toBe(true);
+});
+
 test("a disabled row can't be chosen and marks its row", () => {
   render(<Single items={WITH_DISABLED_ITEMS} />);
   const radio = screen.getByRole("radio", { name: "xenon" });
@@ -369,6 +503,53 @@ test("a disabled row can't be chosen and marks its row", () => {
   expect(radio.closest("label")?.hasAttribute("data-disabled")).toBe(true);
   fireEvent.click(radio);
   expect(screen.getByTestId("value").textContent).toBe("");
+});
+
+test("a disabled row's media fades with its text", () => {
+  render(<Single items={WITH_DISABLED_MEDIA} />);
+  const media = (name: string) =>
+    screen
+      .getByRole("radio", { name })
+      .closest("label")
+      ?.querySelector('[data-slot="choice-list-media"]');
+  // The class only takes effect inside a disabled row, so a live row's media stays full color.
+  expect(media("xenon")?.className).toContain("in-data-disabled:opacity-dimmed");
+  expect(media("atlas")?.closest("[data-disabled]")).toBeNull();
+});
+
+// A row that can't be chosen says why in its lines, so they stay readable
+// (the hint ink) and still describe its radio.
+const WITH_DISABLED_REASON: ChoiceListItem[] = [
+  { value: "a", label: "atlas" },
+  {
+    value: "x",
+    label: "xenon",
+    description: h("Moves in one step"),
+    meta: "Connected to another channel",
+    disabled: true,
+  },
+];
+
+test("a disabled row's lines drop only to the hint ink; its name takes the disabled ink", () => {
+  render(<Single items={WITH_DISABLED_REASON} />);
+  const row = screen.getByRole("radio", { name: "xenon" }).closest("label")!;
+  const slot = (name: string) => row.querySelector(`[data-slot="${name}"]`)!.className;
+  expect(slot("choice-list-meta")).toContain("in-data-disabled:text-foreground-hint");
+  expect(slot("choice-list-meta")).not.toContain("text-foreground-disabled");
+  expect(slot("choice-list-description")).toContain("in-data-disabled:text-foreground-hint");
+  expect(slot("choice-list-label")).toContain("in-data-disabled:text-foreground-disabled");
+});
+
+test("a disabled row's radio is still described by its lines, so a screen reader hears why", () => {
+  render(<Single items={WITH_DISABLED_REASON} />);
+  const radio = screen.getByRole("radio", {
+    name: "xenon",
+    description: /Connected to another channel/,
+  });
+  expect(radio.hasAttribute("data-disabled")).toBe(true);
+  expect(screen.getByRole("radio", { name: "xenon", description: /^Moves in one step/ })).toBe(
+    radio,
+  );
 });
 
 test("no items at all draws the caller's empty line and no group", () => {
@@ -597,7 +778,7 @@ test("footer: the caller's row sits in the frame under the rows, outside what sc
   const footer = document.querySelector("[data-slot=choice-list-footer]")!;
   expect(frame.contains(footer)).toBe(true);
   expect(scroller.contains(footer)).toBe(false);
-  expect(scroller.className).toMatch(/\boverflow-y-auto\b/);
+  expect(scroller.className).toMatch(/\br-scroll-area\b/);
   expect(
     within(footer as HTMLElement).getByRole("button", { name: "Create an agent" }),
   ).toBeTruthy();
@@ -618,7 +799,7 @@ test("fill: the list takes the height it is given and scrolls inside it, with no
   const root = document.querySelector("[data-slot=choice-list]")!;
   const scroller = document.querySelector("[data-slot=choice-list-scroller]")!;
   expect(root.className).toMatch(/\bflex-1\b/);
-  expect(scroller.className).toMatch(/\boverflow-y-auto\b/);
+  expect(scroller.className).toMatch(/\br-scroll-area\b/);
   expect(scroller.className).not.toMatch(/\bmax-h-72\b/);
 });
 

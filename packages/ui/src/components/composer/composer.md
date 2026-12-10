@@ -30,13 +30,14 @@ Where the composer sits in a conversation is in [Conversation](../../../../../de
 
 - `ComposerRoot`: the `<form>` that submits the message. Required.
 - `Composer`: the box with the ink border. Required.
-- `ComposerAttachments` with one `ComposerAttachment` per file: 64px thumbnails inside the box, above the input. Optional. `SortableComposerAttachments` (wrapping) and `SortableComposerAttachmentsScroll` (one scrolling row), with a `SortableComposerAttachment` around each, let people reorder them. The row is `ComposerAttachmentsScrollArea`: a horizontal [ScrollArea](../scroll-area/scroll-area.md) whose thin scrollbar shows only while it scrolls, with an arrow on each side that has more attachments past it.
+- `ComposerAttachments` with one `ComposerAttachment` per file: 64px thumbnails in a row above the box, inside `ComposerRoot` and outside `Composer`, as Raft's message composer places them. Optional. `SortableComposerAttachments` (wrapping) and `SortableComposerAttachmentsScroll` (one scrolling row), with a `SortableComposerAttachment` around each, let people reorder them. The row is `ComposerAttachmentsScrollArea`: a horizontal [ScrollArea](../scroll-area/scroll-area.md) whose thin scrollbar shows only while it scrolls, with an arrow on each side that has more attachments past it.
+- `ComposerAnchor`: what the message is about, a chip at the top of the box before the input (a time in a video, `at 0:42.567`), with `ComposerAnchorRemove` (×) at its end. Optional, experimental ([A time or a passage the message is about](#a-time-or-a-passage-the-message-is-about)).
 - `ComposerInput`: the input, a `<textarea>` that grows with its content. Required. It is a `ScrollAreaTextarea` ([ScrollArea](../scroll-area/scroll-area.md#textarea)): past its maximum height it scrolls with the same thin overlay scrollbar as the attachments row and the message list, shown while the pointer is over it or it scrolls. `ref`, `className` and the native props go to the textarea; `wrapperClassName` to the frame that holds it and the scrollbar. It takes no `render`: the textarea is the element the scrollbar measures and scrolls, so it can't be swapped for another.
 - `ComposerToolbar`: the row under the input, with:
   - `ComposerActions`: the tools at the start, each a `ComposerIconButton` (attach a file, add an image);
   - `ComposerMeta`: at the end, an option attached to sending (`ComposerToolbarLabel` with a [Checkbox](../checkbox/checkbox.md)) and `ComposerSubmit`, the send button.
 - `ComposerSuggestionList` and its parts, driven by `useComposerSuggestions`: the @ suggestions above the box.
-- `ComposerDropOverlay`: what the box shows while files are dragged over it.
+- `ComposerDropOverlay`: what the box shows while files are dragged over it. Inside it, `ComposerDropOverlayPrompt` draws the files-and-upload icons above its children, the text your product writes in its own language ("Drop files to attach"); `ComposerDropOverlayLabel` is the same line without the icons.
 
 ## States
 
@@ -55,7 +56,7 @@ chat-composer/compositions/composer-attachment-states
 composer-suggestions/composer-suggestions
 ```
 
-- Typing @ opens the suggestion list above the composer, as wide as the composer and 8px above it. Group it with members of this conversation first, then the others. Each row shows the avatar, the name and the status in `foreground-hint`.
+- Typing @ opens the suggestion list above the composer, as wide as the composer and 8px above it, or below it when there isn't room above. It renders in a portal, like other popups, and follows the composer as the page scrolls, so a scrolling region the composer sits in, such as a comments sidebar, doesn't cut it off; It hides while the composer is scrolled out of that region. `anchor` changes what it is placed against (by default the nearest positioned box around it, `ComposerRoot`). Mount it only while it is open: focus stays in the input. Where it is rendered it leaves a `hidden` span, which counts for its siblings' `:last-child` and `space-y-*`. Group it with members of this conversation first, then the others. Each row shows the avatar, the name and the status in `foreground-hint`.
 - Let people drag files into the composer, but not folders.
 - Reordering attachments is a drag like any other ([Drag and drop](../../../../../design/patterns/drag-and-drop.md)): a lifted copy of the thumbnail follows the hand on both axes, the thumbnail it came from stays at 40% until it moves, its slot becomes the dashed place, and a drop or a cancel glides in 160ms. Space on a focused attachment picks it up, the arrow keys move it and Space drops it. Each step is announced by the attachment's `label` and its position, never its id; pass your translations as `messages`. The lifted copy renders in `document.body` (`container` to change it), so a drawer's or a dialog's transform doesn't offset it.
 - Grow the input with its content up to a maximum height (128px), then scroll inside it. A scroll that reaches the end of the draft stops there: it doesn't carry on to the page.
@@ -66,6 +67,16 @@ composer-suggestions/composer-suggestions
 ```example
 chat-composer/compositions/composer-drop-overlay
 ```
+
+### A time or a passage the message is about
+
+```example
+chat-composer/compositions/composer-anchor
+```
+
+- `ComposerAnchor` is a direct child of `Composer`, before `ComposerInput`. Its left edge lands on the input's first letter and its top on the input's first line: the composer's own inset places it, so don't wrap it in padding of your own. It is a 24px `info-soft` chip in mono with `info-strong` text, like a selected value.
+- Write its text in your product's words ("at 0:42.567") with a leading icon, and give `ComposerAnchorRemove` an `aria-label` (Comment without a time). The × doesn't take focus from the input, so people go on typing; removing it sends the message without the anchor.
+- When the anchor is set is the caller's: a comment on a video takes it at the first keystroke ([Video](../../../../../design/patterns/video.md#commenting-at-a-time)).
 
 ## Content
 

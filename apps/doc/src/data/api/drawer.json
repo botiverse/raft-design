@@ -8,7 +8,7 @@
         "name": "actionsRef",
         "type": "RefObject<DrawerRootActions | null>",
         "required": false,
-        "description": "A ref to imperative actions. - `unmount`: Manually unmounts the drawer. Call this after any externally controlled closing animation finishes. - `close`: Closes the drawer imperatively when called.",
+        "description": "A ref to imperative actions. - `unmount`: Ends the closing phase of the drawer after an externally controlled closing animation finishes. Call `preventUnmountOnClose()` in `onOpenChange` first, otherwise the drawer completes closing on its own. Whether it leaves the DOM is decided by `keepMounted` on the portal. - `close`: Closes the drawer imperatively when called.",
         "from": "base-ui"
       },
       {
@@ -150,6 +150,21 @@
     "native": true,
     "props": [
       {
+        "name": "unstable_scrollArea",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "In a drawer from a side, scroll the body in a ScrollArea, with raft-ui's scrollbar in place of the platform's. A frame (`data-slot=\"drawer-body-frame\"`) is rendered around the body and holds the scrollbars; the body keeps its slot, `className`, `ref`, native props, `render` and children, so a layout written on it (`gap-4`) is unchanged. It becomes the default in a later minor release: delete the prop then. A bottom or top sheet ignores it: its body is as without it.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "wrapperClassName",
+        "type": "string",
+        "required": false,
+        "description": "With `unstable_scrollArea`, the class of the frame around the body: the classes that size the body in the drawer (`max-h-*`, `h-*`, `flex-*`) go here, not in `className`. Ignored without `unstable_scrollArea`, and in a bottom or top sheet.",
+        "from": "raft-ui"
+      },
+      {
         "name": "render",
         "type": "ReactElement | ((props, state) => ReactElement)",
         "required": false,
@@ -165,9 +180,9 @@
     "props": [
       {
         "name": "size",
-        "type": "\"md\" | \"lg\" | \"xl\" | \"icon-md\" | \"icon-lg\" | DeprecatedButtonSize",
+        "type": "\"md\" | \"compact\" | \"lg\" | \"xl\" | \"icon-sm\" | \"icon-md\" | \"icon-lg\" | DeprecatedButtonSize",
         "required": false,
-        "description": "`md` (32px) and `icon-md` for rows, cards, banners, toolbars and panel headers; `lg` and `icon-lg` (the control height) for dialog footers, forms and beside a field; `xl` for a full-width call to action. The size follows the place: see Button › Size by place.",
+        "description": "`md` (32px) and `icon-md` for rows, cards, banners, toolbars and panel headers; `lg` and `icon-lg` (the control height) for dialog footers, forms and beside a field; `xl` for a full-width call to action; `icon-sm` (28px, a 44px hit area) for an icon-only action on a line of a row or a card, such as a comment header's More, never in a toolbar; `compact` (22px, 20px with a mouse on a desktop, a 44px touch target) for an action on a dense status line, such as Retry after an agent's status chip. The size follows the place: see Button › Size by place.",
         "from": "raft-ui"
       },
       {
@@ -232,6 +247,12 @@
     "entry": "@botiverse/raft-ui",
     "native": true,
     "props": [
+      {
+        "name": "children",
+        "type": "HelperText",
+        "required": true,
+        "from": "raft-ui"
+      },
       {
         "name": "render",
         "type": "ReactElement | ((props, state) => ReactElement)",

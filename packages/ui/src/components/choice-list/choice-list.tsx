@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { ChangeEvent, ReactNode } from "react";
 import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-group";
 import { Search, X } from "lucide-react";
@@ -6,6 +15,9 @@ import { Button } from "../button/button";
 import { Checkbox } from "../checkbox/checkbox";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../input-group/input-group";
 import { RadioGroup, RadioGroupItem } from "../radio-group/radio-group";
+import { ScrollArea } from "../scroll-area/scroll-area";
+import { helperTextContent, helperTextSlot } from "../../lib/helper-text";
+import type { HelperText, HelperTextWhy } from "../../lib/helper-text";
 import { useOverflowTitle } from "../../lib/use-overflow-title";
 import { choiceList } from "./choice-list.recipe";
 
@@ -19,6 +31,22 @@ import { choiceList } from "./choice-list.recipe";
 // SEARCH_ABOVE items (`search="auto"`).
 const SEARCH_ABOVE = 5;
 
+/**
+ * A meta line given as groups, for a row where people compare every fact, so
+ * no fact may be hidden by a cut. The groups are laid out on one line that
+ * wraps by groups: when the next group doesn't fit, the whole group moves to
+ * the next line, and the " · " before it is not shown. Each group is a node
+ * (a computer's runtime marks) or an array of facts ("4 agents", "RAM 69%
+ * used"), drawn with " · " between them; a group wider than the row on its own
+ * breaks only between facts, never inside one.
+ */
+export type ChoiceListMetaGroups = {
+  groups: readonly (ReactNode | readonly ReactNode[])[];
+};
+
+/** One meta line: a node cut at its end, or a line in groups that wraps. */
+export type ChoiceListMetaLine = ReactNode | ChoiceListMetaGroups;
+
 export type ChoiceListItem = {
   value: string;
   /** The row's name. The radio or checkbox is named by this alone. */
@@ -26,10 +54,22 @@ export type ChoiceListItem = {
   /** What the search matches, case-insensitively. Defaults to `label` when it is a string. */
   searchText?: string;
   /**
-   * Up to two lines under the name, each cut to one line. An empty line
-   * (null, false or "") is not drawn. Colour inside a line is the caller's.
+   * Helper lines under the name, each a `HelperText` cut to one line: only a
+   * consequence of choosing the row (what is lost, who sees it, how to
+   * recover). Data about the row goes in `meta`. An empty line (null or
+   * false) is not drawn.
    */
-  description?: ReactNode | readonly ReactNode[];
+  description?: HelperText | readonly (HelperText | null | false | undefined)[];
+  /**
+   * Lines of data under the description: what people compare across rows,
+   * such as a slug, a quota, free disk or a count ("120 GB free · 3 agents"),
+   * after it. The row still draws at most two lines under the name, the
+   * description's first. An empty line is not drawn. Colour inside a line is
+   * the caller's. A line is cut at its end, unless it is given as groups
+   * (`{ groups: [marks, ["4 agents", "RAM 69% used"]] }`): then it wraps by
+   * groups and still counts as one line.
+   */
+  meta?: ChoiceListMetaLine | readonly ChoiceListMetaLine[];
   /** Drawn before the radio's or checkbox's row text: an avatar, an icon. */
   media?: ReactNode;
   /**
@@ -126,13 +166,48 @@ export type ChoiceListProps = ChoiceListSingleProps | ChoiceListMultipleProps;
 
 const MAX_DESCRIPTION_LINES = 2;
 
-function isDrawn(line: ReactNode) {
-  return line !== null && line !== undefined && line !== false && line !== "";
+function isDrawn(line: unknown) {
+  const content = helperTextContent(line);
+  return content !== null && content !== undefined && content !== false && content !== "";
 }
 
-function descriptionLines(description: ChoiceListItem["description"]): ReactNode[] {
-  const lines: readonly ReactNode[] = Array.isArray(description) ? description : [description];
-  return lines.filter(isDrawn);
+function isMetaGroups(line: unknown): line is ChoiceListMetaGroups {
+  return (
+    typeof line === "object" &&
+    line !== null &&
+    !Array.isArray(line) &&
+    !isValidElement(line) &&
+    Array.isArray((line as { groups?: unknown }).groups)
+  );
+}
+
+// A grouped line keeps its groups with something to show, each array of facts
+// only its facts with something to show; with no group left it isn't drawn.
+function drawnGroups(line: ChoiceListMetaGroups): ChoiceListMetaGroups["groups"] {
+  return line.groups.flatMap((group) => {
+    if (!Array.isArray(group)) return isDrawn(group) ? [group] : [];
+    const facts = (group as readonly ReactNode[]).filter(isDrawn);
+    return facts.length > 0 ? [facts] : [];
+  });
+}
+
+function descriptionLines(
+  description: ChoiceListItem["description"] | ChoiceListItem["meta"],
+): unknown[] {
+  const lines: readonly unknown[] = Array.isArray(description) ? description : [description];
+  return lines.flatMap((line) => {
+    if (!isMetaGroups(line)) return isDrawn(line) ? [line] : [];
+    const groups = drawnGroups(line);
+    return groups.length > 0 ? [{ groups }] : [];
+  });
+}
+
+// The row's lines under its name: the description's, then the meta's, at
+// most MAX_DESCRIPTION_LINES of them together.
+function rowLines(item: ChoiceListItem) {
+  const description = descriptionLines(item.description).slice(0, MAX_DESCRIPTION_LINES);
+  const meta = descriptionLines(item.meta).slice(0, MAX_DESCRIPTION_LINES - description.length);
+  return { description, meta };
 }
 
 // A row's name or description line ends in an ellipsis when it doesn't fit;
@@ -143,16 +218,66 @@ function CutLine({
   slot,
   className,
   children,
+  ...data
 }: {
   id?: string;
   slot: string;
   className: string;
   children: ReactNode;
+  "data-why"?: HelperTextWhy;
+  "data-about"?: string;
 }) {
   const ref = useOverflowTitle<HTMLSpanElement>();
   return (
-    <span ref={ref} id={id} data-slot={slot} className={className}>
+    <span ref={ref} id={id} data-slot={slot} className={className} {...data}>
       {children}
+    </span>
+  );
+}
+
+// A meta line in groups (ChoiceListMetaGroups): one flex-wrap line whose
+// groups each start with a " · " as wide as the text " · " between facts
+// (0.65em), pulled into a clipped margin of that width (overflow-x-clip), so
+// a group that starts a line, the first or one that wrapped, shows no dot.
+// Facts in a group are joined by a non-breaking space and the dot, so a group
+// that breaks does so after a dot, between facts, never inside one.
+function GroupedLine({
+  groups,
+  slots,
+}: {
+  groups: ChoiceListMetaGroups["groups"];
+  slots: ReturnType<typeof choiceList>;
+}) {
+  return (
+    <span data-slot="choice-list-meta" data-grouped="" className={slots.metaGrouped()}>
+      <span className={slots.metaGroups()}>
+        {groups.map((group, index) => (
+          <span key={index} data-slot="choice-list-meta-group" className={slots.metaGroup()}>
+            {/* Never seen at the start of the line, so not read there. */}
+            <span aria-hidden={index === 0 ? true : undefined} className={slots.metaSeparator()}>
+              ·
+            </span>
+            {Array.isArray(group) ? (
+              <span className={slots.metaFacts()}>
+                {(group as readonly ReactNode[]).map((fact, factIndex, facts) => {
+                  const last = factIndex === facts.length - 1;
+                  return (
+                    <Fragment key={factIndex}>
+                      <span data-slot="choice-list-meta-fact" className={slots.metaFact()}>
+                        {fact}
+                        {last ? null : "\u00a0·"}
+                      </span>
+                      {last ? null : " "}
+                    </Fragment>
+                  );
+                })}
+              </span>
+            ) : (
+              group
+            )}
+          </span>
+        ))}
+      </span>
     </span>
   );
 }
@@ -315,6 +440,16 @@ export function ChoiceList(props: ChoiceListProps) {
       console.warn(
         `raft-ui: a ChoiceList item has more than ${MAX_DESCRIPTION_LINES} description lines; only the first ${MAX_DESCRIPTION_LINES} are drawn.`,
       );
+    } else if (
+      items.some(
+        (item) =>
+          descriptionLines(item.description).length + descriptionLines(item.meta).length >
+          MAX_DESCRIPTION_LINES,
+      )
+    ) {
+      console.warn(
+        `raft-ui: a ChoiceList item has more than ${MAX_DESCRIPTION_LINES} description and meta lines together; only the first ${MAX_DESCRIPTION_LINES} are drawn, the description's first.`,
+      );
     }
   }, [ariaLabel, ariaLabelledBy, items]);
 
@@ -359,13 +494,17 @@ export function ChoiceList(props: ChoiceListProps) {
 
   const rowElement = (item: ChoiceListItem) => {
     const id = `${baseId}-${items.indexOf(item)}`;
-    const lines = descriptionLines(item.description).slice(0, MAX_DESCRIPTION_LINES);
+    const { description: lines, meta } = rowLines(item);
     const rowDisabled = disabled || item.disabled === true;
+    const describedBy = [
+      lines.length > 0 ? `${id}-description` : null,
+      meta.length > 0 ? `${id}-meta` : null,
+    ].filter(Boolean);
     const markProps = {
       value: item.value,
       disabled: item.disabled,
       "aria-labelledby": `${id}-label`,
-      "aria-describedby": lines.length > 0 ? `${id}-description` : undefined,
+      "aria-describedby": describedBy.length > 0 ? describedBy.join(" ") : undefined,
     };
     return (
       <label
@@ -387,10 +526,26 @@ export function ChoiceList(props: ChoiceListProps) {
           {lines.length > 0 ? (
             <span id={`${id}-description`} className="contents">
               {lines.map((line, index) => (
-                <CutLine key={index} slot="choice-list-description" className={slots.description()}>
-                  {line}
-                </CutLine>
+                <CutLine
+                  key={index}
+                  slot="choice-list-description"
+                  className={slots.description()}
+                  {...helperTextSlot("ChoiceList item description", line)}
+                />
               ))}
+            </span>
+          ) : null}
+          {meta.length > 0 ? (
+            <span id={`${id}-meta`} className="contents">
+              {meta.map((line, index) =>
+                isMetaGroups(line) ? (
+                  <GroupedLine key={index} groups={line.groups} slots={slots} />
+                ) : (
+                  <CutLine key={index} slot="choice-list-meta" className={slots.meta()}>
+                    {line as ReactNode}
+                  </CutLine>
+                ),
+              )}
             </span>
           ) : null}
         </span>
@@ -452,7 +607,13 @@ export function ChoiceList(props: ChoiceListProps) {
         </InputGroup>
       ) : null}
       <div data-slot="choice-list-frame" className={slots.frame()}>
-        <div data-slot="choice-list-scroller" className={slots.scroller()}>
+        <ScrollArea
+          data-slot="choice-list-scroller"
+          overscroll="contain"
+          // No Tab stop of its own: every row takes focus and scrolls into view.
+          tabIndex={-1}
+          className={slots.scroller()}
+        >
           {items.length === 0 ? (
             <p data-slot="choice-list-note" className={slots.note()}>
               {empty}
@@ -512,7 +673,7 @@ export function ChoiceList(props: ChoiceListProps) {
               ) : null}
             </>
           )}
-        </div>
+        </ScrollArea>
         {footer !== undefined && footer !== null ? (
           <div data-slot="choice-list-footer" className={slots.footer()}>
             {footer}

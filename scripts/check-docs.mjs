@@ -61,12 +61,26 @@ const rel = (file) => path.relative(root, file).split(path.sep).join("/");
 const designDocs = walk(path.join(root, "design")).filter(
   (file) => file.endsWith(".md") && !SKIPPED.some((pattern) => pattern.test(rel(file))),
 );
-const componentDirs = readdirSync(componentsDir).filter((name) =>
-  statSync(path.join(componentsDir, name)).isDirectory(),
+// Component pages whose code is a package of its own, not a raft-ui folder:
+// Raft's icons are @botiverse/ricons (packages/icons), their doc beside that
+// code, and that package's index is what exports them.
+const PACKAGES = {
+  icons: {
+    doc: path.join(root, "packages/icons/src/icons.md"),
+    index: path.join(root, "packages/icons/src/index.ts"),
+  },
+};
+const componentDirs = [
+  ...readdirSync(componentsDir).filter((name) =>
+    statSync(path.join(componentsDir, name)).isDirectory(),
+  ),
+  ...Object.keys(PACKAGES),
+];
+const DOCS_ELSEWHERE = Object.fromEntries(
+  Object.entries(PACKAGES).map(([dir, { doc }]) => [dir, doc]),
 );
-const componentDocs = componentDirs
-  .map((dir) => path.join(componentsDir, dir, `${dir}.md`))
-  .filter((file) => existsSync(file));
+const docOf = (dir) => DOCS_ELSEWHERE[dir] ?? path.join(componentsDir, dir, `${dir}.md`);
+const componentDocs = componentDirs.map(docOf).filter((file) => existsSync(file));
 
 // Token names, from the same paths the generator turns into custom properties.
 const tokens = JSON.parse(readFileSync(path.join(root, "packages/ui/src/tokens.json"), "utf8"));
@@ -85,8 +99,9 @@ const deprecatedTokens = new Set();
   }
 })(tokens, []);
 
-const indexSource = readFileSync(path.join(root, "packages/ui/src/index.ts"), "utf8");
-const wipSource = readFileSync(path.join(root, "packages/ui/src/wip.ts"), "utf8");
+// The entries' names live in their -exports modules (src/index.ts only adds the drag Escape guard).
+const indexSource = readFileSync(path.join(root, "packages/ui/src/index-exports.ts"), "utf8");
+const wipSource = readFileSync(path.join(root, "packages/ui/src/wip-exports.ts"), "utf8");
 const exportsFrom = (source, dir) =>
   new RegExp(`from "\\./components/${dir}(?:/[^"]*)?"`).test(source);
 const deprecatedIn = (dir) =>
@@ -96,12 +111,22 @@ const deprecatedIn = (dir) =>
       !/\.test\.tsx?$/.test(file) &&
       readFileSync(file, "utf8").includes("@deprecated"),
   );
-// The component itself is deprecated when its own file says so; a deprecated
-// alias or prop elsewhere in the folder (an old name kept for apps) is not.
+// The component itself is deprecated when the JSDoc right above its main
+// export says so: `Field` in field/field.tsx. A deprecated prop, part or alias
+// in the same file (FieldLabel's `required`, LabelAsterisk) is not: the
+// component stays in use, and its doc keeps its status.
+const pascalCase = (dir) =>
+  dir.replace(/(^|-)([a-z0-9])/g, (_match, _dash, letter) => letter.toUpperCase());
+const DEPRECATED_EXPORT =
+  /\/\*\*(?:(?!\*\/)[\s\S])*?@deprecated(?:(?!\*\/)[\s\S])*?\*\/\s*export\s+(?:default\s+)?(?:function|const|class)\s+([A-Za-z0-9_]+)/g;
 const componentDeprecated = (dir) =>
   [".tsx", ".ts"].some((extension) => {
     const file = path.join(componentsDir, dir, `${dir}${extension}`);
-    return existsSync(file) && readFileSync(file, "utf8").includes("@deprecated");
+    if (!existsSync(file)) return false;
+    const name = pascalCase(dir);
+    return [...readFileSync(file, "utf8").matchAll(DEPRECATED_EXPORT)].some(
+      (match) => match[1] === name,
+    );
   });
 
 function frontMatter(file, source) {
@@ -224,7 +249,7 @@ for (const absolute of designDocs) {
 
 for (const absolute of componentDocs) {
   const file = rel(absolute);
-  const dir = path.basename(path.dirname(absolute));
+  const dir = componentDirs.find((name) => docOf(name) === absolute);
   const source = readFileSync(absolute, "utf8");
   const data = frontMatter(file, source);
   if (!data.title) fail(file, "front matter has no title");
@@ -243,7 +268,9 @@ for (const absolute of componentDocs) {
   for (const related of Array.isArray(data.related) ? data.related : []) {
     if (!componentDirs.includes(related)) fail(file, `related "${related}" is not a component`);
   }
-  const stable = exportsFrom(indexSource, dir);
+  const stable = PACKAGES[dir]
+    ? /^export\b/m.test(readFileSync(PACKAGES[dir].index, "utf8"))
+    : exportsFrom(indexSource, dir);
   const experimental = exportsFrom(wipSource, dir);
   if (data.status === "stable" && !stable)
     fail(file, "status is stable, but raft-ui does not export it");
@@ -258,9 +285,28 @@ for (const absolute of componentDocs) {
 
 for (const dir of componentDirs) {
   if (!(exportsFrom(indexSource, dir) || exportsFrom(wipSource, dir))) continue;
-  if (!existsSync(path.join(componentsDir, dir, `${dir}.md`))) {
+  if (!existsSync(docOf(dir))) {
     (strict ? fail : warn)(`packages/ui/src/components/${dir}`, "exported but has no doc");
   }
+}
+
+// The changelogs are public and ship in the npm package and the GitHub
+// Releases: they say what changed and why, never where it was discussed
+// (.agents/skills/release-ui/SKILL.md, "Write the Changelog"). Names of
+// people and agents can't be listed here, so the check catches the part a
+// pattern can: Raft channel, thread and task references and Raft links.
+const INTERNAL_REF =
+  /(?<![\w/\]])#(?:proj-|wg-)[a-z0-9-]+|(?<![\w/\]])#triage\b|\bmsg=[0-9a-f]{8}|\bapp\.raft\.build\/|\braft-artifacts\.com\//g;
+for (const changelog of ["packages/ui/CHANGELOG.md", "packages/icons/CHANGELOG.md"]) {
+  const lines = readFileSync(path.join(root, changelog), "utf8").split("\n");
+  lines.forEach((line, index) => {
+    for (const match of line.matchAll(INTERNAL_REF)) {
+      fail(
+        `${changelog}:${index + 1}`,
+        `"${match[0]}" points into Raft; a public changelog states the problem itself`,
+      );
+    }
+  });
 }
 
 for (const message of warnings) console.warn(`warning  ${message}`);

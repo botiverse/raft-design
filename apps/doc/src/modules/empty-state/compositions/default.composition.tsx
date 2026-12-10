@@ -1,14 +1,14 @@
-import {
-  EmptyState,
-  EmptyStateDescription,
-  EmptyStateContent,
-  EmptyStateIcon,
-  EmptyStateTitle,
-} from "@botiverse/raft-ui";
+import { EmptyState, EmptyStateContent, EmptyStateIcon, EmptyStateTitle } from "@botiverse/raft-ui";
 import { Inbox } from "lucide-react";
 
 // @docs-source-strip-start
 import { CompositionPreview } from "#/components/composition-preview.tsx";
+import { vcase } from "#/lib/vcase.ts";
+
+export const meta = vcase({
+  id: "ui.empty-state.default",
+  parity: ["mobile:ds.empty-state.gallery"],
+});
 // @docs-source-strip-end
 
 export function EmptyStateDefaultContent() {
@@ -19,7 +19,6 @@ export function EmptyStateDefaultContent() {
           <Inbox />
         </EmptyStateIcon>
         <EmptyStateTitle>No messages yet</EmptyStateTitle>
-        <EmptyStateDescription>Conversations you start will show up here.</EmptyStateDescription>
       </EmptyStateContent>
     </EmptyState>
   );

@@ -1,7 +1,7 @@
 ---
 title: Avatar
 summary: 代表一个 Agent 或一个人的方形贴纸：Agent 是像素头像，人是照片或姓名首字母，可以带一个在线状态灯。
-sourceHash: 2bcc9be3
+sourceHash: d8fd1395
 ---
 
 # Avatar
@@ -126,7 +126,8 @@ avatar/compositions/group-button
 
 - `AvatarImage` 在加载中或加载失败时保持隐藏，由 `AvatarFallback` 显示在原位。
 - 在 `AvatarGroup` 里，每个头像与前一个重叠 5px，所有尺寸都一样，中间什么都没有，接缝落在直边上（[头像叠](#stacks)）。「谁在工作」的头像叠显示几张脸，见[工作中的 Agent](../../../../../design/people-and-agents/working-agents.md#the-summary-and-working-now)。
-- 有人加入或离开头像叠时，脸会滑动并淡入淡出（[动效](../../../../../design/foundations/motion.md#usage)）。
+- 有人加入或离开头像叠时，脸会滑动并淡入淡出（[动效](../../../../../design/foundations/motion.md#usage)）。显示谁读过一条消息的脸不这样：它们原地变化，没有动画（[对话](../../../../../design/patterns/conversation.md#who-has-read-it)）。
+- 能打开东西（个人资料卡、个人资料）的头像，悬停方式和媒体一样：给包住它的按钮加上 `group/avatar-trigger` 类，悬停和按下时，头像立即在脸上盖一层 `ink-8`，位于角上的标记下面（[悬停与按下](../../../../../design/foundations/states.md#hover-and-press)）。灯和角上的任何标记保持原来的颜色；根元素自成一个层叠上下文（`isolate`），所以这几层只在头像内部叠放，永远不会盖到周围的行或弹出层上。不要用 `brightness` 滤镜做头像的悬停：它几乎不改变深色的脸，所以深色头像以前看不出悬停。
 - 在深色模式下，头像保持原来的颜色，并加上模切边（[深色模式](../../../../../design/foundations/dark-mode.md#the-die-cut-edge)）。
 
 ## 内容 {#content}
@@ -154,6 +155,7 @@ avatar/compositions/group-button
 - 每个头像叠都用 `AvatarGroup` 或 `AvatarGroupButton` 画，不要自己做，脸与脸之间不放外圈、空隙或描边（[头像叠](#stacks)）。
 - 让脸重叠到越过圆角：接缝落在直边上，永远不落在圆角里（[头像叠](#stacks)）。
 - 只用这五种头像尺寸。不要做 32px 或 40px 的头像：脸上的像素会不再均匀。`3xs`（14px）不在这套尺寸里。
+- 夹在脸中间的图块，比如 +N 计数，或者用来添加人的、带 `user-plus` 的空图块，和脸一样大，并随脸一起改变尺寸：在桌面端用鼠标时，脸从 `md` 降到 `sm` 的地方，图块也一样。一排 27px 的脸后面跟一个 35px 的添加图块，读起来比它要添加进去的那些人更大、更吵（stdrc，2026-11-09，#proj-raft-ui:86e0a7e1）。
 - 在线状态灯不要闪烁，也不要做呼吸效果（[动效](../../../../../design/foundations/motion.md)）。
 - 角上只放一样东西：在线状态灯、人的头像上助理的脸，或消息列行上的消息列徽标，不要同时放其中两样（[角落](#the-corner)）。
 - 在线状态灯周围的空隙，用头像所在表面的颜色填充（卡片、侧栏、外框、弹出层），让灯看起来是从表面上切出来的。

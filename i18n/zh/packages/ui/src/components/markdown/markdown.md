@@ -1,7 +1,7 @@
 ---
 title: Markdown
 summary: Markdown 渲染器把节点映射到的一组带样式的元素，包括标题、段落、链接、列表、引用、表格、图片和任务复选框，用于人和 Agent 写的文字。
-sourceHash: 36fd1174
+sourceHash: 7d04bb84
 ---
 
 # Markdown
@@ -21,6 +21,7 @@ message-reference/compositions/mixed-long-message
 | 围栏代码块 | [CodeBlock](../code-block/code-block.md) |
 | 由产品排版的表格，比如用量或账单 | [Table](../table/table.md) |
 | 产品自己写的文字：标签、描述、空状态 | 承载这些文字的组件，或 [Text](../text/text.md) |
+| 有人写的纯文字，在消息以外引用（面板、对话框里） | [Quote](../quote/quote.md) |
 
 ## 结构 {#anatomy}
 
@@ -36,7 +37,7 @@ message-reference/compositions/mixed-long-message
 - `MarkdownRule`：分隔线。
 - `MarkdownImage`：图片，铺在透明棋盘格上。
 - `MarkdownInlineCode`：句子里的代码（[InlineCode](../inline-code/inline-code.md)），字号与周围文字相同。
-- `MarkdownTableScroll`、`MarkdownTable`、`MarkdownTableRow`、`MarkdownHeaderCell` 和 `MarkdownCell`：表格。`MarkdownTableScroll` 是容器：一个横向的 [ScrollArea](../scroll-area/scroll-area.md)，表格比正文宽时可以横向滚动，鼠标指针在它上面时显示细覆盖式滚动条。它接受 ScrollArea 除 `orientation` 以外的属性。
+- `MarkdownTableScroll`、`MarkdownTable`、`MarkdownTableRow`、`MarkdownHeaderCell` 和 `MarkdownCell`：表格。`MarkdownTableScroll` 是容器：一个横向的 [ScrollArea](../scroll-area/scroll-area.md)，表格比正文宽时可以横向滚动，鼠标指针在它上面时显示细覆盖式滚动条。它就是 Table 的 [`TableScroll`](../table/table.md#wide-tables)，套上了 Markdown 的外框，接受 ScrollArea 除 `orientation` 以外的属性。
 
 | 元素 | 样子 |
 | --- | --- |
@@ -44,7 +45,7 @@ message-reference/compositions/mixed-long-message
 | 4 到 6 级标题 | `text-footnote`，粗体，用 `foreground-muted` |
 | 链接 | `foreground-link`，带 40% 的 2px 下划线，是唯一在静止时就带下划线的可点击文字（[可点击的文字](../../../../../design/foundations/states.md#clickable-text)）：单靠链接蓝，与 `foreground` 的对比度在浅色模式下只有 2.32:1，深色模式下只有 1.98:1，都低于 3:1。悬停时下划线变为满色，文字向正文墨色靠近 20%，浅色模式下变深，深色模式下变浅，因此两种模式下它与纸面的对比度都会提高 |
 | 搜索命中 | 黄色填充，没有边，保持文字本身的字重；与 `MessageItemSearchMatch` 相同 |
-| 引用 | 左侧一条 2px 的竖条，文字用 `foreground-muted` |
+| 引用 | 左侧一条 2px 的竖条，与 [Quote](../quote/quote.md) 的相同，文字用 `foreground-muted` |
 | 分隔线 | 一条 `line-hairline` |
 | 表格 | `line-hairline` 的外框和分隔线，`radius-container`；表头行铺 `fill-muted`（[由现有部件搭成](../../../../../design/components/overview.md#diagrams-and-markdown-tables)） |
 | 图片 | `line-hairline` 的外框，`radius-container`，最宽不超过正文 |
@@ -70,5 +71,5 @@ message-reference/compositions/mixed-long-message
 
 - 渲染前转义或清理源文本中的 HTML：人写的 Markdown 不能注入标记。
 - 每个 `MarkdownTable` 都包在 `MarkdownTableScroll` 里，这样宽表格会滚动，而不是溢出消息。
-- 围栏代码渲染成 [CodeBlock](../code-block/code-block.md)，不要渲染成自己加样式的 `pre`。在消息里，给它 `defaultWrap`，并在 Copy 前放一个 `CodeBlockWrapToggle`：聊天栏很窄，横向滚动会把命令或日志行的末尾藏起来（[CodeBlock](../code-block/code-block.md#behavior)）。
+- 围栏代码渲染成 [CodeBlock](../code-block/code-block.md)，不要渲染成自己加样式的 `pre`。
 - 用 `MarkdownMark` 标出搜索命中，不要用粗体或自选的颜色：命中在消息文字、Markdown 和搜索结果里看起来都一样（[颜色](../../../../../design/foundations/color.md#meanings-of-color)）。

@@ -1,7 +1,6 @@
 import {
   DialogBody,
   DialogClose,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -12,8 +11,11 @@ import {
   Field,
   FieldLabel,
   Input,
+  DialogCommit,
+  DialogSheetBack,
+  DialogSheetContent,
+  TextLink,
 } from "@botiverse/raft-ui";
-import { DialogCommit, DialogSheetBack, DialogSheetContent } from "@botiverse/raft-ui/wip";
 import { useCallback, useState } from "react";
 
 // @docs-source-strip-start
@@ -38,7 +40,7 @@ function ConnectComputerDialogParts() {
       </DialogHeader>
       {step === 1 ? (
         <DialogBody className="grid gap-4">
-          <DialogDescription>Step 1 of 2: name the computer.</DialogDescription>
+          <p className="m-0">Step 1 of 2: name the computer.</p>
           <Field>
             <FieldLabel htmlFor="dialog-sheet-computer-name">Name</FieldLabel>
             <Input id="dialog-sheet-computer-name" defaultValue="Studio Mac" aria-required />
@@ -46,28 +48,32 @@ function ConnectComputerDialogParts() {
         </DialogBody>
       ) : (
         <DialogBody className="grid gap-4">
-          <DialogDescription>Step 2 of 2: run this command on the computer.</DialogDescription>
+          <p className="m-0">Step 2 of 2: run this command on the computer.</p>
           <CopyableCodeRoot>
             <CopyableCode truncate>{CONNECT_COMMAND}</CopyableCode>
             <CopyableCodeAction aria-label="Copy command" />
           </CopyableCodeRoot>
         </DialogBody>
       )}
+      {/* The link is a direct child of the footer, written first: on a phone it ends the
+          body as a full-width outline button. */}
       <DialogFooter>
         {step === 1 ? (
-          <>
-            <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
-            <DialogCommit variant="primary" onClick={next}>
-              Next
-            </DialogCommit>
-          </>
+          <TextLink render={<a href="#how-computers-connect" />}>How computers connect</TextLink>
+        ) : null}
+        {step === 1 ? (
+          <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
         ) : (
-          <>
-            <Button variant="ghost" onClick={back}>
-              Back
-            </Button>
-            <DialogClose render={<DialogCommit variant="primary" />}>Done</DialogClose>
-          </>
+          <Button variant="ghost" onClick={back}>
+            Back
+          </Button>
+        )}
+        {step === 1 ? (
+          <DialogCommit variant="primary" onClick={next}>
+            Next
+          </DialogCommit>
+        ) : (
+          <DialogClose render={<DialogCommit variant="primary" />}>Done</DialogClose>
         )}
       </DialogFooter>
     </>

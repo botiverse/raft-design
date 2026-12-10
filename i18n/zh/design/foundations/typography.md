@@ -1,7 +1,7 @@
 ---
 title: 字体排印
 summary: 两种字体，字号阶梯以及每种字号和字重的用途，文字颜色的三个层级，字体度量 token，以及大小写规则。
-sourceHash: 6b3bdfc1
+sourceHash: 9742c9e1
 ---
 
 # 字体排印
@@ -63,7 +63,14 @@ Raft 用两种字体，各管一件事：Space Grotesk 写人说的话，Space M
 - 按内容由谁写来决定：逐字复制的文字、时间、计数或身份标识用 mono；人说的话用 sans。
 - 消息列标题末尾的 `#channel-name` 用 sans，样式为 `text-headline`、字重 400、`foreground-hint`：它属于标题的一部分。
 - Space Grotesk 里没有的文字，sans 字体族先试 Arial 和 Helvetica Neue，再试中日韩字体。这样西里尔字母不会落到字母占位很宽的中日韩字体里。把 `system-ui` 放在各语言专用的中日韩字体族之后，免得操作系统替换掉这些字体族选定的字形。
-- sans 字体族的中文回退依次为 PingFang SC、Hiragino Sans GB、Microsoft YaHei 和 Noto Sans SC，然后是系统字体。在 `lang="zh-TW"`（以及 `zh-HK`、`zh-MO` 和 `zh-Hant`）下回退到 PingFang TC、Microsoft JhengHei 和 Noto Sans TC；在 `lang="ja"` 下回退到 Hiragino Sans、Yu Gothic UI、Meiryo 和 Noto Sans JP；在 `lang="ko"` 下回退到 Apple SD Gothic Neo、Malgun Gothic 和 Noto Sans KR。
+- sans 字体族的中文回退依次为 PingFang SC、Hiragino Sans GB、Microsoft YaHei、Noto Sans SC 和 Noto Sans CJK SC（Linux 发行版安装它时用的名字），然后是系统字体。在 `lang="zh-TW"`（以及 `zh-HK`、`zh-MO` 和 `zh-Hant`）下回退到 PingFang TC、Microsoft JhengHei 和 Noto Sans TC；在 `lang="ja"` 下回退到 Hiragino Sans、Yu Gothic UI、Meiryo 和 Noto Sans JP；在 `lang="ko"` 下回退到 Apple SD Gothic Neo、Malgun Gothic 和 Noto Sans KR。
+
+### 中日韩文字与拉丁字母混排 {#mixed-cjk-and-latin}
+
+- **混排文字的间隔由浏览器来加。** raft-ui 在根元素上设置 `text-autospace: normal`，所以凡是中文、日文或韩文与拉丁字母或数字相接的地方，浏览器都会画出一个小间隔（1/8 em）：一句中文提到 Raft，前后不打空格，读起来也像打了空格。我们显示的文字很多是人和 Agent 写的，他们的消息、名字和标题常常不带空格；界面文案可以自带空格，但别人写的文字只能在渲染时加间隔。Chromium 的初始值是 `no-autospace`，所以必须由根元素来设置（stdrc，2026-11-30，#proj-raft-ui:a84026d4）。
+- 这个间隔是画出来的，不是打出来的：复制出来的文字和原来的字符完全一样；已经有空格的地方，不会再多加一个。在中文和拉丁字母之间加了空格的译文，可以保留这些空格。
+- 代码、`kbd`、`samp` 和 `pre` 关掉它（`no-autospace`）：代码是逐字复制的，所以显示的字符要和它实际有的完全一致。
+- 不支持 `text-autospace` 的浏览器按原样显示文字，也就是以前所有浏览器的显示方式。
 
 ## 用法 {#usage}
 
@@ -76,10 +83,10 @@ Raft 用两种字体，各管一件事：Space Grotesk 写人说的话，Space M
 
 | 样式 | 用于 |
 | --- | --- |
-| `text-headline` | 标题，全部用 700：面板、消息列、对话框、弹出层、抽屉、侧栏顶部。任务详情里的任务标题是对话框页面级的标题，用 600，放在说明这是哪个对话框、字重 700 的那条栏下面（[视觉舒适度](./comfort.md#hierarchy-contrast)） |
+| `text-headline` | 标题，全部用 700：面板、消息列、对话框、弹出层（关于条目的除外，见下）、抽屉、侧栏顶部。任务详情里的任务标题是对话框页面级的标题，用 600，放在说明这是哪个对话框、字重 700 的那条栏下面（[视觉舒适度](./comfort.md#hierarchy-contrast)） |
 | `text-body` | 消息正文；卡片标题用 600（`card-title-*`）；任务卡片和搜索结果中的名称 |
 | `field-*` | 字段中的文字：Input、Textarea、InputGroup、`chrome="field"` 的 Select |
-| `text-subhead` | 发送者用 700；侧栏行用 500，选中的行用 700；动态里的标题；对话框正文和说明；`lg` 尺寸的 Button |
+| `text-subhead` | 发送者用 700；消息里卡片的标题和关于条目的弹出层的标题，和发送者的名字一样用 700（[消息里的卡片](../patterns/cards-in-messages.md#title)），所以卡片从不比它所在的消息更抢眼；侧栏行用 500，选中的行用 700；动态里的标题；对话框正文和说明；`lg` 尺寸的 Button |
 | `text-callout` | 描述列表中的值、菜单项、卡片说明、文件名、引用消息的文字 |
 | `text-control` | 32px 控件的标签：`md` 尺寸的 Button、面板操作、筛选触发器 |
 | `text-footnote` | 字段标签用 600；描述列表的术语用 500，放在 `minmax(88px, max-content)` 的标签列里；分组标题用 700 |
@@ -91,7 +98,7 @@ Raft 用两种字体，各管一件事：Space Grotesk 写人说的话，Space M
 | --- | --- |
 | 400 | 阅读文字：消息正文、值、字段文字、mono 备注（时间、计数） |
 | 500 | 菜单项、侧栏行、描述列表的术语；`text-caption` 给模型和行内状态设 500 |
-| 600 | 列表行中的名字、卡片标题、字段标签、标签页和滑动行时露出的按钮（图标在上、一个词在下，和标签页一样）、徽标 |
+| 600 | 列表行中的名字、页面上 [Card](../../packages/ui/src/components/card/card.md) 的标题（消息里的卡片标题用 700，和发送者的名字一样）、字段标签、标签页和滑动行时露出的按钮（图标在上、一个词在下，和标签页一样）、徽标 |
 | 700 | 标题、发送者、按钮、分组标题、实心徽标和未读数、选中的标签页、行或菜单项；文字无效或超出限制时 textarea 的计数器 |
 
 ## 颜色层级 {#color-tiers}
@@ -100,12 +107,13 @@ Raft 用两种字体，各管一件事：Space Grotesk 写人说的话，Space M
 
 | 层级 | Token | 用于 |
 | --- | --- | --- |
-| 基础 | `foreground` | 标题（面板、侧栏、消息列、对话框）、发送者和消息正文、值、列表行中的名字、菜单项、选中的下划线标签页、幽灵按钮 |
-| 弱化 | `foreground-muted` | 说明（对话框、卡片、弹出层）、字段标签、未选中的标签页、引用消息的文字、侧栏副标题、图标 |
-| 提示 | `foreground-hint` | 备注：时间、模型、行内状态、描述列表的术语、分组标题、计数、列表元数据、占位文字、空值 |
+| 基础 | `foreground` | 标题（面板、侧栏、消息列、对话框）、发送者和消息正文、值、在消息以外引用的他人文字（`Quote`）、列表行中的名字和名字下面的数据（`ListRowSubtitle`、`CardSubtitle`）、对话框的正文（`DialogBody`、`AlertDialogBody`）、所有字号的 `Text`、菜单项、选中的下划线标签页、幽灵按钮 |
+| 弱化 | `foreground-muted` | 辅助文字（解释插槽里的 `HelperText`，[写作](../content/writing.md#helper-text)）、用来比较选项行的事实（ChoiceList 项的 `meta`）、字段标签、未选中的标签页、引用消息的文字、侧栏副标题、图标 |
+| 提示 | `foreground-hint` | 备注：时间、模型、行内状态、描述列表的术语、分组标题、计数、列表元数据（`ListRowMeta`、操作卡片的时间、`Text.Mono size="meta"`、`Text.Sans variant="note"`）、占位文字、空值 |
 
 - 标题、侧栏顶部、发送者和列表行中的名字都用基础层级。它们之间靠字重区分：标题和发送者用 700，列表行用 600。
 - 一条消息分两层：内容（发送者和正文，用基础层级）和备注（时间、模型、行内状态，用提示层级）。
+- 数据和解释放在不同的部分。人们当作内容来读的数据，比如行名下面 Agent 的描述或频道的话题，用基础层级，放在组件的数据部分（`ListRowSubtitle`）。组件对它的数据所做的备注（时间、计数、ID）用提示层级，放在它的元数据部分（`ListRowMeta`、`MessageActionCardHeaderMeta`）。在人们阅读的文字里，弱化层级用于为解释某件事而写的句子，而且只有 `HelperText` 能用到它：一个后果（`consequence`）、谁会看到（`audience`）或怎样恢复（`recovery`），放在 raft-ui 的某个解释插槽或 `Text.Sans variant="muted"` 里。它也用于用来比较选项行的事实（ChoiceList 项的 `meta`，在它的说明后面）：人们靠这些做选择，所以它们从不比旁边的说明更浅。表格里列出的标签、标签页和引用文字也用这一层级。不要用自己的 class 把文字设成灰色：通过组件的部分来设，一行灰字在每个界面上的意思才一样；lint 规则 `raft-ui/no-muted-text` 会报出应用手写的弱化或提示文字颜色（[使用 raft-ui](../about/use-raft-ui.md#lint-rules)）。
 - 文字用层级 token，不要用 `text-foreground-muted/70` 这类透明度变体：对比度保证只对这几个层级成立。透明度只用于装饰性字符，比如消息底部的分隔符。
 
 ### 较深表面上的备注 {#notes-on-deeper-surfaces}

@@ -1,11 +1,11 @@
 import {
+  helperText,
   Button,
   Drawer,
   DrawerActions,
   DrawerBody,
   DrawerClose,
   DrawerContent,
-  DrawerDescription,
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
@@ -25,6 +25,8 @@ const PLACEHOLDER_NOTES = [
   "Donec nec justo eget felis facilisis fermentum. Aliquam porttitor mauris sit amet orci. Aenean dignissim pellentesque felis. Morbi in sem quis dui placerat ornare.",
 ] as const;
 
+const SHEET_BODY = "w-full items-stretch overscroll-contain text-left";
+
 export function DrawerResponsivePlacementComposition() {
   const isMobile = useMediaQuery("(max-width: 767px)", false);
   const swipeDirection = isMobile ? "down" : "right";
@@ -37,11 +39,10 @@ export function DrawerResponsivePlacementComposition() {
           <DrawerTitle>Edit profile</DrawerTitle>
           {swipeDirection === "right" ? <DrawerClose /> : null}
         </DrawerHeader>
-        <DrawerBody className="min-h-0 w-full items-stretch overflow-y-auto overscroll-contain text-left">
-          <DrawerDescription className="text-left">
-            Desktop opens from the right. Below md it switches to a bottom sheet. Scroll the body to
-            verify longer form content.
-          </DrawerDescription>
+        <DrawerBody
+          unstable_scrollArea
+          className={swipeDirection === "right" ? "w-full items-stretch text-left" : SHEET_BODY}
+        >
           <div className="mt-6 grid w-full gap-4">
             <Field>
               <FieldLabel htmlFor="drawer-responsive-name">Display name</FieldLabel>
@@ -61,7 +62,12 @@ export function DrawerResponsivePlacementComposition() {
                 Title
               </FieldLabel>
               <Input id="drawer-responsive-title" defaultValue="Design engineer" />
-              <FieldDescription>Shown on your profile and in mentions.</FieldDescription>
+              <FieldDescription>
+                {helperText("Shown on your profile and in mentions.", {
+                  why: "audience",
+                  about: "display name",
+                })}
+              </FieldDescription>
             </Field>
             <Field>
               <FieldLabel htmlFor="drawer-responsive-location" optional>
@@ -94,8 +100,8 @@ export function DrawerResponsivePlacementComposition() {
         </DrawerBody>
         <DrawerFooter>
           <DrawerActions>
+            <DrawerClose render={<Button variant="ghost" />}>Cancel</DrawerClose>
             <DrawerClose render={<Button variant="primary" />}>Save</DrawerClose>
-            <DrawerClose render={<Button variant="outline" />}>Cancel</DrawerClose>
           </DrawerActions>
         </DrawerFooter>
       </DrawerContent>

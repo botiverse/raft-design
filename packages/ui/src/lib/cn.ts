@@ -16,13 +16,40 @@ import { extendTailwindMerge } from "tailwind-merge";
 // read the control axis from the theme's spacing; without registering them
 // tailwind-merge does not see `h-control` and `h-8` as the same property.
 // `min-h-option` and `py-option-inset` are the option metric axis, likewise,
-// and `py-timeline-row`, `pt-timeline-lead` and the other timeline steps.
+// and `py-timeline-row`, `pt-timeline-lead` and the other timeline steps, and
+// the component sizes shared with the apps (`h-control-small`, `size-row-action`, `min-h-list-row`,
+// `py-list-row-inset`, `w-avatar-column`, ...).
 // The hover overlays (`overlay-subtle`, `overlay-medium`, ...) paint
 // background-image: registered there, a later `hover:bg-none` or another
 // tier's overlay replaces them instead of both surviving.
 // The content fades (`mask-fade-b`, `mask-fade-x`, ...) set mask-image and
 // `opacity-dimmed` sets opacity: registered, they replace a `mask-[...]` or an
 // `opacity-60` instead of both surviving.
+// `max-h-popup-list` is a list popup's height cap (styles.css, lib/list-popup.ts):
+// registered, an app's `max-h-80` on a menu replaces it instead of both surviving.
+// The layer names (`z-raised`, `z-popup`, ..., styles.css) set z-index:
+// registered, an app's `z-40` on a positioner replaces raft-ui's `z-popup`
+// instead of both surviving and the stylesheet order picking one.
+/** The `--z-index-*` names of styles.css, in order (design/foundations/elevation.md#layer-order). */
+export const Z_INDEX_NAMES = [
+  "below",
+  "base",
+  "raised",
+  "control",
+  "sticky",
+  "float",
+  "chrome",
+  "cover",
+  "app",
+  "scrollbar",
+  "popup",
+  "dialog",
+  "dialog-layer",
+  "lightbox",
+  "toast",
+  "drag",
+];
+
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
@@ -43,6 +70,15 @@ const twMerge = extendTailwindMerge({
         "timeline-lead",
         "timeline-end",
         "timeline-start",
+        "control-small",
+        "control-compact",
+        "row-action",
+        "list-row",
+        "list-row-inset",
+        "avatar-column",
+        "avatar-column-gap",
+        "list-toolbar",
+        "list-toolbar-air",
       ],
     },
     classGroups: {
@@ -72,6 +108,8 @@ const twMerge = extendTailwindMerge({
       "font-weight": [{ font: ["field", "card-title"] }],
       "mask-image": [{ "mask-fade": ["t", "t-edge", "b", "b-edge", "x"] }],
       opacity: [{ opacity: ["dimmed"] }],
+      "max-h": [{ "max-h": ["popup-list"] }],
+      z: [{ z: Z_INDEX_NAMES }],
       "bg-image": [{ overlay: ["subtle", "medium", "sticker-medium", "frame-medium"] }],
     },
   },

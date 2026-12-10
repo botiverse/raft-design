@@ -1,4 +1,5 @@
 import {
+  helperText,
   Button,
   TextLink,
   CopyableCode,
@@ -26,8 +27,10 @@ function ServerSetupStepParts() {
         <Text.Mono size="meta">Set up your server</Text.Mono>
         <DialogTitle>Start your computer</DialogTitle>
         <DialogDescription>
-          Your computer is already set up — it just isn&apos;t running. Start it and setup continues
-          on its own.
+          {helperText(
+            "Your computer is already set up — it just isn't running. Start it and setup continues on its own.",
+            { why: "recovery", about: "computer" },
+          )}
         </DialogDescription>
       </DialogHeader>
       <DialogBody className="grid gap-3">
@@ -45,7 +48,7 @@ function ServerSetupStepParts() {
           <TextLink disabled>Switch server</TextLink>
           <TextLink disabled>Server settings</TextLink>
         </div>
-        <Button variant="accent" size="lg" disabled>
+        <Button variant="primary" size="lg" disabled>
           Next
         </Button>
       </DialogFooter>

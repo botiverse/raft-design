@@ -12,6 +12,10 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # npm's trusted publishers for @botiverse/raft-ui and @botiverse/ricons
+    # name this GitHub environment: a token is minted only for a job in it,
+    # so its protection rules decide who can release.
+    environment: npm
 
     steps:
       - name: Check out repository
@@ -20,7 +24,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@v1.21.1
+        uses: voidzero-dev/setup-vp@v1.22.0
         with:
           node-version: "26"
           cache: true
@@ -28,14 +32,45 @@ jobs:
       - name: Install dependencies
         run: vp install
 
-      - name: Build package
-        run: vp run @botiverse/raft-ui#build
+      - name: Check ricons' version
+        # The ricons step below skips a version already on npm, so a changed
+        # icon would ship under the old version with no error. Stop the
+        # release instead when ricons' code changed since the previous tag
+        # and its version did not.
+        run: node packages/icons/scripts/check-release.mjs "$GITHUB_REF_NAME"
+
+      - name: Build packages
+        run: |
+          vp run @botiverse/ricons#build
+          vp run @botiverse/raft-ui#build
 
       - name: Check workspace
         run: vp check
 
-      - name: Pack package
-        run: vp pm pack --filter @botiverse/raft-ui --pack-destination "$RUNNER_TEMP/raft-ui-pack"
+      - name: Type check
+        run: vp run -r typecheck:tsrs
+
+      - name: Pack packages
+        # Both tarballs are packed and checked before either is published, so
+        # a failing check can't leave ricons on npm without raft-ui. check-pack
+        # fails the release if a tarball still says `workspace:^` for ricons
+        # (or any `catalog:`), which npm can't install.
+        run: |
+          vp pm pack --filter @botiverse/ricons --pack-destination "$RUNNER_TEMP/ricons-pack"
+          vp pm pack --filter @botiverse/raft-ui --pack-destination "$RUNNER_TEMP/raft-ui-pack"
+          node scripts/check-pack.mjs "$RUNNER_TEMP"/ricons-pack/botiverse-ricons-*.tgz "$RUNNER_TEMP"/raft-ui-pack/botiverse-raft-ui-*.tgz
+
+      - name: Publish ricons
+        # raft-ui depends on @botiverse/ricons at the version in
+        # packages/icons/package.json, so that version goes to npm first.
+        # Idempotent like raft-ui's step: a version already on npm is skipped.
+        run: |
+          version="$(node -p "require('./packages/icons/package.json').version")"
+          if npm view "@botiverse/ricons@$version" version >/dev/null 2>&1; then
+            echo "@botiverse/ricons@$version is already on npm; skipping publish."
+          else
+            npm publish "$RUNNER_TEMP"/ricons-pack/botiverse-ricons-*.tgz --access public
+          fi
 
       - name: Publish package
         # Idempotent: a version that is already on npm (published by hand the

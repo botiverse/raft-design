@@ -1,7 +1,6 @@
 import { ArrowUpRight, Ellipsis } from "lucide-react";
 import { useCallback, useId, useState } from "react";
 import {
-  Badge,
   Button,
   DropdownMenu,
   DropdownMenuContent,
@@ -11,6 +10,7 @@ import {
 import {
   AppLinkCard,
   AppLinkCardActions,
+  AppLinkCardBadge,
   AppLinkCardBody,
   AppLinkCardEyebrow,
   AppLinkCardHeader,
@@ -22,8 +22,9 @@ import {
   DropdownMenuLinkItem,
 } from "@botiverse/raft-ui/wip";
 
-// Two buttons, the app's actions, and ⋯ for the rest: the title opens the
-// item, so Open in Stamp goes in the menu.
+// Two buttons, the app's first two in its order (View changes, a link, and
+// Approve), and ⋯ for the rest: the title opens the item, so Open in Stamp
+// goes in the menu.
 export function AppLinkCardWithActionsComposition() {
   const titleId = useId();
   const [approved, setApproved] = useState(false);
@@ -47,7 +48,7 @@ export function AppLinkCardWithActionsComposition() {
             </a>
           </AppLinkCardTitle>
           <AppLinkCardMeta>
-            <Badge appearance="soft">{approved ? "Approved" : "Review requested"}</Badge>
+            <AppLinkCardBadge>{approved ? "Approved" : "Review requested"}</AppLinkCardBadge>
             <span>Jasper · +112 −8</span>
           </AppLinkCardMeta>
         </AppLinkCardBody>
@@ -74,6 +75,7 @@ export function AppLinkCardWithActionsComposition() {
             render={<a href="#stamp-pull-10451-files" target="_blank" rel="noopener noreferrer" />}
           >
             View changes
+            <ArrowUpRight data-icon="inline-end" role="img" aria-label="(opens in a new tab)" />
           </Button>
           <Button variant="outline" disabled={approved} onClick={handleApprove}>
             Approve

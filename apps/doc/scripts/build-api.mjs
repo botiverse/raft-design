@@ -5,8 +5,8 @@
 //   node scripts/build-api.mjs           write src/data/api/<folder>.json
 //   node scripts/build-api.mjs --check   exit 1 if any of them is stale
 //
-// Uses the TypeScript 5 compiler API (`typescript-api`); TypeScript 7 has no
-// JS API yet. A component is a PascalCase export whose call signature takes
+// Uses TypeScript 6's compiler API (`typescript-api`, see pnpm-workspace.yaml
+// for why not TypeScript 7's). A component is a PascalCase export whose call signature takes
 // one props argument. Its props are the ones raft-ui and Base UI declare; the
 // element's own attributes and React's are summarised as `native`.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -16,10 +16,14 @@ import ts from "typescript-api";
 
 const appDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const uiDir = path.resolve(appDir, "../../packages/ui");
+// Raft's own icons are @botiverse/ricons (packages/icons), an entry of their
+// own, documented as the icons folder.
+const iconsDir = path.resolve(appDir, "../../packages/icons/src");
 const outDir = path.join(appDir, "src/data/api");
 const ENTRIES = [
   ["@botiverse/raft-ui", path.join(uiDir, "src/index.ts")],
   ["@botiverse/raft-ui/wip", path.join(uiDir, "src/wip.ts")],
+  ["@botiverse/ricons", path.join(iconsDir, "index.ts")],
 ];
 /** Props every component has, documented once in the foundations, not per component. */
 const SKIPPED_PROPS = new Set(["className", "style", "ref", "key"]);
@@ -36,7 +40,11 @@ function createProgram() {
 function origin(declaration) {
   const file = declaration.getSourceFile().fileName;
   // A recipe's variants (`variant`, `size`) are typed by tailwind-variants.
-  if (file.startsWith(path.join(uiDir, "src")) || file.includes("/tailwind-variants/")) {
+  if (
+    file.startsWith(path.join(uiDir, "src")) ||
+    file.startsWith(iconsDir) ||
+    file.includes("/tailwind-variants/")
+  ) {
     return "raft-ui";
   }
   if (file.includes("/@base-ui/")) return "base-ui";
@@ -133,7 +141,9 @@ function componentApi(checker, name, symbol, entry) {
   const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0];
   if (!declaration || !/^[A-Z]/.test(name)) return null;
   const file = declaration.getSourceFile().fileName;
-  const folder = file.match(/\/components\/([\w-]+)\//)?.[1];
+  const folder = file.startsWith(`${iconsDir}/`)
+    ? "icons"
+    : file.match(/\/components\/([\w-]+)\//)?.[1];
   if (!folder) return null;
   const signatures = checker.getTypeOfSymbolAtLocation(symbol, declaration).getCallSignatures();
   const signature = signatures[0];

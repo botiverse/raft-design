@@ -28,15 +28,15 @@ describe("a disabled frameless icon button", () => {
         expect.arrayContaining([
           "disabled:border-transparent",
           "disabled:bg-transparent",
-          "aria-disabled:border-transparent",
-          "aria-disabled:bg-transparent",
+          "aria-disabled:not-data-[loading=true]:border-transparent",
+          "aria-disabled:not-data-[loading=true]:bg-transparent",
           "disabled:text-foreground-disabled",
-          "aria-disabled:text-foreground-disabled",
+          "aria-disabled:not-data-[loading=true]:text-foreground-disabled",
         ]),
       );
       expect(names).not.toContain("disabled:bg-fill-muted");
       expect(names).not.toContain("disabled:border-line-hairline");
-      expect(names).not.toContain("aria-disabled:bg-fill-muted");
+      expect(names).not.toContain("aria-disabled:not-data-[loading=true]:bg-fill-muted");
     },
   );
 
@@ -62,8 +62,7 @@ describe("on-frame", () => {
         "text-foreground-on-frame",
         "hover:bg-fill-frame-medium",
         "active:bg-fill-frame-medium",
-        "aria-expanded:bg-fill-frame-medium",
-        "data-popup-open:bg-fill-frame-medium",
+        "open-popup:bg-fill-frame-medium",
       ]),
     );
     expect(names).not.toContain("hover:bg-fill-medium");
@@ -74,7 +73,6 @@ describe("on-frame", () => {
   test("a 32px icon button is the 36px frame item with a 20px icon", () => {
     const names = renderButton({ variant: "on-frame", size: "icon-md" });
     expect(names).toContain("size-(--frame-item-height)");
-    expect(names).not.toContain("size-8");
     expect(names).toContain("[&_svg:not([class*='size-'])]:size-5");
     expect(names).not.toContain("[&_svg:not([class*='size-'])]:size-[18px]");
     expect(names).toContain("after:-inset-[calc((44px-var(--frame-item-height))/2+1.5px)]");
@@ -86,7 +84,6 @@ describe("on-frame", () => {
     expect(names).toEqual(
       expect.arrayContaining(["h-(--frame-item-height)", "px-2.5", "text-subhead", "font-bold"]),
     );
-    expect(names).not.toContain("h-8");
     expect(names).not.toContain("px-3");
     expect(names).not.toContain("text-footnote");
   });

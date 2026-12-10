@@ -231,7 +231,7 @@
         "name": "reveal",
         "type": "\"hover\"",
         "required": false,
-        "description": "`hover`, for an older row in a list with `InboxItemLine`: hidden at rest, so the title takes its room. It shows in the same place, without animation, while the row is hovered or it or a control in it holds keyboard focus; a touch screen never hovers, so there it stays hidden. While hidden it isn't read out: say the time in the trigger's name.",
+        "description": "`hover`, for an older row in a list with `InboxItemLine`: with a mouse, hidden at rest, so the title takes its room. It shows in the same place, without animation, while the row is hovered or it or a control in it holds keyboard focus. A touch screen never hovers, so there it shows at rest. While hidden it isn't read out: say the time in the trigger's name.",
         "from": "raft-ui"
       },
       {
@@ -343,6 +343,20 @@
     ]
   },
   {
+    "name": "InboxItemLocation",
+    "entry": "@botiverse/raft-ui/wip",
+    "native": true,
+    "props": [
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
     "name": "InboxItemStatus",
     "entry": "@botiverse/raft-ui/wip",
     "native": true,
@@ -359,6 +373,61 @@
         "type": "TaskStatusId",
         "required": true,
         "from": "raft-ui"
+      }
+    ]
+  },
+  {
+    "name": "InboxItemStatusPixel",
+    "entry": "@botiverse/raft-ui/wip",
+    "native": true,
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "required": true,
+        "description": "The status's name, read in place of the pixel.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "status",
+        "type": "TaskStatusId",
+        "required": true,
+        "from": "raft-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "default": "<InboxItemHoverTarget />",
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "InboxItemStatusWord",
+    "entry": "@botiverse/raft-ui/wip",
+    "native": true,
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Badge text. The caller owns the copy (and its localization); Raft never hardcodes a status label here.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "status",
+        "type": "TaskStatusId",
+        "required": true,
+        "from": "raft-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
       }
     ]
   },

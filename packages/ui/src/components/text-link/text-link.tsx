@@ -1,6 +1,7 @@
+import { Button as BaseButton } from "@base-ui/react/button";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Download } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { tv } from "../../lib/tv";
 import type { VariantProps } from "../../lib/tv";
@@ -23,6 +24,12 @@ export const textLinkVariants = tv({
       muted: ["font-medium text-foreground-muted", "hover:text-foreground"],
       strong: ["font-semibold text-foreground"],
     },
+    inline: {
+      true: [
+        "box-decoration-clone",
+        "aria-disabled:cursor-not-allowed aria-disabled:text-foreground-disabled aria-disabled:hover:no-underline",
+      ],
+    },
   },
   defaultVariants: {
     variant: "muted",
@@ -30,11 +37,47 @@ export const textLinkVariants = tv({
 });
 
 export type TextLinkProps = useRender.ComponentProps<"button"> &
-  VariantProps<typeof textLinkVariants>;
+  Omit<VariantProps<typeof textLinkVariants>, "inline"> & {
+    /**
+     * Whether TextLink renders a native `<button>`. Set `false`
+     * for a link in a sentence (it renders a `<span />` unless `render` says otherwise): a span is
+     * inline text, so the link wraps across lines with the words around it,
+     * where a button is one box that can't. The span then gets the button's
+     * behavior: `role="button"`, the tab order, Enter and Space, and
+     * `aria-disabled` when disabled.
+     * @default true
+     */
+    nativeButton?: boolean;
+  };
 
-export function TextLink({ variant, className, render, ...props }: TextLinkProps) {
+export function TextLink({
+  variant,
+  className,
+  render,
+  nativeButton = true,
+  ...props
+}: TextLinkProps) {
+  if (!nativeButton) {
+    return <TextLinkInline variant={variant} className={className} render={render} {...props} />;
+  }
+  return <TextLinkButton variant={variant} className={className} render={render} {...props} />;
+}
+
+// The hit area of a text button on a touch screen (design/foundations/spacing.md#hit-targets):
+// a transparent ::after centred on the text, at least 44px each way, that
+// takes no room in the line. Only a <button> gets it: the in-sentence span and
+// a link (`render={<a />}`), which can sit in running text, follow the line of
+// text instead, and a pointer needs no more than the text. `relative` is
+// plain, so a caller's own position class still wins through the merge.
+const touchHitArea = [
+  "relative",
+  "[button&]:pointer-coarse:after:absolute [button&]:pointer-coarse:after:top-1/2 [button&]:pointer-coarse:after:left-1/2 [button&]:pointer-coarse:after:-translate-1/2",
+  "[button&]:pointer-coarse:after:size-full [button&]:pointer-coarse:after:min-h-11 [button&]:pointer-coarse:after:min-w-11",
+];
+
+function TextLinkButton({ variant, className, render, ...props }: TextLinkProps) {
   const defaultProps: useRender.ElementProps<"button"> = {
-    className: textLinkVariants({ variant, className }),
+    className: textLinkVariants({ variant, className: cn(touchHitArea, className) }),
     ...(render ? {} : { type: "button" }),
   };
 
@@ -47,6 +90,26 @@ export function TextLink({ variant, className, render, ...props }: TextLinkProps
     },
   });
 }
+
+// The in-sentence form: inline text that acts as a button, so it wraps with
+// the sentence. Each line it wraps onto gets its own rounded corners and
+// focus ring (box-decoration-clone); a span is never `:disabled`, so its
+// disabled look keys off aria-disabled.
+function TextLinkInline({ variant, className, render, ...props }: TextLinkProps) {
+  return (
+    <BaseButton
+      {...props}
+      nativeButton={false}
+      render={(render ?? <span />) as BaseButton.Props["render"]}
+      data-slot="text-link"
+      className={textLinkVariants({ variant, inline: true, className })}
+    />
+  );
+}
+
+// The box of a mark after a link's text: 0.857em, 2px after the text, centred
+// on the letters' cap height, and inline-flex so the underline stops at the text.
+const markBox = "ml-0.5 inline-flex align-[calc(0.7em/2-0.857em/2)]";
 
 export type TextLinkExternalIconProps = {
   /** Read by a screen reader after the link text, such as "(opens in a new tab)". Product copy, so the caller passes it. */
@@ -64,16 +127,35 @@ export type TextLinkExternalIconProps = {
  */
 export function TextLinkExternalIcon({ label, className }: TextLinkExternalIconProps) {
   return (
-    <span
-      data-slot="text-link-external-icon"
-      className={cn("ml-0.5 inline-flex align-[calc(0.7em/2-0.857em/2)]", className)}
-    >
+    <span data-slot="text-link-external-icon" className={cn(markBox, className)}>
       <ArrowUpRight
         aria-hidden="true"
         focusable="false"
         className="size-[0.857em]"
         strokeWidth={2}
       />
+      {label ? <span className="sr-only"> {label}</span> : null}
+    </span>
+  );
+}
+
+export type TextLinkDownloadIconProps = {
+  /** Read by a screen reader after the link text, such as "(downloads a file)". Product copy, so the caller passes it. */
+  label?: string;
+  className?: string;
+};
+
+/**
+ * The download mark after a link that downloads a file
+ * (design/patterns/navigation.md): the sibling of TextLinkExternalIcon, in
+ * the same box (0.857em, 2px after the text, centred on the cap height,
+ * inline-flex so the underline stops at the text). A download doesn't leave
+ * the page, so the link stays in the same tab and takes no ↗.
+ */
+export function TextLinkDownloadIcon({ label, className }: TextLinkDownloadIconProps) {
+  return (
+    <span data-slot="text-link-download-icon" className={cn(markBox, className)}>
+      <Download aria-hidden="true" focusable="false" className="size-[0.857em]" strokeWidth={2} />
       {label ? <span className="sr-only"> {label}</span> : null}
     </span>
   );

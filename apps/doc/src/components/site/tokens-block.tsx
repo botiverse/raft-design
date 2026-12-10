@@ -1,4 +1,12 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@botiverse/raft-ui";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableScroll,
+} from "@botiverse/raft-ui";
 
 import { PreviewThemeScope } from "#/components/preview-theme.tsx";
 import { tokenGroup } from "#/lib/tokens/tokens.ts";
@@ -49,9 +57,10 @@ function Value({ row, value, mode }: { row: TokenRow; value: TokenValue; mode: "
 
 /**
  * A `tokens` block: a group from packages/ui/src/tokens.json with its light
- * and dark values, and its desktop value when it has one (from 768px with a
- * fine pointer; the light value is then the phone's). Prose never repeats a value; this table is where readers
- * see it.
+ * and dark values, its value with a mouse or a trackpad at any width when it
+ * has one, and its desktop value when it has one (from 768px with a fine
+ * pointer; the light value is then the phone's). Prose never repeats a value;
+ * this table is where readers see it.
  */
 export function TokensBlock({ group }: { group: string }) {
   const messages = useMessages();
@@ -64,16 +73,18 @@ export function TokensBlock({ group }: { group: string }) {
     );
   }
 
+  const hasFine = rows.some((row) => row.fine);
   const hasDesktop = rows.some((row) => row.desktop);
 
   return (
-    <div className="my-6 overflow-x-auto rounded-container border border-line-hairline">
+    <TableScroll className="my-6 rounded-container border border-line-hairline">
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead>{messages.token}</TableHead>
             <TableHead>{messages.light}</TableHead>
             <TableHead>{messages.dark}</TableHead>
+            {hasFine ? <TableHead>{messages.fine}</TableHead> : null}
             {hasDesktop ? <TableHead>{messages.desktop}</TableHead> : null}
           </TableRow>
         </TableHeader>
@@ -94,6 +105,11 @@ export function TokensBlock({ group }: { group: string }) {
               <TableCell className="align-top">
                 <Value row={row} value={row.dark} mode="dark" />
               </TableCell>
+              {hasFine ? (
+                <TableCell className="align-top">
+                  {row.fine ? <Value row={row} value={row.fine} mode="light" /> : null}
+                </TableCell>
+              ) : null}
               {hasDesktop ? (
                 <TableCell className="align-top">
                   {row.desktop ? <Value row={row} value={row.desktop} mode="light" /> : null}
@@ -103,6 +119,6 @@ export function TokensBlock({ group }: { group: string }) {
           ))}
         </TableBody>
       </Table>
-    </div>
+    </TableScroll>
   );
 }

@@ -30,8 +30,8 @@ design/
   people-and-agents/      How people and agents share a server: identity, presence,
                           working agents, handoffs and approvals, writing about agents
   foundations/            Values and the rules for using them: color, typography, spacing,
-                          alignment, comfort, shape, elevation, motion, states, iconography, brand,
-                          dark mode, accessibility, tokens
+                          alignment, comfort, shape, elevation, motion, haptics, states,
+                          iconography, brand, dark mode, accessibility, tokens
   content/                Voice and tone, UI writing, terminology
   patterns/               How components combine into screens, for every Raft product:
                           page structure, navigation, tasks, conversation, forms, feedback,
@@ -45,6 +45,8 @@ design/
 
 packages/ui/src/components/<component>/<component>.md
                           One doc per component, next to its code
+packages/icons/src/icons.md
+                          The icons' doc, next to their code in @botiverse/ricons
 packages/ui/src/tokens.json
                           The single source for token values (DTCG format), published as
                           @botiverse/raft-ui/tokens.json; foundation.css is generated from it

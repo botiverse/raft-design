@@ -8,7 +8,6 @@ import {
   Button,
   TextLink,
   Field,
-  FieldDescription,
   FieldLabel,
   Input,
   Select,
@@ -37,7 +36,7 @@ function CreateAgentDialogParts() {
         <DialogTitle>Create agent</DialogTitle>
         <DialogClose />
       </DialogHeader>
-      <DialogBody className="grid gap-4">
+      <DialogBody className="grid gap-4" unstable_scrollArea>
         <Field>
           <FieldLabel htmlFor="dialog-agent-machine">Computer</FieldLabel>
           <Select defaultValue="studio" items={machineItems}>
@@ -53,7 +52,6 @@ function CreateAgentDialogParts() {
               </SelectList>
             </SelectContent>
           </Select>
-          <FieldDescription>Suggested by the action card.</FieldDescription>
         </Field>
         <Field>
           <FieldLabel htmlFor="dialog-agent-name">Name</FieldLabel>
@@ -88,8 +86,8 @@ function CreateAgentDialogParts() {
         </div>
       </DialogBody>
       <DialogFooter>
-        <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-        <Button variant="accent">Create</Button>
+        <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+        <Button variant="primary">Create</Button>
       </DialogFooter>
     </>
   );

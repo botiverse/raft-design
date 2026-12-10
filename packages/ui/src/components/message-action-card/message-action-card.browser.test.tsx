@@ -2,13 +2,17 @@ import "./message-action-card.test.css";
 import { afterEach, expect, test } from "vite-plus/test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ThemeProvider } from "../../lib/theme/theme-provider";
+import { MessageReferenceText } from "../message-item/message-reference";
 import {
   MessageActionCard,
+  MessageActionCardActions,
+  MessageActionCardActionsNote,
   MessageActionCardCollapseTrigger,
   MessageActionCardContent,
   MessageActionCardHeader,
   MessageActionCardHeaderDescription,
   MessageActionCardHeaderIcon,
+  MessageActionCardHeaderMeta,
   MessageActionCardHeaderTitle,
   MessageActionCardHint,
   MessageActionCardHintLabel,
@@ -24,6 +28,7 @@ import {
   MessageActionCardScopeName,
   MessageActionCardStatus,
 } from "./message-action-card";
+import { helperText } from "../../lib/helper-text";
 
 const it = test.skipIf(typeof window === "undefined");
 afterEach(cleanup);
@@ -55,7 +60,10 @@ function renderCard(options: { defaultOpen?: boolean; scopes?: number } = {}) {
                     <MessageActionCardScope key={n}>
                       <MessageActionCardScopeName>scope-{n}</MessageActionCardScopeName>
                       <MessageActionCardScopeDescription>
-                        Reads your basic profile fields. No access to messages.
+                        {helperText("Reads your basic profile fields. No access to messages.", {
+                          why: "recovery",
+                          about: "scope",
+                        })}
                       </MessageActionCardScopeDescription>
                     </MessageActionCardScope>
                   ))}
@@ -98,7 +106,7 @@ it("the Reason label sits right above an upright quote; the notice is a tinted b
             <p>Body</p>
             <MessageActionCardHintLabel data-testid="hint-label">Reason</MessageActionCardHintLabel>
             <MessageActionCardHint data-testid="hint">
-              I need to file the issues.
+              {helperText("I need to file the issues.", { why: "recovery", about: "request" })}
             </MessageActionCardHint>
             <MessageActionCardNotice data-testid="notice">
               Installs the app for this whole Server.
@@ -139,7 +147,10 @@ it("a folded card keeps its description under the title; icon, status and toggle
             <MessageActionCardHeaderTitle data-testid="title">
               Create private channel #release-review
               <MessageActionCardHeaderDescription data-testid="description">
-                Declined by Ada. Nothing was changed.
+                {helperText("Declined by Ada. Nothing was changed.", {
+                  why: "recovery",
+                  about: "request",
+                })}
               </MessageActionCardHeaderDescription>
             </MessageActionCardHeaderTitle>
             <MessageActionCardStatus data-testid="status" variant="muted">
@@ -194,11 +205,13 @@ it("a long permission list scrolls inside a capped viewport instead of stretchin
   // The third row is visibly cut, not just clipped at its last pixels: the
   // cap runs through its name, the first line of its text.
   const bottom = viewport.getBoundingClientRect().bottom;
-  const third = viewport.children[2]!.getBoundingClientRect();
+  // The rows are in the ScrollArea's content element, after its gutters.
+  const rows = viewport.querySelector("[data-slot=scroll-area-content]")!;
+  const third = rows.children[2]!.getBoundingClientRect();
   const shown = (bottom - third.top) / third.height;
   expect(shown).toBeGreaterThan(0.2);
   expect(shown).toBeLessThan(0.8);
-  const name = viewport.children[2]!.firstElementChild!.getBoundingClientRect();
+  const name = rows.children[2]!.firstElementChild!.getBoundingClientRect();
   expect(bottom).toBeGreaterThan(name.top + name.height / 4);
   expect(bottom).toBeLessThan(name.bottom - name.height / 4);
 });
@@ -238,7 +251,7 @@ it("the status label is a soft badge unless the caller picks an appearance", () 
 });
 
 it("a property label lines up with the first line of a value that wraps", async () => {
-  // Two columns from 640px; below that the label stacks above the value.
+  // A paragraph wraps whether or not its label goes above it, so it keeps two columns.
   const { page } = await import("vite-plus/test/browser/context");
   await page.viewport(1024, 800);
   render(
@@ -270,5 +283,145 @@ it("a property label lines up with the first line of a value that wraps", async 
   expect(label.top).toBeGreaterThanOrEqual(valueBox.top);
   expect(label.bottom).toBeLessThanOrEqual(
     valueBox.top + Number.parseFloat(getComputedStyle(value).paddingTop) + lineHeight + 1,
+  );
+});
+
+it("the header's time is its own mono line under the title, or ends the description's line", () => {
+  render(
+    <ThemeProvider>
+      <div style={{ width: 440 }}>
+        <MessageActionCard defaultOpen={false}>
+          <MessageActionCardHeader>
+            <MessageActionCardHeaderTitle data-testid="alone-title">
+              Sent to #launch-week
+              <MessageActionCardHeaderMeta data-testid="alone">10:51</MessageActionCardHeaderMeta>
+            </MessageActionCardHeaderTitle>
+          </MessageActionCardHeader>
+        </MessageActionCard>
+        <MessageActionCard defaultOpen={false}>
+          <MessageActionCardHeader>
+            <MessageActionCardHeaderTitle>
+              Merge #26 into main
+              <MessageActionCardHeaderDescription data-testid="description">
+                {helperText(
+                  <>
+                    Approved by Martin ·{" "}
+                    <MessageActionCardHeaderMeta data-testid="inline">
+                      10:51
+                    </MessageActionCardHeaderMeta>
+                  </>,
+                  { why: "recovery", about: "request" },
+                )}
+              </MessageActionCardHeaderDescription>
+            </MessageActionCardHeaderTitle>
+          </MessageActionCardHeader>
+        </MessageActionCard>
+        <span data-testid="hint" className="text-foreground-hint">
+          hint
+        </span>
+        <span data-testid="mono" className="font-mono">
+          mono
+        </span>
+      </div>
+    </ThemeProvider>,
+  );
+  const hint = getComputedStyle(screen.getByTestId("hint")).color;
+  const mono = getComputedStyle(screen.getByTestId("mono")).fontFamily;
+  const alone = screen.getByTestId("alone");
+  const title = screen.getByTestId("alone-title");
+  const titleText = document.createRange();
+  titleText.selectNodeContents(title.firstChild!);
+  const titleLine = titleText.getClientRects()[0]!;
+  const aloneBox = alone.getBoundingClientRect();
+  // A line of its own: at the title's left edge, below the title's text.
+  expect(Math.abs(aloneBox.left - title.getBoundingClientRect().left)).toBeLessThanOrEqual(1);
+  expect(aloneBox.top).toBeGreaterThanOrEqual(titleLine.bottom - 1);
+  for (const meta of [alone, screen.getByTestId("inline")]) {
+    const style = getComputedStyle(meta);
+    expect(style.fontFamily).toBe(mono);
+    expect(style.fontWeight).toBe("400");
+    expect(style.color).toBe(hint);
+  }
+
+  // Inside the description: on that line, after its words.
+  const description = screen.getByTestId("description");
+  const words = document.createRange();
+  words.selectNodeContents(description.firstChild!);
+  const wordsLine = words.getClientRects()[0]!;
+  const inline = screen.getByTestId("inline").getBoundingClientRect();
+  expect(description.getClientRects()).toHaveLength(1);
+  expect(inline.left).toBeGreaterThanOrEqual(wordsLine.right - 1);
+  expect(
+    Math.abs(inline.top + inline.height / 2 - (wordsLine.top + wordsLine.height / 2)),
+  ).toBeLessThanOrEqual(2);
+});
+
+function NoteOnlyCard({ width, name }: { width: number; name: string }) {
+  return (
+    <div style={{ width }}>
+      <MessageActionCard defaultOpen>
+        <MessageActionCardContent>
+          <MessageActionCardProperties>
+            <MessageActionCardProperty>
+              <MessageActionCardPropertyLabel data-testid={`label-${width}`}>
+                App
+              </MessageActionCardPropertyLabel>
+              <MessageActionCardPropertyValue>Hands</MessageActionCardPropertyValue>
+            </MessageActionCardProperty>
+          </MessageActionCardProperties>
+          <MessageActionCardActions data-testid={`row-${width}`}>
+            <MessageActionCardActionsNote data-testid={`note-${width}`}>
+              {helperText(
+                <>
+                  Waiting on{" "}
+                  <MessageReferenceText render={<button type="button" />}>
+                    {name}
+                  </MessageReferenceText>{" "}
+                  to answer
+                </>,
+                { why: "audience", about: "request" },
+              )}
+            </MessageActionCardActionsNote>
+          </MessageActionCardActions>
+        </MessageActionCardContent>
+      </MessageActionCard>
+    </div>
+  );
+}
+
+it("an action row with only its note, no buttons, starts the note at the content's start edge and wraps it", () => {
+  render(
+    <ThemeProvider>
+      <NoteOnlyCard width={400} name="Martin" />
+      <NoteOnlyCard width={200} name="Martin Featherstonehaugh" />
+    </ThemeProvider>,
+  );
+  const measure = (width: number) => {
+    const row = screen.getByTestId(`row-${width}`).getBoundingClientRect();
+    const note = screen.getByTestId(`note-${width}`);
+    const words = document.createRange();
+    words.selectNodeContents(note);
+    return {
+      row,
+      note,
+      box: note.getBoundingClientRect(),
+      lines: [...words.getClientRects()],
+      start: screen.getByTestId(`label-${width}`).getBoundingClientRect().left,
+    };
+  };
+  // The row's justify-end doesn't push a short note to the end: it starts where
+  // the properties start, and the row is as tall as the note, no button space.
+  for (const width of [400, 200]) {
+    const { row, box, lines, start } = measure(width);
+    expect(Math.abs(box.left - start)).toBeLessThanOrEqual(1);
+    expect(Math.abs(lines[0]!.left - start)).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.width - row.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(row.height - box.height)).toBeLessThanOrEqual(1);
+    for (const line of lines) expect(line.right).toBeLessThanOrEqual(row.right + 1);
+  }
+  // A long name wraps the note inside the row instead of overflowing it.
+  const narrow = measure(200);
+  expect(narrow.box.height).toBeGreaterThan(
+    Number.parseFloat(getComputedStyle(narrow.note).lineHeight) * 1.5,
   );
 });

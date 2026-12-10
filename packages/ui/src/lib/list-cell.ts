@@ -32,22 +32,23 @@ export const listCell = [
   "md:pointer-fine:[--cell-pad-x:calc(var(--page-inset)-var(--cell-inset-x))]",
   "[--cell-inset-end:max(0px,calc(var(--cell-inset-x)-var(--scrollbar-size,0px)))]",
   "pr-[calc(var(--cell-inset-end)+var(--cell-pad-x))] pl-[calc(var(--cell-inset-x)+var(--cell-pad-x))]",
-  "before:pointer-events-none before:absolute before:-z-1 before:block before:content-['']",
+  "before:pointer-events-none before:absolute before:z-below before:block before:content-['']",
   "before:inset-y-0 before:right-(--cell-inset-end) before:left-(--cell-inset-x)",
   "before:rounded-(--cell-radius) before:border-0",
-  "before:transition-colors before:duration-150 before:ease-out",
 ];
 
 // Hover lays fill-cell-hover on the shape and press fill-cell-press, at once
 // (no fade in): on a touch screen the press is the same fill as with a mouse.
+// A finger's press is `data-pressing`, which the row sets on touch-down
+// (lib/touch-press.ts): the browser's :active comes only after the tap.
 // In light they are the subtle and medium tiers; in dark they step up, rows
 // only, so the inset shape reads on a dark surface (tokens.json, fill.cell-*).
 // A row whose menu is open (a context menu, a long press) keeps the hover
-// fill. A selected or disabled row doesn't answer hover or press.
+// fill, also while the finger that opened it is still down. A selected or disabled row doesn't answer hover or press.
 export const listCellStates = [
   "not-data-active:not-data-selected:not-data-disabled:not-disabled:not-aria-disabled:hover:before:bg-fill-cell-hover",
   "not-data-active:not-data-selected:not-data-disabled:not-disabled:not-aria-disabled:active:before:bg-fill-cell-press",
-  "active:before:transition-none",
+  "not-data-active:not-data-selected:not-data-disabled:not-disabled:not-aria-disabled:not-data-popup-open:not-has-data-popup-open:data-pressing:before:bg-fill-cell-press",
   "not-data-active:not-data-selected:data-popup-open:before:bg-fill-cell-hover",
   "not-data-active:not-data-selected:has-data-popup-open:before:bg-fill-cell-hover",
 ];

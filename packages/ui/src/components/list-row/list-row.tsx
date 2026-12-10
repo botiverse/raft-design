@@ -2,7 +2,8 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { ChevronRight } from "lucide-react";
 import type { SlotElementProps } from "../../lib/data-attributes";
-import type { RowTone } from "../../lib/row-tone";
+import type { RiskTone, RowTone } from "../../lib/row-tone";
+import { useTouchPress } from "../../lib/touch-press";
 import type { VariantProps } from "../../lib/tv";
 import { listRow } from "./list-row.recipe";
 
@@ -25,10 +26,21 @@ export function ListRowGroup({ className, render, ...props }: ListRowGroupProps)
 
 export type ListRowProps = useRender.ComponentProps<"button"> &
   Pick<VariantProps<typeof listRow>, "variant"> & {
-    /** Something waits for you here (bold title, ink preview), the place is
-     *  muted (ink-2 title), or you are not in it yet (ink-3 title and preview).
-     *  A disabled row ignores it: everything is ink-disabled. */
-    tone?: RowTone;
+    /** For a place: something waits for you here (bold title, ink preview),
+     *  the place is muted (ink-2 title), or you are not in it yet (ink-3 title
+     *  and preview). For an action row in a details page or panel, what the
+     *  action risks: `warning` (it interrupts but can be undone) or `danger`
+     *  (it cannot be undone) colours the title and the leading `ListRowIcon`
+     *  `warning-strong` or `danger-strong`, and nothing else. A risk tone
+     *  needs an interactive row: a display-only row ignores it, since only an
+     *  action has a risk. A disabled row ignores every tone: everything is
+     *  ink-disabled. */
+    tone?: RowTone | RiskTone;
+    /** The row is one action, not a place: Copy link, Stop agent, Leave
+     *  channel, Delete channel at the end of a details page or panel. Its
+     *  leading `ListRowIcon` is 18px, a labelled `lg` button's icon, whatever
+     *  its tone. A risk tone implies it. Carries `data-action`. */
+    action?: boolean;
     /** The item open beside the list: the row takes the cyan wash and stops
      *  reacting to hover. Say why it is selected with `aria-current` or
      *  `aria-selected` yourself. */
@@ -42,6 +54,25 @@ export type ListRowProps = useRender.ComponentProps<"button"> &
      *  `flex flex-col gap-0.5 py-2` column. A settings card keeps the default
      *  look, with its lines. */
     cell?: boolean;
+    /** The row belongs to the setting in the row above it, in the same
+     *  `ListRowGroup`: quiet hours' start and end times under Quiet hours, a
+     *  server's channel overrides under its notification level. It draws no
+     *  hairline above it (a hairline says "another setting"), and a `plain`
+     *  row has no top padding, so it follows the row it belongs to. The row
+     *  above keeps its own height and its switch, centred on its own title
+     *  and description, doesn't move. The row after it draws its hairline as
+     *  usual. An interactive one keeps the control height as its least, so
+     *  it stays a 44px target on a phone and a touch screen. Carries
+     *  `data-attached`. Tie it to its setting for assistive technology: a
+     *  display-only one takes `role="group"` and `aria-labelledby` the
+     *  setting's title id; an interactive one, `aria-describedby` that id. */
+    attached?: boolean;
+    /** Hold the press fill after the finger lifts: the row's action has been
+     *  chosen and the surface it sits in closes a moment later, so the tap
+     *  shows on the row it landed on (the message action sheet holds it 75ms
+     *  before it closes). Carries `data-pressing`, as a finger's press does
+     *  from touch-down (design/patterns/lists.md). */
+    pressed?: boolean;
   };
 
 /**
@@ -53,20 +84,29 @@ export type ListRowProps = useRender.ComponentProps<"button"> &
 export function ListRow({
   variant = "default",
   tone = "default",
+  action = false,
   selected = false,
   interactive = true,
   cell = false,
+  attached = false,
+  pressed = false,
   className,
   render,
   ...props
 }: ListRowProps) {
-  const { root } = listRow({ variant, interactive, cell });
+  const { root } = listRow({ variant, interactive, cell, attached });
+  const touch = useTouchPress(interactive);
   const defaultProps: SlotElementProps<"button"> = {
     "data-slot": "list-row",
     "data-variant": variant,
     "data-tone": tone === "default" ? undefined : tone,
+    "data-action": action ? "" : undefined,
     "data-selected": selected ? "" : undefined,
+    "data-attached": attached ? "" : undefined,
+    "data-interactive": interactive ? "" : undefined,
+    "data-pressing": interactive && (pressed || touch.pressed) ? "" : undefined,
     className: root({ className }),
+    ...(interactive ? { onPointerDown: touch.onPointerDown } : {}),
     ...(interactive && !render ? { type: "button" } : {}),
   };
 
@@ -79,7 +119,9 @@ export function ListRow({
 
 export type ListRowIconProps = useRender.ComponentProps<"span">;
 
-/** A 20px leading icon in ink-3: entry rows and settings. */
+/** A 20px leading icon in ink-3: entry rows and settings. On an action row
+ *  (`action`, or a risk tone) it is 18px, a labelled `lg` button's icon; with
+ *  a risk tone it takes the title's color. */
 export function ListRowIcon({ className, render, ...props }: ListRowIconProps) {
   const { icon } = listRow();
   const defaultProps: SlotElementProps<"span"> = {
@@ -148,12 +190,36 @@ export function ListRowBottom({ className, render, ...props }: ListRowBottomProp
 
 export type ListRowTitleProps = useRender.ComponentProps<"span">;
 
-/** 16/24 600 on one line; the row's tone sets its weight and ink. */
+/** 16/24 600 on one line; the row's tone sets its weight and ink (a risk
+ *  tone: `warning-strong` or `danger-strong`). */
 export function ListRowTitle({ className, render, ...props }: ListRowTitleProps) {
   const { title } = listRow();
   const defaultProps: SlotElementProps<"span"> = {
     "data-slot": "list-row-title",
     className: title({ className }),
+  };
+
+  return useRender({
+    defaultTagName: "span",
+    render,
+    props: mergeProps<"span">(defaultProps, props),
+  });
+}
+
+export type ListRowSubtitleProps = useRender.ComponentProps<"span">;
+
+/**
+ * Data about the row's subject on the line under the title: an agent's or a
+ * channel's description, a channel's topic, a person's role, an app's byline.
+ * 400 in the row's ink, a size under the title, cut to one line. A setting's
+ * consequence goes in `ListRowDescription`; a time, a date or a gray count in
+ * `ListRowMeta`.
+ */
+export function ListRowSubtitle({ className, render, ...props }: ListRowSubtitleProps) {
+  const { subtitle } = listRow();
+  const defaultProps: SlotElementProps<"span"> = {
+    "data-slot": "list-row-subtitle",
+    className: subtitle({ className }),
   };
 
   return useRender({

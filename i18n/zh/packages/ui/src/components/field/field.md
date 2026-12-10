@@ -1,7 +1,7 @@
 ---
 title: Field
 summary: 表单控件周围的标签、帮助文字和错误信息，并为辅助技术与控件关联起来。
-sourceHash: e3a79ffd
+sourceHash: 9f4d1137
 ---
 
 # Field
@@ -26,7 +26,7 @@ field/compositions/preview
 - `Field`：容纳各部分的那一列。必需。
 - `FieldLabel`：标签，在控件上方。必需，除非控件自己有无障碍名称。
 - 控件：[Input](../input/input.md)、[InputGroup](../input-group/input-group.md)、[Textarea](../textarea/textarea.md)、[Select](../select/select.md)，其他原生控件用 `FieldControl`。
-- `FieldDescription`：控件下方的帮助文字。可选。
+- `FieldDescription`：控件下方的辅助文字。它只接受一个 `HelperText`，用 `helperText(content, { why, about })` 生成，并把它的 `why` 和 `about` 渲染成 `data-why` 和 `data-about`。只用于后果（`consequence`）、谁会看到这个值（`audience`）或者怎么恢复（`recovery`）；否则就不放（[写作 › 辅助文字](../../../../../design/content/writing.md#helper-text)）。可选。
 - `FieldError`：错误信息，替换帮助文字的位置。只在字段无效时显示。
 - `FieldItem`：一行，把复选框、单选按钮或开关放在它的标签和说明旁边，间隔 8px。它通过移动控件让控件对准标签的第一行居中，所以行高不变：开关会超出标签那一行，而不是把行撑高。它根据自身的行高计算位置，所以**给它和标签相同的 `size`**：`<FieldItem size="sm">` 配 `<FieldLabel size="sm">`。不一致时控件会偏 1px（[对齐](../../../../../design/foundations/alignment.md#a-control-and-its-label)）。
 - `FieldValidity`：读取字段的有效性状态，用于自定义消息。
@@ -57,7 +57,7 @@ field/compositions/error
 
 - 标签始终可见。不要用浮动标签，也不要用占位文字代替标签。
 - 标签用句首大写（sentence case）：Agent name。
-- 用 `optional` 标出可选字段，它会加上 "(optional)"。不要标必填字段：标出可选的就够了。必填的控件保留 `aria-required`（或 `required`），让读屏软件照样读出来。
+- 用 `optional` 标出可选字段，它会加上 "(optional)"。不要标必填字段：标出可选的就够了。必填的控件保留 `aria-required`（或 `required`），让读屏软件照样读出来。`FieldLabel` 的 `required` 属性会画一个星号，因此已弃用，之后会删除：不要传它。
 - 中文里，这个标记是全角的（选填），紧跟在标签后面，前面不加间距：全角括号自带空白，再加上拉丁文 "(optional)" 前的 4px 就多了一倍。把文字传给 `optional`，写成 `optional="（选填）"`；标记以全角括号开头时，`FieldLabel` 就不在它前面加间距。
 - 帮助文字写一行，说明这个值用来做什么：Shown in chat and on tasks。
 - 错误信息要说明怎么改，并给一个正确的例子：Use lowercase and dashes: launch-week（[写作](../../../../../design/content/writing.md#do-and-dont)）。

@@ -5,12 +5,10 @@
       "ActivityInboxViewport",
       "ActivityInboxLoadingMore",
       "ActivityInboxSidebar",
-      "ActivityInboxControls",
-      "ActivityInboxSelectionToolbar",
-      "ActivityInboxSelectionCount"
+      "ActivityInboxControls"
     ],
     "status": "stable",
-    "description": "The list's scroller. It publishes its scrollbar's width for the item cells (useScrollbarSize), so their fills sit 8px from both edges."
+    "description": "The list's scroller, a ScrollArea container with absolute gutters: the overlay scrollbar takes no room, so the item cells' fills sit 8px from both edges with or without it (design/patterns/lists.md), and the scroller lays out its own column of items. `ref`, `className` and the native props are the scrolling element's; a frame around it holds the scrollbar."
   },
   "alert-dialog": {
     "names": [
@@ -49,6 +47,7 @@
     "names": [
       "AppLinkCard",
       "AppLinkCardActions",
+      "AppLinkCardBadge",
       "AppLinkCardBody",
       "AppLinkCardEyebrow",
       "AppLinkCardHeader",
@@ -136,10 +135,12 @@
       "CardFooter",
       "CardHeader",
       "CardLeading",
+      "CardSubtitle",
       "CardTitle",
       "CardTrailing"
     ],
-    "status": "stable"
+    "status": "stable",
+    "description": "Data about the card's subject under its title, where `CardDescription` would go: a handle (\"@ada\"), a time and place (\"Public beta · Thursday at 10:00\"). In the base ink; a helper sentence goes in `CardDescription`."
   },
   "checkbox": {
     "names": [
@@ -153,6 +154,18 @@
       "ChoiceList"
     ],
     "status": "experimental"
+  },
+  "coach-mark": {
+    "names": [
+      "CoachMark",
+      "CoachMarkAction",
+      "CoachMarkActions",
+      "CoachMarkContent",
+      "CoachMarkCount",
+      "CoachMarkNext"
+    ],
+    "status": "experimental",
+    "description": "One stop of a tour: a non-modal popover anchored to its target, which holds the Located wash while the stop is open (design/patterns/coach-marks.md). The product owns the tour: which stop is open, the copy, and where focus goes when it ends."
   },
   "code-block": {
     "names": [
@@ -197,7 +210,8 @@
       "ComboboxTriggerIndicator",
       "ComboboxValue"
     ],
-    "status": "stable"
+    "status": "stable",
+    "description": "The scrolling list, a ScrollArea container with absolute gutters: the overlay scrollbar lies on a frame around it, since Base UI owns the list's children (items can be a function of each item). The list is never a Tab stop: focus stays in the input, as Base UI manages it."
   },
   "combobox-select": {
     "names": [
@@ -260,7 +274,9 @@
       "ComposerToolbarLabel",
       "SortableComposerAttachment",
       "SortableComposerAttachments",
-      "SortableComposerAttachmentsScroll"
+      "SortableComposerAttachmentsScroll",
+      "ComposerAnchor",
+      "ComposerAnchorRemove"
     ],
     "status": "stable",
     "description": "One scrolling row of attachments: a horizontal ScrollArea (its thin scrollbar shows only while the row scrolls), with an arrow on each side that has more attachments past it. The ScrollArea reports the edges, so the arrows follow scrolling, resizing and attachments coming and going."
@@ -284,9 +300,11 @@
       "ContextMenuShortcut",
       "ContextMenuSubmenu",
       "ContextMenuSubmenuTrigger",
-      "ContextMenuTrigger"
+      "ContextMenuTrigger",
+      "ContextMenuPinnedFooter"
     ],
-    "status": "stable"
+    "status": "stable",
+    "description": "The menu: its items scroll inside the room the positioner leaves it (`--available-height`), with their edges faded, and a `ContextMenuPinnedFooter` stays below them. `className` is the popup's (its width); the items are laid out in a column inside the scroller."
   },
   "conversation-panel": {
     "names": [
@@ -324,6 +342,7 @@
       "Dialog",
       "DialogBody",
       "DialogClose",
+      "DialogCommit",
       "DialogContent",
       "DialogDescription",
       "DialogFooter",
@@ -331,19 +350,18 @@
       "DialogNav",
       "DialogOverlay",
       "DialogPortal",
+      "DialogSheetBack",
+      "DialogSheetContent",
       "DialogSurface",
       "DialogTitle",
       "DialogTrigger",
-      "DialogCommit",
-      "DialogSheetBack",
-      "DialogSheetContent",
       "DialogFooterNote",
       "AnnouncementDialog",
       "AnnouncementDialogTrigger",
       "AnnouncementDialogClose"
     ],
     "status": "stable",
-    "description": "The section list of a wide (`size=\"wide\"`) dialog, inside a `bar` body."
+    "description": "The dialog's one commit button: a `Button`, written where it goes on a desktop (the end of `DialogFooter`). In a `DialogSheetContent` below 768px it is drawn at the end of the sheet's head instead, the same button (color, words, disabled and loading state) at `size=\"md\"`. In a flow of steps, write each step's button as one (Next, then the last step's action)."
   },
   "drag": {
     "names": [
@@ -395,10 +413,11 @@
       "DropdownMenuSubmenu",
       "DropdownMenuSubmenuTrigger",
       "DropdownMenuTrigger",
-      "DropdownMenuLinkItem"
+      "DropdownMenuLinkItem",
+      "DropdownMenuPinnedFooter"
     ],
     "status": "stable",
-    "description": "One choice that is another page, such as the same page in another language: a link, so it opens in a new tab and can be copied. Its `href` goes on the item; `current` marks the page being shown."
+    "description": "The menu: its items scroll inside the room the positioner leaves it (`--available-height`), with their edges faded, and a `DropdownMenuPinnedFooter` stays below them. `className` is the popup's (its width); the items are laid out in a column inside the scroller."
   },
   "ellipsis": {
     "names": [
@@ -458,23 +477,48 @@
       "FileActions",
       "FileAction"
     ],
-    "status": "stable"
+    "status": "stable",
+    "description": "The files' scroller, a ScrollArea: `ref`, `className`, `render`, `onScroll` and the native props are the scrolling element's."
   },
   "filter-chip": {
     "names": [
       "FilterChip",
       "FilterChipLabel",
-      "FilterChipRemove"
+      "FilterChipRemove",
+      "FilterChipRow",
+      "FilterChipTrigger"
     ],
     "status": "experimental",
-    "description": "The filter in effect, beside the filter button that chose it: an `info-soft` chip as high as the button, with an optional 14px icon, a `FilterChipLabel` and a `FilterChipRemove` × that resets the filter."
+    "description": "A filter in effect: an `info-soft` chip as high as the Filter button, with an optional 14px icon, its words (`FilterChipLabel`, or `FilterChipTrigger` when they open the filter's values) and a `FilterChipRemove` × that clears it. Several sit in a `FilterChipRow` under a list's toolbar."
+  },
+  "filter-menu": {
+    "names": [
+      "FilterMenu",
+      "FilterMenuButton",
+      "FilterMenuChips"
+    ],
+    "status": "experimental",
+    "description": "A list page's filters behind one Filter button (FilterMenuButton) and, while any applies, a row of chips under the toolbar (FilterMenuChips). It renders no element of its own: it holds the fields and their values for the two parts, and on a phone the bottom sheet both of them open."
+  },
+  "fit-toolbar": {
+    "names": [
+      "FitToolbar",
+      "FitToolbarButton",
+      "FitToolbarGroup",
+      "FitToolbarMore",
+      "FitToolbarPicker",
+      "FitToolbarSearch",
+      "FitToolbarSplitButton"
+    ],
+    "status": "experimental",
+    "description": "A toolbar whose items give way, in named steps and an order the items declare, as the region it sits in narrows: it measures its content in its own width, never the window's. The steps are written on each item as `data-fit-<step>` for its styles. A Base UI Toolbar: one Tab stop, the arrow keys inside."
   },
   "form-section": {
     "names": [
       "FormSection"
     ],
     "status": "stable",
-    "description": "One part of a bigger form (a wide dialog or sheet): a small heading with its status and a line on what it is for, then its fields. Consecutive sections are separated by a hairline."
+    "description": "One part of a bigger form (a wide dialog or sheet): a small heading with its status and, when it has a consequence, a helper line, then its fields. Consecutive sections are separated by a hairline."
   },
   "icon-tile": {
     "names": [
@@ -491,9 +535,7 @@
       "JoinChannelIcon",
       "JoinJointChannelIcon",
       "JoinPrivateChannelIcon",
-      "LeaveChannelIcon",
-      "LeaveJointChannelIcon",
-      "LeavePrivateChannelIcon",
+      "OpenInNewWindowIcon",
       "ReopenTaskIcon",
       "UnfollowArtifactIcon",
       "UnfollowThreadIcon",
@@ -503,7 +545,8 @@
       "FeedbackIcon",
       "MessageIcon",
       "ThreadIcon",
-      "ArtifactIcon"
+      "ArtifactIcon",
+      "PrivateIcon"
     ],
     "status": "stable",
     "description": "Add a comment: CommentIcon at 24, its bubble cut short of a plus in the bottom-right corner."
@@ -532,7 +575,10 @@
       "InboxItemLine",
       "InboxItemListGroup",
       "InboxItemListHeading",
+      "InboxItemLocation",
       "InboxItemStatus",
+      "InboxItemStatusPixel",
+      "InboxItemStatusWord",
       "InboxItemSkeleton",
       "InboxItemSkeletonList"
     ],
@@ -607,9 +653,11 @@
       "LightboxThumbnailStrip",
       "LightboxTitle",
       "LightboxToolbar",
-      "LightboxTrigger"
+      "LightboxTrigger",
+      "LightboxBody"
     ],
-    "status": "stable"
+    "status": "stable",
+    "description": "A full-screen viewer over the scrim for images and attachment previews, with previous and next, thumbnails and one button to close. Pass `modal=\"trap-focus\"` for a file read top to bottom (document mode)."
   },
   "list-row": {
     "names": [
@@ -621,6 +669,7 @@
       "ListRowGroup",
       "ListRowIcon",
       "ListRowMeta",
+      "ListRowSubtitle",
       "ListRowTitle",
       "ListRowTop",
       "ListRowValue",
@@ -675,6 +724,7 @@
       "MessageActionCardHeader",
       "MessageActionCardHeaderDescription",
       "MessageActionCardHeaderIcon",
+      "MessageActionCardHeaderMeta",
       "MessageActionCardHeaderStatus",
       "MessageActionCardHeaderTitle",
       "MessageActionCardHint",
@@ -728,6 +778,7 @@
     "names": [
       "MessageEmbed",
       "MessageEmbedContent",
+      "MessageEmbedCover",
       "MessageEmbedFooter",
       "MessageEmbedHeader"
     ],
@@ -796,8 +847,6 @@
       "MessageItemToolbarButton",
       "MessageMultiSelect",
       "MessageMultiSelectCheckbox",
-      "MessageMultiSelectToolbar",
-      "MessageMultiSelectToolbarActions",
       "MessageReactionAddButton",
       "MessageReactionChip",
       "MessageReactionCount",
@@ -907,24 +956,13 @@
       "MobileNavServerPopoverGroup",
       "MobileNavServerPopoverRow",
       "MobileNavServerPopoverRowBody",
-      "MobileNavServerPopoverRowDescription",
+      "MobileNavServerPopoverRowSubtitle",
       "MobileNavServerPopoverRowLabel",
       "MobileNavServerPopoverDestinations",
       "MobileNavServerPopoverDestination"
     ],
     "status": "stable",
     "description": "The tab: the server's avatar and its name in `MobileNavLabel`, as children. A press opens the popover, and so does holding it for 500ms (the long press of raft-ui's menus). Lifting the finger after a hold never closes it: the click that ends the hold is not a press, whether the hold opened the popover or found it open. It is never `selected`: it holds no page."
-  },
-  "mode-bar": {
-    "names": [
-      "ModeBar",
-      "ModeBarAction",
-      "ModeBarContent",
-      "ModeBarDescription",
-      "ModeBarTitle"
-    ],
-    "status": "stable",
-    "description": "The strip. Put `ModeBarContent` in it, then the `ModeBarAction` that ends the mode."
   },
   "notification-center": {
     "names": [
@@ -946,7 +984,38 @@
       "NotificationCenterTitle",
       "NotificationCenterTrigger"
     ],
-    "status": "stable"
+    "status": "stable",
+    "description": "The notices' scroller, a ScrollArea: `ref`, `className`, `render` and the native props are the scrolling element's."
+  },
+  "page-loading-line": {
+    "names": [
+      "PageLoadingLine"
+    ],
+    "status": "experimental",
+    "description": "The line along the bottom edge of a page's top bar while the page under it loads (page-loading-line.md). Place it inside the bar, which must be `relative`. The consumer owns the load; the line owns its timing: it shows only after 200ms, only moves forward, rests at 8% while there is no progress, and stops at 95% until the load ends, then fills and fades."
+  },
+  "pane": {
+    "names": [
+      "PaneBody",
+      "PaneRoot",
+      "PaneToolRow"
+    ],
+    "status": "experimental",
+    "description": "One pane: its `TabBar`, then the front tab's `PaneToolRow` (only where the object has buttons of its own), then `PaneBody`."
+  },
+  "pane-drop-overlay": {
+    "names": [
+      "PaneDropOverlay"
+    ],
+    "status": "experimental",
+    "description": "Where a dragged tab will land, as the area the new pane will take: an edge shades that half of the pane, its tab bar included, and the middle shades the whole pane, each with its words in a HUD chip. The shade is the one look for a place, `DropPlaceholder`, on the strong fill because it lies over live content. Hidden from assistive technology: the drag's announcements say where the tab is."
+  },
+  "pane-grid": {
+    "names": [
+      "PaneGrid"
+    ],
+    "status": "experimental",
+    "description": "How panes are laid out: columns side by side, a column split top and bottom, and one pane maximized. Built on `ResizableGroup`, `ResizablePanel` and `ResizableHandle`: a seam is a focusable separator the arrow keys move. Sizes are px kept by the caller; the grid only reports a dragged seam."
   },
   "panel": {
     "names": [
@@ -975,7 +1044,8 @@
       "PanelSplitAction",
       "PanelSplitActionMain",
       "PanelSplitActionMenu",
-      "PanelSplitActionToggle"
+      "PanelSplitActionToggle",
+      "PanelTitleTrigger"
     ],
     "status": "stable",
     "description": "Live status readout in a panel header, such as agent activity or presence. Wraps a `Status` and supplies header-appropriate spacing and typography; use `PanelStatus` for a standalone attribute badge."
@@ -1005,14 +1075,14 @@
       "PopoverBody"
     ],
     "status": "stable",
-    "description": "The panel's buttons, at its end, under `PopoverBody`: the way out first, then the confirm button."
+    "description": "The panel's buttons, at its end, under `PopoverBody`: the way out first, then the confirm button. They never scroll."
   },
   "preview-card": {
     "names": [
       "PreviewCard",
       "PreviewCardArrow",
       "PreviewCardContent",
-      "PreviewCardDescription",
+      "PreviewCardSubtitle",
       "PreviewCardHeader",
       "PreviewCardPopup",
       "PreviewCardPortal",
@@ -1056,6 +1126,13 @@
     "status": "experimental",
     "description": "The pull's indicator. Render it as the scroller's first child: by default it is the space the pull opens, with the DS Spinner in it, so the content moves down with the pull; on Android it is Material 3's own indicator, a disc with a progress arc that travels down over the content. It holds a polite live region that announces `label` while refreshing."
   },
+  "quote": {
+    "names": [
+      "Quote"
+    ],
+    "status": "experimental",
+    "description": "Text someone else wrote, shown outside Markdown: a `<blockquote>` behind the 2px quote bar, in the body text colour. It takes the size of the text around it, keeps the line breaks the writer wrote and takes its whole line."
+  },
   "radio-group": {
     "names": [
       "RadioGroup",
@@ -1079,7 +1156,7 @@
       "SaveStatusSaved"
     ],
     "status": "experimental",
-    "description": "The reserved line itself. Render it whatever the setting's state, and put `SaveStatusSaved` or `SaveStatusError` inside. A `span` (shown as a block), like every ListRow part, so it stays valid inside a row's body."
+    "description": "The line under a setting that applies at once. Render it whatever the setting's state, with `SaveStatusError` inside when the change failed and nothing inside otherwise: empty, it is hidden and takes no height. A `span` (shown as a block), like every ListRow part, so it stays valid inside a row's body; give it an `id` for the control's `aria-describedby`."
   },
   "scroll-area": {
     "names": [
@@ -1090,6 +1167,19 @@
     ],
     "status": "stable",
     "description": "A scrolling box with thin overlay scrollbars that look the same on every platform and theme. Scrolling itself stays native (wheel, touch, keyboard); the scrollbars can also be dragged, and a press on a gutter pages."
+  },
+  "scrubber": {
+    "names": [
+      "Scrubber",
+      "ScrubberBuffered",
+      "ScrubberControl",
+      "ScrubberIndicator",
+      "ScrubberMarker",
+      "ScrubberMarkers",
+      "ScrubberThumb"
+    ],
+    "status": "experimental",
+    "description": "The progress bar of a video: a slider over its length (Base UI Slider) with the buffered range, and a lane of markers above it for comments or chapters."
   },
   "search": {
     "names": [
@@ -1107,7 +1197,7 @@
       "SearchEntityResultIcon",
       "SearchEntityResultActivity",
       "SearchEntityResultTitle",
-      "SearchEntityResultDescription",
+      "SearchEntityResultSubtitle",
       "SearchMessageResult",
       "SearchThreadMessageResult",
       "SearchMessageResultHeader",
@@ -1128,7 +1218,7 @@
       "SearchTriggerShortcut"
     ],
     "status": "stable",
-    "description": "The results' scroller. It publishes its scrollbar's width for the result cells (useScrollbarSize), so their fills sit 8px from both edges."
+    "description": "The results' scroller, a ScrollArea: its overlay scrollbar takes no room, so the result cells' fills sit 8px from both edges with or without it (design/patterns/lists.md). `ref`, `className` and the native props are the scrolling element's."
   },
   "segmented-control": {
     "names": [
@@ -1165,6 +1255,22 @@
     ],
     "status": "stable",
     "description": "An action row inside the list, placed last after a `SelectSeparator`, such as Show all. It is reached by the arrow keys and typeahead like an item, but pressing it runs `onAction` instead of choosing a value. It is an option to assistive technology, so it takes no `aria-expanded`: its label says what it does."
+  },
+  "selection-toolbar": {
+    "names": [
+      "SelectionToolbar",
+      "SelectionToolbarAction",
+      "SelectionToolbarActions",
+      "SelectionToolbarClose",
+      "SelectionToolbarCount",
+      "SelectionToolbarCountValue",
+      "SelectionToolbarDock",
+      "SelectionToolbarHint",
+      "SelectionToolbarItem",
+      "SelectionToolbarMore"
+    ],
+    "status": "experimental",
+    "description": "The floating toolbar for selected items (messages, tasks): the count, an optional hint, the actions on the selection, More while some are out of the row, then ×. One row at any width: what doesn't fit gives way, measured in the width it floats in, and never wraps. A `role=\"toolbar\"`, one Tab stop with the arrow keys inside: give it an `aria-label`."
   },
   "separator": {
     "names": [
@@ -1217,6 +1323,13 @@
     "status": "stable",
     "description": "The dot between the channel's own unread count and its thread count."
   },
+  "site-domain": {
+    "names": [
+      "SiteDomain"
+    ],
+    "status": "experimental",
+    "description": "A site's domain where the app says which site a page is on. Too long for its room, it loses its start, never its end: the end says whose site it is. The right-to-left box puts the ellipsis at the start; the `<bdi>` keeps the domain itself, and text selected from it, left to right."
+  },
   "skeleton": {
     "names": [
       "Skeleton"
@@ -1242,7 +1355,7 @@
       "Steps"
     ],
     "status": "stable",
-    "description": "An otter on its back, one pose per status: - `wait`: asleep on the dry bank, the parcel still on its belly. - `process`: afloat, paddling with one arm, the parcel on its belly. - `finish`: drifting at ease, hugging the delivered parcel. - `error`: shivering in the water; the parcel has slipped away."
+    "description": "Ottie resting, quietly typing, tilting its head or celebrating. Wait/process loop only while visible. Error/finish play once on entry. Reduced motion shows a still pose. Give it an explicit square box, 40px or larger. Decorative by default; the consumer supplies the nearby status text."
   },
   "switch": {
     "names": [
@@ -1265,6 +1378,20 @@
     ],
     "status": "stable"
   },
+  "tab": {
+    "names": [
+      "Tab"
+    ],
+    "status": "experimental",
+    "description": "One tab of a pane's TabBar, built on `TabsTab` inside the bar's `Tabs` › `TabsList` (roving focus, arrow keys, `role=\"tab\"`). It says what the object is, its icon and title, and holds none of the object's actions. TabBar sets its width, and says whether it is in front (the bar's `value`) and how much it shows (the bar's `density`)."
+  },
+  "tab-bar": {
+    "names": [
+      "TabBar"
+    ],
+    "status": "experimental",
+    "description": "A pane's first row: its tabs (`Tabs` › `TabsList`), then at its end only + and Maximize (pressed, as Restore, while maximized), with All tabs before them while the tabs don't fit. What is done to a tab or its pane is in the tab's own menu; the bar has no ⋯."
+  },
   "table": {
     "names": [
       "Table",
@@ -1276,6 +1403,7 @@
       "TableHead",
       "TableHeader",
       "TableRow",
+      "TableScroll",
       "TableSortableHead",
       "TableSortButton"
     ],
@@ -1294,6 +1422,18 @@
     ],
     "status": "stable"
   },
+  "tag-filter": {
+    "names": [
+      "ComboboxTagFilter",
+      "TagFilter",
+      "TagFilterClear",
+      "TagFilterMore",
+      "TagFilterTag",
+      "TagFilterTrigger"
+    ],
+    "status": "experimental",
+    "description": "The ready-made filter: TagFilter's parts over a `multiple` Combobox, with `maxTagCount` and `clearable`."
+  },
   "task-board": {
     "names": [
       "TaskBoardColumn",
@@ -1310,14 +1450,15 @@
       "TaskBoardColumnTrigger",
       "TaskBoardRoot"
     ],
-    "status": "stable"
+    "status": "stable",
+    "description": "The arrow that shows whether the column is open: right while it is collapsed, down while it is open. It draws a `ChevronDown` when given no children, so a column heading always has it: a collapsed column shows only its heading, and without the arrow \"Closed 2\" over an empty space reads as two tasks that failed to load."
   },
   "task-card": {
     "names": [
       "TaskCard",
       "TaskCardBody",
       "TaskCardChannel",
-      "TaskCardDescription",
+      "TaskCardSubtitle",
       "TaskCardLegacy",
       "TaskCardMeta",
       "TaskCardNumber",
@@ -1383,7 +1524,8 @@
       "TaskTodoIcon",
       "TaskStatusBadge"
     ],
-    "status": "stable"
+    "status": "stable",
+    "description": "The tasks' scroller, a ScrollArea in both directions (a board is wider than the panel): `ref`, `className`, `render` and the native props are the scrolling element's."
   },
   "text": {
     "names": [
@@ -1396,10 +1538,11 @@
   "text-link": {
     "names": [
       "TextLink",
+      "TextLinkDownloadIcon",
       "TextLinkExternalIcon"
     ],
     "status": "stable",
-    "description": "The ↗ after a link that leaves Raft (design/patterns/navigation.md#links-that-leave-raft): 0.857em (12px at 14px text, as the icons in a reference chip), 2px after the text, centred on the letters' cap height at every text size (0.7em/2 above the baseline; design/foundations/alignment.md#a-mark-that-leads-text). It sits in an inline-flex box, so the link's underline stops at the text and never runs under the arrow."
+    "description": "The download mark after a link that downloads a file (design/patterns/navigation.md): the sibling of TextLinkExternalIcon, in the same box (0.857em, 2px after the text, centred on the cap height, inline-flex so the underline stops at the text). A download doesn't leave the page, so the link stays in the same tab and takes no ↗."
   },
   "text-selection-toolbar": {
     "names": [
@@ -1437,6 +1580,15 @@
     ],
     "status": "stable"
   },
+  "timecode": {
+    "names": [
+      "Timecode",
+      "TimecodeCurrent",
+      "TimecodeDuration"
+    ],
+    "status": "experimental",
+    "description": "A time in a video, in mono figures that don't shift as they change."
+  },
   "timeline": {
     "names": [
       "Timeline",
@@ -1467,7 +1619,7 @@
       "ToastViewport"
     ],
     "status": "stable",
-    "description": "The content layout (self-start, title-only sizing, body centering) needs to know which parts actually rendered. That used to be an ancestor `:has()` styling descendants — a whole-page recalculation trap in Chromium (#386). It measures the rendered DOM after layout instead, so wrapped parts and parts that render nothing behave exactly like the old selectors did."
+    "description": "The content layout (self-start, title-only sizing, body centering) needs to know which parts actually rendered. That used to be an ancestor has-selector styling descendants — a whole-page recalculation trap in Chromium (#386). It measures the rendered DOM after layout instead, so wrapped parts and parts that render nothing behave exactly like the old selectors did."
   },
   "toggle-group": {
     "names": [
@@ -1486,6 +1638,16 @@
       "TooltipTrigger"
     ],
     "status": "stable"
+  },
+  "video-controls": {
+    "names": [
+      "VideoControls",
+      "VideoControlsButton",
+      "VideoControlsRow",
+      "VideoControlsSpacer"
+    ],
+    "status": "experimental",
+    "description": "The controls of a video: a Scrubber over a row of buttons. A group; give it a name (`aria-label`)."
   },
   "virtual-list": {
     "names": [

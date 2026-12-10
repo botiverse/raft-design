@@ -25,8 +25,10 @@ A sidebar row, a menu or context-menu option, a field, a select, a Button, a tab
 
 Every head (a panel, a sidebar, a thread, a drawer, a dialog's bar, a side section) is one line: the title, then its meta on the same baseline. It is the control height and the header air above and below: 34 + 2 × 5 = 44.
 
+By touch from 768px a head is one line too, and 48px: the 36px bar button with the header air above and below (36 + 2 × 6), not the phone's 56px; only a phone puts the meta under the title and keeps 56px ([Panel](../../packages/ui/src/components/panel/panel.md#anatomy); xxchan, Kirby, 2026-11-09; the 48px head: artin, #wg-mobile-sync:#265, Raft 1.29, where the apps take it from 744pt). A wide touch screen has room for more of the content, not for taller heads, and one system means the web's touch tablets take it as the apps do ([Spacing](./spacing.md#heights)).
+
 - **Why:** two-line heads made each column's seam a different height and pushed content down.
-- **Enforced by:** `header-height` (`control-height` + 2 × `header-air`); `PanelHeaderContent` lays the title and `PanelMeta` on one baseline.
+- **Enforced by:** `header-height` (`control-height` + 2 × `header-air`; by touch from 768px `bar-button-size` + 2 × `header-air`); `PanelHeaderContent` lays the title and `PanelMeta` on one baseline.
 
 ### 3. The outer thing sits further out
 
@@ -48,7 +50,7 @@ The gap inside a group is smaller than the gap between groups, and both are smal
 Don't keep empty space for something that is usually absent: an idle "Saved" line, a column of read receipts, an empty slot.
 
 - **Why:** empty reserved space reads as a gap someone forgot to fill, and it costs room on every row for an element most rows don't have.
-- **Enforced by:** the last result line of a settings card takes no room while idle and is drawn in the space under its control when it shows, so nothing moves.
+- **Enforced by:** a setting that applies at once shows no "Saved" and keeps no line for it: its result line ([SaveStatus](../../packages/ui/src/components/save-status/save-status.md)) takes no room until a change fails, and only then appears under the control, saying what failed (cindyz, 2026-11-10, #proj-raft-ui:4ae1a74e).
 
 ### 6. Line things up on their optical centre
 

@@ -40,10 +40,11 @@ Put `class="light"` or `class="dark"` on the root to pick a mode; omit it to fol
 
 ## Agent Skills
 
-raft-ui ships two version-matched Agent Skills in the npm package:
+raft-ui ships three version-matched Agent Skills in the npm package:
 
 - `raft-ui-guide` for adopting raft-ui, looking up its API, and where the design system's guidance is.
 - `raft-ui-critique` for visual, interaction, accessibility, and light/dark review.
+- `raft-ui-review` for reviewing a screen's words, look and running page, and reporting each finding against the design system rule it breaks.
 
 ### TanStack Intent
 
@@ -57,12 +58,13 @@ Allow raft-ui skills in the consuming project's `package.json`:
 }
 ```
 
-Install the project guidance, then inspect or load either skill:
+Install the project guidance, then inspect or load a skill:
 
 ```bash
 pnpm dlx @tanstack/intent@latest install --map
 pnpm dlx @tanstack/intent@latest load @botiverse/raft-ui#raft-ui-guide
 pnpm dlx @tanstack/intent@latest load @botiverse/raft-ui#raft-ui-critique
+pnpm dlx @tanstack/intent@latest load @botiverse/raft-ui#raft-ui-review
 ```
 
 ### Other installers

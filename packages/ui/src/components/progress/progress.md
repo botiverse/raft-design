@@ -18,12 +18,13 @@ progress/compositions/preview
 
 ## When to use
 
-| Situation                              | Use                                                  |
-| -------------------------------------- | ---------------------------------------------------- |
-| The percentage is known                | Progress                                             |
-| The duration is unknown                | [Spinner](../spinner/spinner.md), not a progress bar |
-| The layout of what is loading is known | [Skeleton](../skeleton/skeleton.md)                  |
-| How much of a usage limit is used      | [Meter](../meter/meter.md)                           |
+| Situation                              | Use                                                          |
+| -------------------------------------- | ------------------------------------------------------------ |
+| The percentage is known                | Progress                                                     |
+| The duration is unknown                | [Spinner](../spinner/spinner.md), not a progress bar         |
+| The layout of what is loading is known | [Skeleton](../skeleton/skeleton.md)                          |
+| How much of a usage limit is used      | [Meter](../meter/meter.md)                                   |
+| A page loads under its top bar         | [PageLoadingLine](../page-loading-line/page-loading-line.md) |
 
 Meter vs Progress: a progress bar is a task that only moves forward and is done at 100%, so the fill turns `success` when it gets there; a meter is a quantity within a range that rises and falls, such as an allowance that is used up and comes back. Don't draw usage as progress: a used-up allowance would turn `success` and read as finished.
 
@@ -31,7 +32,7 @@ Meter vs Progress: a progress bar is a task that only moves forward and is done 
 
 - `Progress`: the root; takes the `value`. Required.
 - `ProgressHeader`: an optional row above the track, holding `ProgressLabel` (what it is) and `ProgressValue` (how far, in Space Mono).
-- `ProgressTrack`: the `fill-muted` track. Required.
+- `ProgressTrack`: the `fill-medium` track, translucent so it shows on any surface ([Color](../../../../../design/foundations/color.md#hover-overlays)). Required.
 - `ProgressIndicator`: the fill, a sticker with an ink edge. Required.
 
 ## Variants

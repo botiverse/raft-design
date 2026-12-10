@@ -2,14 +2,20 @@ import { Collapsible } from "@base-ui/react/collapsible";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { ChevronDown, Info, Zap } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { Badge } from "../badge";
 import type { BadgeProps } from "../badge";
 import { MessageEmbed, MessageEmbedContent, MessageEmbedHeader } from "../message-embed";
+import { messageCard } from "../message-embed/message-embed.recipe";
+import { useLabelValueFit } from "../../lib/label-value-fit";
+import { ScrollArea } from "../scroll-area/scroll-area";
+import type { ScrollAreaProps } from "../scroll-area/types";
 import { messageActionCard } from "./message-action-card.recipe";
 import type { MessageActionCardStatusTone } from "./message-action-card.recipe";
 import { messageActionCardContent } from "./message-action-card-content.recipe";
+import { helperTextSlot } from "../../lib/helper-text";
+import type { HelperTextSlotProps } from "../../lib/helper-text";
 /**
  * The card is a disclosure: open by default, and a consumer can fold a
  * resolved or view-only card to its header with `defaultOpen={false}` (or
@@ -32,7 +38,9 @@ export function MessageActionCard({
       open={open}
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange}
-      render={<MessageEmbed className={root({ className })} render={render} {...props} />}
+      render={
+        <MessageEmbed size="item" className={root({ className })} render={render} {...props} />
+      }
     />
   );
 }
@@ -48,7 +56,11 @@ export function MessageActionCardContent({
   // folds; the content box lives inside so its padding and frame go with it.
   return (
     <Collapsible.Panel className={panel()}>
-      <MessageEmbedContent className={root({ className })} render={render} {...props} />
+      <MessageEmbedContent
+        className={messageCard().inset({ className: root({ className }) })}
+        render={render}
+        {...props}
+      />
     </Collapsible.Panel>
   );
 }
@@ -96,15 +108,41 @@ export function MessageActionCardHeaderTitle({
 export function MessageActionCardHeaderDescription({
   className,
   render,
+  children,
   ...props
-}: useRender.ComponentProps<"span">) {
+}: HelperTextSlotProps<useRender.ComponentProps<"span">>) {
   const { headerDescription } = messageActionCard();
 
   return useRender({
     defaultTagName: "span",
     render,
-    props: mergeProps<"span">({ className: headerDescription({ className }) }, props),
+    props: mergeProps<"span">(
+      { className: headerDescription({ className }) },
+      props,
+      helperTextSlot("MessageActionCardHeaderDescription", children),
+    ),
     state: { slot: "message-action-card-header-description" },
+  });
+}
+
+/**
+ * The time on a resolved card, in Space Mono at the hint tier. Place it
+ * inside MessageActionCardHeaderTitle for a line of its own under the title,
+ * or at the end of MessageActionCardHeaderDescription to close its line:
+ * "Approved by Martin · 10:51". It stays visible while the card is folded.
+ */
+export function MessageActionCardHeaderMeta({
+  className,
+  render,
+  ...props
+}: MessageActionCardHeaderMetaProps) {
+  const { headerMeta } = messageActionCard();
+
+  return useRender({
+    defaultTagName: "span",
+    render,
+    props: mergeProps<"span">({ className: headerMeta({ className }) }, props),
+    state: { slot: "message-action-card-header-meta" },
   });
 }
 
@@ -159,8 +197,15 @@ export function MessageActionCardHeader({
   ...props
 }: useRender.ComponentProps<"div">) {
   const { header } = messageActionCard();
+  const { inset, heading } = messageCard();
 
-  return <MessageEmbedHeader className={header({ className })} render={render} {...props} />;
+  return (
+    <MessageEmbedHeader
+      className={inset({ className: heading({ className: header({ className }) }) })}
+      render={render}
+      {...props}
+    />
+  );
 }
 
 export function MessageActionCardHeaderStatus({
@@ -178,16 +223,28 @@ export function MessageActionCardHeaderStatus({
   });
 }
 
+const propertyParts = {
+  label:
+    ":scope > [data-slot=message-action-card-property] > [data-slot=message-action-card-property-label]",
+  value:
+    ":scope > [data-slot=message-action-card-property] > [data-slot=message-action-card-property-value]",
+};
+
 export function MessageActionCardProperties({
   className,
   render,
+  ref,
   ...props
 }: useRender.ComponentProps<"dl">) {
+  const [list, setList] = useState<HTMLDListElement | null>(null);
+  const listRef = useCallback((element: HTMLDListElement | null) => setList(element), []);
+  useLabelValueFit(list, true, propertyParts);
   const { properties } = messageActionCardContent();
 
   return useRender({
     defaultTagName: "dl",
     render,
+    ref: ref ? [listRef, ref] : listRef,
     props: mergeProps<"dl">({ className: properties({ className }) }, props),
     state: { slot: "message-action-card-properties" },
   });
@@ -269,38 +326,24 @@ export function MessageActionCardScopeListLabel({
 }
 
 /**
- * Scrolls a long permission list. It is a Tab stop only while it overflows, so
- * keyboard users can scroll it; a short list adds no empty stop.
+ * Scrolls a long permission list: a ScrollArea, so it is a Tab stop only while
+ * it overflows (keyboard users can scroll it; a short list adds no empty stop),
+ * and its overlay scrollbar takes no room from the rows.
  */
 export function MessageActionCardScopeListViewport({
   className,
-  render,
   ...props
 }: MessageActionCardScopeListViewportProps) {
-  const { scopeListViewport } = messageActionCardContent();
-  const [element, setElement] = useState<Element | null>(null);
-  const [overflows, setOverflows] = useState(false);
-
-  useEffect(() => {
-    if (element === null) return;
-    const measure = () => setOverflows(element.scrollHeight > element.clientHeight);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    for (const child of element.children) observer.observe(child);
-    return () => observer.disconnect();
-  }, [element]);
-
-  return useRender({
-    defaultTagName: "div",
-    render,
-    ref: setElement,
-    props: mergeProps<"div">(
-      { className: scopeListViewport({ className }), tabIndex: overflows ? 0 : undefined },
-      props,
-    ),
-    state: { slot: "message-action-card-scope-list-viewport" },
-  });
+  const { scopeListViewport, scopeListViewportContent } = messageActionCardContent();
+  return (
+    <ScrollArea
+      data-slot="message-action-card-scope-list-viewport"
+      overscroll="contain"
+      {...props}
+      className={scopeListViewport({ className })}
+      contentClassName={scopeListViewportContent()}
+    />
+  );
 }
 
 export function MessageActionCardScope({
@@ -336,14 +379,19 @@ export function MessageActionCardScopeName({
 export function MessageActionCardScopeDescription({
   className,
   render,
+  children,
   ...props
-}: useRender.ComponentProps<"div">) {
+}: HelperTextSlotProps<useRender.ComponentProps<"div">>) {
   const { scopeDescription } = messageActionCardContent();
 
   return useRender({
     defaultTagName: "div",
     render,
-    props: mergeProps<"div">({ className: scopeDescription({ className }) }, props),
+    props: mergeProps<"div">(
+      { className: scopeDescription({ className }) },
+      props,
+      helperTextSlot("MessageActionCardScopeDescription", children),
+    ),
     state: { slot: "message-action-card-scope-description" },
   });
 }
@@ -366,14 +414,19 @@ export function MessageActionCardHintLabel({
 export function MessageActionCardHint({
   className,
   render,
+  children,
   ...props
-}: useRender.ComponentProps<"div">) {
+}: HelperTextSlotProps<useRender.ComponentProps<"div">>) {
   const { hint } = messageActionCardContent();
 
   return useRender({
     defaultTagName: "div",
     render,
-    props: mergeProps<"div">({ className: hint({ className }) }, props),
+    props: mergeProps<"div">(
+      { className: hint({ className }) },
+      props,
+      helperTextSlot("MessageActionCardHint", children),
+    ),
     state: { slot: "message-action-card-hint" },
   });
 }
@@ -428,11 +481,15 @@ export function MessageActionCardActions({
   ...props
 }: useRender.ComponentProps<"div">) {
   const { actions } = messageActionCardContent();
+  const { actionRow } = messageCard();
 
   return useRender({
     defaultTagName: "div",
     render,
-    props: mergeProps<"div">({ className: actions({ className }) }, props),
+    props: mergeProps<"div">(
+      { className: actionRow({ className: actions({ className }) }) },
+      props,
+    ),
     state: { slot: "message-action-card-actions" },
   });
 }
@@ -440,14 +497,19 @@ export function MessageActionCardActions({
 export function MessageActionCardActionsNote({
   className,
   render,
+  children,
   ...props
-}: useRender.ComponentProps<"div">) {
+}: HelperTextSlotProps<useRender.ComponentProps<"div">>) {
   const { actionsNote } = messageActionCardContent();
 
   return useRender({
     defaultTagName: "div",
     render,
-    props: mergeProps<"div">({ className: actionsNote({ className }) }, props),
+    props: mergeProps<"div">(
+      { className: actionsNote({ className }) },
+      props,
+      helperTextSlot("MessageActionCardActionsNote", children),
+    ),
     state: { slot: "message-action-card-actions-note" },
   });
 }
@@ -461,7 +523,10 @@ export type MessageActionCardProps = useRender.ComponentProps<"div"> & {
 };
 export type MessageActionCardHeaderIconProps = useRender.ComponentProps<"span">;
 export type MessageActionCardHeaderTitleProps = useRender.ComponentProps<"span">;
-export type MessageActionCardHeaderDescriptionProps = useRender.ComponentProps<"span">;
+export type MessageActionCardHeaderDescriptionProps = HelperTextSlotProps<
+  useRender.ComponentProps<"span">
+>;
+export type MessageActionCardHeaderMetaProps = useRender.ComponentProps<"span">;
 export type MessageActionCardStatusProps = BadgeProps;
 export type MessageActionCardCollapseTriggerProps = Omit<
   ComponentProps<typeof Collapsible.Trigger>,
@@ -471,11 +536,16 @@ export type MessageActionCardCollapseTriggerProps = Omit<
   className?: string;
   "aria-label": string;
 };
-export type MessageActionCardScopeListViewportProps = useRender.ComponentProps<"div"> & {
+export type MessageActionCardScopeListViewportProps = Omit<
+  ScrollAreaProps,
+  "contentClassName" | "aria-label"
+> & {
   /** Names the scroll area for screen readers, e.g. "Permissions". */
   "aria-label": string;
 };
-export type MessageActionCardActionsNoteProps = useRender.ComponentProps<"div">;
+export type MessageActionCardActionsNoteProps = HelperTextSlotProps<
+  useRender.ComponentProps<"div">
+>;
 export type MessageActionCardContentProps = useRender.ComponentProps<"div">;
 export type MessageActionCardHeaderProps = useRender.ComponentProps<"div">;
 export type MessageActionCardHeaderStatusProps = useRender.ComponentProps<"span">;
@@ -487,8 +557,10 @@ export type MessageActionCardScopeListProps = useRender.ComponentProps<"div">;
 export type MessageActionCardScopeListLabelProps = useRender.ComponentProps<"div">;
 export type MessageActionCardScopeProps = useRender.ComponentProps<"div">;
 export type MessageActionCardScopeNameProps = useRender.ComponentProps<"div">;
-export type MessageActionCardScopeDescriptionProps = useRender.ComponentProps<"div">;
-export type MessageActionCardHintProps = useRender.ComponentProps<"div">;
+export type MessageActionCardScopeDescriptionProps = HelperTextSlotProps<
+  useRender.ComponentProps<"div">
+>;
+export type MessageActionCardHintProps = HelperTextSlotProps<useRender.ComponentProps<"div">>;
 export type MessageActionCardHintLabelProps = useRender.ComponentProps<"div">;
 export interface MessageActionCardNoticeProps extends useRender.ComponentProps<"div"> {
   /** Replaces the default info icon. */

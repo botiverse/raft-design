@@ -52,7 +52,21 @@ text-link/compositions/disabled
 ## Behavior
 
 - TextLink has no size of its own: it takes the size and line height of the text around it, so it sits on the baseline inside a sentence and cannot make the line taller. Standing alone, give its container the text size.
-- It has no box, padding or minimum height. Don't put it where it is the only thing a finger must hit on a phone; that needs a [Button](../button/button.md).
+- It has no box, padding or minimum height. Don't put it where it is the only thing a finger must hit on a phone; that needs a [Button](../button/button.md). On a touch screen it also has no hover underline, so alone it reads as plain text. A link at the start of a dialog's footer is one of these places in a phone sheet: there it becomes a full-width outline Button by itself ([Dialog](../dialog/dialog.md#the-sheet)).
+- **On a touch screen the button form reaches 44px.** A TextLink that renders a `<button>` (the default) gets a transparent `::after` centered on its text, at least 44px tall and wide, so a finger that lands a little off the words still presses it ([Hit targets](../../../../../design/foundations/spacing.md#hit-targets)). It takes no room: the link stays the size of its text and the line keeps its height. With a mouse it has none, since a pointer lands where it aims and a larger area would cover the controls beside it. The in-sentence form (`nativeButton={false}`) and a link (`render={<a … />}`) don't get it: in running text a 44px area would cover the lines above and below, so they follow the line of text. A label narrower than 44px reaches past its sides by half the difference; where that overlaps the next control in a row, the control later in the row takes the tap. An ancestor with `overflow-hidden` (or `truncate` on the link itself) clips the area back to the text.
+
+## In a sentence
+
+A button is one box in the line, so it can't break: when it doesn't fit at the end of a line, the whole link moves to the next line and leaves the words before it short, or a lone "Or" at the end of a line. Whether a link wraps can't be known when writing it, since another language or a narrower phone wraps a line that fit. So the form follows the link's place, as its variant does ([Variants](#variants)):
+
+- **In a sentence**, with words before it, the `variant="strong"` place, a sentence's last words included ("Don't have an account? Create one"): always `nativeButton={false}`. It renders as inline text (a span) that wraps with the words around it, each line with its own focus ring and rounded corners, and the hover underline on every line.
+- **On its own line** (Sign out, See all): the default button.
+
+```example
+text-link/compositions/in-a-sentence
+```
+
+A way somewhere is a real link, `render={<a href="…" />}`, which is inline text already and wraps in a sentence as it is.
 
 ## Content
 
@@ -67,11 +81,20 @@ A TextLink that goes to another site ends in `TextLinkExternalIcon`: Lucide's `A
 text-link/compositions/leaving-raft
 ```
 
+## Downloads
+
+A TextLink that downloads a file ends in `TextLinkDownloadIcon`: Lucide's `Download`, in the same box as the ↗ (0.857em of the text, 2px after it, centered on the cap height, the underline stopping at the text). A download doesn't leave the page, so the link stays in the same tab and takes no ↗ ([Navigation](../../../../../design/patterns/navigation.md#links-that-leave-raft)). Render a real link with `download`, and pass `label` for a screen reader, "(downloads a file)"; like the ↗'s, it is product copy.
+
+```example
+text-link/compositions/downloads
+```
+
 ## Accessibility
 
-TextLink renders a native `button type="button"`. For a way somewhere, render a real link so it opens in a new tab and announces as a link: `render={<a href="…" />}`.
+TextLink renders a native `button type="button"`, or, in a sentence, a span with the button's role ([In a sentence](#in-a-sentence)). For a way somewhere, render a real link so it opens in a new tab and announces as a link: `render={<a href="…" />}`.
 
-- `disabled` is the native attribute, so it works only on the button form: the button leaves the tab order and takes the disabled look. A link has no `disabled`. When a way somewhere is unavailable, don't render the link; say why in the text instead.
+- The in-sentence form is a span that acts as the button: `role="button"`, in the tab order, pressed with Enter or Space. When disabled it takes `aria-disabled`, leaves the tab order and takes the disabled look, like the button.
+- `disabled` is the native attribute on the button form: the button leaves the tab order and takes the disabled look. A link has no `disabled`. When a way somewhere is unavailable, don't render the link; when the reader can do something about it, say that one step in the text ([Writing](../../../../../design/content/writing.md#principles)).
 
 ## Rules
 

@@ -8,7 +8,7 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
+  CardSubtitle,
   CardHeader,
   CardLeading,
   CardTitle,
@@ -38,7 +38,7 @@ export function CardSettingsSectionComposition() {
             </Avatar>
           </CardLeading>
           <CardTitle render={<h3 />}>{savedDisplayName || "Unnamed account"}</CardTitle>
-          <CardDescription>@example-user</CardDescription>
+          <CardSubtitle>@example-user</CardSubtitle>
         </CardHeader>
 
         <CardContent className="grid gap-4">
@@ -68,7 +68,7 @@ export function CardSettingsSectionComposition() {
             </Field>
 
             <div>
-              <Button type="submit" variant="accent" size="md" disabled={!profileDirty}>
+              <Button type="submit" variant="primary" size="md" disabled={!profileDirty}>
                 Save profile
               </Button>
             </div>

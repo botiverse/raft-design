@@ -1,5 +1,6 @@
 import { searchHit } from "../../lib/search-hit";
 import { tv } from "../../lib/tv";
+import { quoteBar } from "../quote/quote.recipe";
 
 export const markdown = tv({
   slots: {
@@ -15,7 +16,7 @@ export const markdown = tv({
     mark: searchHit,
     list: ["mb-1 pl-5"],
     listItem: ["mb-0.5"],
-    blockquote: ["my-1 border-l-2 border-line-seam pl-2.5", "text-foreground-muted not-italic"],
+    blockquote: ["my-1", quoteBar, "text-foreground-muted not-italic"],
     rule: ["my-3 border-0 border-t border-line-hairline"],
     tableScroll: [
       "my-2 w-fit max-w-full",

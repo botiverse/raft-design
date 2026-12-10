@@ -8,7 +8,7 @@
         "name": "actionsRef",
         "type": "RefObject<PopoverRootActions | null>",
         "required": false,
-        "description": "A ref to imperative actions. - `unmount`: Manually unmounts the popover. Call this after any externally controlled closing animation finishes. - `close`: Closes the popover imperatively when called.",
+        "description": "A ref to imperative actions. - `unmount`: Ends the closing phase of the popover after an externally controlled closing animation finishes. Call `preventUnmountOnClose()` in `onOpenChange` first, otherwise the popover completes closing on its own. Whether it leaves the DOM is decided by `keepMounted` on the portal. - `close`: Closes the popover imperatively when called.",
         "from": "base-ui"
       },
       {
@@ -146,6 +146,14 @@
         "from": "raft-ui"
       },
       {
+        "name": "size",
+        "type": "\"default\" | \"item\"",
+        "required": false,
+        "default": "\"default\"",
+        "description": "`item` for a popover about an app's item, such as the question before its link previews are shown: 400px, and `PopoverBody`, `PopoverTitle` and `PopoverActions` take a card's parts and 12px inset, like the item card (PreviewCard `size=\"item\"`). Choose it by what the popover is about, not by its parts.",
+        "from": "raft-ui"
+      },
+      {
         "name": "align",
         "type": "Align",
         "required": false,
@@ -267,6 +275,12 @@
     "entry": "@botiverse/raft-ui",
     "native": true,
     "props": [
+      {
+        "name": "children",
+        "type": "HelperText",
+        "required": true,
+        "from": "raft-ui"
+      },
       {
         "name": "render",
         "type": "ReactElement | ((props, state) => ReactElement)",
@@ -421,15 +435,23 @@
   {
     "name": "PopoverActions",
     "entry": "@botiverse/raft-ui/wip",
-    "description": "The panel's buttons, at its end, under `PopoverBody`: the way out first, then the confirm button.",
+    "description": "The panel's buttons, at its end, under `PopoverBody`: the way out first, then the confirm button. They never scroll.",
     "native": true,
     "props": []
   },
   {
     "name": "PopoverBody",
     "entry": "@botiverse/raft-ui/wip",
-    "description": "The panel's text: a `PopoverTitle` and a `PopoverDescription`, 16px in from its edges.",
+    "description": "The panel's text: a `PopoverTitle` and a `PopoverDescription`, 16px in from its edges (12px in a `size=\"item\"` popover). It scrolls when the popover runs out of room (the popup is a flex column capped at `--available-height`): a ScrollArea that shrinks while the header, a separator and `PopoverActions` keep their height, with its edges faded. `className` is the content's, as before it scrolled (its inset and gap); `scrollClassName`, `ref` and the native props are the scroller's. While it overflows it is a tab stop: give it an `aria-label` and `role=\"region\"` when it holds more than text.",
     "native": true,
-    "props": []
+    "props": [
+      {
+        "name": "scrollClassName",
+        "type": "string",
+        "required": false,
+        "description": "Classes for the scroller around the body's content (`className` is the content's): an `overflow-visible` for a body that must not clip, such as one whose content draws past its box.",
+        "from": "raft-ui"
+      }
+    ]
   }
 ]

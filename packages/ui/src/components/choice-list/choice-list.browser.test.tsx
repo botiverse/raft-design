@@ -6,6 +6,9 @@ import { Button } from "../button/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "../popover/popover";
 import { ChoiceList } from "./choice-list";
 import type { ChoiceListItem } from "./choice-list";
+import { helperText } from "../../lib/helper-text";
+
+const h = (content: string) => helperText(content, { why: "consequence", about: "machine" });
 
 // What needs a real browser: the Tab order, arrow keys, clicks on the row and
 // its action, the action laid beside its row, the 36px and 44px rows and the
@@ -62,7 +65,7 @@ function makeItems(
   return names.map((name) => ({
     value: name,
     label: name,
-    description: name === "borealis" ? ["16 GB free", "3 agents"] : undefined,
+    description: name === "borealis" ? [h("16 GB free"), h("3 agents")] : undefined,
     action: withAction(name) ? <Details name={name} /> : undefined,
   }));
 }
@@ -217,6 +220,29 @@ it("with the search on, the frame scrolls inside a fixed height", () => {
   expect(getComputedStyle(scroller).overflowY).toBe("auto");
 });
 
+// Revert to fail: choice-list.recipe.ts, the scroll variant's `action: ["pr-3"]`
+// (and the compound `pr-13`s) removed: each action's last 8px lie under the scrollbar.
+it("in a list that scrolls, each action stays clear of the scrollbar's 16px gutter", () => {
+  const many = [...NAMES, "io", "juno", "kepler", "luna"];
+  render(<Picker items={makeItems(many)} />);
+  const scroller = document.querySelector("[data-slot=choice-list-scroller]") as HTMLElement;
+  expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+  const gutter = scroller
+    .querySelector<HTMLElement>(".r-scroll-area__gutter--vertical")!
+    .getBoundingClientRect();
+  expect(gutter.width).toBeCloseTo(16, 0);
+  for (const name of many.slice(0, 4)) {
+    const button = screen.getByRole("button", { name: `Details for ${name}` });
+    const rect = button.getBoundingClientRect();
+    expect(rect.right).toBeLessThanOrEqual(gutter.left + 0.5);
+    // The row's own text still stops before the button.
+    expect(screen.getByText(name).getBoundingClientRect().right).toBeLessThanOrEqual(rect.left);
+    // Its right edge is the button's, not the scrollbar's.
+    const hit = document.elementFromPoint(rect.right - 1, (rect.top + rect.bottom) / 2);
+    expect(button.contains(hit)).toBe(true);
+  }
+});
+
 it("with groups, each action stays on its own row's name line, under the headings", () => {
   render(
     <div style={{ width: 360 }}>
@@ -290,8 +316,8 @@ it("a cut-off name or description line has its whole text as its title; one that
 const LONG_DESCRIPTION =
   "Writes the weekly release notes from merged pull requests and the changelog";
 const TITLE_ITEMS: ChoiceListItem[] = [
-  { value: "kirby", label: "kirby", description: LONG_DESCRIPTION },
-  { value: "noel", label: "noel", description: "Reviews" },
+  { value: "kirby", label: "kirby", description: h(LONG_DESCRIPTION) },
+  { value: "noel", label: "noel", description: h("Reviews") },
 ];
 
 it('search="always": with a mouse, focus starts in the box', () => {
@@ -323,6 +349,200 @@ it("items that load late never take focus from a field people are in", async () 
 });
 
 // Touch from here on (see useCoarsePointer).
+
+const META_ITEMS: ChoiceListItem[] = [
+  { value: "atlas", label: "atlas" },
+  { value: "borealis", label: "borealis", description: h("16 GB free") },
+  { value: "cassini", label: "cassini", meta: "16 GB free" },
+  {
+    value: "dione",
+    label: "dione",
+    description: h("Moves in one step"),
+    meta: "Claude Max · 5h 72% left · this week 40% left · 120 GB free · 3 agents",
+  },
+];
+
+it("a meta line is a description line's height and ink, never lighter, and cut with its text as its title", async () => {
+  render(
+    <div style={{ width: 240 }}>
+      <ChoiceList
+        aria-label="Target computer"
+        searchLabel="Search computers"
+        clearSearchLabel="Clear search"
+        items={META_ITEMS}
+        value={null}
+        onValueChange={ignore}
+      />
+      <span data-testid="hint" className="text-foreground-hint">
+        hint
+      </span>
+    </div>,
+  );
+  const height = (name: string) => row(name).getBoundingClientRect().height;
+  const meta = (name: string) =>
+    row(name).querySelector("[data-slot=choice-list-meta]") as HTMLElement;
+  // Moving a line from description to meta doesn't move the rows.
+  expect(height("cassini")).toBeGreaterThan(height("atlas"));
+  expect(height("cassini")).toBeCloseTo(height("borealis"), 0);
+  // People choose by it: the description's ink, not the hint tier's.
+  const descriptionInk = getComputedStyle(
+    row("borealis").querySelector("[data-slot=choice-list-description]") as HTMLElement,
+  ).color;
+  expect(getComputedStyle(meta("cassini")).color).toBe(descriptionInk);
+  expect(getComputedStyle(meta("cassini")).color).not.toBe(
+    getComputedStyle(screen.getByTestId("hint")).color,
+  );
+  expect(getComputedStyle(meta("cassini")).fontWeight).toBe("400");
+  // Under the description, one line each.
+  const description = row("dione").querySelector(
+    "[data-slot=choice-list-description]",
+  ) as HTMLElement;
+  expect(meta("dione").getBoundingClientRect().top).toBeGreaterThanOrEqual(
+    description.getBoundingClientRect().bottom - 0.5,
+  );
+  await waitFor(() => expect(meta("dione").title).toBe(META_ITEMS[3]!.meta));
+  expect(meta("cassini").hasAttribute("title")).toBe(false);
+});
+
+// A 240px list leaves its rows' text about 184px: "Claude Code · Codex ·
+// Kimi" and "4 agents · RAM 69%" fit it each, not side by side.
+const GROUPED_ITEMS: ChoiceListItem[] = [
+  { value: "plain", label: "plain", meta: "Claude Code · Codex · Kimi · 4 agents · RAM 69%" },
+  { value: "fits", label: "fits", meta: { groups: [["CC"], ["3 agents", "RAM 6%"]] } },
+  {
+    value: "wraps",
+    label: "wraps",
+    meta: {
+      groups: [
+        ["Claude Code", "Codex", "Kimi"],
+        ["4 agents", "RAM 69%"],
+      ],
+    },
+  },
+  {
+    value: "long",
+    label: "long",
+    meta: {
+      groups: [["4 agents", "RAM 69% used", "Disk 22% used", "Low disk: 1.8 GB free"]],
+    },
+  },
+];
+
+it("a meta line in groups moves a group whole to the next line, with no dot to start it", () => {
+  render(
+    <div style={{ width: 240 }}>
+      <ChoiceList
+        aria-label="Target computer"
+        searchLabel="Search computers"
+        clearSearchLabel="Clear search"
+        items={GROUPED_ITEMS}
+        value={null}
+        onValueChange={ignore}
+      />
+    </div>,
+  );
+  const meta = (name: string) =>
+    row(name).querySelector("[data-slot=choice-list-meta]") as HTMLElement;
+  const lineHeight = meta("plain").getBoundingClientRect().height;
+  const box = (el: Element) => el.getBoundingClientRect();
+  const groups = (name: string) => [
+    ...meta(name).querySelectorAll<HTMLElement>("[data-slot=choice-list-meta-group]"),
+  ];
+  const facts = (name: string) => [
+    ...meta(name).querySelectorAll<HTMLElement>("[data-slot=choice-list-meta-fact]"),
+  ];
+  const dot = (group: HTMLElement) => group.firstElementChild as HTMLElement;
+  // What a person sees of an element inside the line, which clips its start.
+  const seen = (el: HTMLElement) => {
+    const line = box(meta("plain"));
+    const rect = box(el);
+    return Math.min(rect.right, line.right) - Math.max(rect.left, line.left);
+  };
+
+  // A plain line is still one line, cut at its end.
+  expect(meta("plain").scrollWidth).toBeGreaterThan(meta("plain").clientWidth);
+  expect(getComputedStyle(meta("plain")).textOverflow).toBe("ellipsis");
+
+  // Groups that fit share one line, a dot between them and none before the first.
+  expect(box(meta("fits")).height).toBeCloseTo(lineHeight, 0);
+  const [first, second] = groups("fits");
+  expect(box(first!).top).toBeCloseTo(box(second!).top, 0);
+  expect(seen(dot(first!))).toBeLessThanOrEqual(0.5);
+  expect(seen(dot(second!))).toBeGreaterThan(2);
+
+  // The next group doesn't fit: it moves whole to the next line, starting with
+  // its first fact, not a dot, and the line takes two lines' height.
+  expect(box(meta("wraps")).height).toBeCloseTo(lineHeight * 2, 0);
+  const [runtimes, info] = groups("wraps");
+  expect(box(info!).top).toBeGreaterThanOrEqual(box(runtimes!).bottom - 0.5);
+  expect(seen(dot(info!))).toBeLessThanOrEqual(0.5);
+  expect(box(facts("wraps")[3]!).left).toBeCloseTo(box(meta("wraps")).left, 0);
+
+  // A group wider than the row breaks between facts, never inside one: each
+  // fact stays one line, and none runs past the row's end.
+  expect(box(meta("long")).height).toBeGreaterThanOrEqual(lineHeight * 2 - 0.5);
+  for (const name of ["fits", "wraps", "long"]) {
+    for (const fact of facts(name)) {
+      // One rect per text run, all on one line.
+      const runs = [...fact.getClientRects()].map((rect) => Math.round(rect.top));
+      expect(new Set(runs).size, fact.textContent ?? "").toBe(1);
+      expect(box(fact).right).toBeLessThanOrEqual(box(meta(name)).right + 0.5);
+    }
+  }
+  const tops = facts("long").map((fact) => Math.round(box(fact).top));
+  expect(new Set(tops).size).toBeGreaterThan(1);
+  // A broken group's next line starts with a fact; the dot ends the line before.
+  const wrapped = facts("long").find((fact) => Math.round(box(fact).top) !== tops[0])!;
+  expect(box(wrapped).left).toBeCloseTo(box(meta("long")).left, 0);
+  expect(wrapped.textContent?.startsWith("·")).toBe(false);
+  // No title: nothing is cut.
+  expect(meta("wraps").hasAttribute("title")).toBe(false);
+});
+
+// A row that can't be chosen usually says why in its lines ("Connected to
+// another channel"), so they drop only to the hint tier, which still reads.
+const DISABLED_ITEMS: ChoiceListItem[] = [
+  { value: "live", label: "live", meta: "Not connected" },
+  {
+    value: "taken",
+    label: "taken",
+    description: h("Moves in one step"),
+    meta: "Connected to another channel",
+    disabled: true,
+  },
+];
+
+for (const listDisabled of [false, true]) {
+  it(`a disabled row's lines take the hint ink, its name the disabled ink${listDisabled ? " (the whole list disabled)" : ""}`, () => {
+    render(
+      <div>
+        <ChoiceList
+          aria-label="Channel"
+          searchLabel="Search channels"
+          clearSearchLabel="Clear search"
+          items={DISABLED_ITEMS}
+          value={null}
+          onValueChange={ignore}
+          disabled={listDisabled}
+        />
+        <span data-testid="hint" className="text-foreground-hint">
+          hint
+        </span>
+        <span data-testid="disabled" className="text-foreground-disabled">
+          disabled
+        </span>
+      </div>,
+    );
+    const ink = (el: Element | null) => getComputedStyle(el as HTMLElement).color;
+    const hint = ink(screen.getByTestId("hint"));
+    const disabled = ink(screen.getByTestId("disabled"));
+    expect(hint).not.toBe(disabled);
+    const taken = row("taken");
+    expect(ink(taken.querySelector("[data-slot=choice-list-label]"))).toBe(disabled);
+    expect(ink(taken.querySelector("[data-slot=choice-list-description]"))).toBe(hint);
+    expect(ink(taken.querySelector("[data-slot=choice-list-meta]"))).toBe(hint);
+  });
+}
 
 it("on a touch screen a one-line row is 44px and its action keeps a 44px target", async () => {
   await useCoarsePointer();

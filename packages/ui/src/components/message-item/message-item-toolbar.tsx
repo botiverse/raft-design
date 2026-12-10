@@ -1,6 +1,13 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
+import type { ReactNode } from "react";
 import type { SlotElementProps } from "../../lib/data-attributes";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  useInsideTooltipTrigger,
+} from "../tooltip/tooltip";
 import { messageItem } from "./message-item.recipe";
 
 export type MessageItemToolbarProps = useRender.ComponentProps<"div">;
@@ -60,6 +67,41 @@ function watch(toolbar: HTMLElement, row: HTMLElement) {
 }
 
 /**
+ * The nearest ancestor that clips vertically (a scroll area), or null when
+ * only the viewport does.
+ */
+function verticalClip(element: HTMLElement): HTMLElement | null {
+  const view = element.ownerDocument.defaultView;
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    const overflowY = view?.getComputedStyle(node).overflowY;
+    if (overflowY && overflowY !== "visible") return node;
+  }
+  return null;
+}
+
+/**
+ * On a continuation row the toolbar sits wholly above the row (the recipe's
+ * lift of 1), so it never covers the row's own text (message-item.md, "The
+ * hover toolbar"). Where that would put it past the top of the scroll area
+ * or the window (the row is the first one shown), it falls back to riding
+ * the row's top edge, half above it, like a full row: `data-straddle`.
+ *
+ * Read as the toolbar is about to show, in the same input task as the width,
+ * so the first frame that shows it is already placed. A full row always
+ * rides the edge and is not measured.
+ */
+function placeAboveContinuation(toolbar: HTMLElement, row: HTMLElement) {
+  if (row.dataset.compact !== "true") {
+    toolbar.removeAttribute("data-straddle");
+    return;
+  }
+  const clip = verticalClip(row);
+  const clipTop = clip ? clip.getBoundingClientRect().top + clip.clientTop : 0;
+  const fits = row.getBoundingClientRect().top - toolbar.offsetHeight >= clipTop;
+  toolbar.toggleAttribute("data-straddle", !fits);
+}
+
+/**
  * Tells the row how wide the toolbar is (`--mi-toolbar-width` on the row), so
  * the header can fade out its end under the toolbar while it shows: the
  * header keeps no room for the toolbar (message-item.md, "The hover
@@ -94,7 +136,10 @@ function watch(toolbar: HTMLElement, row: HTMLElement) {
 function measureWidthOnShow(toolbar: HTMLElement | null) {
   const row = toolbar?.closest<HTMLElement>("[data-message-item]");
   if (!toolbar || !row) return undefined;
-  const show = () => watch(toolbar, row);
+  const show = () => {
+    placeAboveContinuation(toolbar, row);
+    watch(toolbar, row);
+  };
   const pointerLeft = () => {
     if (!row.matches(":focus-within") && !hasOpenPopup(row)) unwatch(toolbar);
   };
@@ -137,22 +182,49 @@ export function MessageItemToolbar({ className, render, ref, ...props }: Message
 
 export type MessageItemToolbarButtonProps = useRender.ComponentProps<"button"> & {
   active?: boolean;
+  /**
+   * What its tooltip says: its `aria-label` by default. `false` leaves the
+   * tooltip out, for a caller that shows one of its own.
+   */
+  tooltip?: ReactNode;
+  /** The shortcut after the name in its tooltip: a `KbdShortcut` at `sm`. */
+  shortcut?: ReactNode;
 };
 
+/**
+ * An icon-only button of the hover toolbar. It shows its `aria-label` as a
+ * tooltip on hover and on keyboard focus, with `shortcut` after it; a tap
+ * shows none. Rendered as a caller's own `TooltipTrigger`, it adds none.
+ *
+ * A tap or a click focuses it without `:focus-visible`, so no tooltip opens
+ * on a touch screen (button.md, "Accessibility"). Inside a caller's
+ * `TooltipTrigger` (`useInsideTooltipTrigger`) the element would otherwise be
+ * the trigger of two tooltips at once.
+ *
+ * The open tooltip doesn't mark the button `data-popup-open`: that attribute
+ * says a menu or a picker from the toolbar is open, which keeps the toolbar
+ * shown and the row filled after the pointer leaves (the recipe's
+ * has-data-popup-open, and `hasOpenPopup` above). A tooltip closes as the
+ * pointer leaves, so it must not hold the toolbar. A `data-popup-open` the
+ * caller's own trigger passes in (a menu opened from the button) stays.
+ */
 export function MessageItemToolbarButton({
   active = false,
   className,
   render,
+  tooltip,
+  shortcut,
   ...props
 }: MessageItemToolbarButtonProps) {
   const { toolbarButton } = messageItem();
+  const insideTooltipTrigger = useInsideTooltipTrigger();
   const defaultProps: SlotElementProps<"button"> = {
     type: "button",
     "data-active": active ? "true" : undefined,
     className: toolbarButton({ className }),
   };
 
-  return useRender({
+  const element = useRender({
     defaultTagName: "button",
     render,
     props: mergeProps<"button">(defaultProps, props),
@@ -160,4 +232,18 @@ export function MessageItemToolbarButton({
       slot: "message-item-toolbar-button",
     },
   });
+
+  const label = tooltip === undefined ? props["aria-label"] : tooltip;
+  if (insideTooltipTrigger || label === false || label == null || label === "") return element;
+
+  const popupOpen = (props as { "data-popup-open"?: string })["data-popup-open"];
+  return (
+    <Tooltip>
+      <TooltipTrigger render={element} data-popup-open={popupOpen} />
+      <TooltipContent>
+        {label}
+        {shortcut}
+      </TooltipContent>
+    </Tooltip>
+  );
 }

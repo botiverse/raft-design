@@ -16,7 +16,7 @@
         "name": "actionsRef",
         "type": "RefObject<SelectRootActions | null>",
         "required": false,
-        "description": "A ref to imperative actions. - `unmount`: Manually unmounts the select. Call this after any externally controlled closing animation finishes.",
+        "description": "A ref to imperative actions. - `unmount`: Ends the closing phase of the select after an externally controlled closing animation finishes. Call `preventUnmountOnClose()` in `onOpenChange` first, otherwise the select completes closing on its own. Whether it leaves the DOM is decided by `keepMounted` on the portal. - `close`: Closes the select imperatively when called.",
         "from": "base-ui"
       },
       {
@@ -42,7 +42,7 @@
       },
       {
         "name": "defaultValue",
-        "type": "NonNullable<Multiple extends true ? Value[] : Value>",
+        "type": "NonNullable<Multiple extends true ? readonly Value[] : Value>",
         "required": false,
         "description": "The uncontrolled value of the select when it's initially rendered.",
         "from": "base-ui"
@@ -137,7 +137,7 @@
       },
       {
         "name": "onOpenChange",
-        "type": "(open: boolean, eventDetails: SelectRootChangeEventDetails) => void",
+        "type": "(open: boolean, eventDetails: SelectRootOpenChangeEventDetails) => void",
         "required": false,
         "description": "Event handler called when the select popup is opened or closed.",
         "from": "base-ui"
@@ -181,7 +181,7 @@
       },
       {
         "name": "value",
-        "type": "NonNullable<Multiple extends true ? Value[] : Value>",
+        "type": "NonNullable<Multiple extends true ? readonly Value[] : Value>",
         "required": false,
         "description": "The value of the select. Use when controlled.",
         "from": "base-ui"
@@ -329,6 +329,7 @@
         "name": "collisionAvoidance",
         "type": "CollisionAvoidance",
         "required": false,
+        "default": "LIST_POPUP_COLLISION_AVOIDANCE",
         "description": "Determines how to handle collisions when positioning the popup.",
         "from": "base-ui"
       },
@@ -492,9 +493,16 @@
   {
     "name": "SelectItemDescription",
     "entry": "@botiverse/raft-ui",
-    "description": "A second line under an option's label: what it means, not its name again. It sits beside `SelectItemText`, not inside it, so the selected value in the trigger stays the label alone. The option grows to fit it.",
+    "description": "A second line under an option's label, only when choosing it has a consequence the label doesn't say: a `HelperText` (what is lost, who sees it, how to recover). Not the option's name again, and not a tagline. It sits beside `SelectItemText`, not inside it, so the selected value in the trigger stays the label alone. The option grows to fit it.",
     "native": true,
-    "props": []
+    "props": [
+      {
+        "name": "children",
+        "type": "HelperText",
+        "required": true,
+        "from": "raft-ui"
+      }
+    ]
   },
   {
     "name": "SelectItemIndicator",
@@ -560,6 +568,7 @@
   {
     "name": "SelectList",
     "entry": "@botiverse/raft-ui",
+    "description": "The scrolling list, a ScrollArea container with absolute gutters: its frame reaches into the popup's 4px inset and the list pads it back, so a separator meets the popup's edge, and the overlay scrollbar takes no room from the options, on every platform. The list is never a Tab stop: focus stays on the options, as Base UI manages it.",
     "native": true,
     "props": [
       {
@@ -653,6 +662,14 @@
     "entry": "@botiverse/raft-ui",
     "native": true,
     "props": [
+      {
+        "name": "fit",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Makes the trigger as wide as its longest option and its placeholder, at least 11rem and at most 20rem, past which the value ends in an ellipsis. The width comes from every label in the root's `items`, so it stays the same whichever value is chosen. For a select at the end of a settings row; needs `items` on `Select` and a `SelectValue` in the trigger.",
+        "from": "raft-ui"
+      },
       {
         "name": "children",
         "type": "ReactNode",

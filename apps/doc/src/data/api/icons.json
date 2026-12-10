@@ -1,131 +1,124 @@
 [
   {
     "name": "AddCommentIcon",
-    "entry": "@botiverse/raft-ui",
+    "entry": "@botiverse/ricons",
     "description": "Add a comment: CommentIcon at 24, its bubble cut short of a plus in the bottom-right corner.",
     "native": true,
     "props": []
   },
   {
     "name": "FollowArtifactIcon",
-    "entry": "@botiverse/raft-ui",
-    "description": "Follow an Artifact: a plus inside ArtifactIcon's page, where its two lines of text were.",
+    "entry": "@botiverse/ricons",
+    "description": "Follow an Artifact: ArtifactIcon's page with a plus in the bottom-right corner. The page's right and bottom edges stop 1.6 short of the plus, and the `< >` sits 1.5 higher so its point clears it by as much.",
     "native": true,
     "props": []
   },
   {
     "name": "FollowThreadIcon",
-    "entry": "@botiverse/raft-ui",
+    "entry": "@botiverse/ricons",
     "description": "Follow a thread: a plus inside ThreadIcon's front bubble.",
     "native": true,
     "props": []
   },
   {
     "name": "JoinChannelIcon",
-    "entry": "@botiverse/raft-ui",
+    "entry": "@botiverse/ricons",
     "description": "Join a public channel: Lucide's hash, cut short of a plus in the bottom-right corner.",
     "native": true,
     "props": []
   },
   {
     "name": "JoinJointChannelIcon",
-    "entry": "@botiverse/raft-ui",
+    "entry": "@botiverse/ricons",
     "description": "Join a joint channel: Lucide's git-branch, with a plus in its empty bottom-right corner.",
     "native": true,
     "props": []
   },
   {
     "name": "JoinPrivateChannelIcon",
-    "entry": "@botiverse/raft-ui",
-    "description": "Join a private channel: Lucide's lock, its body cut short of a plus in the bottom-right corner.",
+    "entry": "@botiverse/ricons",
+    "description": "Join a private channel: PrivateIcon (the solid lock), its body stepped around the plus, 2 clear of its stroke edge and clear of the keyhole in the bottom-right corner.",
     "native": true,
     "props": []
   },
   {
-    "name": "LeaveChannelIcon",
-    "entry": "@botiverse/raft-ui",
-    "description": "Leave a public channel: the same cut hash, with a minus.",
-    "native": true,
-    "props": []
-  },
-  {
-    "name": "LeaveJointChannelIcon",
-    "entry": "@botiverse/raft-ui",
-    "description": "Leave a joint channel: Lucide's git-branch, with a minus.",
-    "native": true,
-    "props": []
-  },
-  {
-    "name": "LeavePrivateChannelIcon",
-    "entry": "@botiverse/raft-ui",
-    "description": "Leave a private channel: the same cut lock, with a minus.",
+    "name": "OpenInNewWindowIcon",
+    "entry": "@botiverse/ricons",
+    "description": "Open in a new window: two stacked windows, the back one (up and to the right) with a title bar, and a ↗ inside the front one. The back window's outline is Lucide's copy mirrored, cut 4 short of the front one; the arrow keeps at least 1 clear of the front's outline. It opens the thing in a Raft window of its own, which Lucide's external-link (leave for the browser) doesn't say.",
     "native": true,
     "props": []
   },
   {
     "name": "ReopenTaskIcon",
-    "entry": "@botiverse/raft-ui",
+    "entry": "@botiverse/ricons",
     "description": "Reopen a task: a ticked box, broken open at the top by a counter-clockwise arrow (Lucide's rotate-ccw-square with a check).",
     "native": true,
     "props": []
   },
   {
     "name": "UnfollowArtifactIcon",
-    "entry": "@botiverse/raft-ui",
-    "description": "Unfollow an Artifact: a minus inside ArtifactIcon's page. Below 18px the minus is drawn heavier and a little longer (stroke 3, 6 long, on whole pixels at 16px), so it reads as a mark rather than one more line of the page's text; at 20 and 24 it is the plain minus.",
+    "entry": "@botiverse/ricons",
+    "description": "Unfollow an Artifact: the same cut page, with a minus. Below 18px the minus is drawn heavier (stroke 3, on whole pixels at 16px), so it reads as a mark beside the page's cut edges rather than one more piece of the outline; at 20 and 24 it is the plain minus.",
     "native": true,
     "props": []
   },
   {
     "name": "UnfollowThreadIcon",
-    "entry": "@botiverse/raft-ui",
+    "entry": "@botiverse/ricons",
     "description": "Unfollow a thread: a minus inside ThreadIcon's front bubble.",
     "native": true,
     "props": []
   },
   {
     "name": "ChatIcon",
-    "entry": "@botiverse/raft-ui",
+    "entry": "@botiverse/ricons",
     "description": "A chat: the same plain speech bubble as MessageIcon. Raft draws no difference between a message and a chat (stdrc and Artea, 2026-10-30).",
     "native": true,
     "props": []
   },
   {
     "name": "CommentIcon",
-    "entry": "@botiverse/raft-ui",
+    "entry": "@botiverse/ricons",
     "description": "A comment, said about a passage: MessageIcon's bubble with quote marks.",
     "native": true,
     "props": []
   },
   {
     "name": "DirectMessageIcon",
-    "entry": "@botiverse/raft-ui",
+    "entry": "@botiverse/ricons",
     "native": true,
     "props": []
   },
   {
     "name": "FeedbackIcon",
-    "entry": "@botiverse/raft-ui",
+    "entry": "@botiverse/ricons",
     "description": "Feedback, sent to the people who make Raft: MessageIcon's bubble with an exclamation mark.",
     "native": true,
     "props": []
   },
   {
     "name": "MessageIcon",
-    "entry": "@botiverse/raft-ui",
+    "entry": "@botiverse/ricons",
     "native": true,
     "props": []
   },
   {
     "name": "ThreadIcon",
-    "entry": "@botiverse/raft-ui",
+    "entry": "@botiverse/ricons",
     "native": true,
     "props": []
   },
   {
     "name": "ArtifactIcon",
-    "entry": "@botiverse/raft-ui",
-    "description": "An Artifact, a page someone made: a page with no dog-ear, a header block and two lines of text.",
+    "entry": "@botiverse/ricons",
+    "description": "An Artifact: Lucide's file-code with its page drawn 2 wider (x 3 to 21, not 4 to 20), a page with a folded corner and a `< >`. Lucide's portrait page is 16 wide where the icons beside it (a monitor, people, a speech bubble) are 20, so beside them it read a size smaller; at 18 wide and the same height it reads as their size. An HTML Artifact's chip in a message shows this icon too, so every place shows one page for an Artifact.",
+    "native": true,
+    "props": []
+  },
+  {
+    "name": "PrivateIcon",
+    "entry": "@botiverse/ricons",
+    "description": "Private: a solid lock with a classic keyhole cut through it (a round hole over a slot), the shackle 2 wide like Lucide's lock. The one filled icon in Raft: every other icon is an outline, so this one alone reads as closed (Iconography › Outline only, the exception for private). Every lock that means private is this one: a private channel, the private chat with an agent. Lucide's plain lock read as the Lounge's sofa at 12px beside it (huxijin, 2026-12-03, #proj-raft-ui:1fc7df8f). One filled path: the keyhole runs the other way round, so the nonzero fill leaves it open and the surface shows through it.",
     "native": true,
     "props": []
   }

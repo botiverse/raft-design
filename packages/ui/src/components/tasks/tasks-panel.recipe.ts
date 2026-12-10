@@ -13,12 +13,15 @@ export const tasksPanel = tv({
       "@min-md/tasks:flex @min-md/tasks:flex-wrap @min-md/tasks:items-center @min-md/tasks:justify-between",
       // 16px sides in a narrow panel, the surface inset in a wide one (20px;
       // 16px with a mouse): by the panel's width like its layout, not the window's.
-      "min-h-(--header-height) border-b border-line-seam bg-layer-canvas px-(--surface-inset) py-3",
+      // The toolbar over a list: 8px above and below its small controls and
+      // between its lines, 49px with its seam on a phone and a touch screen.
+      "min-h-list-toolbar border-b border-line-seam bg-layer-canvas px-(--surface-inset) py-list-toolbar-air",
       // On a desktop, once the panel is wide enough for every part on one
       // row (40rem: New Task, the filters and Board / List), the row is a
       // header: 44 with its seam, its controls (34px buttons, Board / List's
       // 40px segmented track) centred in it. Narrower, it stacks or can
-      // wrap onto two rows, so it keeps its 12px.
+      // wrap onto two rows, so it keeps its air.
+      // web-only: the desktop's one-row toolbar is a header, its controls centred in 44px
       "md:pointer-fine:@min-[40rem]/tasks:py-0",
       "@max-md/tasks:px-4",
     ],
@@ -37,12 +40,12 @@ export const tasksPanel = tv({
     toolbarLabel: [
       "inline-flex items-center",
       "[&_svg]:size-3.5 [&_svg]:shrink-0 [&>svg:last-child]:size-3",
-      "h-8 md:pointer-fine:h-control gap-1.5 rounded-control px-2.5",
+      "h-control-small gap-1.5 rounded-control px-2.5",
       "bg-transparent inset-ring inset-ring-line-seam",
       "font-sans text-footnote font-semibold text-foreground-muted whitespace-nowrap",
     ],
     viewport: [
-      "min-h-0 flex-1 overflow-auto overscroll-contain p-4",
+      "min-h-0 flex-1 p-4",
       "pb-[calc(1rem+env(safe-area-inset-bottom,0px))]",
       "bg-layer-canvas px-(--surface-inset)",
       "@max-md/tasks:px-4",

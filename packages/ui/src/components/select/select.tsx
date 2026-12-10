@@ -8,22 +8,36 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ComponentPropsWithRef, RefObject } from "react";
+import type { ComponentPropsWithRef, ReactNode, RefObject } from "react";
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { Check, ChevronDown } from "lucide-react";
 import type { DataAttributes } from "../../lib/data-attributes";
 import { usePopupCollision } from "../../lib/frame-insets";
+import { LIST_POPUP_COLLISION_AVOIDANCE, LIST_POPUP_MAX_HEIGHT } from "../../lib/list-popup";
+import {
+  PopupAnchorCloseProvider,
+  usePopupAnchorDismiss,
+  usePopupCloseAction,
+} from "../../lib/popup-anchor-dismiss";
+import { cn } from "../../lib/cn";
 import { tv } from "../../lib/tv";
+import { useMergedRef } from "../../lib/use-merged-ref";
 import { useOverflowTitle } from "../../lib/use-overflow-title";
 import type { StyledProps } from "../../lib/styled-props";
+import { helperTextSlot } from "../../lib/helper-text";
+import type { HelperTextSlotProps } from "../../lib/helper-text";
 import { useThemeScopeProps } from "../../lib/theme/theme-scope";
+import { usePortalContainerProps } from "../../lib/portal-container";
+import { isElement, ownerWindow } from "../../lib/owner-window";
 import { Button } from "../button/index";
+import { ScrollAreaGutters } from "../scroll-area/scroll-area-gutters";
+import { useScrollAreaContainer } from "../scroll-area/use-scroll-area-container";
 
 const select = tv({
   slots: {
     trigger: [
       "inline-flex select-none items-center justify-between",
-      "outline-none transition-colors",
+      "outline-none",
       "data-invalid:focus-visible:ring-[color-mix(in_oklch,var(--danger)_60%,transparent)]",
       "**:data-[slot='button-content']:w-full **:data-[slot='button-content']:justify-between",
       "[&>span[data-slot='select-trigger-content']]:min-w-0 [&>span[data-slot='select-trigger-content']]:flex-1",
@@ -46,19 +60,34 @@ const select = tv({
       "text-foreground-hint opacity-100",
       "[&>svg]:size-4 [&>svg]:stroke-2 [&>svg_*]:stroke-2",
     ],
-    value: ["flex min-w-0 flex-1 truncate text-left"],
-    positioner: ["isolate z-50 outline-none"],
+    value: ["block min-w-0 flex-1 truncate text-left"],
+    fitFrame: ["grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)]"],
+    sizer: [
+      "col-start-1 row-start-1 flex h-0 flex-col overflow-hidden",
+      "pointer-events-none invisible select-none",
+    ],
+    sizerLabel: ["whitespace-nowrap font-semibold"],
+    sizerPlaceholder: ["whitespace-nowrap font-medium"],
+    positioner: [
+      "isolate z-popup outline-none",
+      "data-anchor-hidden:invisible data-anchor-hidden:pointer-events-none",
+    ],
     content: [
-      "relative max-h-(--available-height) min-w-[max(var(--anchor-width),220px)] overflow-hidden",
+      // A list popup: it shrinks and scrolls on its side before it flips
+      // (lib/list-popup.ts), its list shrinking in the column.
+      LIST_POPUP_MAX_HEIGHT,
+      "relative flex min-w-[max(var(--anchor-width),220px)] flex-col overflow-hidden",
       "max-w-[min(var(--available-width),max(var(--anchor-width),24rem))]",
       "outline-none",
       "rounded-container bg-layer-popover p-1 text-foreground",
       "shadow-float ring-1 ring-line-seam",
     ],
-    list: ["max-h-64 overflow-y-auto overscroll-contain scroll-py-6", "flex flex-col"],
+    listFrame: ["-mx-1 min-h-0"],
+    // A ScrollArea container (absolute gutters): useScrollAreaContainer gives it its overflow.
+    list: ["max-h-64 min-h-0 scroll-py-6", "flex flex-col px-1"],
     item: [
       "flex w-full shrink-0 cursor-default select-none items-center justify-between overflow-hidden",
-      "text-left outline-none transition-colors",
+      "text-left outline-none",
       "min-h-option flex-wrap gap-x-2.5 gap-y-0.5 rounded-chip px-2.5 py-option-inset",
       "text-callout font-medium text-foreground",
       "bg-transparent hover:bg-brand-soft data-highlighted:bg-brand-soft",
@@ -70,7 +99,7 @@ const select = tv({
     ],
     actionItem: [
       "flex w-full shrink-0 cursor-default select-none items-center gap-2.5 overflow-hidden",
-      "text-left outline-none transition-colors",
+      "text-left outline-none",
       "min-h-option rounded-chip px-2.5 py-option-inset",
       "text-callout font-medium text-foreground-muted",
       "bg-transparent hover:bg-brand-soft data-highlighted:bg-brand-soft",
@@ -102,8 +131,8 @@ const select = tv({
     groupLabel: ["py-2", "px-2.5 pt-2 pb-1 text-caption font-bold text-foreground-hint"],
     separator: ["h-px shrink-0 border-0", "-mx-1 my-1 bg-line-hairline"],
     scrollArrow: [
-      "absolute inset-x-0 z-10 flex h-6 w-full cursor-default items-center justify-center",
-      "outline-none transition-colors",
+      "absolute inset-x-0 z-raised flex h-6 w-full cursor-default items-center justify-center",
+      "outline-none",
       "data-[direction=up]:top-0 data-[direction=down]:bottom-0",
       "[&_svg]:pointer-events-none [&_svg]:shrink-0",
       "bg-layer-popover text-foreground-hint",
@@ -130,6 +159,15 @@ const select = tv({
         ],
         item: ["text-field font-field", "**:data-[slot='select-item-text']:font-field"],
         actionItem: ["text-field font-field"],
+        sizerLabel: ["font-field"],
+        sizerPlaceholder: ["font-field"],
+      },
+    },
+    // As wide as the longest option, 11rem to 20rem: the sizer in SelectValue
+    // gives the trigger its width, so the width never follows the value.
+    fit: {
+      true: {
+        trigger: ["w-auto min-w-44 max-w-80"],
       },
     },
   },
@@ -157,6 +195,26 @@ const SelectChromeContext = createContext<SelectChrome>("default");
 
 export function useSelectChrome(): SelectChrome {
   return useContext(SelectChromeContext);
+}
+
+type SelectItems = BaseSelect.Root.Props<unknown>["items"];
+
+/**
+ * The root's `items`, for a `fit` trigger's sizer: Base UI keeps them in a
+ * store of its own that the trigger can't read.
+ */
+const SelectItemsContext = createContext<SelectItems>(undefined);
+
+/** Whether the trigger around a `SelectValue` sizes to the longest option. */
+const SelectFitContext = createContext(false);
+
+/** Every label in `items`, groups flattened: what a `fit` trigger may show. */
+function itemLabels(items: SelectItems): ReactNode[] {
+  if (items == null) return [];
+  if (!Array.isArray(items)) return Object.values(items);
+  return (items as readonly { label?: ReactNode; items?: readonly { label: ReactNode }[] }[])
+    .flatMap((entry) => (Array.isArray(entry.items) ? entry.items : [entry]))
+    .map((item) => item.label);
 }
 
 export type SelectProps<
@@ -202,28 +260,35 @@ type RootChangeDetails = BaseSelect.Root.ChangeEventDetails;
  * row, the same position then holds another item while focus stays on the row,
  * and the next arrow key starts from the wrong place. Once the list has
  * re-rendered, focus the list and then the row again: the row's focus handler
- * re-reads its position and moves the highlight back to it.
+ * re-reads its position and moves the highlight back to it. The list takes
+ * focus only for this: it has no tabindex of its own, and Chrome focuses a
+ * scroller without one only while its content overflows it.
  */
 function keepActionHighlighted(event: Event) {
   const target = event.target;
-  if (!(target instanceof Element)) return;
+  if (!isElement(target)) return;
   const row = target.closest<HTMLElement>('[data-slot="select-action-item"]');
   if (!row) return;
-  requestAnimationFrame(() => {
+  ownerWindow(row).requestAnimationFrame(() => {
     if (!row.isConnected || row.hasAttribute("data-highlighted")) return;
     const list = row.closest<HTMLElement>('[role="listbox"]');
+    const lent = list !== null && !list.hasAttribute("tabindex");
+    if (lent) list.tabIndex = -1;
     list?.focus({ preventScroll: true });
     row.focus({ preventScroll: true });
+    if (lent) list.removeAttribute("tabindex");
   });
 }
 
 export function Select<Value, Multiple extends boolean | undefined = false>({
   chrome = "default",
+  actionsRef,
   onValueChange,
   onOpenChange,
   isItemEqualToValue,
   itemToStringLabel,
   itemToStringValue,
+  items,
   ...props
 }: SelectProps<Value, Multiple>) {
   // Whether the item press that just ran an action may close the list. Base UI
@@ -254,7 +319,7 @@ export function Select<Value, Multiple extends boolean | undefined = false>({
   );
 
   const handleOpenChange = useCallback(
-    (open: boolean, details: RootChangeDetails) => {
+    (open: boolean, details: BaseSelect.Root.OpenChangeEventDetails) => {
       const closeOnAction = pendingActionClose.current;
       pendingActionClose.current = undefined;
       if (!open && details.reason === "item-press" && closeOnAction === false) {
@@ -265,6 +330,12 @@ export function Select<Value, Multiple extends boolean | undefined = false>({
     },
     [onOpenChange],
   );
+  const {
+    actionsRef: mergedActionsRef,
+    close,
+    closeAsOutsidePress,
+    onOpenChange: handleRootOpenChange,
+  } = usePopupCloseAction(actionsRef, handleOpenChange);
 
   const handleItemEquality = useMemo(
     () =>
@@ -289,32 +360,50 @@ export function Select<Value, Multiple extends boolean | undefined = false>({
   );
 
   return (
-    <SelectChromeContext value={chrome}>
-      <BaseSelect.Root
-        data-slot="select"
-        data-chrome={chrome}
-        onValueChange={handleValueChange as SelectProps<Value, Multiple>["onValueChange"]}
-        onOpenChange={handleOpenChange}
-        isItemEqualToValue={handleItemEquality}
-        itemToStringLabel={handleStringLabel}
-        itemToStringValue={handleStringValue}
-        {...props}
-      />
-    </SelectChromeContext>
+    <PopupAnchorCloseProvider close={close} closeAsOutsidePress={closeAsOutsidePress}>
+      <SelectChromeContext value={chrome}>
+        <SelectItemsContext value={items}>
+          <BaseSelect.Root
+            data-slot="select"
+            data-chrome={chrome}
+            actionsRef={mergedActionsRef}
+            onValueChange={handleValueChange as SelectProps<Value, Multiple>["onValueChange"]}
+            onOpenChange={handleRootOpenChange}
+            isItemEqualToValue={handleItemEquality}
+            itemToStringLabel={handleStringLabel}
+            itemToStringValue={handleStringValue}
+            items={items}
+            {...props}
+          />
+        </SelectItemsContext>
+      </SelectChromeContext>
+    </PopupAnchorCloseProvider>
   );
 }
 
-export type SelectTriggerProps = StyledProps<BaseSelect.Trigger.Props> & DataAttributes;
+export type SelectTriggerProps = StyledProps<BaseSelect.Trigger.Props> &
+  DataAttributes & {
+    /**
+     * Makes the trigger as wide as its longest option and its placeholder, at
+     * least 11rem and at most 20rem, past which the value ends in an ellipsis.
+     * The width comes from every label in the root's `items`, so it stays the
+     * same whichever value is chosen. For a select at the end of a settings
+     * row; needs `items` on `Select` and a `SelectValue` in the trigger.
+     * @default false
+     */
+    fit?: boolean;
+  };
 
 export function SelectTrigger({
   className,
   children,
   render,
+  fit = false,
   "data-invalid": dataInvalid,
   ...props
 }: SelectTriggerProps) {
   const chrome = useSelectChrome();
-  const { trigger } = select({ chrome });
+  const { trigger } = select({ chrome, fit });
 
   return (
     <BaseSelect.Trigger
@@ -329,7 +418,7 @@ export function SelectTrigger({
         data-picker-trigger-content="select"
         className="flex min-w-0 flex-1 items-center gap-1.5"
       >
-        {children}
+        <SelectFitContext value={fit}>{children}</SelectFitContext>
       </span>
     </BaseSelect.Trigger>
   );
@@ -338,16 +427,63 @@ export function SelectTrigger({
 export type SelectValueProps = StyledProps<BaseSelect.Value.Props>;
 
 export function SelectValue({ className, ref, title, ...props }: SelectValueProps) {
-  const { value } = select();
+  const fit = useContext(SelectFitContext);
+  const { value, fitFrame } = select();
   const overflowRef = useOverflowTitle(ref, title);
-  return (
+  const node = (
     <BaseSelect.Value
       ref={overflowRef}
       title={title}
       data-slot="select-value"
-      className={value({ className })}
+      className={value({ className: cn(fit && "col-start-1 row-start-1", className) })}
       {...props}
     />
+  );
+  if (!fit) return node;
+  return (
+    <span data-slot="select-value-fit" className={fitFrame()}>
+      {node}
+      <SelectValueSizer placeholder={props.placeholder} />
+    </span>
+  );
+}
+
+/**
+ * Every option's label and the placeholder, stacked in the value's grid cell,
+ * invisible and 0px high: the cell is as wide as the widest of them, so the
+ * trigger is too, whichever value shows. Each takes the weight it shows at, so
+ * the width doesn't change when the placeholder gives way to a value.
+ */
+function SelectValueSizer({ placeholder }: { placeholder: ReactNode }) {
+  const chrome = useSelectChrome();
+  const items = useContext(SelectItemsContext);
+  const { sizer, sizerLabel, sizerPlaceholder } = select({ chrome });
+  return (
+    <span aria-hidden data-slot="select-value-sizer" className={sizer()}>
+      {typeof placeholder === "string" ? (
+        <span
+          data-label={placeholder}
+          className={sizerPlaceholder({ className: "after:content-[attr(data-label)]" })}
+        />
+      ) : (
+        placeholder != null && <span className={sizerPlaceholder()}>{placeholder}</span>
+      )}
+      {itemLabels(items).map((label, index) =>
+        // A text label is drawn from an attribute, so find in page doesn't
+        // count the hidden copy; a label that isn't text stays in the DOM.
+        typeof label === "string" || typeof label === "number" ? (
+          <span
+            key={index}
+            data-label={label}
+            className={sizerLabel({ className: "after:content-[attr(data-label)]" })}
+          />
+        ) : (
+          <span key={index} className={sizerLabel()}>
+            {label}
+          </span>
+        ),
+      )}
+    </span>
   );
 }
 
@@ -370,7 +506,13 @@ export function SelectIcon({ className, children, ...props }: SelectIconProps) {
 export type SelectPortalProps = BaseSelect.Portal.Props;
 
 export function SelectPortal(props: SelectPortalProps) {
-  return <BaseSelect.Portal data-slot="select-portal" {...useThemeScopeProps(props)} />;
+  return (
+    <BaseSelect.Portal
+      data-slot="select-portal"
+      data-raft-ui-overlay=""
+      {...useThemeScopeProps(usePortalContainerProps(props, true))}
+    />
+  );
 }
 
 export type SelectPopupProps = ComponentPropsWithRef<"div">;
@@ -390,10 +532,20 @@ function SelectFramePositioner({
   collisionBoundary,
   collisionPadding,
   container,
+  ref,
   ...props
 }: SelectFramePositionerProps) {
-  const collision = usePopupCollision(collisionPadding, collisionBoundary, 8, container);
-  return <BaseSelect.Positioner {...collision} {...props} />;
+  const collision = usePopupCollision(
+    collisionPadding,
+    collisionBoundary,
+    8,
+    container,
+    undefined,
+    props.anchor,
+  );
+  const dismissRef = usePopupAnchorDismiss(props.anchor, "close-on-hidden");
+  const [mergedRef] = useMergedRef(collision.ref, dismissRef, ref);
+  return <BaseSelect.Positioner {...collision} {...props} ref={mergedRef} />;
 }
 
 export type SelectContentProps = StyledProps<BaseSelect.Popup.Props> &
@@ -428,7 +580,7 @@ export function SelectContent({
   alignOffset = 0,
   anchor,
   arrowPadding,
-  collisionAvoidance,
+  collisionAvoidance = LIST_POPUP_COLLISION_AVOIDANCE,
   collisionBoundary,
   collisionPadding,
   disableAnchorTracking,
@@ -468,9 +620,41 @@ export function SelectContent({
 
 export type SelectListProps = StyledProps<BaseSelect.List.Props>;
 
-export function SelectList({ className, ...props }: SelectListProps) {
-  const { list } = select();
-  return <BaseSelect.List data-slot="select-list" className={list({ className })} {...props} />;
+/**
+ * The scrolling list, a ScrollArea container with absolute gutters: its frame
+ * reaches into the popup's 4px inset and the list pads it back, so a
+ * separator meets the popup's edge, and the overlay scrollbar takes no room
+ * from the options, on every platform. The list is never a Tab stop: focus
+ * stays on the options, as Base UI manages it.
+ */
+export function SelectList({ className, ref, style, ...props }: SelectListProps) {
+  const { list, listFrame } = select();
+  const { containerProps, frameProps, guttersProps } = useScrollAreaContainer<HTMLDivElement>({
+    containerRef: ref,
+    guttersPosition: "absolute",
+    overscroll: "contain",
+  });
+  const ownStyle = useMemo(
+    () => ({ ...containerProps.style, ...style }),
+    [containerProps.style, style],
+  );
+  return (
+    <div
+      {...frameProps}
+      data-slot="select-list-frame"
+      className={listFrame({ className: frameProps.className })}
+    >
+      <BaseSelect.List
+        data-slot="select-list"
+        {...containerProps}
+        tabIndex={-1}
+        {...props}
+        style={ownStyle}
+        className={list({ className: cn(containerProps.className, className) })}
+      />
+      <ScrollAreaGutters {...guttersProps} />
+    </div>
+  );
 }
 
 export type SelectItemProps = StyledProps<BaseSelect.Item.Props>;
@@ -551,14 +735,23 @@ export function SelectItemText({ className, id, ref, title, ...props }: SelectIt
   );
 }
 
-export type SelectItemDescriptionProps = StyledProps<ComponentPropsWithRef<"span">>;
+export type SelectItemDescriptionProps = HelperTextSlotProps<
+  StyledProps<ComponentPropsWithRef<"span">>
+>;
 
 /**
- * A second line under an option's label: what it means, not its name again.
+ * A second line under an option's label, only when choosing it has a
+ * consequence the label doesn't say: a `HelperText` (what is lost, who sees
+ * it, how to recover). Not the option's name again, and not a tagline.
  * It sits beside `SelectItemText`, not inside it, so the selected value in the
  * trigger stays the label alone. The option grows to fit it.
  */
-export function SelectItemDescription({ className, id, ...props }: SelectItemDescriptionProps) {
+export function SelectItemDescription({
+  className,
+  id,
+  children,
+  ...props
+}: SelectItemDescriptionProps) {
   const { itemDescription } = select();
   const generatedId = useId();
   const descriptionId = id ?? generatedId;
@@ -573,6 +766,7 @@ export function SelectItemDescription({ className, id, ...props }: SelectItemDes
       data-slot="select-item-description"
       className={itemDescription({ className })}
       {...props}
+      {...helperTextSlot("SelectItemDescription", children)}
     />
   );
 }

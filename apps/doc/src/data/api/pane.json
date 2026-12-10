@@ -1,0 +1,68 @@
+[
+  {
+    "name": "PaneBody",
+    "entry": "@botiverse/raft-ui/wip",
+    "native": true,
+    "props": []
+  },
+  {
+    "name": "PaneRoot",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "One pane: its `TabBar`, then the front tab's `PaneToolRow` (only where the object has buttons of its own), then `PaneBody`.",
+    "native": true,
+    "props": [
+      {
+        "name": "focused",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "The pane the keyboard and the app's shortcuts act on, one at a time across the row (`data-focused`). The app sets it, on a pointer press anywhere in the pane for instance (`onPointerDownCapture`).",
+        "from": "raft-ui"
+      }
+    ]
+  },
+  {
+    "name": "PaneToolRow",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "A pane's second row: the front object's own buttons, then one ⋯ with the object's actions. Never the pane's controls (maximize, close): those are on the TabBar and in the tab's menu. The buttons are a `FitToolbar`: one Tab stop, the arrow keys inside, and they give way as the pane narrows. The ⋯ sits after the toolbar and never folds.",
+    "native": true,
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The front object's own buttons, as `FitToolbar` items: they give way as the pane narrows.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "The toolbar's accessible name: \"Document tools\", \"Page tools\".",
+        "from": "raft-ui"
+      },
+      {
+        "name": "menu",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The object's ⋯ at the row's end: `DropdownMenu` items, the object's own actions. Never the tab's or the pane's (those are in the tab's menu). Without it there is no ⋯: a page's actions lead its tab's menu.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "menuHandsFocus",
+        "type": "() => boolean",
+        "required": false,
+        "description": "Read once as the ⋯ closes: true when the item chosen moved focus on (a dialog, a panel, a find bar); otherwise focus returns to the ⋯.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "menuLabel",
+        "type": "string",
+        "required": false,
+        "default": "\"More actions\"",
+        "description": "The ⋯'s name and tooltip.",
+        "from": "raft-ui"
+      }
+    ]
+  }
+]

@@ -8,7 +8,7 @@
         "name": "actionsRef",
         "type": "RefObject<DialogRootActions | null>",
         "required": false,
-        "description": "A ref to imperative actions. - `unmount`: Manually unmounts the dialog. Call this after any externally controlled closing animation finishes. - `close`: Closes the dialog imperatively when called.",
+        "description": "A ref to imperative actions. - `unmount`: Ends the closing phase of the dialog after an externally controlled closing animation finishes. Call `preventUnmountOnClose()` in `onOpenChange` first, otherwise the dialog completes closing on its own. Whether it leaves the DOM is decided by `keepMounted` on the portal. - `close`: Closes the dialog imperatively when called.",
         "from": "base-ui"
       },
       {
@@ -98,6 +98,21 @@
         "default": "false",
         "description": "A pinned bar of a scrolling (`size=\"wide\"`) dialog.",
         "from": "raft-ui"
+      },
+      {
+        "name": "unstable_scrollArea",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Scroll the body in a ScrollArea, with raft-ui's scrollbar in place of the platform's. A frame (`data-slot=\"dialog-body-frame\"`) is rendered around the body and holds the scrollbars; the body keeps its slot, `className`, `ref`, native props and children, so a layout written on it (`grid gap-4`) is unchanged. It becomes the default in a later minor release: delete the prop then. A `bar` body ignores it.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "wrapperClassName",
+        "type": "string",
+        "required": false,
+        "description": "With `unstable_scrollArea`, the class of the frame around the body: the classes that size the body in the dialog (`max-h-*`, `h-*`, `flex-*`) go here, not in `className`. Ignored without `unstable_scrollArea`.",
+        "from": "raft-ui"
       }
     ]
   },
@@ -114,10 +129,10 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"lg\" | \"xl\" | \"icon-md\" | \"icon-lg\" | DeprecatedButtonSize",
+        "type": "\"md\" | \"compact\" | \"lg\" | \"xl\" | \"icon-sm\" | \"icon-md\" | \"icon-lg\" | DeprecatedButtonSize",
         "required": false,
         "default": "\"md\"",
-        "description": "`md` (32px) and `icon-md` for rows, cards, banners, toolbars and panel headers; `lg` and `icon-lg` (the control height) for dialog footers, forms and beside a field; `xl` for a full-width call to action. The size follows the place: see Button › Size by place.",
+        "description": "`md` (32px) and `icon-md` for rows, cards, banners, toolbars and panel headers; `lg` and `icon-lg` (the control height) for dialog footers, forms and beside a field; `xl` for a full-width call to action; `icon-sm` (28px, a 44px hit area) for an icon-only action on a line of a row or a card, such as a comment header's More, never in a toolbar; `compact` (22px, 20px with a mouse on a desktop, a 44px touch target) for an action on a dense status line, such as Retry after an agent's status chip. The size follows the place: see Button › Size by place.",
         "from": "raft-ui"
       },
       {
@@ -125,6 +140,65 @@
         "type": "\"primary\" | \"accent\" | \"warning\" | \"danger\" | \"default\" | \"outline\" | \"information\" | \"muted\" | \"success\" | \"danger-secondary\" | \"danger-outline\" | \"ghost\" | \"on-frame\"",
         "required": false,
         "from": "raft-ui"
+      },
+      {
+        "name": "nativeButton",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop. Set to `false` if the rendered element is not a button (for example, `<div>`).",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "DialogCommit",
+    "entry": "@botiverse/raft-ui",
+    "description": "The dialog's one commit button: a `Button`, written where it goes on a desktop (the end of `DialogFooter`). In a `DialogSheetContent` below 768px it is drawn at the end of the sheet's head instead, the same button (color, words, disabled and loading state) at `size=\"md\"`. In a flow of steps, write each step's button as one (Next, then the last step's action).",
+    "native": true,
+    "props": [
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": "Busy: shows the spinner and blocks activation (click, Enter, Space and form submission) while keeping the button focusable. A busy button is `aria-disabled`, not natively `disabled`, so the focus a press left on it stays there and is still there when the wait ends.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "loadingLabel",
+        "type": "string",
+        "required": false,
+        "description": "The spinner's accessible name while `loading`: say what is happening.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"compact\" | \"lg\" | \"xl\" | \"icon-sm\" | \"icon-md\" | \"icon-lg\" | DeprecatedButtonSize",
+        "required": false,
+        "default": "\"md\"",
+        "description": "`md` (32px) and `icon-md` for rows, cards, banners, toolbars and panel headers; `lg` and `icon-lg` (the control height) for dialog footers, forms and beside a field; `xl` for a full-width call to action; `icon-sm` (28px, a 44px hit area) for an icon-only action on a line of a row or a card, such as a comment header's More, never in a toolbar; `compact` (22px, 20px with a mouse on a desktop, a 44px touch target) for an action on a dense status line, such as Retry after an agent's status chip. The size follows the place: see Button › Size by place.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "variant",
+        "type": "\"primary\" | \"accent\" | \"warning\" | \"danger\" | \"default\" | \"outline\" | \"information\" | \"muted\" | \"success\" | \"danger-secondary\" | \"danger-outline\" | \"ghost\" | \"on-frame\"",
+        "required": false,
+        "from": "raft-ui"
+      },
+      {
+        "name": "focusableWhenDisabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the button should be focusable when disabled.",
+        "from": "base-ui"
       },
       {
         "name": "nativeButton",
@@ -158,6 +232,13 @@
         "name": "overlay",
         "type": "false | DialogOverlayProps",
         "required": false,
+        "from": "raft-ui"
+      },
+      {
+        "name": "placement",
+        "type": "\"center\" | \"top\"",
+        "required": false,
+        "description": "Where the card sits in the window. `\"center\"` (the default): in the middle. `\"top\"`: centred across, its top edge at `var(--dialog-top, 8vh)`, and never taller than the window less that top and 16px, so it never runs past the window's bottom; its width is still `size`'s. To anchor the card to something on the page (search under the top bar's field), measure it and set `--dialog-top` in `style`. Desktop and tablet only: below 768px every centred dialog sits in the middle and moves up only while the on-screen keyboard is open (dialog.md, \"On a phone\").",
         "from": "raft-ui"
       },
       {
@@ -202,6 +283,12 @@
     "native": true,
     "props": [
       {
+        "name": "children",
+        "type": "HelperText",
+        "required": true,
+        "from": "raft-ui"
+      },
+      {
         "name": "render",
         "type": "ReactElement | ((props, state) => ReactElement)",
         "required": false,
@@ -243,15 +330,114 @@
   {
     "name": "DialogNav",
     "entry": "@botiverse/raft-ui",
-    "description": "The section list of a wide (`size=\"wide\"`) dialog, inside a `bar` body.",
+    "description": "The section list of a wide (`size=\"wide\"`) dialog, inside a `bar` body: a `<nav>` that is a ScrollArea, its rows in the area's content element.",
     "native": true,
     "props": [
+      {
+        "name": "actionsRef",
+        "type": "((instance: ScrollAreaActions | null) => void | (() => void | { [UNDEFINED_VOID_ONLY]: never; }) | DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES]) | RefObject<ScrollAreaActions | null>",
+        "required": false,
+        "description": "Methods to scroll from code that the container doesn't have natively.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The scrolling content, in ScrollArea's own container.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "contentRef",
+        "type": "RefObject<HTMLElement | null>",
+        "required": false,
+        "description": "An element whose size is the content's, watched for size changes (such as a hidden mirror of a textarea's text). Without it each element child of the container is watched, and children added or removed.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "contentStyle",
+        "type": "CSSProperties",
+        "required": false,
+        "description": "Style of the content element; renders it, as `contentClassName` does.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "fade",
+        "type": "boolean",
+        "required": false,
+        "description": "Fade the content out toward an edge that has more past it. The scrollbars don't fade.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "hideDelay",
+        "type": "number",
+        "required": false,
+        "description": "How long the scrollbars stay after scrolling stops, in ms. At least 100 with `trigger=\"scroll\"`.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onEdgeChange",
+        "type": "(edges: ScrollAreaEdges) => void",
+        "required": false,
+        "description": "Called when the area reaches or leaves an edge, and after mounting when the content overflows.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onScroll",
+        "type": "UIEventHandler<HTMLDivElement>",
+        "required": false,
+        "description": "The container's scroll events.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "orientation",
+        "type": "ScrollAreaOrientation",
+        "required": false,
+        "description": "The directions the area scrolls in. Content too wide for a vertical area is cut off.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "overscroll",
+        "type": "ScrollAreaOverscroll",
+        "required": false,
+        "description": "What a scroll that reaches the end does: stop there with no bounce (`none`, the default), stop there but let Mac trackpads and iOS bounce the area (`contain`), or carry on to the page behind (`auto`, which leaves the container's own `overscroll-behavior` alone). Only in the directions the area overflows right now.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "railInset",
+        "type": "ScrollAreaRailInset",
+        "required": false,
+        "description": "Room in px the scrollbars keep clear at each end, such as a sticky header's height, so they don't run over it. Also settable in CSS, on the root: `--r-scroll-area-rail-inset-{top,bottom,left,right}`, which don't inherit.",
+        "from": "raft-ui"
+      },
       {
         "name": "render",
         "type": "ReactElement | ((props, state) => ReactElement)",
         "required": false,
-        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
-        "from": "base-ui"
+        "description": "Another element in place of ScrollArea's own `<div>`, as the container (an element or a function that gets the props). It must hold children: the gutters are its first child.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "size",
+        "type": "ScrollAreaSize",
+        "required": false,
+        "default": "\"md\"",
+        "description": "Thumb thickness: `small` is 5px, `medium` 7px; both grow while pointed at or dragged.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "tabIndex",
+        "type": "number",
+        "required": false,
+        "description": "The container's: by default `0` while there is something to scroll.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "trigger",
+        "type": "ScrollAreaTrigger",
+        "required": false,
+        "description": "When the scrollbars show. They always show while scrolling or dragging.",
+        "from": "raft-ui"
       }
     ]
   },
@@ -301,6 +487,105 @@
         "required": false,
         "default": "false",
         "description": "Whether to keep the portal mounted in the DOM while the popup is hidden.",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "DialogSheetBack",
+    "entry": "@botiverse/raft-ui",
+    "description": "Back, in a later step of a flow drawn as a phone sheet: it takes the head's start in place of × (stdrc, 2026-10-22). The sheet is a stack of steps, and Back undoes one, as on a pushed page; Esc still closes. Put it in `DialogHeader` beside the `DialogClose`, from the second step on; it draws nothing outside a sheet, where Back stays in the footer. Its icon is `arrow-left`, as every Back (Alignment, \"The ends of a header\").",
+    "native": true,
+    "props": [
+      {
+        "name": "activateOnTouchEnd",
+        "type": "boolean",
+        "required": false,
+        "description": "Activate when the finger lifts instead of on the click after it, so a tap that stops a scrolling page still acts. Give it to Back, the header's navigation; not to actions that change things (design/patterns/navigation.md#switching-on-finger-lift).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "focusableWhenDisabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the button should be focusable when disabled.",
+        "from": "base-ui"
+      },
+      {
+        "name": "nativeButton",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop. Set to `false` if the rendered element is not a button (for example, `<div>`).",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "DialogSheetContent",
+    "entry": "@botiverse/raft-ui",
+    "description": "DialogContent for a dialog with several fields, a long list or steps. On a desktop and a tablet it is DialogContent, the same DOM and classes. Below 768px it is a sheet: docked to the bottom, as tall as its content up to 90% of the screen, sliding up over its scrim; when its content changes height (the next step, a growing text box) the sheet animates to the new height. `DialogHeader` becomes a pushed page's head (× at the start, the title, the `DialogCommit` button at the end), `DialogFooter` is hidden (× is Cancel; a link written first in it becomes a full-width Button at the end of the body) and `DialogBody` scrolls on the phone's 16px margin above the home indicator. Base UI keeps Esc, focus and close. `placement` applies on a desktop and a tablet only: the sheet is docked to the bottom.",
+    "native": true,
+    "props": [
+      {
+        "name": "layer",
+        "type": "0 | 1",
+        "required": false,
+        "from": "raft-ui"
+      },
+      {
+        "name": "overlay",
+        "type": "false | DialogOverlayProps",
+        "required": false,
+        "from": "raft-ui"
+      },
+      {
+        "name": "placement",
+        "type": "\"center\" | \"top\"",
+        "required": false,
+        "description": "Where the card sits in the window. `\"center\"` (the default): in the middle. `\"top\"`: centred across, its top edge at `var(--dialog-top, 8vh)`, and never taller than the window less that top and 16px, so it never runs past the window's bottom; its width is still `size`'s. To anchor the card to something on the page (search under the top bar's field), measure it and set `--dialog-top` in `style`. Desktop and tablet only: below 768px every centred dialog sits in the middle and moves up only while the on-screen keyboard is open (dialog.md, \"On a phone\").",
+        "from": "raft-ui"
+      },
+      {
+        "name": "portalProps",
+        "type": "AlertDialogPortalProps",
+        "required": false,
+        "from": "raft-ui"
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"wide\"",
+        "required": false,
+        "default": "\"md\"",
+        "from": "raft-ui"
+      },
+      {
+        "name": "finalFocus",
+        "type": "boolean | RefObject<HTMLElement | null> | ((closeType: InteractionType) => boolean | HTMLElement | null | void)",
+        "required": false,
+        "description": "Determines the element to focus when the dialog is closed.",
+        "from": "base-ui"
+      },
+      {
+        "name": "initialFocus",
+        "type": "boolean | RefObject<HTMLElement | null> | ((openType: InteractionType) => boolean | HTMLElement | null | void)",
+        "required": false,
+        "description": "Determines the element to focus when the dialog is opened. By default, focus moves to the first tabbable element inside the popup, except when the dialog is opened by touch — then the popup itself is focused to avoid opening the virtual keyboard.",
         "from": "base-ui"
       },
       {
@@ -385,162 +670,18 @@
     ]
   },
   {
-    "name": "DialogCommit",
-    "entry": "@botiverse/raft-ui/wip",
-    "description": "The dialog's one commit button: a `Button`, written where it goes on a desktop (the end of `DialogFooter`). In a `DialogSheetContent` below 768px it is drawn at the end of the sheet's head instead, the same button (color, words, disabled and loading state) at `size=\"md\"`. In a flow of steps, write each step's button as one (Next, then the last step's action).",
-    "native": true,
-    "props": [
-      {
-        "name": "loading",
-        "type": "boolean",
-        "required": false,
-        "description": "Busy: shows the spinner and blocks activation (click, Enter, Space and form submission) while keeping the button focusable. A busy button is `aria-disabled`, not natively `disabled`, so the focus a press left on it stays there and is still there when the wait ends.",
-        "from": "raft-ui"
-      },
-      {
-        "name": "loadingLabel",
-        "type": "string",
-        "required": false,
-        "description": "The spinner's accessible name while `loading`: say what is happening.",
-        "from": "raft-ui"
-      },
-      {
-        "name": "size",
-        "type": "\"md\" | \"lg\" | \"xl\" | \"icon-md\" | \"icon-lg\" | DeprecatedButtonSize",
-        "required": false,
-        "default": "\"md\"",
-        "description": "`md` (32px) and `icon-md` for rows, cards, banners, toolbars and panel headers; `lg` and `icon-lg` (the control height) for dialog footers, forms and beside a field; `xl` for a full-width call to action. The size follows the place: see Button › Size by place.",
-        "from": "raft-ui"
-      },
-      {
-        "name": "variant",
-        "type": "\"primary\" | \"accent\" | \"warning\" | \"danger\" | \"default\" | \"outline\" | \"information\" | \"muted\" | \"success\" | \"danger-secondary\" | \"danger-outline\" | \"ghost\" | \"on-frame\"",
-        "required": false,
-        "from": "raft-ui"
-      },
-      {
-        "name": "focusableWhenDisabled",
-        "type": "boolean",
-        "required": false,
-        "default": "false",
-        "description": "Whether the button should be focusable when disabled.",
-        "from": "base-ui"
-      },
-      {
-        "name": "nativeButton",
-        "type": "boolean",
-        "required": false,
-        "default": "true",
-        "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop. Set to `false` if the rendered element is not a button (for example, `<div>`).",
-        "from": "base-ui"
-      },
-      {
-        "name": "render",
-        "type": "ReactElement | ((props, state) => ReactElement)",
-        "required": false,
-        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
-        "from": "base-ui"
-      }
-    ]
-  },
-  {
-    "name": "DialogSheetBack",
-    "entry": "@botiverse/raft-ui/wip",
-    "description": "Back, in a later step of a flow drawn as a phone sheet: it takes the head's start in place of × (stdrc, 2026-10-22). The sheet is a stack of steps, and Back undoes one, as on a pushed page; Esc still closes. Put it in `DialogHeader` beside the `DialogClose`, from the second step on; it draws nothing outside a sheet, where Back stays in the footer. Its icon is `arrow-left`, as every Back (Alignment, \"The ends of a header\").",
-    "native": true,
-    "props": [
-      {
-        "name": "activateOnTouchEnd",
-        "type": "boolean",
-        "required": false,
-        "description": "Activate when the finger lifts instead of on the click after it, so a tap that stops a scrolling page still acts. Give it to Back, the header's navigation; not to actions that change things (design/patterns/navigation.md#switching-on-finger-lift).",
-        "from": "raft-ui"
-      },
-      {
-        "name": "focusableWhenDisabled",
-        "type": "boolean",
-        "required": false,
-        "default": "false",
-        "description": "Whether the button should be focusable when disabled.",
-        "from": "base-ui"
-      },
-      {
-        "name": "nativeButton",
-        "type": "boolean",
-        "required": false,
-        "default": "true",
-        "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop. Set to `false` if the rendered element is not a button (for example, `<div>`).",
-        "from": "base-ui"
-      },
-      {
-        "name": "render",
-        "type": "ReactElement | ((props, state) => ReactElement)",
-        "required": false,
-        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
-        "from": "base-ui"
-      }
-    ]
-  },
-  {
-    "name": "DialogSheetContent",
-    "entry": "@botiverse/raft-ui/wip",
-    "description": "DialogContent for a dialog with several fields, a long list or steps. On a desktop and a tablet it is DialogContent, the same DOM and classes. Below 768px it is a sheet: docked to the bottom, 90% of the screen tall, sliding up over its scrim; `DialogHeader` becomes a pushed page's head (× at the start, the title, the `DialogCommit` button at the end), `DialogFooter` is hidden (× is Cancel) and `DialogBody` scrolls on the phone's 16px margin above the home indicator. Base UI keeps Esc, focus and close.",
-    "native": true,
-    "props": [
-      {
-        "name": "layer",
-        "type": "0 | 1",
-        "required": false,
-        "from": "raft-ui"
-      },
-      {
-        "name": "overlay",
-        "type": "false | DialogOverlayProps",
-        "required": false,
-        "from": "raft-ui"
-      },
-      {
-        "name": "portalProps",
-        "type": "AlertDialogPortalProps",
-        "required": false,
-        "from": "raft-ui"
-      },
-      {
-        "name": "size",
-        "type": "\"sm\" | \"md\" | \"lg\" | \"wide\"",
-        "required": false,
-        "default": "\"md\"",
-        "from": "raft-ui"
-      },
-      {
-        "name": "finalFocus",
-        "type": "boolean | RefObject<HTMLElement | null> | ((closeType: InteractionType) => boolean | HTMLElement | null | void)",
-        "required": false,
-        "description": "Determines the element to focus when the dialog is closed.",
-        "from": "base-ui"
-      },
-      {
-        "name": "initialFocus",
-        "type": "boolean | RefObject<HTMLElement | null> | ((openType: InteractionType) => boolean | HTMLElement | null | void)",
-        "required": false,
-        "description": "Determines the element to focus when the dialog is opened. By default, focus moves to the first tabbable element inside the popup, except when the dialog is opened by touch — then the popup itself is focused to avoid opening the virtual keyboard.",
-        "from": "base-ui"
-      },
-      {
-        "name": "render",
-        "type": "ReactElement | ((props, state) => ReactElement)",
-        "required": false,
-        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
-        "from": "base-ui"
-      }
-    ]
-  },
-  {
     "name": "DialogFooterNote",
     "entry": "@botiverse/raft-ui/wip",
     "description": "One short line at the start of `DialogFooter` that says what the commit button will do (\"You'll be billed $8 per member each month\"). Muted footnote text, start-aligned and never cut. Only in a `lg` or `wide` dialog, and at most 40 characters: on a desktop it is one line beside the buttons and never wraps; on a phone it goes above the buttons when they don't fit beside it, and may wrap to 2 lines. In a phone sheet, which has no footer, it moves to the end of the body. Longer copy belongs in the body. A footer holds a note or a `TextLink`, never both.",
     "native": true,
-    "props": []
+    "props": [
+      {
+        "name": "children",
+        "type": "HelperText",
+        "required": true,
+        "from": "raft-ui"
+      }
+    ]
   },
   {
     "name": "AnnouncementDialog",
@@ -551,7 +692,7 @@
         "name": "actionsRef",
         "type": "RefObject<DialogRootActions | null>",
         "required": false,
-        "description": "A ref to imperative actions. - `unmount`: Manually unmounts the dialog. Call this after any externally controlled closing animation finishes. - `close`: Closes the dialog imperatively when called.",
+        "description": "A ref to imperative actions. - `unmount`: Ends the closing phase of the dialog after an externally controlled closing animation finishes. Call `preventUnmountOnClose()` in `onOpenChange` first, otherwise the dialog completes closing on its own. Whether it leaves the DOM is decided by `keepMounted` on the portal. - `close`: Closes the dialog imperatively when called.",
         "from": "base-ui"
       },
       {
@@ -685,10 +826,10 @@
       },
       {
         "name": "size",
-        "type": "\"md\" | \"lg\" | \"xl\" | \"icon-md\" | \"icon-lg\" | DeprecatedButtonSize",
+        "type": "\"md\" | \"compact\" | \"lg\" | \"xl\" | \"icon-sm\" | \"icon-md\" | \"icon-lg\" | DeprecatedButtonSize",
         "required": false,
         "default": "\"md\"",
-        "description": "`md` (32px) and `icon-md` for rows, cards, banners, toolbars and panel headers; `lg` and `icon-lg` (the control height) for dialog footers, forms and beside a field; `xl` for a full-width call to action. The size follows the place: see Button › Size by place.",
+        "description": "`md` (32px) and `icon-md` for rows, cards, banners, toolbars and panel headers; `lg` and `icon-lg` (the control height) for dialog footers, forms and beside a field; `xl` for a full-width call to action; `icon-sm` (28px, a 44px hit area) for an icon-only action on a line of a row or a card, such as a comment header's More, never in a toolbar; `compact` (22px, 20px with a mouse on a desktop, a 44px touch target) for an action on a dense status line, such as Retry after an agent's status chip. The size follows the place: see Button › Size by place.",
         "from": "raft-ui"
       },
       {

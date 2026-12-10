@@ -3,10 +3,26 @@ import { Check, ChevronDown, LoaderCircle, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { usePopupCollision } from "../../lib/frame-insets";
+import { LIST_POPUP_COLLISION_AVOIDANCE } from "../../lib/list-popup";
+import {
+  PopupAnchorCloseProvider,
+  usePopupAnchorDismiss,
+  usePopupCloseAction,
+} from "../../lib/popup-anchor-dismiss";
+import { useMergedRef } from "../../lib/use-merged-ref";
+import { ownerWindow } from "../../lib/owner-window";
 import { usePhoneMedia } from "../../lib/phone-media";
 import { useTheme } from "../../lib/theme/use-theme";
 import { useThemeScopeProps } from "../../lib/theme/theme-scope";
+import {
+  InsideNestingPortal,
+  useNestingPortal,
+  usePortalContainerProps,
+  usePortalWindow,
+} from "../../lib/portal-container";
 import { useOverflowTitle } from "../../lib/use-overflow-title";
+import { ScrollAreaGutters } from "../scroll-area/scroll-area-gutters";
+import { useScrollAreaContainer } from "../scroll-area/use-scroll-area-container";
 import { roomBelowIsShort } from "./combobox-select.list-side";
 import { isOptionGroup, normalizeOption, optionKey } from "./combobox-select.options";
 import type { OptionRecord } from "./combobox-select.options";
@@ -148,10 +164,28 @@ function ComboboxSelectFramePositioner({
   collisionBoundary,
   collisionPadding,
   container,
+  positionMethod = "fixed",
+  ref,
   ...props
 }: ComboboxSelectFramePositionerProps) {
-  const collision = usePopupCollision(collisionPadding, collisionBoundary, 8, container);
-  return <BaseCombobox.Positioner {...collision} {...props} />;
+  const collision = usePopupCollision(
+    collisionPadding,
+    collisionBoundary,
+    8,
+    container,
+    undefined,
+    props.anchor,
+  );
+  const dismissRef = usePopupAnchorDismiss(props.anchor, "close-on-hidden");
+  const [mergedRef] = useMergedRef(collision.ref, dismissRef, ref);
+  return (
+    <BaseCombobox.Positioner
+      {...collision}
+      positionMethod={positionMethod}
+      {...props}
+      ref={mergedRef}
+    />
+  );
 }
 
 /**
@@ -248,7 +282,9 @@ export function ComboboxSelect<
   const generatedId = useId();
   const id = idProp ?? generatedId;
   const { resolvedMode } = useTheme();
-  const scopedPortalProps = useThemeScopeProps(portalProps ?? {});
+  // The list is this portal's JSX child, so it is marked as inside it here.
+  const scopedPortalProps = useThemeScopeProps(usePortalContainerProps(portalProps ?? {}, false));
+  const [portalNode, setPortalElement] = useNestingPortal(portalProps?.ref);
   const strings = { ...defaultMessages, ...messages };
   const [uncontrolledValue, setUncontrolledValue] = useState<
     ComboboxSelectValue | ComboboxSelectValue[] | null
@@ -344,7 +380,7 @@ export function ComboboxSelect<
     .join(" ");
   // On a phone the list opens on the side picked as it opens and keeps it, and
   // gets shorter instead of flipping as the keyboard comes up.
-  const phone = usePhoneMedia();
+  const phone = usePhoneMedia(usePortalWindow());
   const controlClassName = [
     css,
     "r-combobox-select__control has-focus-visible:shadow-focus",
@@ -367,7 +403,7 @@ export function ComboboxSelect<
   ]
     .filter(Boolean)
     .join(" ");
-  const inputRef = ref ?? inputProps?.ref;
+  const inputRef = useOverflowTitle(ref ?? inputProps?.ref, inputProps?.title);
   const inputLabel = ariaLabel ?? inputProps?.["aria-label"];
   const inputLabelledBy = ariaLabelledBy ?? inputProps?.["aria-labelledby"];
   const inputDescribedBy = ariaDescribedBy ?? inputProps?.["aria-describedby"];
@@ -570,8 +606,9 @@ export function ComboboxSelect<
   const listHeight = typeof listMaxHeight === "number" ? `${listMaxHeight}px` : listMaxHeight;
   const fieldRef = useRef<HTMLDivElement>(null);
   const [phoneOpen, setPhoneOpen] = useState(false);
+  const effectivePhoneOpen = rootProps.open ?? phoneOpen;
   const handleOpenChange = useCallback(
-    (next: boolean, details: BaseCombobox.Root.ChangeEventDetails) => {
+    (next: boolean, details: BaseCombobox.Root.OpenChangeEventDetails) => {
       onOpenChange?.(next, details);
       if (phone && !details.isCanceled) setPhoneOpen(next);
     },
@@ -581,21 +618,24 @@ export function ComboboxSelect<
   // the visual viewport: only the list's height follows (it is capped to the
   // room below), and the field moves only if that room drops under three rows.
   useEffect(() => {
-    if (!phone || !phoneOpen) return;
+    if (!phone || !effectivePhoneOpen) return;
     const field = fieldRef.current;
+    // The field's own window: another window's under PortalContainerProvider,
+    // whose frames keep running while the page's window is hidden.
+    const view = ownerWindow(field);
     const visual = field?.ownerDocument.defaultView?.visualViewport;
     let frame = 0;
     const check = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => keepRoomBelow(field));
+      view.cancelAnimationFrame(frame);
+      frame = view.requestAnimationFrame(() => keepRoomBelow(field));
     };
     check();
     visual?.addEventListener("resize", check);
     return () => {
-      cancelAnimationFrame(frame);
+      view.cancelAnimationFrame(frame);
       visual?.removeEventListener("resize", check);
     };
-  }, [phone, phoneOpen]);
+  }, [phone, effectivePhoneOpen]);
   const popupPropsStyle = popupProps?.style;
   const popupStyle = useMemo((): BaseCombobox.Popup.Props["style"] => {
     if (listHeight === undefined) return popupPropsStyle;
@@ -606,61 +646,108 @@ export function ComboboxSelect<
       }) as CSSProperties;
   }, [listHeight, popupPropsStyle]);
 
+  const {
+    actionsRef: mergedActionsRef,
+    close,
+    closeAsOutsidePress,
+    onOpenChange: handleRootOpenChange,
+  } = usePopupCloseAction<BaseCombobox.Root.Actions, BaseCombobox.Root.OpenChangeEventDetails>(
+    undefined,
+    handleOpenChange,
+  );
+
   return (
-    <BaseCombobox.Root<OptionRecord<Option>, Multiple>
-      {...rootProps}
-      onOpenChange={handleOpenChange}
-      id={id}
-      multiple={multiple}
-      disabled={disabled}
-      readOnly={readOnly}
-      items={items as never}
-      value={controlValue as never}
-      onValueChange={valueChange}
-      inputValue={inputValue}
-      defaultInputValue={defaultInputValue}
-      onInputValueChange={handleInputValueChange}
-      filter={filterOptions}
-      itemToStringLabel={itemToStringLabel}
-      itemToStringValue={itemToStringValue}
-      isItemEqualToValue={isItemEqualToValue}
-      autoHighlight={autoHighlight}
-    >
-      <BaseCombobox.InputGroup
-        ref={fieldRef}
-        data-slot="combobox-select"
-        data-status={status}
-        className={controlClassName}
-        style={style}
+    <PopupAnchorCloseProvider close={close} closeAsOutsidePress={closeAsOutsidePress}>
+      <BaseCombobox.Root<OptionRecord<Option>, Multiple>
+        {...rootProps}
+        actionsRef={mergedActionsRef}
+        onOpenChange={handleRootOpenChange}
+        id={id}
+        multiple={multiple}
+        disabled={disabled}
+        readOnly={readOnly}
+        items={items as never}
+        value={controlValue as never}
+        onValueChange={valueChange}
+        inputValue={inputValue}
+        defaultInputValue={defaultInputValue}
+        onInputValueChange={handleInputValueChange}
+        filter={filterOptions}
+        itemToStringLabel={itemToStringLabel}
+        itemToStringValue={itemToStringValue}
+        isItemEqualToValue={isItemEqualToValue}
+        autoHighlight={autoHighlight}
       >
-        {controlContent}
-        {actions}
-      </BaseCombobox.InputGroup>
-      <BaseCombobox.Portal {...scopedPortalProps}>
-        <ComboboxSelectFramePositioner
-          sideOffset={4}
-          align="start"
-          {...(phone ? { side: "bottom", collisionAvoidance: PHONE_LIST_COLLISION } : null)}
-          {...positionerProps}
-          container={portalProps?.container}
-          className={positionerClassName}
+        <BaseCombobox.InputGroup
+          ref={fieldRef}
+          data-slot="combobox-select"
+          data-status={status}
+          className={controlClassName}
+          style={style}
         >
-          <BaseCombobox.Popup
-            initialFocus={false}
-            finalFocus={false}
-            {...popupProps}
-            style={popupStyle}
-            data-slot="combobox-select-popup"
-            className={popupClassName}
-          >
-            <BaseCombobox.Status>{loadingMessage}</BaseCombobox.Status>
-            <BaseCombobox.List className="r-combobox-select__list" aria-busy={loading}>
-              {renderGroup}
-            </BaseCombobox.List>
-            <BaseCombobox.Empty>{emptyMessage}</BaseCombobox.Empty>
-          </BaseCombobox.Popup>
-        </ComboboxSelectFramePositioner>
-      </BaseCombobox.Portal>
-    </BaseCombobox.Root>
+          {controlContent}
+          {actions}
+        </BaseCombobox.InputGroup>
+        <BaseCombobox.Portal data-raft-ui-overlay="" {...scopedPortalProps} ref={setPortalElement}>
+          <InsideNestingPortal node={portalNode}>
+            <ComboboxSelectFramePositioner
+              sideOffset={4}
+              align="start"
+              {...(phone
+                ? { side: "bottom", collisionAvoidance: PHONE_LIST_COLLISION }
+                : { collisionAvoidance: LIST_POPUP_COLLISION_AVOIDANCE })}
+              {...positionerProps}
+              container={portalProps?.container}
+              className={positionerClassName}
+            >
+              <BaseCombobox.Popup
+                initialFocus={false}
+                finalFocus={false}
+                {...popupProps}
+                style={popupStyle}
+                data-slot="combobox-select-popup"
+                className={popupClassName}
+              >
+                <BaseCombobox.Status>{loadingMessage}</BaseCombobox.Status>
+                <ComboboxSelectList loading={loading}>{renderGroup}</ComboboxSelectList>
+                <BaseCombobox.Empty>{emptyMessage}</BaseCombobox.Empty>
+              </BaseCombobox.Popup>
+            </ComboboxSelectFramePositioner>
+          </InsideNestingPortal>
+        </BaseCombobox.Portal>
+      </BaseCombobox.Root>
+    </PopupAnchorCloseProvider>
+  );
+}
+
+/**
+ * The scrolling list, a ScrollArea container with absolute gutters: the
+ * overlay scrollbar lies on a frame around it, since Base UI owns the list's
+ * children (a function of each group). The list is never a Tab stop: focus
+ * stays in the input, as Base UI manages it.
+ */
+function ComboboxSelectList({
+  children,
+  loading,
+}: {
+  children: BaseCombobox.List.Props["children"];
+  loading: boolean;
+}) {
+  const { containerProps, frameProps, guttersProps } = useScrollAreaContainer<HTMLDivElement>({
+    guttersPosition: "absolute",
+    overscroll: "contain",
+  });
+  return (
+    <div {...frameProps} className={`${frameProps.className} r-combobox-select__list-frame`}>
+      <BaseCombobox.List
+        {...containerProps}
+        tabIndex={-1}
+        className={`${containerProps.className} r-combobox-select__list`}
+        aria-busy={loading}
+      >
+        {children}
+      </BaseCombobox.List>
+      <ScrollAreaGutters {...guttersProps} />
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import {
+  helperText,
   DialogBody,
   DialogClose,
   DialogFooter,
@@ -18,8 +19,9 @@ import {
   SelectTrigger,
   SelectValue,
   Textarea,
+  DialogCommit,
+  DialogSheetContent,
 } from "@botiverse/raft-ui";
-import { DialogCommit, DialogSheetContent } from "@botiverse/raft-ui/wip";
 
 // @docs-source-strip-start
 import { Dialog } from "@botiverse/raft-ui";
@@ -44,7 +46,7 @@ function CreateTaskDialogParts() {
         <DialogClose />
       </DialogHeader>
       <form id="dialog-sheet-create-task" className="contents" action={createTask}>
-        <DialogBody className="grid gap-4">
+        <DialogBody className="grid gap-4" unstable_scrollArea>
           <Field>
             <FieldLabel htmlFor="dialog-sheet-task-title">Title</FieldLabel>
             <Input
@@ -80,7 +82,12 @@ function CreateTaskDialogParts() {
                 </SelectList>
               </SelectContent>
             </Select>
-            <FieldDescription>They get a notification when the task is created.</FieldDescription>
+            <FieldDescription>
+              {helperText("They get a notification when the task is created.", {
+                why: "audience",
+                about: "task",
+              })}
+            </FieldDescription>
           </Field>
           <Field>
             <FieldLabel htmlFor="dialog-sheet-task-due" optional>

@@ -1,8 +1,10 @@
 import "./inbox-item.test.css";
 import { afterAll, afterEach, beforeAll, expect, test } from "vite-plus/test";
 import { cleanup, render, screen } from "@testing-library/react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { Badge } from "../badge/badge";
 import { Button } from "../button/button";
+import { SidebarItemCount } from "../sidebar/sidebar-item";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/tooltip";
 import {
   InboxItem,
@@ -15,14 +17,19 @@ import {
   InboxItemLine,
   InboxItemListGroup,
   InboxItemListHeading,
+  InboxItemLocation,
   InboxItemMarks,
   InboxItemMetadata,
+  InboxItemSender,
   InboxItemStatus,
+  InboxItemStatusPixel,
+  InboxItemStatusWord,
   InboxItemTimestamp,
   InboxItemTitle,
   InboxItemTrailing,
   InboxItemTrigger,
 } from "./inbox-item";
+import { statusWordsNeed } from "./inbox-item-status-room";
 
 // The Activity row parts the Raft web app's Activity list needs: hover-revealed actions
 // (hidden at rest with a mouse, shown on hover / focus / active, at rest on a
@@ -205,8 +212,9 @@ it("draws no divider; the leading visual and text keep their places inside the i
   const leading = screen.getByTestId("leading-2").getBoundingClientRect();
   // The content is padded from the shape: 8px inset + 12px inside it.
   expect(leading.left - rowLeft).toBe(20);
-  expect(leading.width).toBe(36);
-  expect(screen.getByTestId("content-2").getBoundingClientRect().left - rowLeft).toBe(68);
+  // The leading slot is the avatar column (35px), then the 12px gap.
+  expect(leading.width).toBe(35);
+  expect(screen.getByTestId("content-2").getBoundingClientRect().left - rowLeft).toBe(67);
 });
 
 it("sets a compact row on one line each for the title and the excerpt", async () => {
@@ -215,7 +223,9 @@ it("sets a compact row on one line each for the title and the excerpt", async ()
   expect(title.getBoundingClientRect().height).toBe(20);
   expect(getComputedStyle(title).paddingLeft).toBe("0px");
   expect(screen.getByTestId("body-1").getBoundingClientRect().height).toBe(20);
-  expect(screen.getByTestId("row-1").getBoundingClientRect().height).toBe(64);
+  // Two 20px lines and the list row's 8px inset above and below
+  // (`list-row-inset`, the same with every pointer).
+  expect(screen.getByTestId("row-1").getBoundingClientRect().height).toBe(56);
 });
 
 let opened = 0;
@@ -343,6 +353,69 @@ it("lets an empty InboxItemMarks give the excerpt the whole line", async () => {
   expect(rect("body").right).toBe(rect("line").right);
 });
 
+// A thread's place before its excerpt, "#launch-week ·", in the one-line row.
+// A product may draw an unread row's message in foreground: the row here does
+// it with a class, and the place keeps its own hint.
+function LocationRow({ unread, channel = "launch-week" }: { unread?: boolean; channel?: string }) {
+  return (
+    <div className="w-[440px]">
+      <InboxItem density="compact" data-unread={unread || undefined}>
+        <InboxItemContent>
+          <InboxItemLine data-testid="line">
+            <InboxItemBody data-testid="body" className={unread ? "text-foreground" : undefined}>
+              <InboxItemLocation data-testid="location">
+                #{channel} ·<span data-testid="location-baseline" className="inline-block" />
+              </InboxItemLocation>
+              <InboxItemSender>Mira: </InboxItemSender>
+              <span data-testid="text-baseline" className="inline-block" />
+              {LONG}
+            </InboxItemBody>
+            <InboxItemMarks>
+              <span>3</span>
+            </InboxItemMarks>
+          </InboxItemLine>
+        </InboxItemContent>
+      </InboxItem>
+      <span data-testid="hint" className="text-foreground-hint" />
+      <span data-testid="foreground" className="text-foreground" />
+    </div>
+  );
+}
+
+const color = (id: string) => getComputedStyle(screen.getByTestId(id)).color;
+
+it("draws a thread's place in hint on the excerpt's baseline, and keeps it hint in an unread row", async () => {
+  render(<LocationRow />);
+  expect(color("location")).toBe(color("hint"));
+  expect(color("body")).not.toBe(color("hint"));
+  // An empty inline-block sits on its line's baseline: the place's text and
+  // the message's share one, and the line keeps its 20px.
+  expect(rect("location-baseline").top).toBe(rect("text-baseline").top);
+  expect(rect("body").height).toBe(20);
+  expect(rect("line").height).toBe(20);
+  cleanup();
+
+  render(<LocationRow unread />);
+  expect(color("body")).toBe(color("foreground"));
+  expect(color("location")).toBe(color("hint"));
+});
+
+it("keeps the place whole: it doesn't cut on its own, the message follows it, and the line's one ellipsis ends the row", async () => {
+  render(<LocationRow />);
+  const location = getComputedStyle(screen.getByTestId("location"));
+  expect(location.display).toBe("inline");
+  expect(location.textOverflow).toBe("clip");
+  // "#launch-week ·" then 4px, then the sender: a narrow row with marks no
+  // longer cuts a short name and leaves the message only an ellipsis.
+  expect(rect("text-baseline").left).toBeGreaterThan(rect("location").right);
+  expect(rect("line").height).toBe(20);
+  cleanup();
+
+  render(<LocationRow channel={"very-long-channel-name-".repeat(6)} />);
+  expect(rect("body").height).toBe(20);
+  expect(rect("line").height).toBe(20);
+});
+
 it("centres a hover-revealed Done on the row; the time and marks stay and move over by its width", async () => {
   const { page } = await import("vite-plus/test/browser/context");
   render(<FullWidthRow />);
@@ -419,6 +492,395 @@ for (const [width, narrow] of [
     expect(screen.getByRole("button", { name: "In progress" })).toBeTruthy();
   });
 }
+
+// A phone's task row: its place and its sender, then a status and a count.
+function StatusRow({
+  width,
+  word = "Waiting on you",
+  status = "in-review",
+  channel = "launch-week",
+  sender = "Mira",
+  message = "Header bar is in, goldens recorded.",
+  actions,
+  dir,
+  count = "2",
+  statusParts,
+}: {
+  width: number;
+  word?: string;
+  status?: "in-review" | "in-progress";
+  channel?: string;
+  sender?: string;
+  message?: string;
+  actions?: boolean;
+  dir?: "rtl";
+  count?: string;
+  /** In place of `InboxItemStatus`. */
+  statusParts?: ReactNode;
+}) {
+  return (
+    <div data-testid="frame" dir={dir} style={{ width }}>
+      <InboxItem density="compact" data-testid="row">
+        <InboxItemTrigger aria-labelledby="status" />
+        <InboxItemLeading>
+          <span className="block size-9 rounded-full bg-ink-10" />
+        </InboxItemLeading>
+        <InboxItemContent>
+          <InboxItemLine data-testid="line">
+            <InboxItemBody data-testid="body">
+              <InboxItemLocation data-testid="location">#{channel} ·</InboxItemLocation>
+              <InboxItemSender data-testid="sender">{sender}: </InboxItemSender>
+              {message}
+            </InboxItemBody>
+            <InboxItemMarks data-testid="marks">
+              {statusParts ?? (
+                <InboxItemStatus id="status" status={status} data-testid="word">
+                  {word}
+                </InboxItemStatus>
+              )}
+              <SidebarItemCount>{count}</SidebarItemCount>
+            </InboxItemMarks>
+          </InboxItemLine>
+          {actions ? (
+            <InboxItemActions reveal="hover" data-testid="actions">
+              <Button variant="ghost" size="icon-md" aria-label="Mark as Done">
+                D
+              </Button>
+            </InboxItemActions>
+          ) : null}
+        </InboxItemContent>
+      </InboxItem>
+    </div>
+  );
+}
+
+const statusPixel = () =>
+  screen.getByTestId("row").querySelector("[data-slot=inbox-item-status-pixel]") as HTMLElement;
+const showsPixel = () => {
+  const pixel = getComputedStyle(statusPixel()).display !== "none";
+  expect(display("word") === "none").toBe(pixel);
+  return pixel;
+};
+// A row just rendered decides at the end of the task that rendered it,
+// before its first frame is painted.
+const beforePaint = () => new Promise<void>((resolve) => queueMicrotask(resolve));
+const frames = () =>
+  new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+// Read with the message on one line: a line cut after the sender draws its
+// ellipsis in the sender's box.
+function oneLine<T>(read: () => T): T {
+  const body = screen.getByTestId("body");
+  body.style.whiteSpace = "nowrap";
+  const value = read();
+  body.style.whiteSpace = "";
+  return value;
+}
+const fontSize = (id: string) => parseFloat(getComputedStyle(screen.getByTestId(id)).fontSize);
+// The message's room after its sender.
+const afterSender = () => oneLine(() => rect("body").right - rect("sender").right);
+// The place and the sender, from the place's start to the sender's end: its
+// right edge to the sender's left in a right-to-left row.
+const prefixWidth = () =>
+  oneLine(() =>
+    getComputedStyle(screen.getByTestId("body")).direction === "rtl"
+      ? rect("location").right - rect("sender").left
+      : rect("sender").right - rect("location").left,
+  );
+// The room the message keeps beside a status's word: its place, its sender and 4em.
+const senderRoom = () => 4 * fontSize("body");
+
+// The row width from which the word fits, from the row's own measures with the
+// word shown (a wide row): the row beside its line, the line's gap, the marks,
+// and the message's room (its place and sender and 4em, at least 10rem). Read
+// in the face the test runs in, so the threshold is the row's, not a guess.
+function wordFitsFrom(props: Partial<Parameters<typeof StatusRow>[0]> = {}) {
+  const { unmount } = render(<StatusRow width={900} {...props} />);
+  expect(showsPixel()).toBe(false);
+  const gap = parseFloat(getComputedStyle(screen.getByTestId("line")).columnGap);
+  const prefix = prefixWidth();
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const room = Math.max(prefix + senderRoom(), 10 * rem);
+  const from = rect("row").width - rect("line").width + gap + rect("marks").width + room;
+  unmount();
+  return from;
+}
+
+it("shows a status by its pixel where its word would leave the message only its place and sender", async () => {
+  const from = wordFitsFrom();
+  // A phone's row: "Waiting on you" and a count leave "#launch-week · Mira:…".
+  expect(from).toBeGreaterThan(385);
+  render(<StatusRow width={Math.floor(from) - 1} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(true);
+  expect(afterSender()).toBeGreaterThanOrEqual(senderRoom());
+  // The word still names the trigger when it isn't on screen.
+  expect(screen.getByRole("button", { name: "Waiting on you" })).toBeTruthy();
+  cleanup();
+
+  render(<StatusRow width={Math.ceil(from) + 1} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(false);
+  expect(afterSender()).toBeGreaterThanOrEqual(senderRoom());
+  cleanup();
+
+  // A shorter word leaves the message its room in the same row: it stays.
+  const shorter = { status: "in-progress", word: "In progress" } as const;
+  expect(wordFitsFrom(shorter)).toBeLessThan(Math.floor(from) - 1);
+  render(<StatusRow width={Math.floor(from) - 1} {...shorter} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(false);
+  expect(afterSender()).toBeGreaterThanOrEqual(senderRoom());
+  cleanup();
+
+  // Right to left, the place and the sender are measured from the right.
+  const hebrew = {
+    dir: "rtl",
+    channel: "השקה",
+    sender: "מירה",
+    message: "סרגל הכותרת מוכן, צילומי ההשוואה נרשמו.",
+  } as const;
+  const fromRtl = wordFitsFrom(hebrew);
+  render(<StatusRow width={Math.floor(fromRtl) - 1} {...hebrew} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(true);
+  cleanup();
+  render(<StatusRow width={Math.ceil(fromRtl) + 1} {...hebrew} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(false);
+});
+
+it("switches a status once, at one width, however slowly the row is resized across it", async () => {
+  const from = wordFitsFrom();
+  const errors: string[] = [];
+  const onError = (event: ErrorEvent) => errors.push(event.message);
+  window.addEventListener("error", onError);
+  // 1px at a time, from 25px below where the word fits to 25px past it.
+  const widths = Array.from({ length: 51 }, (_, i) => Math.round(from) - 25 + i);
+  render(<StatusRow width={widths[0]!} />);
+  await beforePaint();
+  const frame = screen.getByTestId("frame");
+  const line = screen.getByTestId("line");
+  let switches = 0;
+  const observer = new MutationObserver(() => {
+    switches += 1;
+  });
+  observer.observe(line, { attributes: true, attributeFilter: ["data-status-pixel"] });
+  const pass = async (order: number[]) => {
+    const pixel = new Map<number, boolean>();
+    for (const width of order) {
+      frame.style.width = `${width}px`;
+      await frames();
+      const now = showsPixel();
+      // Each width has one answer, and it stays.
+      await frames();
+      expect(showsPixel()).toBe(now);
+      pixel.set(width, now);
+    }
+    return pixel;
+  };
+  const growing = await pass(widths);
+  const shrinking = await pass([...widths].reverse());
+  observer.disconnect();
+  window.removeEventListener("error", onError);
+  expect([...shrinking.entries()].sort(([a], [b]) => a - b)).toEqual([...growing.entries()]);
+  // Below one width the pixel, from it the word: the answer never alternates.
+  const first = widths.find((width) => !growing.get(width));
+  expect(first).toBeDefined();
+  for (const width of widths) expect(growing.get(width)).toBe(width < first!);
+  // It is the width where the message gets its room beside the word.
+  expect(Math.abs(first! - Math.ceil(from))).toBeLessThanOrEqual(1);
+  frame.style.width = `${first}px`;
+  await frames();
+  expect(showsPixel()).toBe(false);
+  expect(afterSender()).toBeGreaterThanOrEqual(senderRoom() - 0.01);
+  expect(afterSender()).toBeLessThan(senderRoom() + 2);
+  // The line switched it once each way, and no observer looped.
+  expect(switches).toBe(2);
+  expect(errors).toEqual([]);
+}, 30_000);
+
+it("decides again when the line's content changes at the same width", async () => {
+  const width = Math.ceil(wordFitsFrom()) + 15;
+  const { rerender } = render(<StatusRow width={width} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(false);
+  rerender(<StatusRow width={width} channel="launch-week-retrospective" />);
+  await expect.poll(showsPixel).toBe(true);
+  rerender(<StatusRow width={width} />);
+  await expect.poll(showsPixel).toBe(false);
+});
+
+it("gives the same answer at a width whatever the status shows, when the line is cut right after the sender", async () => {
+  // A first word too long for the room after the sender: the line ends on the
+  // sender, which then draws the ellipsis in its own box.
+  const long = { message: "Internationalization-and-localization-review is done." } as const;
+  const from = wordFitsFrom(long);
+  const { rerender } = render(<StatusRow width={Math.ceil(from) + 2} {...long} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(false);
+  expect(afterSender()).toBeGreaterThanOrEqual(senderRoom());
+  // A change in the line measures it again, here with the word shown.
+  rerender(<StatusRow width={Math.ceil(from) + 2} {...long} count="3" />);
+  await frames();
+  expect(showsPixel()).toBe(false);
+  const frame = screen.getByTestId("frame");
+  frame.style.width = `${Math.floor(from) - 2}px`;
+  await frames();
+  expect(showsPixel()).toBe(true);
+  rerender(<StatusRow width={Math.floor(from) - 2} {...long} count="4" />);
+  await frames();
+  expect(showsPixel()).toBe(true);
+  // Back, and measured again with the pixel shown: the word again.
+  rerender(<StatusRow width={Math.ceil(from) + 2} {...long} count="5" />);
+  await frames();
+  expect(showsPixel()).toBe(false);
+  cleanup();
+
+  // Rows mounted at different widths share the threshold.
+  render(<StatusRow width={Math.floor(from) - 40} {...long} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(true);
+  screen.getByTestId("frame").style.width = `${Math.ceil(from) + 2}px`;
+  await frames();
+  expect(showsPixel()).toBe(false);
+});
+
+it("keeps a status as it is while the row's hover actions take their room", async () => {
+  const { page } = await import("vite-plus/test/browser/context");
+  // The word fits at rest, but not beside the 40px a hovered row's Done takes.
+  const width = Math.ceil(wordFitsFrom()) + 10;
+  render(<StatusRow width={width} actions />);
+  await beforePaint();
+  expect(showsPixel()).toBe(false);
+  const rest = rect("line").width;
+  await page.getByTestId("row").hover();
+  await expect.poll(() => opacity(screen.getByTestId("actions"))).toBe("1");
+  await frames();
+  expect(rest - rect("line").width).toBeCloseTo(40, 0);
+  expect(showsPixel()).toBe(false);
+});
+
+it("measures a hundred rows without writing a style once their widths are known", async () => {
+  const from = wordFitsFrom();
+  expect(from).toBeGreaterThan(385);
+  expect(from).toBeLessThan(520);
+  render(
+    <div>
+      {Array.from({ length: 100 }, (_, i) => (
+        <StatusRow key={i} width={i % 2 ? 385 : 520} />
+      ))}
+    </div>,
+  );
+  await beforePaint();
+  await frames();
+  const lines = screen.getAllByTestId("line");
+  // Half show their pixels, their words hidden.
+  expect(lines.filter((line) => line.hasAttribute("data-status-pixel"))).toHaveLength(50);
+  const styles = () =>
+    Array.from(document.body.querySelectorAll("*"), (el) => el.getAttribute("style"));
+  const before = styles();
+  const writes = new MutationObserver(() => {});
+  writes.observe(document.body, { attributes: true, subtree: true, attributeFilter: ["style"] });
+  for (const line of lines) expect(statusWordsNeed(line)).toBeGreaterThan(0);
+  const records = writes.takeRecords();
+  writes.disconnect();
+  expect(records).toHaveLength(0);
+  expect(styles()).toEqual(before);
+});
+
+// An app's status from the two parts: a tooltip of its own on the word, whose
+// visible word is read by a longer name, and that name on the pixel.
+function AppStatus({ word, pixel }: { word?: ReactElement; pixel?: ReactElement }) {
+  return (
+    <>
+      <Tooltip>
+        <TooltipTrigger
+          openOnLongPress
+          render={
+            <InboxItemStatusWord
+              id="status"
+              status="in-review"
+              data-testid="word"
+              render={word ?? <InboxItemHoverTarget />}
+            >
+              <span aria-hidden>Waiting on you</span>
+              <span className="sr-only">Waiting on you to review</span>
+            </InboxItemStatusWord>
+          }
+        />
+        <TooltipContent>Mira asked you to review the header bar</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger
+          openOnLongPress
+          render={
+            <InboxItemStatusPixel
+              status="in-review"
+              aria-label="Waiting on you to review"
+              render={pixel}
+            />
+          }
+        />
+        <TooltipContent>Mira asked you to review the pixel</TooltipContent>
+      </Tooltip>
+    </>
+  );
+}
+
+it("shows a status composed from InboxItemStatusWord and InboxItemStatusPixel by its pixel where its word has no room", async () => {
+  const { userEvent } = await import("vite-plus/test/browser/context");
+  // The same row and word as InboxItemStatus's: its pixel shows at 385px.
+  expect(wordFitsFrom()).toBeGreaterThan(385);
+  render(<StatusRow width={385} statusParts={<AppStatus />} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(true);
+  expect(afterSender()).toBeGreaterThanOrEqual(senderRoom());
+  expect(screen.getByRole("img", { name: "Waiting on you to review" })).toBe(statusPixel());
+  // The hidden word still names the trigger, by its longer name.
+  expect(screen.getByRole("button", { name: "Waiting on you to review" })).toBeTruthy();
+  // The pixel is its tooltip's trigger.
+  await userEvent.hover(statusPixel());
+  expect(await screen.findByText("Mira asked you to review the pixel")).toBeTruthy();
+  cleanup();
+
+  render(<StatusRow width={520} statusParts={<AppStatus />} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(false);
+  await userEvent.hover(screen.getByTestId("word"));
+  expect(await screen.findByText("Mira asked you to review the header bar")).toBeTruthy();
+});
+
+function Plain(props: ComponentProps<"span">) {
+  return <span {...props} />;
+}
+
+it("keeps the parts' own attributes and classes, and measures the line, when both render other elements", async () => {
+  // Elements that say otherwise: a class that would show the pixel or let the
+  // word shrink, attributes of their own. The parts' win, the rest stays.
+  const word = (
+    <span data-probe="word" data-inbox-item-status-word={undefined} className="shrink" />
+  );
+  const pixel = (
+    <Plain data-probe="pixel" data-slot="plain" role="presentation" className="inline-flex" />
+  );
+  render(<StatusRow width={385} statusParts={<AppStatus word={word} pixel={pixel} />} />);
+  await beforePaint();
+  const shown = screen.getByTestId("word");
+  expect(shown.getAttribute("data-probe")).toBe("word");
+  expect(shown.getAttribute("data-inbox-item-status-word")).toBe("");
+  expect(getComputedStyle(shown).flexShrink).toBe("0");
+  expect(statusPixel().getAttribute("data-probe")).toBe("pixel");
+  expect(statusPixel().getAttribute("role")).toBe("img");
+  expect(statusPixel().getAttribute("data-slot")).toBe("inbox-item-status-pixel");
+  expect(showsPixel()).toBe(true);
+  cleanup();
+
+  render(<StatusRow width={520} statusParts={<AppStatus word={word} pixel={pixel} />} />);
+  await beforePaint();
+  expect(showsPixel()).toBe(false);
+});
 
 it("keeps a status as its word in a row with a trailing column, however narrow, even in another container", async () => {
   render(
@@ -559,10 +1021,12 @@ it("shows hover-revealed actions at rest on a touch screen, with room made for t
   cleanup();
 
   // In the same test: a row with no trailing column makes room too, and an older
-  // time stays hidden. Touch stays on, as turning it off and on again is untried.
+  // time shows at rest, since nothing hovers to reveal it (lists.md, "Times in
+  // list rows"). Touch stays on, as turning it off and on again is untried.
   render(<FullWidthRow older />);
   expect(opacity(screen.getByTestId("actions"))).toBe("1");
   expect(getComputedStyle(screen.getByTestId("content")).paddingRight).toBe("44px");
   expect(rect("done").left - rect("marks").right).toBeCloseTo(12, 1);
-  expect(display("time")).toBe("none");
+  expect(display("time")).not.toBe("none");
+  expect(rect("done").left - rect("time").right).toBeCloseTo(12, 1);
 });

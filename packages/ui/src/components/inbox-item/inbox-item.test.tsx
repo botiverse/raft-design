@@ -201,7 +201,7 @@ test("a list heading is an h3 unless rendered as another level, in its own group
   expect(screen.getByTestId("h3").className).not.toContain("first:");
 });
 
-test("a status shows its word and hides its pixel unless a row with a line is narrow", () => {
+test("a status shows its word and hides its pixel unless a row with a line is narrow or its line has no room for the word", () => {
   const { container } = render(
     <InboxItemStatus id="status" status="done" data-testid="word">
       Done
@@ -210,12 +210,21 @@ test("a status shows its word and hides its pixel unless a row with a line is na
   const word = screen.getByTestId("word");
   expect(word.id).toBe("status");
   expect(word.textContent).toBe("Done");
-  expect(word.className.split(/\s+/)).toContain("@max-[320px]/inbox-item-row:hidden");
+  expect(word.className.split(/\s+/)).toEqual(
+    expect.arrayContaining([
+      "@max-[320px]/inbox-item-row:hidden",
+      "group-data-status-pixel/inbox-item-line:hidden",
+    ]),
+  );
   const pixel = container.querySelector("[data-slot=inbox-item-status-pixel]");
   expect(pixel?.getAttribute("role")).toBe("img");
   expect(pixel?.getAttribute("aria-label")).toBe("Done");
   expect(pixel?.className.split(/\s+/)).toEqual(
-    expect.arrayContaining(["hidden", "@max-[320px]/inbox-item-row:inline-flex"]),
+    expect.arrayContaining([
+      "hidden",
+      "@max-[320px]/inbox-item-row:inline-flex",
+      "group-data-status-pixel/inbox-item-line:inline-flex",
+    ]),
   );
 });
 

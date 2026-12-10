@@ -12,7 +12,7 @@ export const composer = tv({
     inputFrame: ["w-full min-w-0", "[--r-scroll-area-resize-grip-size:0px]"],
     input: [
       "max-h-32 w-full resize-none bg-transparent outline-none",
-      "field-sizing-content overflow-y-auto",
+      "field-sizing-content",
       "min-h-6 px-0.5",
       // The DS composer input is `text-body` regular wherever it is hosted:
       // it states its weight rather than inheriting one (a thread footer's
@@ -31,7 +31,7 @@ export const composer = tv({
       "size-8 rounded-chip text-foreground-muted",
       barButtonDesktop,
       "disabled:border-transparent disabled:bg-transparent",
-      "aria-disabled:border-transparent aria-disabled:bg-transparent",
+      "aria-disabled:not-data-[loading=true]:border-transparent aria-disabled:not-data-[loading=true]:bg-transparent",
       "[&_svg:not([class*='size-'])]:size-4.5",
     ],
     submit: ["rounded-chip"],

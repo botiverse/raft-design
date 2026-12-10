@@ -1,7 +1,7 @@
 ---
 title: Composer
 summary: 对话底部的消息输入框：输入区、工具、附件、@ 建议和粉色发送按钮都在同一圈墨色边框里。
-sourceHash: a694ab9b
+sourceHash: c8919fbf
 ---
 
 # Composer
@@ -26,13 +26,14 @@ chat-composer/compositions/composer-default
 
 - `ComposerRoot`：提交消息的 `<form>`。必需。
 - `Composer`：带墨色边框的那个框。必需。
-- `ComposerAttachments`，每个文件一个 `ComposerAttachment`：框内、输入区上方的 64px 缩略图。可选。`SortableComposerAttachments`（换行排列）和 `SortableComposerAttachmentsScroll`（一行滚动），再在每个附件外面套一个 `SortableComposerAttachment`，让人可以调整它们的顺序。这一行是 `ComposerAttachmentsScrollArea`：一个横向的 [ScrollArea](../scroll-area/scroll-area.md)，细滚动条只在滚动时显示，哪一侧还有更多附件，哪一侧就有一个箭头。
+- `ComposerAttachments`，每个文件一个 `ComposerAttachment`：框上方排成一行的 64px 缩略图，在 `ComposerRoot` 里、`Composer` 外面，和 Raft 的消息输入框摆放的位置一样。可选。`SortableComposerAttachments`（换行排列）和 `SortableComposerAttachmentsScroll`（一行滚动），再在每个附件外面套一个 `SortableComposerAttachment`，让人可以调整它们的顺序。这一行是 `ComposerAttachmentsScrollArea`：一个横向的 [ScrollArea](../scroll-area/scroll-area.md)，细滚动条只在滚动时显示，哪一侧还有更多附件，哪一侧就有一个箭头。
+- `ComposerAnchor`：消息针对的东西，一个放在框顶部、输入区前面的标签片（视频里的一个时间点，`at 0:42.567`），末尾是 `ComposerAnchorRemove`（×）。可选，实验性（[消息针对的时间点或段落](#a-time-or-a-passage-the-message-is-about)）。
 - `ComposerInput`：输入区，一个随内容变高的 `<textarea>`。必需。它是一个 `ScrollAreaTextarea`（[ScrollArea](../scroll-area/scroll-area.md#textarea)）：超过最大高度后，它用和附件行、消息列表一样的细覆盖式滚动条滚动，鼠标指针在它上面或它滚动时显示。`ref`、`className` 和原生属性传给 textarea；`wrapperClassName` 传给装着 textarea 和滚动条的外框。它不接受 `render`：textarea 就是滚动条测量和滚动的那个元素，所以不能换成别的元素。
 - `ComposerToolbar`：输入区下方的一行，包含：
   - `ComposerActions`：开头的工具，每个都是一个 `ComposerIconButton`（附加文件、添加图片）；
   - `ComposerMeta`：末尾，一个和发送相关的选项（`ComposerToolbarLabel` 加一个 [Checkbox](../checkbox/checkbox.md)），以及发送按钮 `ComposerSubmit`。
 - `ComposerSuggestionList` 及其各部分，由 `useComposerSuggestions` 驱动：框上方的 @ 建议。
-- `ComposerDropOverlay`：文件拖到框上时框里显示的内容。
+- `ComposerDropOverlay`：文件拖到框上时框里显示的内容。里面的 `ComposerDropOverlayPrompt` 在 children 上方画出文件和上传图标，children 是你的产品用自己的语言写的文字（「Drop files to attach」）；`ComposerDropOverlayLabel` 是同一行，但不带图标。
 
 ## 状态 {#states}
 
@@ -51,7 +52,7 @@ chat-composer/compositions/composer-attachment-states
 composer-suggestions/composer-suggestions
 ```
 
-- 输入 @ 会在消息输入框上方打开建议列表，宽度与消息输入框相同，位于它上方 8px。先列出这个对话的成员，再列出其他人，分组显示。每一行显示头像、名字，以及 `foreground-hint` 颜色的状态。
+- 输入 @ 会在消息输入框上方打开建议列表，宽度与消息输入框相同，位于它上方 8px；上方放不下时放到它下方。它和其他弹出层一样渲染在 portal 里，页面滚动时跟着消息输入框走，所以消息输入框所在的滚动区（比如评论侧栏）不会把它裁掉；消息输入框被滚出这个区域时，它会隐藏。`anchor` 可以改它对齐的对象（默认是它外面最近的定位容器，即 `ComposerRoot`）。只在打开时挂载它：焦点一直留在输入区。它在渲染的位置留下一个 `hidden` 的 span，会算进兄弟元素的 `:last-child` 和 `space-y-*`。先列出这个对话的成员，再列出其他人，分组显示。每一行显示头像、名字，以及 `foreground-hint` 颜色的状态。
 - 允许把文件拖进消息输入框，但不允许拖文件夹。
 - 调整附件顺序和其他拖动一样（[拖放](../../../../../design/patterns/drag-and-drop.md)）：缩略图被拿起的副本在两个方向上跟着手移动，它原来的缩略图在移走之前保持 40%，它的位置变成虚线的落点，放下或取消用 160ms 滑行到位。焦点在附件上时，空格拿起它，方向键移动它，空格放下。每一步都用附件的 `label` 和它的位置播报，从不用它的 ID；把你的翻译作为 `messages` 传入。拿起的副本渲染在 `document.body` 里（用 `container` 改变位置），所以抽屉或对话框的 transform 不会让它偏移。
 - 输入区随内容变高，到最大高度（128px）后在内部滚动。滚到草稿末尾的滚动就停在那里，不会带着页面继续滚动。
@@ -62,6 +63,16 @@ composer-suggestions/composer-suggestions
 ```example
 chat-composer/compositions/composer-drop-overlay
 ```
+
+### 消息针对的时间点或段落 {#a-time-or-a-passage-the-message-is-about}
+
+```example
+chat-composer/compositions/composer-anchor
+```
+
+- `ComposerAnchor` 是 `Composer` 的直接子元素，放在 `ComposerInput` 前面。它的左边缘落在输入区的第一个字母上，顶边落在输入区的第一行上：消息输入框自己的内缩会摆好它，所以不要再给它包一层自己的内边距。它是一个 24px 的 `info-soft` 标签片，用等宽字体，文字是 `info-strong`，和选中的值一样。
+- 用你的产品自己的话写它的文字（「at 0:42.567」），前面带一个图标，并给 `ComposerAnchorRemove` 一个 `aria-label`（Comment without a time）。× 不会从输入区拿走焦点，所以人可以继续打字；移除它之后，消息发出时就不带锚点。
+- 什么时候设置锚点由调用方决定：视频上的评论在第一次按键时设置它（[视频](../../../../../design/patterns/video.md#commenting-at-a-time)）。
 
 ## 内容 {#content}
 

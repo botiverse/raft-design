@@ -42,6 +42,10 @@
   color: inherit;
   font: inherit;
 }
+.r-combobox-select__input:not(:focus),
+.r-combobox-select__input:read-only {
+  text-overflow: ellipsis;
+}
 .r-combobox-select__input::placeholder {
   color: var(--foreground-hint);
 }
@@ -161,16 +165,30 @@
   box-shadow: inset 0 0 0 2px var(--foreground);
 }
 .r-combobox-select__positioner {
-  z-index: 50;
+  z-index: var(--z-index-popup);
   isolation: isolate;
   outline: 0;
+}
+.r-combobox-select__positioner[data-anchor-hidden] {
+  visibility: hidden;
+  pointer-events: none;
 }
 .r-combobox-select__popup {
   box-sizing: border-box;
   width: var(--anchor-width, max-content);
   min-width: 13.75rem;
   max-width: var(--available-width);
-  max-height: min(var(--available-height), max(24rem, var(--combobox-select-list-max-height, 0px)));
+  /* A list popup (lib/list-popup.ts, styles.css `max-h-popup-list`, the same
+     cap): at most five rows until the positioner has measured the room, then
+     4px short of it, so the list shrinks and scrolls on its side before it
+     flips. */
+  display: flex;
+  flex-direction: column;
+  max-height: min(
+    calc(var(--available-height) - 4px),
+    calc(var(--popup-list-min-height) + (100vh - var(--available-height)) * 10000),
+    max(24rem, var(--combobox-select-list-max-height, 0px))
+  );
   overflow: hidden;
   border: 0;
   border-radius: var(--radius-container);
@@ -181,11 +199,14 @@
     var(--elevation-float);
   outline: 0;
 }
+.r-combobox-select__list-frame {
+  min-height: 0;
+}
+/* A ScrollArea container (absolute gutters): useScrollAreaContainer gives it its overflow. */
 .r-combobox-select__list {
   box-sizing: border-box;
   max-height: var(--combobox-select-list-max-height, 16rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  min-height: 0;
   scroll-padding-block: 4px;
   padding: 4px;
 }

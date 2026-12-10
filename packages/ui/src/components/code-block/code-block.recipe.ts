@@ -17,17 +17,19 @@ export const codeBlock = tv({
     actions: [
       "ml-auto flex items-center gap-1",
       "[[data-slot=code-block-body]>&]:col-start-2 [[data-slot=code-block-body]>&]:row-start-1",
-      "[[data-slot=code-block-body]>&]:z-10 [[data-slot=code-block-body]>&]:ml-3",
+      "[[data-slot=code-block-body]>&]:z-raised [[data-slot=code-block-body]>&]:ml-3",
       "[[data-slot=code-block-body]>&]:my-[calc(var(--control-embedded-inset)-0.5rem-1px)] [[data-slot=code-block-body]>&]:mr-[calc(var(--control-embedded-inset)-0.75rem-1px)]",
     ],
     corner: [
-      "pointer-events-none absolute z-20 size-1",
+      "pointer-events-none absolute z-raised size-1",
       "data-[y=top]:top-0 data-[y=bottom]:bottom-0",
       "data-[x=left]:left-0 data-[x=right]:right-0",
       "hidden",
     ],
     body: [
       "relative grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start *:col-start-1",
+      // Native scroll, an allowed exception (scroll-area.md#native-scrolling): the
+      // `<pre>` holds phrasing content only, and is often the highlighter's own.
       "p-4 font-mono [&_pre]:overflow-x-auto",
       "[&_pre]:outline-none [&_pre]:focus-visible:keyboard:inset-ring-2 [&_pre]:focus-visible:keyboard:inset-ring-foreground",
       "px-3 py-2 text-mono-code text-foreground",
@@ -36,7 +38,6 @@ export const codeBlock = tv({
     ],
     action: [
       "inline-flex shrink-0 items-center justify-center",
-      "transition-[color,background-color,opacity]",
       "focus-visible:outline-none",
       "size-8 rounded-chip md:pointer-fine:size-control md:pointer-fine:rounded-control text-foreground",
       "hover:bg-fill-medium active:bg-fill-medium",

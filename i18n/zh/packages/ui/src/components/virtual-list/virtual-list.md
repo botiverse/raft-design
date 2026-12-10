@@ -1,7 +1,7 @@
 ---
 title: VirtualList
 summary: 用于长列表的滚动容器，各行高度不同、挂载后才知道；它只渲染视野内的行，在尺寸和行变化时让人正在读的内容保持不动。
-sourceHash: a142a806
+sourceHash: bf092b66
 ---
 
 # VirtualList
@@ -31,7 +31,7 @@ virtual-list/compositions/basic
   - `empty`：没有条目时代替撑高元素渲染，位于顶部；设置 `emptyAlign="center"` 时位于中间。
 - `componentRef`：`VirtualListApi`，提供 `scrollTo`、`getOffsetTopOfKey` 和滚动容器元素。
 
-`getKey` 给每个条目一个稳定的 key；所有测量结果都按 key 保存，所以重新排序和新增条目后仍然有效。每个测量过的行带有 `data-virtual-list-item-key`。列表在滚动容器上写入 `--virtual-list-width`，供行内的吸顶内容读取。它不在各行的容器元素上写入任何 CSS 变量（每次滚动都在那里写一次，会让每一行重新计算样式）；必须跟随各行偏移的内容用 `onTransformChange`。
+`getKey` 给每个条目一个稳定的 key；所有测量结果都按 key 保存，所以重新排序和新增条目后仍然有效。每个测量过的行带有 `data-virtual-list-item-key`。列表不写入任何 CSS 变量，无论是在滚动容器上，还是在各行的容器元素上：自定义属性会被继承，所以每次滚动或调整窗口大小的每一帧都写一次，会让每一行重新计算样式。必须跟随各行偏移的内容用 `onTransformChange`；需要列表宽度的内容用 `onResize` 或自己的 ResizeObserver 读取。
 
 它的样式是普通 CSS，即 `styles/virtual-list.css`，已包含在 `styles.css` 里：滚动容器是 `.r-virtual-list`，空状态节点是 `.r-virtual-list__empty`。这些样式在 `components` 层，所以 `className` 里的工具类可以覆盖它们。
 
@@ -43,6 +43,8 @@ virtual-list/compositions/basic
 - 把 `itemMinSize` 设为最矮那一行的高度或更小：为了填满视野，列表按这个尺寸计算尚未测量的行，值过大会让视野末端留空。
 - 人滚动时，视野前方的行会提前挂载（向上滚动时一次挂载上方一屏，下方一两行），视野经过的行会再保持挂载一段时间，所以大多数滚动帧既不挂载也不卸载任何东西。跳转后只挂载视野内的行，直到人开始滚动。
 - 各行按普通的块级流排布，所以外边距按 CSS 的规则折叠：相邻行之间，以及子元素的外边距穿过自身没有边框或内边距的行。列表测量的是每行实际占据的空间，所以行不需要 `display: flow-root` 或 `gap`。
+- 用 `display: none` 隐藏的列表，不论设在它自己还是某个祖先元素上（行内样式、`hidden` 属性、类名），都保持原来的尺寸，而不是测成 0，并在重新显示时再次测量：后台标签页里的列表回来时和离开时一样。
+- 列表自身或某个祖先以 `display: none` 隐藏时（内联样式、`hidden` 属性或类名），列表保留原来的尺寸而不是测成 0，重新显示时再测量：后台标签页里的列表回来时保持原样。
 
 ```example
 virtual-list/compositions/margins
@@ -62,6 +64,7 @@ virtual-list/compositions/load-older
 - `scrollTo({ key, align })`（或 `index`）把行的顶部对齐视野顶部（`"start"`），中部对齐视野中部（`"center"`），或底部对齐视野底部（`"end"`），都在 `scrollMarginTop` 和 `scrollMarginBottom` 之内。即使这一行和它相邻的行从没测量过，也会准确落到位，并且不会先绘制别的位置。
 - 新的跳转会中止旧的跳转。到两端时位置会被限制住。设置 `behavior: "smooth"` 时，列表只滚动一次，滚到跳转开始时已知的位置。
 - 跳转按 key 锁定目标行。在它还没稳定时上方加载进来的行，不会让它落到别的行上；设置了 `keepAnchorOnItemsChange` 时，也不会让它的目标行移动。
+- 即时跳转在之后的一帧内还在稳定：这期间测量出的行会被放到跳转要的位置，而不是被滚动抵消。这期间一次不是列表自己写入的滚动会结束这次跳转。这种滚动可以来自人（触摸、滚动条、滚轮），也可以来自脚本（`scrollTop`、`scrollIntoView`）；`scrollTo({ top })` 算作一次更新的跳转。如果在这样的滚动之后重放跳转，就会在 `onScroll` 看到它之前把它撤回。跟随末尾的聊天会在末尾附近的行变高时重新贴到底部，于是在同一帧向上滚动的人会被拉回底部。
 - 不设置 `align` 时，列表从该行的估计偏移出发，只滚动到刚好能显示这一行的程度（`debounce`，默认值）。
 - `scrollTo({ position: "top" | "bottom" })` 跳到任一端。
 

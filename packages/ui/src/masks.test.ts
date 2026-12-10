@@ -22,7 +22,11 @@ const styles = readFileSync(join(sourceDirectory, "styles.css"), "utf8");
 async function build(candidates: string[]) {
   const compiler = await compile(`${styles}\n@tailwind utilities;`, {
     loadStylesheet: async (id) => {
-      const path = join(sourceDirectory, id);
+      // styles.css imports ricons' stylesheet by its package name.
+      const path =
+        id === "@botiverse/ricons/styles.css"
+          ? join(sourceDirectory, "../../icons/src/styles.css")
+          : join(sourceDirectory, id);
       return { content: readFileSync(path, "utf8"), path, base: dirname(path) };
     },
   });
@@ -88,6 +92,13 @@ test("the fade utilities are masks over the fade lengths, never a colour", async
   );
   expect(block(css, '.mask-fade-x[data-overflow="end"]')).toContain(
     "mask-image: linear-gradient(to left, transparent, oklch(0 0 0) var(--fade-edge));",
+  );
+  // start and end are logical: mirrored in right-to-left.
+  expect(block(css, '.mask-fade-x[data-overflow="start"]:dir(rtl)')).toContain(
+    "mask-image: linear-gradient(to left, transparent, oklch(0 0 0) var(--fade-edge));",
+  );
+  expect(block(css, '.mask-fade-x[data-overflow="end"]:dir(rtl)')).toContain(
+    "mask-image: linear-gradient(to right, transparent, oklch(0 0 0) var(--fade-edge));",
   );
   expect(block(css, '.mask-fade-x[data-overflow="both"]')).toMatch(
     /to right, transparent, oklch\(0 0 0\) var\(--fade-edge\), oklch\(0 0 0\) calc\(100% - var\(--fade-edge\)\), transparent/,

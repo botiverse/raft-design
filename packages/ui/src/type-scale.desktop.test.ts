@@ -6,6 +6,7 @@ import { compile } from "tailwindcss";
 import { expect, test } from "vite-plus/test";
 
 const DESKTOP_MEDIA = "@media (width >= 48rem) and (pointer: fine)";
+const WIDE_TOUCH_MEDIA = "@media (width >= 48rem) and (pointer: coarse)";
 
 // The type scale has a phone value and a desktop value (Feishu's mobile and PC
 // specs). The desktop one is set again from 768px in the token layer, so it
@@ -67,7 +68,11 @@ function declared(css: string, name: string) {
 async function build(candidates: string[]) {
   const compiler = await compile(`${styles}\n@tailwind utilities;`, {
     loadStylesheet: async (id) => {
-      const path = join(sourceDirectory, id);
+      // styles.css imports ricons' stylesheet by its package name.
+      const path =
+        id === "@botiverse/ricons/styles.css"
+          ? join(sourceDirectory, "../../icons/src/styles.css")
+          : join(sourceDirectory, id);
       return { content: readFileSync(path, "utf8"), path, base: dirname(path) };
     },
   });
@@ -137,7 +142,17 @@ test("the desktop type and the desktop metrics switch on the same query", () => 
     ),
   ];
   expect(typeQueries).toEqual([DESKTOP_MEDIA.replace("@media ", "")]);
-  expect(desktopQueries(foundation)).toEqual([DESKTOP_MEDIA.replace("@media ", "")]);
+  // foundation.css has one more query at 48rem, the wide touch metrics
+  // (`wideTouch` in tokens.json): from 768px by touch. It is the only other
+  // one, and it never matches with the desktop's, so the desktop metrics
+  // still switch on the desktop type's query alone.
+  const desktopQuery = DESKTOP_MEDIA.replace("@media ", "");
+  const wideTouchQuery = WIDE_TOUCH_MEDIA.replace("@media ", "");
+  const foundationQueries = desktopQueries(foundation);
+  expect(foundationQueries.filter((query) => query !== wideTouchQuery)).toEqual([desktopQuery]);
+  expect(foundationQueries.filter((query) => query === wideTouchQuery)).toHaveLength(1);
+  expect(desktopQuery).toContain("(pointer: fine)");
+  expect(wideTouchQuery).toBe(desktopQuery.replace("(pointer: fine)", "(pointer: coarse)"));
 });
 
 test("the column margin follows the desktop layout, on a touch screen too", () => {

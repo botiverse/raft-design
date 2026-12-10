@@ -4,9 +4,10 @@ import {
   Button,
   Popover,
   PopoverContent,
-  PopoverDescription,
   PopoverTitle,
   PopoverTrigger,
+  helperText,
+  Text,
 } from "@botiverse/raft-ui";
 import { ChoiceList, PopoverBody } from "@botiverse/raft-ui/wip";
 
@@ -21,7 +22,7 @@ function ComputerDetails({ name, details }: { name: string; details: string }) {
       <PopoverContent className="w-[300px]">
         <PopoverBody>
           <PopoverTitle>{name}</PopoverTitle>
-          <PopoverDescription>{details}</PopoverDescription>
+          <Text.Sans size="small">{details}</Text.Sans>
         </PopoverBody>
       </PopoverContent>
     </Popover>
@@ -32,7 +33,16 @@ const COMPUTERS = [
   {
     value: "studio-mac",
     label: "Studio Mac",
-    description: ["Claude Max · 5h 72% left · this week 40% left", "120 GB free · 3 agents"],
+    meta: [
+      "Claude Max · 5h 72% left · this week 40% left",
+      // Every fact here is compared, so the line wraps by groups instead of cutting.
+      {
+        groups: [
+          ["Claude Code", "Codex"],
+          ["3 agents", "RAM 62% used", "Disk 40% used"],
+        ],
+      },
+    ],
     action: (
       <ComputerDetails
         name="Studio Mac"
@@ -43,11 +53,11 @@ const COMPUTERS = [
   {
     value: "hetzner-ex63-2",
     label: "hetzner-ex63-2",
-    description: [
+    meta: [
       <>
         Claude Max · 5h <span className="text-warning-strong">used up</span> · this week 12% left
       </>,
-      "48 GB free · 9 agents",
+      { groups: [["Claude Code"], ["9 agents", "RAM 81% used", "Disk 76% used"]] },
     ],
     action: (
       <ComputerDetails
@@ -59,13 +69,18 @@ const COMPUTERS = [
   {
     value: "old-laptop",
     label: "old-laptop",
-    description: ["No Claude login", "Offline since Monday"],
+    meta: ["No Claude login", "Offline since Monday"],
     disabled: true,
   },
   {
     value: "raft-cloud",
     label: "Raft Cloud",
-    description: "Runs in Raft's cloud",
+    // A consequence of choosing the row: a HelperText. The rows' data is meta.
+    description: helperText("Its agents can't reach files on your computers", {
+      why: "consequence",
+      about: "computer",
+    }),
+    meta: "Runs in Raft's cloud",
   },
 ];
 

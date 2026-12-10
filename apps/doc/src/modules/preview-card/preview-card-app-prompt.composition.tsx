@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link as LinkIcon } from "lucide-react";
 import {
+  helperText,
   Button,
   MessageReferenceChip,
   MessageReferenceLabel,
@@ -52,11 +53,14 @@ export function PreviewCardAppPromptComposition() {
               <LinkIcon />
               <MessageReferenceLabel>stamp.build/botiverse/slock/pull/10449</MessageReferenceLabel>
             </PopoverTrigger>
-            <PopoverContent className="w-[300px]">
+            <PopoverContent size="item">
               <PopoverBody>
                 <PopoverTitle>Show previews from Stamp?</PopoverTitle>
                 <PopoverDescription>
-                  Stamp will show you the title and details of its links in your messages.
+                  {helperText(
+                    "Stamp will show you the title and details of its links in your messages.",
+                    { why: "audience", about: "link preview" },
+                  )}
                 </PopoverDescription>
               </PopoverBody>
               <PopoverActions>

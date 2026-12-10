@@ -1,7 +1,21 @@
+import { createContext, use } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { BASE_COLLISION_PADDING, usePopupCollision } from "../../lib/frame-insets";
+import {
+  LIST_POPUP_COLLISION_AVOIDANCE,
+  LIST_POPUP_MAX_HEIGHT,
+  SUBMENU_POSITION,
+} from "../../lib/list-popup";
+import { MenuPinnedFooterPortal, MenuScroll } from "../../lib/menu-scroll";
+import {
+  PopupAnchorCloseProvider,
+  usePopupAnchorDismiss,
+  usePopupCloseAction,
+} from "../../lib/popup-anchor-dismiss";
+import { cn } from "../../lib/cn";
 import { tv } from "../../lib/tv";
+import { useMergedRef } from "../../lib/use-merged-ref";
 import { Badge } from "../badge/index";
 import type { BadgeProps } from "../badge/index";
 import { Button } from "../button/index";
@@ -9,20 +23,26 @@ import { Kbd } from "../kbd/index";
 import type { KbdProps } from "../kbd/index";
 import type { StyledProps } from "../../lib/styled-props";
 import { useThemeScopeProps } from "../../lib/theme/theme-scope";
+import { usePortalContainerProps } from "../../lib/portal-container";
 
 const dropdownMenu = tv({
   slots: {
     trigger: ["select-none"],
-    positioner: ["isolate z-50 outline-none"],
+    positioner: [
+      "isolate z-popup outline-none",
+      "data-anchor-hidden:invisible data-anchor-hidden:pointer-events-none",
+    ],
     content: [
-      "max-h-(--available-height) overflow-hidden",
+      // A list popup: it shrinks and scrolls on its side before it flips (lib/list-popup.ts).
+      LIST_POPUP_MAX_HEIGHT,
+      "max-w-(--available-width) overflow-hidden",
       "outline-none",
       "flex min-w-60 flex-col gap-0 rounded-container bg-layer-popover p-1 text-foreground",
       "shadow-float ring-1 ring-line-seam",
     ],
     item: [
       "flex w-full cursor-default select-none items-center",
-      "text-left outline-none transition-colors",
+      "text-left outline-none",
       "min-h-option gap-2.5 rounded-chip px-2.5 py-option-inset",
       "font-sans text-callout font-medium text-foreground",
       "hover:bg-brand-soft data-highlighted:bg-brand-soft",
@@ -33,7 +53,7 @@ const dropdownMenu = tv({
     ],
     radioItem: [
       "flex w-full cursor-default select-none items-center",
-      "text-left outline-none transition-colors",
+      "text-left outline-none",
       "min-h-option gap-2.5 rounded-chip px-2.5 py-option-inset",
       "font-sans text-callout font-medium text-foreground",
       "hover:bg-brand-soft data-highlighted:bg-brand-soft",
@@ -44,7 +64,7 @@ const dropdownMenu = tv({
     ],
     submenuTrigger: [
       "flex w-full cursor-default select-none items-center",
-      "text-left outline-none transition-colors",
+      "text-left outline-none",
       "min-h-option gap-2.5 rounded-chip px-2.5 py-option-inset",
       "font-sans text-callout font-medium text-foreground",
       "hover:bg-brand-soft data-highlighted:bg-brand-soft data-popup-open:bg-brand-soft",
@@ -54,6 +74,8 @@ const dropdownMenu = tv({
     ],
     itemLabel: ["min-w-0 flex-1 truncate text-left"],
     footer: ["px-3 py-2 text-xs text-foreground-muted tabular-nums"],
+    pinnedFooter: ["flex shrink-0 flex-col", "px-1 pb-1"],
+    pinnedFooterSeparator: ["mt-0"],
     label: ["px-2.5 pt-2 pb-1", "font-sans text-caption font-bold text-foreground-hint"],
     shortcut: [
       "ml-auto",
@@ -70,16 +92,51 @@ const dropdownMenu = tv({
   },
 });
 
+/**
+ * Inside a `DropdownMenuSubmenu`: the `DropdownMenuContent` there is a
+ * submenu's. A `DropdownMenu` resets it, so a menu opened from inside a
+ * submenu is a menu again.
+ */
+const DropdownMenuSubmenuContext = createContext(false);
+
 export type DropdownMenuProps = BaseMenu.Root.Props;
 
-export function DropdownMenu(props: DropdownMenuProps) {
-  return <BaseMenu.Root data-slot="dropdown-menu" {...props} />;
+export function DropdownMenu({ actionsRef, onOpenChange, ...props }: DropdownMenuProps) {
+  const {
+    actionsRef: mergedActionsRef,
+    close,
+    closeAsOutsidePress,
+    onOpenChange: handleOpenChange,
+  } = usePopupCloseAction(actionsRef, onOpenChange);
+  return (
+    <PopupAnchorCloseProvider close={close} closeAsOutsidePress={closeAsOutsidePress}>
+      <DropdownMenuSubmenuContext value={false}>
+        <BaseMenu.Root
+          data-slot="dropdown-menu"
+          actionsRef={mergedActionsRef}
+          onOpenChange={handleOpenChange}
+          {...props}
+        />
+      </DropdownMenuSubmenuContext>
+    </PopupAnchorCloseProvider>
+  );
 }
 
 export type DropdownMenuSubmenuProps = BaseMenu.SubmenuRoot.Props;
 
-export function DropdownMenuSubmenu(props: DropdownMenuSubmenuProps) {
-  return <BaseMenu.SubmenuRoot data-slot="dropdown-menu-submenu" {...props} />;
+export function DropdownMenuSubmenu({ actionsRef, ...props }: DropdownMenuSubmenuProps) {
+  const { actionsRef: mergedActionsRef, close } = usePopupCloseAction(actionsRef);
+  return (
+    <PopupAnchorCloseProvider close={close}>
+      <DropdownMenuSubmenuContext value>
+        <BaseMenu.SubmenuRoot
+          data-slot="dropdown-menu-submenu"
+          actionsRef={mergedActionsRef}
+          {...props}
+        />
+      </DropdownMenuSubmenuContext>
+    </PopupAnchorCloseProvider>
+  );
 }
 
 export type DropdownMenuTriggerProps = StyledProps<BaseMenu.Trigger.Props>;
@@ -103,7 +160,13 @@ export function DropdownMenuTrigger({
 export type DropdownMenuPortalProps = BaseMenu.Portal.Props;
 
 export function DropdownMenuPortal(props: DropdownMenuPortalProps) {
-  return <BaseMenu.Portal data-slot="dropdown-menu-portal" {...useThemeScopeProps(props)} />;
+  return (
+    <BaseMenu.Portal
+      data-slot="dropdown-menu-portal"
+      data-raft-ui-overlay=""
+      {...useThemeScopeProps(usePortalContainerProps(props, true))}
+    />
+  );
 }
 
 export type DropdownMenuPopupProps = ComponentPropsWithRef<"div">;
@@ -124,6 +187,7 @@ function DropdownMenuFramePositioner({
   collisionBoundary,
   collisionPadding,
   container,
+  ref,
   ...props
 }: DropdownMenuFramePositionerProps) {
   const collision = usePopupCollision(
@@ -131,8 +195,12 @@ function DropdownMenuFramePositioner({
     collisionBoundary,
     BASE_COLLISION_PADDING,
     container,
+    undefined,
+    props.anchor,
   );
-  return <BaseMenu.Positioner {...collision} {...props} />;
+  const dismissRef = usePopupAnchorDismiss(props.anchor, "close-on-hidden");
+  const [mergedRef] = useMergedRef(collision.ref, dismissRef, ref);
+  return <BaseMenu.Positioner {...collision} {...props} ref={mergedRef} />;
 }
 
 export type DropdownMenuContentProps = StyledProps<BaseMenu.Popup.Props> &
@@ -154,9 +222,14 @@ export type DropdownMenuContentProps = StyledProps<BaseMenu.Popup.Props> &
     portalProps?: DropdownMenuPortalProps;
   };
 
-export function DropdownMenuContent({
+type DropdownMenuContentFrameProps = DropdownMenuContentProps & {
+  /** Wrap the children in the scrolling list (`MenuScroll`), or lay them out on the popup itself. */
+  scroll: boolean;
+};
+
+function DropdownMenuContentFrame({
   align = "start",
-  alignOffset = 0,
+  alignOffset,
   anchor,
   arrowPadding,
   collisionAvoidance,
@@ -164,41 +237,74 @@ export function DropdownMenuContent({
   collisionPadding,
   disableAnchorTracking,
   positionMethod = "fixed",
-  side = "bottom",
+  side,
   sideOffset,
-  sticky,
+  sticky: stickyProp,
   portalProps,
   className,
+  children,
+  scroll,
   ...props
-}: DropdownMenuContentProps) {
-  const resolvedSideOffset = sideOffset ?? 6;
+}: DropdownMenuContentFrameProps) {
+  // A menu opens below its trigger and is a list popup; a submenu opens beside
+  // its item (lib/list-popup.ts, SUBMENU_POSITION).
+  const submenu = use(DropdownMenuSubmenuContext);
+  const resolvedSide = side ?? (submenu ? SUBMENU_POSITION.side : "bottom");
+  const resolvedSideOffset = sideOffset ?? (submenu ? SUBMENU_POSITION.sideOffset : 6);
+  const resolvedAlignOffset = alignOffset ?? (submenu ? SUBMENU_POSITION.alignOffset : 0);
+  const sticky = stickyProp ?? (submenu ? SUBMENU_POSITION.sticky : undefined);
+  const resolvedCollisionAvoidance =
+    collisionAvoidance ??
+    (submenu ? SUBMENU_POSITION.collisionAvoidance : LIST_POPUP_COLLISION_AVOIDANCE);
   const { positioner, content } = dropdownMenu();
   return (
     <DropdownMenuPortal {...portalProps}>
       <DropdownMenuFramePositioner
         align={align}
-        alignOffset={alignOffset}
+        alignOffset={resolvedAlignOffset}
         anchor={anchor}
         arrowPadding={arrowPadding}
-        collisionAvoidance={collisionAvoidance}
+        collisionAvoidance={resolvedCollisionAvoidance}
         collisionBoundary={collisionBoundary}
         collisionPadding={collisionPadding}
         container={portalProps?.container}
         disableAnchorTracking={disableAnchorTracking}
         positionMethod={positionMethod}
-        side={side}
+        side={resolvedSide}
         sideOffset={resolvedSideOffset}
         sticky={sticky}
         className={positioner()}
       >
         <BaseMenu.Popup
           data-slot="dropdown-menu-content"
-          className={content({ className })}
+          className={content({ className: scroll ? cn("p-0", className) : className })}
           {...props}
-        />
+        >
+          {scroll ? <MenuScroll slot="dropdown-menu">{children}</MenuScroll> : children}
+        </BaseMenu.Popup>
       </DropdownMenuFramePositioner>
     </DropdownMenuPortal>
   );
+}
+
+/**
+ * The menu: its items scroll inside the room the positioner leaves it
+ * (`--available-height`), with their edges faded, and a
+ * `DropdownMenuPinnedFooter` stays below them. `className` is the popup's
+ * (its width); the items are laid out in a column inside the scroller.
+ */
+export function DropdownMenuContent(props: DropdownMenuContentProps) {
+  return <DropdownMenuContentFrame {...props} scroll />;
+}
+
+/**
+ * Package-internal: the menu with its children laid out on the popup itself
+ * and no scroller, for a menu that is one fixed row of its own (the quick
+ * reaction picker, `MessageReactionPickerContent`). Not re-exported from
+ * `dropdown-menu/index.ts`.
+ */
+export function DropdownMenuContentUnscrolled(props: DropdownMenuContentProps) {
+  return <DropdownMenuContentFrame {...props} scroll={false} />;
 }
 
 export type DropdownMenuItemProps = StyledProps<BaseMenu.Item.Props>;
@@ -224,6 +330,34 @@ export type DropdownMenuFooterProps = StyledProps<ComponentPropsWithRef<"div">>;
 export function DropdownMenuFooter({ className, ...props }: DropdownMenuFooterProps) {
   const { footer } = dropdownMenu();
   return <div data-slot="dropdown-menu-footer" className={footer({ className })} {...props} />;
+}
+
+export type DropdownMenuPinnedFooterProps = StyledProps<ComponentPropsWithRef<"div">>;
+
+/**
+ * Items kept below the menu's scrolling items, after a separator, however
+ * long the list is: an action on the whole list (Edit, New section, Show
+ * all). Write it among the items, as the menu's last child; it is drawn
+ * below the scroller and comes last for the arrow keys too.
+ */
+export function DropdownMenuPinnedFooter({
+  className,
+  children,
+  ...props
+}: DropdownMenuPinnedFooterProps) {
+  const { pinnedFooter, pinnedFooterSeparator } = dropdownMenu();
+  return (
+    <MenuPinnedFooterPortal>
+      <div
+        data-slot="dropdown-menu-pinned-footer"
+        className={pinnedFooter({ className })}
+        {...props}
+      >
+        <DropdownMenuSeparator className={pinnedFooterSeparator()} />
+        {children}
+      </div>
+    </MenuPinnedFooterPortal>
+  );
 }
 
 export type DropdownMenuSubmenuTriggerProps = StyledProps<BaseMenu.SubmenuTrigger.Props>;

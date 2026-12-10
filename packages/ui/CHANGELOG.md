@@ -1,8 +1,1478 @@
-## Unreleased
+## [0.116.6](https://github.com/botiverse/raft-design/compare/v0.116.5...v0.116.6) (2026-12-10)
+
+### Fixed
+
+- **Paused, the video's time is the frame on screen** (`@botiverse/raft-ui/wip`, `useVideoPlayback`, `useVideoTime`): paused, `getCurrentTime()`, `useVideoTime` and the frame steps read the frame the picture shows (the browser's `requestVideoFrameCallback` `mediaTime`), not the video's clock. Before, a paused clock could sit just short of a frame's edge while the picture already showed that frame, so a step went to the frame already showing and a comment took the frame before it. Played to the end, `useVideoTime` reads the length, so the time and the scrubber reach the end. ([#1654](https://github.com/botiverse/raft-design/pull/1654))
+  - Why: on a Mac, a 25 fps file's paused clock sat 0.6 ms short of the frame on screen.
+  - Docs: https://raft-design.botiverse.build/patterns/video/
 
 ### Added
 
-- **FieldLabel** `optional` takes the marker's text as well as `true`: `optional="（选填）"` writes it in Chinese. A marker that opens with a full-width bracket, such as （, 【 or 「, gets no margin before it; "(optional)" and any other marker keep the 4px.
+- **`frameMomentTime`, `videoFrameTime`** (`@botiverse/raft-ui/wip`): `frameMomentTime` is the time a comment stores for a frame (its middle, to the millisecond), taking the frame a time falls in the same way `frameStepTime` does; `videoFrameTime(element, frameRate)` is the time of the frame on screen, for a caller that keeps its own seek queue. ([#1654](https://github.com/botiverse/raft-design/pull/1654))
+  - Why: a step and a comment must never disagree on which frame is showing, so Raft uses the package's own rule instead of a copy.
+
+### Design System
+
+- **A video's frame rate comes from its file's headers**: step by the rate the container states (MP4 `stts`, WebM DefaultDuration), measuring it as it plays only where the file doesn't say; paused, "the current frame" is the frame on screen. ([#1653](https://github.com/botiverse/raft-design/pull/1653), [#1654](https://github.com/botiverse/raft-design/pull/1654))
+  - Why: a measured rate arrives only after the first play and is capped by the screen (a 120 fps video on a 60 Hz display measures 60).
+  - Docs: https://raft-design.botiverse.build/patterns/video/
+
+## [0.116.5](https://github.com/botiverse/raft-design/compare/v0.116.4...v0.116.5) (2026-12-09)
+
+### Fixed
+
+- **Video bar menus give focus back after a second click on their button** (`@botiverse/raft-ui/wip`, `useVideoControlsMenuFocus`): a speed or time menu opened with the mouse and closed by clicking its button again now returns focus to where it was before it opened (the comment box), as Esc and an outside click already did. Before, focus stayed on the button, so Space opened the menu again instead of playing. A menu opened from the keyboard still returns focus to its button. ([#1651](https://github.com/botiverse/raft-design/pull/1651))
+  - Why: found on Raft Desktop for Windows while testing the new video player.
+  - Docs: https://raft-design.botiverse.build/patterns/video/
+
+## [0.116.4](https://github.com/botiverse/raft-design/compare/v0.116.3...v0.116.4) (2026-12-09)
+
+### Design System
+
+- **A short phone's head is 48px**: in the phone layout (below 768px), on a screen shorter than 700px, every header takes `header-height-short`, as it already did in a window shorter than 600px. It reads the screen's height, not the window's. Components: AppShell, Panel, Sidebar, TabBar. ([#1644](https://github.com/botiverse/raft-design/pull/1644))
+  - Why: on a small phone such as an iPhone SE (667) a 56px head took too much of the screen; reading the window instead would have shrunk the head on every phone in a browser, whose own bars leave a phone of about 844 a window of about 660.
+  - Docs: https://raft-design.botiverse.build/foundations/spacing/#heights
+
+### Changed
+
+- **AppShell, Panel header, Sidebar header, TabBar**: in the phone layout on a screen shorter than 700px, the head is `header-height-short` (48px) instead of `header-height` (56px). The desktop layout keeps the window's 600px. Both conditions are one new CSS variant, `short-head:`, for a head an app draws itself. ([#1644](https://github.com/botiverse/raft-design/pull/1644))
+  - Why: the small-phone rule above, applied to every head the package draws; a head that shows a name and a line under it still fits both in 48px.
+  - Affects: `--shell-header-height` and the Panel, Sidebar and TabBar head heights, 56px → 48px when the screen is under 700px tall below 768px wide. New variant `short-head:` = `@media (max-height: 600px), (width < 48rem) and (max-device-height: 699.98px)`. Use `short-head:h-(--header-height-short)` on a head an app draws itself in place of `[@media(max-height:600px)]:…`.
+  - Docs: https://raft-design.botiverse.build/foundations/spacing/#heights
+
+## [0.116.2](https://github.com/botiverse/raft-design/compare/v0.116.1...v0.116.2) (2026-12-08)
+
+### Changed
+
+- **ChoiceList**: on a disabled row, the lines under the name (`description`, `meta`) drop only to `foreground-hint`; the mark and name keep the disabled look and the media still fades. They stay linked to the row's radio or checkbox by `aria-describedby`, so a screen reader reads the reason too. ([#1638](https://github.com/botiverse/raft-design/pull/1638))
+  - Why: the line under a row that can't be chosen usually says why ("Connected to another channel"), and in the disabled ink it couldn't be read.
+  - Affects: `description`, `meta` and grouped `meta` on a disabled row `foreground-disabled` → `foreground-hint` (4.5:1), also when the whole list is `disabled`.
+  - Docs: https://raft-design.botiverse.build/components/choice-list/#states
+
+## [0.116.1](https://github.com/botiverse/raft-design/compare/v0.116.0...v0.116.1) (2026-12-08)
+
+### Design System
+
+- **Open**: a button that opens something shows it is open for as long as it is. Something that floats over the page (a popover, a menu, a dialog, a sheet) keeps the button at its press tier; a side panel shown keeps the yellow sticker of a pressed toggle, as before. Components: Button, PanelAction, AppRail, PickerTriggerButton. ([#1634](https://github.com/botiverse/raft-design/pull/1634))
+  - Why: buttons that open the same kind of thing answered differently while it was open (one lit up, one greyed, one turned into a selected place, one showed nothing), so the person couldn't always tell which button the thing on screen came from; the look now comes from one rule.
+  - Docs: https://raft-design.botiverse.build/foundations/states/#open
+
+### Changed
+
+- **Button, PanelAction, AppRail item**: rendered as the trigger of a Popover, Menu, Dialog or Drawer, they hold their press tier while what they opened is up, read from the trigger's own `aria-expanded` with `aria-haspopup` (which Base UI sets), so there is nothing to pass. ([#1634](https://github.com/botiverse/raft-design/pull/1634))
+  - Why: a popover or menu opened from a frameless button showed nothing on the button, and apps hand-wrote `aria-pressed={open}` to make up for it, which drifts from the popup and draws the yellow of a place.
+  - Affects: new CSS variant `open-popup` (`[aria-haspopup="dialog"|"menu"|"true"][aria-expanded="true"]`). Frameless `bg-fill-medium`, outlined `overlay-medium`, on the frame `bg-fill-frame-medium`, pink, orange and red `overlay-sticker-medium`; `PanelAction` `bg-fill-medium`; an AppRail item that isn't selected `bg-fill-frame-medium`. The `on-frame` Button took its open fill from any `aria-expanded` or `data-popup-open`; it now takes it from `open-popup` only, so a field's list (`aria-haspopup="listbox"`) no longer lights it. Remove `aria-pressed={open}` from popup triggers; a side panel's toggle stays `PanelToggleAction`.
+  - Docs: https://raft-design.botiverse.build/components/button/#states
+- **PickerTriggerButton**: holds `fill-medium` while its list is open (`aria-expanded`); with a value it keeps `info-soft` with `overlay-medium` on top. ([#1634](https://github.com/botiverse/raft-design/pull/1634))
+  - Why: a filter's list floats like any popup a button opens, so its button says it is open the same way.
+  - Docs: https://raft-design.botiverse.build/components/picker-trigger-button/#accessibility
+
+### Fixed
+
+- **TabBar**: as tall as the shell header (`--shell-header-height`, falling back to `--header-height`; `--header-height-short` in a window under 600px tall), so the seam under it joins the seam under a neighbouring pane's PanelHeader. ([#1630](https://github.com/botiverse/raft-design/pull/1630))
+  - Why: in a short window the PanelHeader shrank and the TabBar didn't, so the two seams were offset by a few pixels.
+  - Affects: TabBar height `--header-height` → `--shell-header-height` (fallback `--header-height`), `--header-height-short` under 600px tall.
+  - Docs: https://raft-design.botiverse.build/components/tab-bar/
+
+## [0.116.0](https://github.com/botiverse/raft-design/compare/v0.115.1...v0.116.0) (2026-12-05)
+
+### Design System
+
+- **Actions in a notice under a panel header, on a phone**: under 480px, actions with a label (Copy + View logs, Retry) take a line of their own under the text and start where the text starts; icon buttons alone (a ×) stay at the end of the first line. The first action lines up by what you see: a frameless icon button by its icon box, a frameless text button by its label. Components: PanelNotice, Button. ([#1628](https://github.com/botiverse/raft-design/pull/1628))
+  - Why: beside the first line the actions took about a third of a phone's width, so apps clamped the error reason to two lines to make room.
+  - Docs: https://raft-design.botiverse.build/components/banner/#inside-a-panel
+
+### Changed
+
+- **PanelNotice**: narrower than 480px (a container query on the notice), `PanelNoticeActions` that hold a button with a label move under `PanelNoticeContent`, starting at the text's start; the first frameless button is pulled out by its icon or label inset so its icon or label lines up with the text. Only icon buttons (a ×, a ⋯ menu) stay at the end of the first line, and opening a menu from them doesn't move them. Wider notices are unchanged. ([#1628](https://github.com/botiverse/raft-design/pull/1628))
+  - Why: the reason (why something failed) needs the strip's width on a phone; the two-line clamp apps put on it can go.
+  - Affects: `PanelNotice` is now a grid with named columns (`lead`, `text`, `end`) instead of a flex row; a lead icon or spinner, `PanelNoticeContent` and `PanelNoticeActions` are placed in them, and the space between them is their margins, so an absent icon or empty actions take no room. Other direct children are auto-placed by the grid.
+- **Button**: a `ghost` button of size `xs`, `sm` or `md` declares `--label-inset` (12px; 10px with a leading icon) and carries `data-label-inset`, how far its label sits inside its edge, as frameless icon buttons declare `--icon-inset`. A line that starts with text can pull the button out by it so the label lines up with the text. ([#1628](https://github.com/botiverse/raft-design/pull/1628))
+  - Affects: new registered property `--label-inset` (not inherited, `0px` by default); nothing moves unless a container uses it.
+
+## [0.115.1](https://github.com/botiverse/raft-design/compare/v0.115.0...v0.115.1) (2026-12-05)
+
+### Design System
+
+- **Status-line actions**: an action on a dense status line (the line under an agent's name or under a row) takes the line's size, `compact`, never the label's height and never a class; a line with room uses a normal Button. Components: Button. ([#1625](https://github.com/botiverse/raft-design/pull/1625))
+  - Why: a 32px button pushed a 22px status line apart, and sizing a Button with a class drifted from its recipe.
+  - Affects: new token `control-height-compact` (22px; 20px on a desktop).
+  - Docs: https://raft-design.botiverse.build/patterns/status/
+
+### Added
+
+- **Button**: `size="compact"`, the action on a dense status line (Retry or Change model after a status chip, Recheck after a line that says what is wrong, Undo after a sent answer). It is drawn as tall as the status chip beside it, 22px at `radius-chip` (20px at `radius-sticker` with a mouse on a desktop), with a `text-caption` label, 8px of padding and a 14px icon; on a touch screen its transparent `::after` reaches 44px. Its height is a new component token, `control-height-compact` (22px; 20px on a desktop), read as `h-control-compact`. `ButtonSize` includes it, and `codemods/button-sizes.mjs` leaves it as it is. ([#1625](https://github.com/botiverse/raft-design/pull/1625))
+  - Why: a status line is 22px tall and a 32px button pushed it apart, so apps drew these actions as `md` with a class that set the chip's height, radius and text; the size now has a name and one recipe, and the class can go.
+  - Affects: new token `control-height-compact`; a 22px (20px) button at `radius-chip` (`radius-sticker`), `text-caption`, `px-2`, `gap-1.5`, 14px icons, and a 44px touch target. A Button drawn as `md` plus `h-[22px] md:pointer-fine:h-5 rounded-chip md:pointer-fine:rounded-sticker px-2 text-caption` looks the same with `size="compact"` and no class. `xs` is unchanged: still a deprecated alias of `md` (32px).
+  - Docs: https://raft-design.botiverse.build/components/button/#status-line-actions
+
+### Fixed
+
+- **TextLink**: on a touch screen a TextLink that renders a `<button>` (the default) reaches a 44px hit area: a transparent `::after` centered on its text, at least 44px tall and wide, that takes no room in the line. With a mouse it has none; the in-sentence form (`nativeButton={false}`) and a link (`render={<a … />}`) don't get it. ([#1626](https://github.com/botiverse/raft-design/pull/1626))
+  - Why: a text button standing alone was only as tall as its text, so a finger that landed a little off the words missed it.
+  - Affects: `pointer-coarse:` `::after` with `min-h-11 min-w-11` (44px) on the button form, and `relative` on every TextLink rendered as a button or a link; an ancestor with `overflow-hidden` (or `truncate` on the link) clips it back to the text.
+  - Docs: https://raft-design.botiverse.build/components/text-link/
+
+## [0.115.0](https://github.com/botiverse/raft-design/compare/v0.114.2...v0.115.0) (2026-12-04)
+
+### Added
+
+- **ChoiceList**: a meta line can be given in groups, `{ groups: [marks, ["4 agents", "RAM 69% used", "Disk 22% used"]] }`, for a row where people compare every fact. The groups share one line while they fit; when the next one doesn't, the whole group moves to the next line, with no " · " at that line's start and no ellipsis. A group is a node or an array of facts, drawn with " · " between them; a group wider than the row on its own breaks only between facts. A plain line still stays on one line, cut at its end with its text as its title. New types `ChoiceListMetaGroups` and `ChoiceListMetaLine`. ([#1604](https://github.com/botiverse/raft-design/pull/1604))
+  - Why: a meta line is cut at its end on a narrow row, and rows that are chosen by comparing every fact (a computer's runtimes, agents, memory and disk) lost the facts people compare to the cut; apps worked around it with their own wrapping layout.
+  - Affects: a line in groups counts as one of a row's two lines and adds one line's height (`text-footnote`'s) for each extra line it wraps to; the " · " before each group is 0.65em wide, as wide as the text " · " between facts.
+  - Docs: https://raft-design.botiverse.build/components/choice-list/
+
+### Fixed
+
+- **VirtualList**: a list with no layout, hidden with `display: none` or out of the document (a body detached until it shows again), measures nothing and keeps no row in place: its rows' 0 sizes are not written, `keepAnchorOnItemsChange` anchors no row for items that change meanwhile, and shown again the list mounts the rows for where the view is, even at the same size. Shown again with its offset put back, the row at the view's top is where it was. ([#1607](https://github.com/botiverse/raft-design/pull/1607))
+  - Why: the list took its rows' 0 sizes for theirs, so shown again it scrolled the regrown rows away and the view landed hundreds of pixels off; items that changed meanwhile were anchored to its offset as read then (0), which undid the offset put back on the way in.
+  - Docs: https://raft-design.botiverse.build/components/virtual-list/#heights
+- **VirtualList**: a scroll the list didn't write ends an instant jump that is still settling, instead of having the jump replayed over it. Such a scroll can come from the person (touch, the scrollbar, the wheel, `catchWheel` included) or from a script (`scrollTop`, `scrollIntoView`). This holds for every jump: to the top or bottom, to a row (`index`, `key`, `align`), and a `submitScrollAdjustingTask`. `scrollTo({ top })` and `scrollTo(left, top)` now end a settling jump too, as a newer jump. ([#1609](https://github.com/botiverse/raft-design/pull/1609))
+  - Why: for a frame after a jump, the list replayed it on every scroll event, before `onScroll` ran. A chat that follows its end re-pins with `scrollTo({ position: "bottom" })` when a row near the end grows, so a person scrolling up in that frame was put back at the bottom, and the consumer's `onScroll` saw them still there.
+  - Affects: a scroll event during that frame whose `scrollTop` differs from where the list last left it by more than 1px (and is not the end clamping it) clears the pending jump; sizes measured afterwards are scrolled away as on any other scroll.
+  - Docs: https://raft-design.botiverse.build/components/virtual-list/#jumps
+
+## [0.109.3](https://github.com/botiverse/raft-design/compare/v0.109.2...v0.109.3) (2026-12-01)
+
+### Fixed
+
+- **MessageItem**: on a continuation row (no sender line), the hover toolbar sits wholly above the row, its bottom edge on the row's top edge, instead of over the first line of text; where there is no room above (the first row shown in a scroll area or the window) it rides the top edge as on a full row. A full row is unchanged. ([#1552](https://github.com/botiverse/raft-design/pull/1552), [#1553](https://github.com/botiverse/raft-design/pull/1553))
+  - Why: a continuation row has no header for the toolbar's lower half to cover, so it covered the end of the first line, and a link there could not be clicked while the row was hovered.
+  - Affects: the toolbar's `top` is its height times `--mi-toolbar-lift`: 0.5 on a full row, 1 on a compact row, 0.5 again with `data-straddle` when it would be clipped.
+  - Docs: https://raft-design.botiverse.build/components/message-item/
+
+### Design System
+
+- **A question's description shows on the card before anyone answers, and stays with the answer**: on a card answered in place and on the buttons row alike, the description sits under the question, before the options; once answered, the record keeps it next to the answer, and an answered card's time line says when. Components: MessageActionCard. ([#1548](https://github.com/botiverse/raft-design/pull/1548), [#1549](https://github.com/botiverse/raft-design/pull/1549), [#1550](https://github.com/botiverse/raft-design/pull/1550), [#1551](https://github.com/botiverse/raft-design/pull/1551))
+  - Why: the description is part of the question; a person approving something has to see what it is before choosing, and the record has to say what was approved.
+  - Docs: https://raft-design.botiverse.build/components/message-action-card/
+
+## [0.109.2](https://github.com/botiverse/raft-design/compare/v0.109.1...v0.109.2) (2026-11-30)
+
+### Fixed
+
+- **Sidebar**: a row's meta (a count, a time, "12 · 2") stands on the name's baseline, in `SidebarItemMeta` and inside `SidebarItemAside`; the icon, avatar, count and @ sticker stay centered on the row, and a wrapping row is unchanged. The meta's own line ("12 · 2") is no longer 2px too tall. ([#1545](https://github.com/botiverse/raft-design/pull/1545), [#1546](https://github.com/botiverse/raft-design/pull/1546))
+  - Why: centered with the row, the 12px meta stood 1px above a phone's 16px name (0.3px beside a desktop's 14px); the alignment audit flagged it in the docs and on slock's pages.
+  - Affects: the meta moves down by the difference between the two fonts' baselines, computed from the name's size (`text-subhead`, `text-body` below `md`); a row that gives its name another size changes the drop with it.
+  - Docs: https://raft-design.botiverse.build/components/sidebar/
+
+### Design System
+
+- **A card waiting on someone says Waiting; whom it waits on goes in the action row**: for a reader who can't act, the header's status is the one word Waiting, and the action row holds only a note, "Waiting on {name} to answer", the name opening the person; every card uses "to answer". Components: MessageActionCard. ([#1542](https://github.com/botiverse/raft-design/pull/1542), [#1543](https://github.com/botiverse/raft-design/pull/1543))
+  - Why: a status that named the person left the title about 92px wide on a phone.
+  - Docs: https://raft-design.botiverse.build/components/message-action-card/#waiting-on-someone
+- **New tab**: what the page shows (the field, This channel, Recently seen with closed tabs, at most 6, then Apps), how a result opens (↩ in place; ⌥↩, ⌘ click or middle click beside), a person opening their profile card, and Escape as in a browser. ([#1540](https://github.com/botiverse/raft-design/pull/1540), [#1541](https://github.com/botiverse/raft-design/pull/1541), [#1543](https://github.com/botiverse/raft-design/pull/1543))
+  - Docs: design/patterns/tabs-and-panes.md
+- **An answer whose next step the server decides at the press goes at once, with no undo bar.** ([#1538](https://github.com/botiverse/raft-design/pull/1538))
+- **ChoiceList's search row** keeps the field at least 8rem and wraps its buttons; a filter shows two marks, then +N. Components: ChoiceList. ([#1539](https://github.com/botiverse/raft-design/pull/1539))
+- **The alignment audit measures other apps' pages** (`--pages`, and `auditPage()` / `routePinnedFonts()` for an app's own Playwright run), so hand-built rows are flagged too. ([#1544](https://github.com/botiverse/raft-design/pull/1544))
+  - Docs: design/foundations/alignment.md#checking-alignment
+
+## [0.109.1](https://github.com/botiverse/raft-design/compare/v0.109.0...v0.109.1) (2026-11-30)
+
+### Fixed
+
+- **Combobox** and **ComboboxSelect**: a value too long for the input ends in an ellipsis while the input isn't being typed in, and while it isn't focused its whole text is the input's `title` when it overflows. ([#1536](https://github.com/botiverse/raft-design/pull/1536))
+  - Why: a long chosen value was cut off hard, with no ellipsis and no way to read the rest; Select already truncated its value with an overflow title.
+  - Affects: `text-overflow: ellipsis` when the input is not focused or is read-only; while typing, the text scrolls as before and has no title. A `title` the caller passes wins. `useOverflowTitle` also measures `<input>` elements.
+  - Docs: https://raft-design.botiverse.build/components/combobox/
+
+### Design System
+
+- **A notice under a panel header shows a reason from the system in full**: the sentence written for it stays at most two lines, and a reason the system gives (why something failed) wraps under it in the same `PanelNoticeContent`, unclamped. Such notices stay `PanelNotice`, never `Banner`. Components: PanelNotice. ([#1535](https://github.com/botiverse/raft-design/pull/1535))
+  - Why: a clamped reason hid the one thing a person needed to fix the problem.
+  - Docs: https://raft-design.botiverse.build/components/banner/#inside-a-panel
+- **A sort and a filter go in the search field's row** of a long ChoiceList, as icon-only PickerTriggerButtons as tall as the field; ChoiceList has no slot for them yet, so the caller lays them out beside it. When choosing a computer to move an agent to, computers that can't be chosen are grouped last, dimmed, with the reason on their line; when creating an agent they stay in place, dimmed. Components: ChoiceList, PickerTriggerButton. ([#1534](https://github.com/botiverse/raft-design/pull/1534))
+  - Why: the list's order was not stated anywhere and could not be changed, and unusable computers sat between usable ones.
+  - Docs: https://raft-design.botiverse.build/components/choice-list/
+- **A press that closes a filter menu reorders the filters once it ends**: a tap on another chip closes the open menu, and the applied filters move first only after that tap is released; a close by Escape moves them at once. Components: FitToolbar. ([#1533](https://github.com/botiverse/raft-design/pull/1533))
+  - Why: moved while the finger was still down, the tap landed on a different chip and opened the wrong menu or none.
+  - Docs: https://raft-design.botiverse.build/components/fit-toolbar/
+
+## [0.109.0](https://github.com/botiverse/raft-design/compare/v0.108.0...v0.109.0) (2026-11-30)
+
+### Added
+
+- **useOverlayPortalNode**: returns the node an overlay opened here would portal into, decided from React context as Base UI decides it: the raft-ui overlay this is inside (every one but Tooltip, PreviewCard and Toast), else the `PortalContainerProvider` container, else the body. A layer of the app's own that must stack with raft-ui's overlays, such as a click-outside backdrop, portals there. ([#1531](https://github.com/botiverse/raft-design/pull/1531))
+  - Why: an app's click-outside backdrop portalled to the body covered a menu nested in a Dialog, and finding the overlay by walking the DOM can disagree with Base UI, which decides from React context.
+  - Affects: the internal nesting context now carries the overlay's portal element instead of a boolean; overlays nest exactly as before, and a caller's `ref` on a `…Portal` part still reaches the element.
+  - Docs: https://raft-design.botiverse.build/components/popover/#a-layer-of-your-own
+
+### Fixed
+
+- **FitToolbar**: in a scrolling group (the filters line) a focused chip's ring shows whole at the group's ends instead of losing its outer 4px on the left. ([#1530](https://github.com/botiverse/raft-design/pull/1530))
+  - Why: the group's scroller clips sideways and its content had no inline padding, so the first chip's ring started 4px outside the clip.
+  - Affects: scroll variant only: scroller `-mx-1.5` with width `calc(100% + 12px)`, content `px-1.5`. Chips stay where they were.
+
+### Design System
+
+- **Applied filters move first when their menu closes**, not while it is open; Clear all appears at the same time. ([#1529](https://github.com/botiverse/raft-design/pull/1529))
+- **No resting Mark as Done on an Activity row on any touch screen**: swipe and the press-and-hold menu at every width. ([#1528](https://github.com/botiverse/raft-design/pull/1528))
+
+## [0.108.0](https://github.com/botiverse/raft-design/compare/v0.107.7...v0.108.0) (2026-11-30)
+
+### Added
+
+- **Mixed CJK and Latin text is spaced by the browser**: `styles.css` sets `text-autospace: normal` on `:root`, so a small gap (1/8 em) is drawn wherever Chinese, Japanese or Korean meets a Latin letter or a digit; `code`, `kbd`, `samp` and `pre` keep `no-autospace`. ([#1526](https://github.com/botiverse/raft-design/pull/1526))
+  - Why: much of what Raft shows is written by people and agents without spaces between scripts; only the browser can space it at render time (stdrc). Chromium's initial value is `no-autospace`, so it has to be set.
+  - Affects: inherited by every element, fields and editors included. The gap is drawn, not inserted: copied text is unchanged and a typed space is not doubled. Browsers without `text-autospace` (before Chrome 140, Safari 18.4) show text as written. Overlays that position themselves by measuring an input's text may need `no-autospace`.
+  - Docs: https://raft-design.botiverse.build/foundations/typography/#mixed-cjk-and-latin
+
+## [0.107.7](https://github.com/botiverse/raft-design/compare/v0.107.6...v0.107.7) (2026-11-30)
+
+### Reverted
+
+- **PanelNotice**: the trailing actions sit on the message's first line again, as before 0.107.6, on a message of two lines too. ([#1524](https://github.com/botiverse/raft-design/pull/1524))
+  - Why: the web notice was right before (artin); the strip that looked wrong was the phone app's, which used a Banner with a bordered button where a panel notice with a text action belongs.
+  - Affects: `PanelNoticeActions` drops `self-center`.
+  - Docs: https://raft-design.botiverse.build/components/banner/#inside-a-panel
+
+## [0.107.6](https://github.com/botiverse/raft-design/compare/v0.107.5...v0.107.6) (2026-11-30)
+
+### Fixed
+
+- **PanelNotice**: on a message of two lines, the trailing actions are centered on the whole message instead of sitting on its first line; the lead icon stays on the first line, and a one-line notice is unchanged. ([#1514](https://github.com/botiverse/raft-design/pull/1514))
+  - Why: a 32px button pinned to the first line of a two-line notice left a gap under it, so it read as detached from the message; the actions now center themselves on the message while the icon keeps its first-line alignment.
+  - Affects: `PanelNoticeActions` adds `self-center`; the root keeps `items-start` and the actions keep `-my-1.5`, so a one-line strip stays the same height.
+  - Docs: https://raft-design.botiverse.build/components/banner/#inside-a-panel
+- **VirtualList**: a list hidden with the `hidden` attribute or a stylesheet's `display: none` (a class such as Tailwind's `hidden`), on itself or an ancestor, keeps the size it had while hidden and measures again when it shows, as a list hidden with an inline `display: none` already did. ([#1517](https://github.com/botiverse/raft-design/pull/1517))
+  - Why: only an inline `display: none` was detected, so a list hidden any other way measured 0 tall and recomputed its rows for an empty view, and did not come back as it was when shown again; every way of hiding with `display: none` is now detected.
+  - Affects: the computed style is read only when the list has no box, so a list on screen does no extra style lookup.
+  - Docs: https://raft-design.botiverse.build/components/virtual-list/#heights
+
+## [0.107.3](https://github.com/botiverse/raft-design/compare/v0.107.2...v0.107.3) (2026-11-28)
+
+### Design System
+
+- **A sticker's ink edge follows its size** ([Shape › Stroke widths](https://raft-design.botiverse.build/foundations/shape/#stroke-widths)): a sticker that carries a label (a number, a word, or an icon that stands for one) and is under 24px tall takes a 1px ink edge, and in dark mode a 1px die-cut edge outside it. A larger sticker, or one with no label that relies on its edge for its shape, keeps 1.5px: buttons, the selected row, tab and segment, avatars and their corner marks (and an avatar stack's +N count), status pixels and attention dots. Changed in this release: `Badge` (`appearance="solid"`), `SidebarItemCount`, `SidebarItemIndicator`, `AppRailItemBadge`, the new count in `MessageRepliesSummary`, a mention of you (`MessageReferenceText variant="primary"`), and the `Steps` number. ([#1500](https://github.com/botiverse/raft-design/pull/1500))
+  - Why: at 19 to 20px tall a 1.5px edge took 3px of the height, and its ink outweighed the 12px label inside it, so the edge read before the label did; 1px still holds the color's shape against paper.
+  - Affects: `inset-ring-[1.5px]` / `ring-[1.5px]` → `inset-ring` / `ring` (1px) on those parts; `--r-steps-indicator-border-width` 1.5px → 1px for the current, finished and error steps. A sidebar row's count and @ sticker now leave 11px to the row's shape (was 10.5px). Heights and boxes are unchanged.
+  - Docs: https://raft-design.botiverse.build/foundations/shape/#stroke-widths
+
+## [0.107.1](https://github.com/botiverse/raft-design/compare/v0.107.0...v0.107.1) (2026-11-28)
+
+### Added
+
+- **`messageCard().metaLine()`**: a recipe part for a card with a preview, its details on one small muted line at its foot (author · time · comments, then any news badges and an older version), which never wraps. ([#1493](https://github.com/botiverse/raft-design/pull/1493))
+  - Why: a card that showed a preview, such as a document card, said its title twice and spread its details over several wrapping lines, so on a phone one card took close to half the screen; a card with a preview now puts its title once at the top and its details in this one line.
+  - Affects: `flex min-w-0 items-center gap-1.5 whitespace-nowrap`, `text-caption`, `text-foreground-muted`. `messageCard().meta()` is unchanged and still wraps. The caller writes the dots between the parts and puts `truncate` on the part that should give way first.
+  - Docs: https://raft-design.botiverse.build/patterns/cards-in-messages/#a-card-with-a-preview
+
+## [0.107.0](https://github.com/botiverse/raft-design/compare/v0.106.3...v0.107.0) (2026-11-28)
+
+### Changed
+
+- **A phone sheet fits its content, up to 90% of the screen** ([Dialog › The sheet](https://raft-design.botiverse.build/components/dialog/#the-sheet)): below 768px `DialogSheetContent` is as tall as its content, capped at 90%, and a longer body scrolls inside. When the content changes height (the next step, a growing text box) the sheet animates to the new height over 200ms with `ease-slide`; with reduced motion it changes at once. With the on-screen keyboard up, the sheet sits on the keyboard and is at most the space above it; a short sheet keeps its height. ([#1482](https://github.com/botiverse/raft-design/pull/1482))
+  - Why: the sheet was always 90% tall (`h-[90dvh]`), so a step with one field left the lower half empty. Apple's HIG and Material 3 both size a sheet to its content first.
+  - Affects: `DialogSheetContent` takes `h-(--dialog-sheet-height,auto) max-h-[90dvh]` instead of `h-[90dvh]`; a ResizeObserver pins the old and new heights so CSS can transition `height`, and unpins it at the end. With the keyboard up it is placed with `bottom` and `maxHeight` instead of a fixed `top` and `height`. A body that fills what it is given (a `ChoiceList` with `fill`) no longer forces 90%. A width or cap change (window resize, keyboard) is not animated. Desktop and tablet dialogs are unchanged.
+  - Docs: https://raft-design.botiverse.build/components/dialog/#the-sheet
+- **A footer link in a phone sheet is a full-width outline button** ([Dialog › The sheet](https://raft-design.botiverse.build/components/dialog/#the-sheet)): a `TextLink` written first in `DialogFooter` moves to the end of the sheet's body as `Button variant="default" size="md"`, full width (32px tall, 44px hit area), instead of muted footnote text. ([#1482](https://github.com/botiverse/raft-design/pull/1482))
+  - Why: at the end of a sheet it is the only thing a finger must hit, which needs a Button ([TextLink](https://raft-design.botiverse.build/components/text-link/)), and with no hover on touch it read as plain text.
+  - Affects: the button keeps the link's children, `render` (an `<a href>` stays an `<a>`) and handlers; its `variant` and `className` are dropped. A `DialogFooterNote` stays footnote text. Desktop and tablet keep the TextLink.
+
+### Fixed
+
+- **Meter and Progress tracks show on any surface** ([Color › Hover overlays](https://raft-design.botiverse.build/foundations/color/#hover-overlays)): `MeterTrack` and `ProgressTrack` draw their empty track in translucent `fill-medium` instead of opaque `fill-muted`, so it lays a step darker than whatever the bar sits on. ([#1491](https://github.com/botiverse/raft-design/pull/1491))
+  - Why: a bar on a `fill-muted` block lost its track entirely (a stale usage card showed nothing at 0% and a floating pill at 61%), and on an inactive `fill-subtle` card it was barely visible.
+  - Affects: light, on white about #ECECEC (was #F3F3F3), on `fill-muted` about #E1E1E1; dark, on cards and popovers about the old `fill-muted`, on the canvas a little lighter. A bar over an image keeps its `layer-card` track.
+  - Docs: https://raft-design.botiverse.build/components/meter/
+
+## [0.106.3](https://github.com/botiverse/raft-design/compare/v0.106.2...v0.106.3) (2026-11-27)
+
+### Changed
+
+- **Light warning surfaces are amber, distinct from danger** ([Color › Meanings of color](https://raft-design.botiverse.build/foundations/color/#meanings-of-color)): in light mode `warning-soft` and `warning-muted` move from a pale orange to amber, so a warning banner, notice, badge or icon tile beside a danger one reads as a different color at a glance, not only by its icon. Dark mode, the solid `warning`, `warning-strong`, `warning-graphic` and the Todo chip's `task-status-todo-soft` are unchanged. ([#1478](https://github.com/botiverse/raft-design/pull/1478))
+  - Why: a pale wash of the warning orange reads pink, and next to `danger-soft` (hue 20) or `danger-muted` (hue 23) a warning banner looked like a danger one; the two washes now sit about 50° apart in hue.
+  - Affects: light `warning-soft` `oklch(0.9413 0.0275 40.2)` → `oklch(0.94 0.045 72)`; light `warning-muted` `palette-orange-200` (`oklch(0.892 0.053 43.23)`) → `oklch(0.892 0.085 72)`. Text keeps its contrast: `foreground` 15.7:1 on `warning-soft` and 13.5:1 on `warning-muted`, `foreground-hint` 4.9:1 and 4.7:1, `warning-strong` 9.3:1 and 7.9:1. Painted by `Banner` and `PanelNotice` (`status="warning"`), `Badge` (`appearance="soft" variant="warning"`), `IconTile` (`warning`), `NotificationCenter`'s error and warning icons and a failed reaction's flash in `MessageReaction`.
+  - Docs: https://raft-design.botiverse.build/foundations/color/#meanings-of-color
+
+## [0.106.2](https://github.com/botiverse/raft-design/compare/v0.106.1...v0.106.2) (2026-11-26)
+
+### Changed
+
+- **List popups shrink and scroll on their side before flipping; the side axis is the last resort** ([Elevation › Popups](https://raft-design.botiverse.build/foundations/elevation/#popups), [DropdownMenu › Long menus](https://raft-design.botiverse.build/components/dropdown-menu/#long-menus), [Popover › A long popover](https://raft-design.botiverse.build/components/popover/#a-long-popover)): `DropdownMenuContent`, `SelectContent`, `ComboboxContent`, ComboboxSelect on a desktop and a `PopoverContent` with a `PopoverBody` stay on the side they open on and shrink to the room there, scrolling their list, as long as it holds five rows (`--popup-list-min-height`: 178px with a mouse, 188px on a touch screen). With less they flip to the other side, and they open beside the trigger only when neither side holds five rows.
+  - Why: Base UI's flip measured the whole list, so a list taller than the room on either side opened beside its trigger at full height (the 30 readers under an Artifact's "4 viewing" in a 900px window), and a menu with 300px under its trigger flipped above it.
+  - Affects: the menus, Select and Combobox lists are capped by the new `max-h-popup-list` utility instead of `max-h-(--available-height)`: five rows on the pass that picks the side, then 4px short of `--available-height`. `SelectContent` and `ComboboxContent` are flex columns (`flex flex-col`), so their list shrinks inside the cap instead of being clipped; so is ComboboxSelect's popup. Their `collisionAvoidance` defaults to `LIST_POPUP_COLLISION_AVOIDANCE` (`fallbackAxisSide: "end"`; Base UI's default for menus, selects and comboboxes is `"none"`, never beside); a `collisionAvoidance` you pass replaces it. A `PopoverContent` with a `PopoverBody` takes the cap through `has-data-[slot=popover-body]:max-h-popup-list`; one without a body flips whole, as before. `ContextMenuContent`, tooltips and preview cards are unchanged.
+
+### Fixed
+
+- **A submenu opens beside its item** ([DropdownMenu › Behavior](https://raft-design.botiverse.build/components/dropdown-menu/#behavior)): a `DropdownMenuContent` inside a `DropdownMenuSubmenu` opens to the end side of its item, its first item level with it. Where it doesn't fit it flips to the other side, and where it fits on neither side it slides along the window's edge, still level with its item; it never drops above or below it.
+  - Why: `DropdownMenuContent` defaulted `side` to `"bottom"` for submenus too, so a submenu opened below its item, over the menu's next items, and did not read as coming out of it.
+  - Affects: inside a `DropdownMenuSubmenu`, `DropdownMenuContent` defaults to `side="inline-end"`, `sideOffset={4}`, `alignOffset={-4}`, `sticky` and `collisionAvoidance` `{ side: "flip", align: "flip", fallbackAxisSide: "none" }`; props you pass replace them. It keeps the list popup's height cap. A menu (`DropdownMenuContent` outside a submenu) is unchanged.
+- **ContextMenu: a submenu opens beside its item as a DropdownMenu's does** ([ContextMenu › Behavior](https://raft-design.botiverse.build/components/context-menu/#behavior)): a `ContextMenuContent` inside a `ContextMenuSubmenu` takes the same position as a DropdownMenu submenu: the end side of its item (`inline-end`, so it follows the writing direction), its first item level with it, flipped to the other side where only that side has room, slid along the window's edge where neither has.
+  - Why: it opened to the right whatever the writing direction, never flipped (`side: "shift"`), so at the window's right edge it slid over the menu even where the left had room, and its first item sat 4px below its item's.
+  - Affects: inside a `ContextMenuSubmenu`, `ContextMenuContent` defaults to `side="inline-end"`, `sideOffset={4}`, `alignOffset={-4}`, `sticky` and `collisionAvoidance` `{ side: "flip", align: "flip", fallbackAxisSide: "none" }`; props you pass replace them. The menu itself still opens at the point and shifts.
+
+## [0.106.1](https://github.com/botiverse/raft-design/compare/v0.106.0...v0.106.1) (2026-11-26)
+
+### Fixed
+
+- **DropdownMenuContent, ContextMenuContent**: a menu is never wider than the window. It is as wide as its longest item, at least 240px, and capped at the room the positioner leaves it across the window; an item longer than that wraps (a plain label) or is cut with an ellipsis (a label in `…ItemLabel`) inside the menu. Submenus are capped the same way. ([#1470](https://github.com/botiverse/raft-design/pull/1470))
+  - Why: the menu had a minimum width and no maximum, so an item longer than the window made the menu as wide as the item and it ran past the window's right edge (in a 320px window, a 320px menu at x=5 with 310px of room).
+  - Affects: the popup gets `max-w-(--available-width)` beside its `min-w-60`; a `className` max width still replaces it. `DropdownMenuPopup` and `ContextMenuPopup`, outside a positioner, have no `--available-width` and are unchanged.
+  - Docs: https://raft-design.botiverse.build/components/dropdown-menu/#width
+
+## [0.106.0](https://github.com/botiverse/raft-design/compare/v0.105.2...v0.106.0) (2026-11-26)
+
+### Design System
+
+- **Long menus and popovers scroll inside the room they have** ([DropdownMenu › Long menus](https://raft-design.botiverse.build/components/dropdown-menu/#long-menus), [Popover › A long popover](https://raft-design.botiverse.build/components/popover/#a-long-popover), [Elevation › Popups](https://raft-design.botiverse.build/foundations/elevation/#popups)): a popup is capped at the space left between its trigger and the window's edge, and what doesn't fit scrolls inside it, never clipped. The highlighted item of a menu stays in view and clear of the fade; the cut edges fade over up to 24px; an action on the whole list stays below the items (`DropdownMenuPinnedFooter`); a popover keeps its header and buttons and scrolls its body. Changed in this release: `DropdownMenuContent`, `ContextMenuContent`, `PopoverContent`, `PopoverBody`, `PreviewCardContent`, `PreviewCardBody`.
+  - Why: the four popups were capped at `--available-height` with `overflow-hidden`, so the end of a long list (Apps in the rail's More, a server's sections, the readers of an Artifact) was cut off and could not be reached by any means (Artea, slock #17004).
+  - Docs: https://raft-design.botiverse.build/components/dropdown-menu/#long-menus
+- **A large form dialog's sections pane supplies their inset** ([Forms › The large form dialog](https://raft-design.botiverse.build/patterns/forms/#the-large-form-dialog), [FormSection](https://raft-design.botiverse.build/components/form-section/#behavior)): the pane the sections scroll in pads its content by `--surface-inset` on every side, the top included, since a `FormSection` starts flush with its container.
+  - Why: with only a side inset, the first section's heading and status chip met the header's seam and ran under the scrollbar's end (slock #17004).
+
+### Added
+
+- **`DropdownMenuPinnedFooter` and `ContextMenuPinnedFooter`** (work in progress, from `@botiverse/raft-ui/wip`): items kept below a long menu's scrolling items, after a separator, at any scroll. Write it as the menu's last child; the arrow keys reach it after the last item.
+
+### Changed
+
+- **DropdownMenuContent, ContextMenuContent**: the items scroll inside the popup's height cap, in a ScrollArea with the popup's 4px padding on its content and its edges faded; Base UI's keyboard highlight scrolls the item into view, 24px clear of the cut edge. A menu that fits renders as before: no scrollbar, no fade, the same 4px around the items and separators to the popup's edge.
+  - Affects: the popup's own padding is now `p-0` and its children sit in `[data-slot=dropdown-menu-scroll]` / `[data-slot=context-menu-scroll]` (a ScrollArea) instead of directly on the popup, followed by an empty `…-pinned-footer-host`. `className` still sizes the popup; a layout class meant for the items (`flex-row`, a grid, a `[&>…]` selector) now applies to the popup, not to them: wrap the items in an element of your own for that. A scroller of your own inside a menu (a ScrollArea with `p-1` content and the popup's `className="p-0"`, as a local `ScrollingMenuContent` does) can be removed, and its `footer` becomes a `DropdownMenuPinnedFooter`; until it is removed its items are inset 8px instead of 4px. `MessageReactionPickerContent` keeps its one row on the popup.
+- **PopoverContent, PreviewCardContent**: the panel is a flex column (`flex flex-col`), and `PopoverHeader`, `PopoverSeparator`, `PopoverActions`, `PreviewCardHeader`, `PreviewCardSeparator`, `PreviewCardSubtitle`, `PreviewCardActions` and `PreviewCardFooter` don't shrink. **PopoverBody** and **PreviewCardBody** are a ScrollArea (`min-h-0`, faded edges, `overscroll="contain"`): they scroll when the panel is capped, and are a tab stop while they overflow.
+  - Affects: `PopoverBody` and `PreviewCardBody`'s `className` is still the content's (its inset, its gap: `className="flex flex-col gap-3"` or `"p-0"` keeps working), now inside a scroller (`[data-slot=popover-body]` / `[data-slot=preview-card-body]`, the content being its `[data-slot=scroll-area-content]`); their `ref` and native props (`role`, `aria-label`, `data-*`) are the scroller's, and a new `scrollClassName` styles it. The scroller clips what its content draws past its box (a ring, a marker that overhangs the panel): a body that must not clip, in a popup that is `overflow-visible` and never capped, passes `scrollClassName="overflow-visible"`. A popover that already put a ScrollArea inside its `PopoverBody` (`min-h-0 flex-1`, negative margins) can drop it; one of its own parts needs `min-h-0` on each box between the panel and its ScrollArea.
+
+### Fixed
+
+- **Switch**: a disabled switch that is on keeps the on look, faded as a whole to `opacity-dimmed`: the yellow `selected` sticker, its ink edge (and the die-cut edge in dark mode) and the white knob at 60%. A disabled switch that is off is unchanged.
+  - Why: a disabled switch took the shared gray disabled look whether it was on or off, so the two differed only by where the knob sat; in dark mode both tracks were the same dark gray, and a read-only settings list couldn't be read at a glance.
+  - Affects: `[data-checked][data-disabled]` on `Switch`: track `bg-fill-muted` → `bg-selected`, border `foreground-disabled` → `sticker-ink`, plus `opacity-dimmed` (0.6) on the whole switch; `SwitchThumb` `bg-fill-muted` with a `foreground-disabled` ring → `sticker-paper` with a `sticker-ink` ring.
+  - Docs: https://raft-design.botiverse.build/components/switch/#states
+
+## [0.105.2](https://github.com/botiverse/raft-design/compare/v0.105.1...v0.105.2) (2026-11-25)
+
+### Design System
+
+- **Words in a status color take the `-strong` token** ([Color › Contrast](https://raft-design.botiverse.build/foundations/color/#contrast)): text in a status color uses that family's `-strong` token (`success-strong`, `warning-strong`, `danger-strong`, `info-strong`, `attention-strong`), never the sticker color, and an icon that goes with the words takes the same ink. Fills keep the sticker color, and a bare chart mark takes `warning-graphic`. Changed in this release: `Text`. ([#1455](https://github.com/botiverse/raft-design/pull/1455))
+  - Why: the sticker colors are made for fills that carry ink type. As text on white, `success` is 1.64:1, `warning` 2.03:1 and `danger` 2.76:1, below the 4.5:1 that text needs.
+  - Docs: https://raft-design.botiverse.build/foundations/color/#contrast
+
+### Fixed
+
+- **Text** (`Text.Heading`, `Text.Sans`, `Text.Mono`): the `success`, `warning`, `danger` and `accent` tones color their words with the family's `-strong` ink, so every tone is at least 4.5:1 on the canvas, the sidebar, a card and a popover, in both modes and every theme. ([#1455](https://github.com/botiverse/raft-design/pull/1455))
+  - Why: these three tones used the sticker colors (1.64:1 to 2.76:1 on white), and `accent` used `attention-700`, which is 2.15:1 on the dark canvas.
+  - Affects: `success` `text-success` → `text-success-strong` (light 10.4:1, dark 11.6:1 on the canvas). `warning` `text-warning` → `text-warning-strong` (11.1:1, 9.6:1). `danger` `text-danger` → `text-danger-strong` (6.1:1, 8.9:1). `accent` `text-attention-700` → `text-attention-strong` (6.1:1, 9.9:1). `information`, `primary`, `note`, `muted` and `default` are unchanged. A class of your own that colored a tone's words `-strong` (`className="text-warning-strong"`) can be removed.
+  - Docs: https://raft-design.botiverse.build/components/text/#variants
+
+## [0.105.1](https://github.com/botiverse/raft-design/compare/v0.105.0...v0.105.1) (2026-11-25)
+
+### Fixed
+
+- **Panel, PanelHeader, PanelFooter**: inside a sheet (`DrawerContent`, or `DialogSheetContent` on a phone) they paint the sheet's `layer-popover` instead of their column's `layer-canvas`, so the sheet is one surface from the grab handle down; `PanelHeader` keeps its `line-seam`. **ConversationPanelRoot**, **ConversationPanelFooter**, **ThreadPanelRoot** and **ThreadPanelFooter** keep `layer-canvas` in a sheet, so a conversation or a thread in a sheet changes only in its head (`PanelHeader`, `ThreadPanelHeader`). Beside the page they are unchanged. ([#1451](https://github.com/botiverse/raft-design/pull/1451), [#1453](https://github.com/botiverse/raft-design/pull/1453))
+  - Why: in dark mode `layer-canvas` is darker than `layer-popover`, so a panel opened as a bottom sheet showed its head as a band between the handle and the list, against Drawer's rule that the sheet is one surface; callers had to pass a class of their own to undo it.
+  - Affects: inside `[data-slot=drawer-content]` or a phone sheet's `[data-slot=dialog-content][data-sheet]`, the background of `Panel`, `PanelHeader`, `PanelFooter` and `ThreadPanelHeader` is `layer-popover` (dark: `oklch(0.2213 …)` → `oklch(0.2802 …)`; light: white either way). A background class of your own on them is overridden inside a sheet, unless it is written with the same variant (`in-data-[slot=drawer-content]:bg-*`); a surface of your own inside the panel (a list on `layer-card`) is unchanged. A class such as `in-data-[slot=drawer-content]:bg-transparent` passed to do the same can be removed.
+  - Docs: https://raft-design.botiverse.build/components/panel/#rules
+
+## [0.105.0](https://github.com/botiverse/raft-design/compare/v0.104.0...v0.105.0) (2026-11-25)
+
+### Design System
+
+- **A focus ring where its container clips** ([States › Focus](https://raft-design.botiverse.build/foundations/states/#focus), [Elevation › Focus ring](https://raft-design.botiverse.build/foundations/elevation/#focus-ring)): where something around an element clips what is past its box (a row or a list that scrolls, an edge fade, `overflow-hidden`), the ring is kept whole. First the container makes room: it keeps the ring's reach inside its box as padding and gives it back with a negative margin, so the ring stays outside the element. Only where the container can't make room is the ring drawn inside the element (`inset-ring-2`). An element whose content runs to its sides draws the ring on a shape of its own. Changed in this release: `TabsList`, `TabsTab`, `ConversationPanelTabs`. ([#1448](https://github.com/botiverse/raft-design/pull/1448))
+  - Why: a row of tabs that scrolls sideways cut its focused tab's ring to two side bars, which doesn't read as a ring.
+  - Docs: https://raft-design.botiverse.build/foundations/states/#focus
+
+### Breaking Changes
+
+- **TabsList** keeps room inside its box for what its tabs draw past theirs, and gives it back with a negative margin. **TabsTab**'s keyboard focus ring is now whole in a row that scrolls, in both variants. ([#1448](https://github.com/botiverse/raft-design/pull/1448))
+  - Why: the row clips whatever is drawn past its box (it scrolls, and its edge fade is a mask). In a sideways row the focus ring lost its top and bottom, a selected underline tab showed no ring at all, and in dark mode the selected sticker's light outer edge was cut too.
+  - Affects: a sticker row (`variant="default"`) keeps 4px on every side (`p-1 -m-1`, `max-w-[calc(100%+8px)]`). Its tabs keep the outward `focus-ring`, outside the ink edge too, and the focused tab is raised (`z-raised`) over the 2px gap. A sideways underline row keeps 10px at each end (`px-2.5 -mx-2.5`, `max-w-[calc(100%+20px)]`). An underline tab draws a 2px inset ring in `foreground` on a `::before` shape the control's height, 10px past the text on each side, apart from the selected line. A tab reached with the arrow keys scrolls clear of the 24px edge fade plus the ring's reach (`scroll-padding-inline`). `ConversationPanelTabs` resets the row's margin (`m-0`), since its padding is the room. A row with no classes of its own lays out as before: tabs in the same place, the same height.
+  - Migrate: if you set a `TabsList`'s own padding or width, set its margin too. With `p-*`/`px-*`/`py-*`, add `m-0` (or `mx-0`/`my-0` for the axis you padded) and keep at least 4px of padding (10px at the ends of an underline row). With `w-full`, use `w-[calc(100%+8px)]` instead (`w-[calc(100%+20px)]` on a sideways underline row), which keeps the tabs' place and the room; `m-0` only on a row that sets its own padding. Otherwise the row's tabs move by the margin and the ring is clipped again. In slock: `HumanAvatarBuilderDialog` (drop its own `p-0.5`), `BrowserTabStrip` (`w-full overflow-hidden`) and feature-flag-admin's `FlagScreens` (`w-full px-(--column-margin) py-2`, and the underline row's `pr-3`).
+  - Docs: https://raft-design.botiverse.build/components/tabs/#focus
+
+## [0.104.0](https://github.com/botiverse/raft-design/compare/v0.103.4...v0.104.0) (2026-11-25)
+
+### Design System
+
+- **Tooltips on a touch screen, and who owns a long press** ([Tooltip › Touch screens](https://raft-design.botiverse.build/components/tooltip/#touch-screens), [States › Dragging on a touch screen](https://raft-design.botiverse.build/foundations/states/#dragging-on-a-touch-screen)): on a touch screen a tooltip opens on a press and hold, on a disabled button too (`focusableWhenDisabled`); a long press belongs to the layer that owns it (a long-press menu, a touch drag, a link), and the tooltip takes it only when nothing else wants it. Changed in this release: `TooltipTrigger`, and the long-press owners `ContextMenuTrigger`, `SortableTabsTab`, `SortableComposerAttachment` and `TaskDraggable`. ([#1443](https://github.com/botiverse/raft-design/pull/1443))
+  - Why: a touch screen has no hover, so a tooltip never opened there and a disabled button's reason, which the design system allows in its tooltip, was out of reach on a phone; the native apps' tooltip already opens on a long press, and the web now does the same.
+  - Affects: the hold is the design system's long press, 500ms, with the same 10px slop as a touch drag; the tooltip closes 1.5s after the finger lifts, or at a tap elsewhere.
+  - Docs: https://raft-design.botiverse.build/components/tooltip/#touch-screens
+
+### Breaking Changes
+
+- **TooltipTrigger** opens its tooltip on a 500ms press and hold on a touch screen, except on a link or inside an element marked `data-long-press-owner`; new props `openOnLongPress` and `openOnTap`. ([#1443](https://github.com/botiverse/raft-design/pull/1443))
+  - Why: a disabled button's reason in a tooltip couldn't be read by touch, and a long press that both a tooltip and its row's menu answered would open both at once.
+  - Affects: a hold doesn't press the trigger (its click is swallowed); moving more than 10px first, or the browser scrolling, opens nothing. A link keeps its own long press (the system's link menu). `ContextMenuTrigger`, a reorderable `SortableTabsTab`, `SortableComposerAttachment` and an enabled `TaskDraggable` now render `data-long-press-owner=""`, so the tooltips inside them leave the hold to their menu or drag. `openOnLongPress`: unset follows that rule, `true` takes the hold even inside an owner (the trigger renders `data-tooltip-long-press=""` and stops its `touchstart` and `contextmenu` there), `false` turns it off. `openOnTap` (for a button that only explains, an ⓘ) opens on a tap and closes on the next, and makes `closeOnClick` default to `false`. New exports `LONG_PRESS_OWNER_ATTRIBUTE` and `TOOLTIP_LONG_PRESS_ATTRIBUTE`. Mouse, pen and keyboard are unchanged.
+  - Migrate: mark every element that runs its own touch long press outside raft-ui's (a row with a touch menu, a drag handle or a sortable item of the app's own) with `data-long-press-owner`; otherwise the tooltips inside it open together with its menu or its drag. Inside one, give a disabled button whose reason must still show `openOnLongPress`, and make the owner's own DOM touch listener skip a touch that starts inside `[data-tooltip-long-press]`. A disabled button with a reason needs `focusableWhenDisabled`: a natively `disabled` one takes no touch, so its tooltip never opens. In slock: the message row (its touch menu), the side section's drag grip, the rail's sortable places and the workspace strip's sortable avatars.
+  - Docs: https://raft-design.botiverse.build/components/tooltip/#touch-screens
+
+## [0.103.4](https://github.com/botiverse/raft-design/compare/v0.103.3...v0.103.4) (2026-11-25)
+
+### Design System
+
+- **Wide touch heads** ([Spacing › Heights](https://raft-design.botiverse.build/foundations/spacing/#heights)): by touch from 768px (a tablet, an unfolded foldable, a phone held sideways that wide) a head is 48px, not the phone's 56px, and its bar buttons are 36px with a 20px icon; their hit area still reaches 44px. New token `bar-icon-size`, and a fourth token context, `wideTouch`. Changed in this release: `PanelAction`, `PanelSplitAction`, `PanelTitleTrigger`, `SelectionToolbar`, `Drawer`'s close button, and every head that reads `header-height`. ([#1416](https://github.com/botiverse/raft-design/pull/1416))
+  - Why: a wide touch screen has room for more of the content, not for taller heads, and a 44px button with 2px above and below crowded the head; the web now draws the wide touch layout the native apps draw.
+  - Affects: by touch from 768px, `header-height` 56px → 48px, `bar-button-size` 44px → 36px; new `bar-icon-size` (22px on a phone, 20px by touch from 768px, 18px on a desktop); `tokens.json` gains the `wideTouch` extension and `tokens.resolved.json` a `wideTouch` value on every numeric token (the phone's value where a token has none). Phones and desktops are unchanged.
+  - Docs: https://raft-design.botiverse.build/foundations/spacing/#heights
+
+### Fixed
+
+- **Frame insets (`Popover`, `DropdownMenu`, `ContextMenu`, `Select`, `Combobox`, `ComboboxSelect`, `Tooltip`, `PreviewCard`, `CoachMark`, `NotificationCenter`, `MobileNavServerPopover`, `ToastPositioner`, `ComposerSuggestionList`)**: `--raft-frame-inset-start` and `--raft-frame-inset-end` are the corners of the window's top band (`--raft-frame-inset-top`), not columns down its sides. A popup anchored under the band keeps its own padding from the window's edge; only one anchored in the band (a title-bar control, or a context menu opened in the bar) keeps 8px clear of a corner. ([#1441](https://github.com/botiverse/raft-design/pull/1441))
+  - Why: the corners bounded every popup for the window's whole height, so under a desktop title bar every popup opened near the left edge (the macOS traffic lights) moved about 100px in, and near the right edge (the Windows and Linux caption buttons) about 146px in.
+  - Affects: the collision boundary's left and right edges are decided each time a popup is placed, from its anchor, and a popup's left and right collision padding is its own again (8px, or Base UI's 5px); a popup portaled into a container of its own, or given a `collisionBoundary`, takes the top band in its padding but not the corners; `ContextMenuTrigger` records the point the menu opens at, so a menu opened in the bar still clears the corner. A full-height column, such as a foldable phone's system column, is reported as `--raft-frame-column-start` / `--raft-frame-column-end`, which raft-ui doesn't read yet.
+  - Docs: https://raft-design.botiverse.build/patterns/page-structure/#frame-insets
+
+## [0.103.3](https://github.com/botiverse/raft-design/compare/v0.103.2...v0.103.3) (2026-11-24)
+
+### Fixed
+
+- **Frame insets (`useFrameInsets`, `frameCollisionBoundary`)**: opening a positioned popup (`Popover`, `DropdownMenu`, `Select`, `Combobox`, `ComboboxSelect`, `ContextMenu`, `Tooltip`, `PreviewCard`, `NotificationCenter`, `MobileNavServerPopover`, `ComposerSuggestionList`) no longer stalls the main thread when `--raft-frame-inset-*` holds a `calc()` or `env(titlebar-area-*)` expression on an overlay title bar. ([#1412](https://github.com/botiverse/raft-design/pull/1412))
+  - Why: custom properties keep `calc()` and `env(titlebar-area-*)` unparsed in `getComputedStyle(document.documentElement)`, so every collision-boundary read created, measured, and removed a temporary `<div>` on `<html>`, flipping `body:last-child` and `body:only-child` dozens of times per open; `env(titlebar-area-*)` now resolves directly from `navigator.windowControlsOverlay`, measurements are cached per document, and any remaining non-`px` fallback reuses a single contained probe on `document.body`.
+  - Affects: `frameCollisionBoundary`, `useFrameInsets` (which also updates on `windowControlsOverlay` `geometrychange`), and every popup positioner reading `--raft-frame-inset-top`, `--raft-frame-inset-bottom`, `--raft-frame-inset-start`, and `--raft-frame-inset-end`; popup placement and the 8px frame margin are unchanged.
+  - Docs: https://raft-design.botiverse.build/patterns/page-structure/#frame-insets
+
+## [0.103.2](https://github.com/botiverse/raft-design/compare/v0.103.0...v0.103.2) (2026-11-23)
+
+v0.103.1 was tagged but not published; this release carries its fix, with `@botiverse/ricons` 0.2.0.
+
+### Fixed
+
+- **Popover, DropdownMenu, Select, Combobox, ComboboxSelect, NotificationCenter, MobileNavServerPopover**: a click into an `<iframe>` outside the popup now closes it, as a click outside does, with `reason: "outside-press"` (the event is the window's `blur`). A click into a frame inside the popup, and the window losing focus to another app, leave it open; a CoachMark stays open as before. ([#1405](https://github.com/botiverse/raft-design/pull/1405))
+  - Why: a press in a frame, a cross-origin one above all, reaches the frame's document and never the page's, so Base UI's outside-press dismissal never saw it and a non-modal popover stayed open, against popover.md's "closes on a click outside". Making it `modal` to work around that blocks text selection and scrolling behind it.
+  - Affects: the shared positioner hook (`usePopupAnchorDismiss`) listens for its own window's `blur` while open and closes when focus has moved to an `<iframe>` outside the popup, also in another window's document under `PortalContainerProvider`. Each root above passes `onOpenChange` through a wrapper that reports that close as an outside press. Tooltip, PreviewCard, ContextMenu and submenus are unchanged.
+  - Docs: https://raft-design.botiverse.build/components/popover/
+
+## [0.103.0](https://github.com/botiverse/raft-design/compare/v0.102.24...v0.103.0) (2026-11-23)
+
+### Design System
+
+- **Helper text** ([Writing › Helper text](https://raft-design.botiverse.build/content/writing/#helper-text)): an explanatory line exists only if, without it, the reader would miss a consequence (something lost: `consequence`), not know who will see it or whom it affects (`audience`), or not know how to recover from a failure (`recovery`). Everything else is cut or done by the layout; numbered setup steps are not explanations and stay as body text. The muted tier is for helper text, and `Text`'s hint tone is named `note` ([Typography › Color tiers](https://raft-design.botiverse.build/foundations/typography/#color-tiers)). ([#1398](https://github.com/botiverse/raft-design/pull/1398))
+  - Why: grey explanatory lines had become the default way to fill space (taglines, restated labels, statuses), so readers learned to skip the few that mattered; the rule is now a type, checked where the line is written.
+  - Affects: every explanation slot listed under Breaking Changes, `DialogBody`, `AlertDialogBody`, `Text`, and the docs app's examples, whose lines were each wrapped with their reason, cut, or moved to a data part.
+  - Docs: https://raft-design.botiverse.build/content/writing/#helper-text
+- **Row actions**: an icon-only action on a line of a row or a card (a comment header's More, a list row's trailing action) is 28px with every pointer, with a 44px hit area; it was a bar button by rule, with no Button size to draw it, so it shipped at 34px. New component token `row-action-size`. ([#1397](https://github.com/botiverse/raft-design/pull/1397))
+  - Why: the rule gave a row's actions 28px while Button's smallest icon size was 34px with a mouse, so the rule and the component disagreed and row actions outweighed the line they sit on.
+  - Affects: `row-action-size` 28px, written as `var(--bar-button-size)` on a desktop (28px); `bar-button-size` no longer lists a row's actions; utility `size-row-action`, known to tailwind-merge. Button `icon-sm` reads it.
+  - Docs: https://raft-design.botiverse.build/foundations/spacing/#hit-targets
+
+### Breaking Changes
+
+- **Button** `size="icon-sm"`: no longer a deprecated alias of `icon-md`; it is the row action, a 28px square (`row-action-size`) with a 16px icon at `radius-chip`, whose transparent `::after` reaches 44px on a touch screen and with a mouse. Every variant takes it; `ghost` is the one to use. The `button-sizes` codemod no longer renames `icon-sm`. ([#1397](https://github.com/botiverse/raft-design/pull/1397))
+  - Why: a comment header's More and a list row's trailing action had to be the 34px `icon-md`, which looked too big beside a line of text; the name `icon-sm` fits the 28px step between nothing and `icon-md`.
+  - Affects: `icon-sm` 32px on a touch screen and 34px with a mouse (18px icon) → 28px everywhere (16px icon). `ButtonSize` gains `icon-sm`; `DeprecatedButtonSize` loses it. `on-frame` at `icon-sm` is no longer the frame item; use `icon-md` on the frame.
+  - Migrate: before upgrading, change every `size="icon-sm"` that should keep its size to `icon-md` (the previous codemod did this); keep `icon-sm` only on an action on a row's or a card's line. A line takes at most one row action; a second goes in its More (⋮). In slock three places use `icon-sm` today and become 28px: `PinnedArtifactRow.tsx` (the pinned row's More, intended), `ConnectedAppUrlLink.tsx` (copy beside a URL, intended) and `LastMigration.tsx` (the notice's × through `CloseButton`, whose `-my-1 -me-1` may no longer be needed); check each when upgrading.
+  - Docs: https://raft-design.botiverse.build/components/button/#row-actions
+- **Explanation slots take only a `HelperText`**: `FieldDescription`, `FormSection`'s `description`, a `ChoiceList` item's `description`, `SelectItemDescription`, `DialogDescription`, `AlertDialogDescription`, `DrawerDescription`, `PopoverDescription`, `EmptyStateDescription`, `CardDescription`, `CardFooter`, `BannerDescription`, `DialogFooterNote` (work in progress), `MessageActionCardHint`, `MessageActionCardHeaderDescription`, `MessageActionCardScopeDescription` and `MessageActionCardActionsNote`. A `HelperText` is made only by `helperText(content, { why, about })`: `content` is any `ReactNode` (a string, a formatted message, a `TextLink` inside a sentence), `why` is `"consequence"`, `"audience"` or `"recovery"`, and `about` names the thing the line is about. Each slot renders the content with `data-why` and `data-about`, and in development warns once when it is given anything else, which it still renders. `ToastDescription`, `NotificationCenterItemBody`, `EmptyStateTitle`, `ListRowDescription` and the status and data parts are unchanged. ([#1398](https://github.com/botiverse/raft-design/pull/1398))
+  - Why: a sentence that names no consequence, audience or way out is noise; making each slot take an object that says why it is there puts the reason next to the sentence, where a reviewer can delete it, and a bare string can't be passed by accident.
+  - Affects: the `children` of each slot is a required `HelperText` (`HelperTextSlotProps<P>`); `FormSection`'s `description` is `HelperText`; a ChoiceList item's `description` is `HelperText | readonly (HelperText | null | false | undefined)[]`. `DialogFooter` still finds a note by its content (an empty `helperText("")` draws nothing). Nothing renders differently for a line that is kept, except the two `data-` attributes.
+  - Migrate: wrap each explanatory line: `<FieldDescription>{helperText("Anyone with this link can join.", { why: "audience", about: "invite link" })}</FieldDescription>`. A line that names none of the three reasons is deleted. A status (waiting, saved, signed out) becomes a `BannerTitle`, a `Toast` or a live region; data (a handle, a time, a count, a topic) moves to a data part: `CardSubtitle`, `ListRowSubtitle`, a `*Meta` part, a ChoiceList item's `meta`, or `Text`. A rich line keeps its parts inside the content: `helperText(<>Older messages come back on Pro. <TextLink>View usage</TextLink></>, { why: "recovery", about: "message history" })`. To type `about` with the app's own nouns, augment `HelperTextRegister` (`declare module "@botiverse/raft-ui" { interface HelperTextRegister { about: "channel" | "agent" } }`). The type check lists every site; there is no codemod for this part.
+  - Docs: https://raft-design.botiverse.build/about/use-raft-ui/#helper-text-in-an-app
+- **`Text`**: `variant="muted"` takes only a `HelperText` as its children (the props are a union on `variant`); `variant="placeholder"` is renamed `variant="note"`; `Text.Heading` has no `muted` tone; `size="small"` and `size="caption"` draw in `foreground` and `Text.Mono size="meta"` in `foreground-hint`, where all three were `foreground-muted`. ([#1398](https://github.com/botiverse/raft-design/pull/1398))
+  - Why: a size that greyed its text made helper-grey lines without a reason, and `placeholder` hid that the tone is the notes tier.
+  - Affects: `Text.Sans size="small"` and `size="caption"` without a variant: `foreground-muted` → `foreground`; `Text.Mono size="meta"` without a variant: `foreground-muted` → `foreground-hint`; `group` unchanged. A tone chosen at runtime (`variant={quiet ? "muted" : "default"}`) no longer type-checks.
+  - Migrate: run `node node_modules/@botiverse/raft-ui/codemods/helper-text-renames.mjs src` for `placeholder` → `note`. Wrap a muted line in `helperText()` or give it another tone; split a runtime tone into the two cases. A `small` or `caption` line that should stay grey is either a `HelperText` (`variant="muted"`) or a note (`variant="note"`).
+  - Docs: https://raft-design.botiverse.build/components/text/
+- **Data parts named for what they hold**: `SearchEntityResultDescription` → `SearchEntityResultSubtitle`, `PreviewCardDescription` → `PreviewCardSubtitle`, `TaskCardDescription` → `TaskCardSubtitle`, `MobileNavServerPopoverRowDescription` → `MobileNavServerPopoverRowSubtitle` (and their `…Props` types), and `Step`'s `description` prop → `subtitle`. Their look and `data-slot` values are unchanged. ([#1398](https://github.com/botiverse/raft-design/pull/1398))
+  - Why: a `…Description` name belongs to the explanation slots, so a data line under it read as one.
+  - Affects: names only; nothing renders differently.
+  - Migrate: `node node_modules/@botiverse/raft-ui/codemods/helper-text-renames.mjs src` (needs `@babel/parser`).
+  - Docs: https://raft-design.botiverse.build/about/use-raft-ui/#codemods
+
+### Added
+
+- **`helperText()`, `isHelperText()` and the `HelperText`, `HelperTextWhy`, `HelperTextMeta`, `HelperTextAbout`, `HelperTextRegister` and `HelperTextSlotProps` types.** The brand is `Symbol.for("raft-ui.helper-text")`, so two copies of raft-ui in one app agree. ([#1398](https://github.com/botiverse/raft-design/pull/1398))
+  - Why: the explanation slots above take only a `HelperText`.
+  - Affects: a `why` outside the three warns once in development and throws under a test runner (`NODE_ENV=test` or Vitest), so a test that renders one fails.
+  - Docs: https://raft-design.botiverse.build/about/use-raft-ui/#helper-text-in-an-app
+- **`CardSubtitle`**: data about the card's subject under its title, where `CardDescription` would go (a handle, a time and place), in `foreground` at the description's size (`data-slot="card-subtitle"`). ([#1398](https://github.com/botiverse/raft-design/pull/1398))
+  - Why: with `CardDescription` taking only helper text, a card's data line needed a part of its own.
+  - Docs: https://raft-design.botiverse.build/components/card/
+- **Lint rule `raft-ui/no-muted-text`**, on as an error in `recommended.json`: a muted or hint text colour written by hand (`text-foreground-muted`, `text-foreground-hint`, `text-foreground-on-frame-muted`, `text-foreground-on-hud-muted`, as arbitrary values too, and an inline `color: "var(--foreground-muted)"`) in any string of the file, and body ink made see-through, which draws the same grey: `text-foreground/60` (any modifier, `/[0.6]` too), `text-(--foreground)/50`, `text-[var(--foreground)]/50`, `[color:var(--foreground)]/50`, an arbitrary colour or inline `color` that mixes `var(--foreground)` or gives it an alpha (`color-mix(in oklch, var(--foreground) 60%, transparent)`, `rgb(from var(--foreground) r g b / 0.6)`). An `opacity-*` class is not a colour and is not reported. A colour behind a state variant (`hover:`, `aria-*:` …) and a class on a self-closing element (an icon) are not reported; a kept one takes `// raft-ui: muted <reason>` on the line above. ([#1398](https://github.com/botiverse/raft-design/pull/1398))
+  - Why: the type keeps a bare sentence out of the slots, and the rule keeps it from going around them in a `<p className="text-foreground-muted">`.
+  - Affects: an app that extends `recommended.json` gets the rule with the upgrade, as an error.
+  - Docs: https://raft-design.botiverse.build/about/use-raft-ui/#lint-rules
+
+### Changed
+
+- **`DialogBody` and `AlertDialogBody`** draw their text in `foreground`, not `foreground-muted`. ([#1398](https://github.com/botiverse/raft-design/pull/1398))
+  - Why: the whole body was helper grey and took any content, so prose put there skipped the helper-text rule; a sentence that explains goes in `DialogDescription` or `AlertDialogDescription`.
+  - Affects: text set directly in either body: `foreground-muted` → `foreground`. A `DialogDescription` or `AlertDialogDescription` inside keeps its muted ink.
+  - Docs: https://raft-design.botiverse.build/components/dialog/
+
+## [0.102.24](https://github.com/botiverse/raft-design/compare/v0.102.23...v0.102.24) (2026-11-23)
+
+### Added
+
+- **Utilities for the component tokens**: `h-control-small` and `size-control-small` (32px; 34px on a desktop), `min-h-list-row` (56px on a touch screen, none with a mouse), `py-list-row-inset` (8px), `w-avatar-column` and `size-avatar-column` (35px), `gap-avatar-column-gap` (12px), `min-h-list-toolbar` (49px; 44px on a desktop) and `py-list-toolbar-air` (8px). tailwind-merge knows each one, so a `className` such as `h-10` replaces `h-control-small`. ([#1393](https://github.com/botiverse/raft-design/pull/1393))
+  - Why: the recipes that draw these sizes now read the tokens, so a size the apps share switches once, in the token layer.
+  - Affects: Button `md` and `icon-md`, PickerTriggerButton, FilterChip, Tabs, ToggleGroup, InputGroup `md`, Combobox, AppLinkCard, ListRow `default`, InboxItem, SearchEntity, MessageItem, MobileNav's least height, the TaskBoard column head and the TaskList section head, and the ListRow and InboxItem skeletons read them; they render as before except as listed under Changed. A `className` that sets a height on one of these (`h-8`, `h-10`) still replaces it, and now on a desktop too: before, the recipe's `md:pointer-fine:h-control` kept 34px there whatever the `className` said.
+  - Docs: https://raft-design.botiverse.build/foundations/tokens/#component-tokens
+
+### Changed
+
+- **InboxItem, SearchEntity and SearchMessage**: 8px above and below the content with a mouse in a window narrower than 768px too (`list-row-inset`), as on a desktop; it was 12px, a breakpoint's accident. SearchMessage takes the same 8px on a touch screen too, where it had 12px: a search result is the same row as an Activity item. InboxItem's leading slot is the 35px avatar column (`avatar-column-size`), not 36px. ([#1393](https://github.com/botiverse/raft-design/pull/1393), [#1394](https://github.com/botiverse/raft-design/pull/1394))
+  - Why: the rich row is one decision, shared with the apps: 8px above and below with every pointer.
+  - Affects: in a narrow window with a mouse, a two-line item 64 → 56px and a message result 8px shorter; on a touch screen a message result 8px shorter; the text of an item with a leading avatar or tile starts 1px earlier.
+  - Docs: https://raft-design.botiverse.build/components/inbox-item/
+- **The toolbar over a list on a phone**: TasksPanel's toolbar and Activity's controls read `list-toolbar`: 8px above and below their controls on a phone and a touch screen, 49px with the seam (it was 12px, 57px); on a desktop unchanged, a 44px header. ConversationPanel's tab row reads the same air, unchanged. ([#1394](https://github.com/botiverse/raft-design/pull/1394))
+  - Why: every page of a list has the same toolbar, shared with the apps (`list-toolbar-height`, Jasper, 2026-11-10).
+  - Affects: on a phone and a touch screen, the Tasks toolbar 8px shorter (55px with the Board / List track, which is 6px taller than a control) and Activity's controls 8px shorter; a narrow window with a mouse too. A desktop and a wide window are unchanged.
+  - Docs: https://raft-design.botiverse.build/foundations/tokens/#component-tokens
+- **SegmentedControl and Banner `sm`** read `control-height-small` for their 32px (34px on a desktop) instead of their own copy of it; they render as before. ([#1394](https://github.com/botiverse/raft-design/pull/1394))
+  - Why: the same switch written by hand drifts from the token; the size check now finds it.
+  - Affects: nothing renders differently.
+
+## [0.102.23](https://github.com/botiverse/raft-design/compare/v0.102.22...v0.102.23) (2026-11-22)
+
+### Design System
+
+- **Component tokens**: sizes the web and the iOS and Android apps both draw now live in `tokens.json`, with a rule for what goes in (only a decision both must follow; a web-only pixel stays in its recipe), how they are named, and the `// web-only: <reason>` comment a recipe line carries when it adds a breakpoint for a property a token owns. ([#1390](https://github.com/botiverse/raft-design/pull/1390))
+  - Why: the apps copied these sizes by hand from web recipes, where a phone, a narrow window with a mouse and a desktop each had their own breakpoints, and the copies drifted.
+  - Affects: new tokens `control-height-small` (32px; the control height, 34px, on a desktop), `list-row-min-height` (56px; 0px with a mouse), `list-row-inset` (8px), `list-toolbar-air` (8px), `list-toolbar-height` (49px; the header height, 44px, on a desktop), `avatar-column-size` (35px), `avatar-column-gap` (12px), `mobile-nav-height` (52px), `mobile-nav-inset-bottom-min` (8px). No component reads them yet, so nothing renders differently.
+  - Docs: https://raft-design.botiverse.build/foundations/tokens/#component-tokens
+
+### Added
+
+- **`fine` token values**: a token's extension can carry `fine`, its value with a mouse or a trackpad at any width. foundation.css declares it under `@media (pointer: fine)`, before the desktop block, so a token's `desktop` still wins from 768px; the token's own value stays the phone's and a touch screen's. ([#1390](https://github.com/botiverse/raft-design/pull/1390))
+  - Why: a size that follows the input rather than the width, such as a list row's least height, could only be written as a pointer query in each recipe.
+  - Affects: `list-row-min-height` is the first token with one.
+  - Docs: https://raft-design.botiverse.build/foundations/tokens/#how-foundationcss-is-generated
+- **`@botiverse/raft-ui/tokens.resolved.json`**: every numeric token (dimension, number, font weight, duration) resolved to a plain number for each context, `touch`, `fine` and `desktop`, with its references, `var()` and `calc()` evaluated; a dimension is in px, a duration in ms. ([#1390](https://github.com/botiverse/raft-design/pull/1390))
+  - Why: derived sizes in `tokens.json` are CSS expressions (`calc(var(--control-height) + 2 * var(--header-air))`) that a reader outside CSS, such as a native app, can't evaluate.
+  - Affects: nothing for a CSS consumer. A reader of `tokens.json`'s sizes can read this file instead.
+  - Docs: https://raft-design.botiverse.build/foundations/tokens/#resolved-values
+
+### Fixed
+
+- **Button**: a loading button no longer looks disabled. It keeps its border, fill, ink and ring, as button.md › Loading says (a primary keeps its pink, an outline its ink edge, a ghost draws no box), and its hover overlay stays off. A button that is `disabled` and `loading` still looks disabled. ([#1389](https://github.com/botiverse/raft-design/pull/1389))
+  - Why: loading makes a button `aria-disabled` so it keeps its focus, and the recipe's `aria-disabled:` grey applied to it too. Loading means the action is under way, not unavailable.
+  - Affects: every loading Button, including those in DialogCommit, AlertDialog and Banner. The aria-disabled grey classes are now `aria-disabled:not-data-[loading=true]:…`, and a Button's root carries `data-loading="true"` only while it is loading and not disabled. A `className` that overrides the disabled grey on the aria-disabled path (`aria-disabled:bg-…`) has to use the same prefix to replace it; Composer now does.
+  - Docs: https://raft-design.botiverse.build/components/button/
+
+## [0.102.22](https://github.com/botiverse/raft-design/compare/v0.102.21...v0.102.22) (2026-11-22)
+
+### Added
+
+- **`OpenInNewWindowIcon` (`@botiverse/ricons` 0.1.2): Open in new window** ([#1387](https://github.com/botiverse/raft-design/pull/1387)). Two stacked windows, the back one with a title bar, and a ↗ inside the front one. raft-ui 0.102.22 depends on ricons 0.1.2.
+  - Why: opening a thing in a Raft window or tab of its own had no icon, and Lucide's `external-link` means leaving Raft for the browser.
+  - Affects: nothing until an app uses it. Import it from `@botiverse/ricons`; keep `external-link` for a link that opens in the browser.
+  - Docs: https://raft-design.botiverse.build/components/icons/#action-icons
+
+## [0.102.21](https://github.com/botiverse/raft-design/compare/v0.102.20...v0.102.21) (2026-11-22)
+
+### Added
+
+- **ListRow**: an `action` prop (`data-action`) for a row that is one action, colored or not: its leading `ListRowIcon` is 18px, a labelled `lg` button's icon. A risk tone still implies it. ([#1381](https://github.com/botiverse/raft-design/pull/1381))
+  - Why: the 18px was keyed on `tone="warning" | "danger"`; once only Delete kept a tone, Stop agent, Restart / Reset, Archive and Leave channel went back to 20px beside an 18px Delete in the same card.
+  - Affects: rows that pass `action`. Nothing changes until a caller adds it; a danger zone's rows should all pass it.
+  - Docs: https://raft-design.botiverse.build/components/list-row/#an-actions-risk
+
+## [0.102.20](https://github.com/botiverse/raft-design/compare/v0.102.19...v0.102.20) (2026-11-22)
+
+### Fixed
+
+- **MessageItemToolbarButton**: shows its `aria-label` as a tooltip on hover and keyboard focus, with an optional `shortcut` after it; `tooltip` replaces the text and `tooltip={false}` leaves it out. Inside a caller's own `TooltipTrigger` it adds none, and an open tooltip doesn't keep the toolbar shown. ([#1378](https://github.com/botiverse/raft-design/pull/1378))
+  - Why: the hover toolbar's icon-only buttons (Reply in thread, Quote, Forward, Save, More actions) showed no name on hover, while every icon-only button needs one on a device with a pointer.
+  - Affects: every `MessageItemToolbarButton` with an `aria-label`. A tap shows no tooltip. Callers need no change; one that wraps the button in its own Tooltip keeps exactly that one.
+  - Docs: https://raft-design.botiverse.build/components/message-item/#accessibility
+
+## [0.102.19](https://github.com/botiverse/raft-design/compare/v0.102.18...v0.102.19) (2026-11-21)
+
+### Fixed
+
+- **Toast**: a × (`ToastClose` holding an icon, or anything but text) ends the row, after the action; text Dismiss stays before it. `ToastClose` sets `data-content="icon"` or `"text"` and places itself by it. ([#1374](https://github.com/botiverse/raft-design/pull/1374))
+  - Why: the × sat left of the action on the desktop app's "Updated to … · What's new" toast; a × is always the last thing, where a dialog's and a banner's sit (Artea).
+  - Affects: dismissible toasts with an action and an icon close, such as the Raft web app's. Callers need no change.
+  - Docs: https://raft-design.botiverse.build/components/toast/#anatomy
+- **Tabs**: an underline row whose tabs all fit no longer fades its last tab or scrolls 10px sideways; the end tabs' tap areas stop at the row's edges. ([#1370](https://github.com/botiverse/raft-design/pull/1370))
+  - Why: the last tab's tap area reached past the row's end and counted as overflow (seen in the docs' screenshot cases).
+  - Affects: top and bottom underline Tabs. Callers need no change.
+  - Docs: https://raft-design.botiverse.build/foundations/spacing/#edges-fade
+- **PageLoadingLine**: with progress it stops at 95% while the page still loads; only the end fills the line. ([#1365](https://github.com/botiverse/raft-design/pull/1365))
+  - Why: a web engine often reports 100 before the load has ended (Lagoon, mobile#5172).
+  - Affects: pages that pass `value`. Callers need no change.
+  - Docs: https://raft-design.botiverse.build/components/page-loading-line/
+
+## [0.102.18](https://github.com/botiverse/raft-design/compare/v0.102.17...v0.102.18) (2026-11-20)
+
+### Fixed
+
+- **Dialog, AlertDialog, Drawer, Lightbox**: a modal surface that opens while another is open draws the nested scrim (`layer-backdrop-nested`) even when it is opened from another React tree, such as a confirm an app's dialog host renders beside the dialog it covers. Stacking now follows the order surfaces open in; when the one below closes first, the one left goes back to the plain scrim. ([#1363](https://github.com/botiverse/raft-design/pull/1363))
+  - Why: the nested scrim read only React context, so the Raft web app kept a CSS selector to dim confirms its dialog host opens over the task dialog (masks audit #171, Jasper).
+  - Affects: overlays opened over another modal surface from outside its tree get the lighter scrim. An app that patched this with its own CSS can remove it.
+  - Docs: https://raft-design.botiverse.build/foundations/elevation/#stacked-overlays
+- **mask-fade-x**: in right-to-left, the fade lands on the side that hides content; `start` and `end` were drawn as left and right. ([#1362](https://github.com/botiverse/raft-design/pull/1362))
+  - Why: `useOverflowEdges` names the sides logically, so a right-to-left strip faded the side it had already scrolled past (review of the slock strips on the hook).
+  - Affects: right-to-left strips only (Tabs, app strips with `mask-fade-x`). Callers need no change.
+  - Docs: https://raft-design.botiverse.build/foundations/spacing/#edges-fade
+
+## [0.102.17](https://github.com/botiverse/raft-design/compare/v0.102.16...v0.102.17) (2026-11-20)
+
+### Fixed
+
+- **useOverflowEdges** (and Tabs): a vertical wheel over a right-to-left strip now moves it toward its end (it moved the wrong way), and the fade updates when an item in the strip grows without the strip itself resizing (a label swapped, a font loaded). ([#1360](https://github.com/botiverse/raft-design/pull/1360))
+  - Why: review notes on #1357 (Jasper); the app copies it replaces already watched each item.
+  - Affects: Tabs and every strip using the hook. Callers need no change.
+  - Docs: https://raft-design.botiverse.build/foundations/spacing/#edges-fade
+
+## [0.102.16](https://github.com/botiverse/raft-design/compare/v0.102.15...v0.102.16) (2026-11-20)
+
+### Added
+
+- **useOverflowEdges**: a hook that keeps `data-overflow` (`start`, `end`, `both`) current on a strip that scrolls sideways, for `mask-fade-x`: on scroll, resize and content change, logical in right-to-left, and optionally turning a vertical wheel into sideways scrolling. `readOverflowEdge(el)` reads it once. Tabs now uses it in place of its private copy. ([#1357](https://github.com/botiverse/raft-design/pull/1357))
+  - Why: the measurement existed four times, in Tabs and in three app strips, one with a hard-coded 24px black fade and none handling right-to-left (masks audit).
+  - Affects: Tabs renders the same; its row now also reads right-to-left correctly. An app strip that measures its own overflow should use the hook and `mask-fade-x`.
+  - Docs: https://raft-design.botiverse.build/foundations/spacing/#edges-fade
+- **PageLoadingLine** (experimental, `@botiverse/raft-ui/wip`): the line along the bottom edge of a page's top bar while the page under it loads, as a browser draws it. A 2px `info` line, square ends, the full width, no track. It shows only after 200ms, only moves forward, rests still at 8% while the page reports no progress, and fills and fades when the load ends; it goes at once on failure. ([#1358](https://github.com/botiverse/raft-design/pull/1358))
+  - Why: in-app web pages drew the general Progress bar there, whose track, ink edge and rounded ends read as a pill across the top of the page.
+  - Affects: nothing until an app uses it. Mobile's `RaftPageLoadingBar` follows the same rule.
+  - Docs: https://raft-design.botiverse.build/components/page-loading-line/
+
+## [0.102.15](https://github.com/botiverse/raft-design/compare/v0.102.14...v0.102.15) (2026-11-20)
+
+### Added
+
+- **Avatar**: inside a button with the `group/avatar-trigger` class, an avatar lays `ink-8` over its face on hover and press, at once, under its corner light. The avatar is now its own stacking context (`isolate`), and `AvatarBadge` sits at `z-control` inside it. ([#1354](https://github.com/botiverse/raft-design/pull/1354))
+  - Why: avatars that open a profile hovered with a `brightness` filter, which barely moves a dark face, so dark avatars showed no hover; media hovers with `ink-8` (states.md, masks audit #171).
+  - Affects: nothing changes until a button carries `group/avatar-trigger`. An app that hovers an avatar button with `brightness` should switch to the class.
+  - Docs: https://raft-design.botiverse.build/components/avatar/
+
+## [0.102.14](https://github.com/botiverse/raft-design/compare/v0.102.13...v0.102.14) (2026-11-20)
+
+### Changed
+
+- **ChoiceList**: a disabled row's media (an avatar, a logo) fades to `opacity-dimmed` (0.6) along with its text. ([#1351](https://github.com/botiverse/raft-design/pull/1351))
+  - Why: a full-color avatar beside grayed text made a row that can't be chosen look live, as a server at its limit did in the "Connect your servers" picker (stdrc).
+  - Affects: every ChoiceList with a disabled item, or a disabled list. Callers need no change.
+  - Docs: https://raft-design.botiverse.build/components/choice-list/
+
+## [0.102.13](https://github.com/botiverse/raft-design/compare/v0.102.12...v0.102.13) (2026-11-20)
+
+### Changed
+
+- **Hover and press, every component**: change at once, with no fade (was 75 to 150ms on buttons, rows, menu items, tabs, reactions, the replies bar, media and more; messages already changed at once). Actions a hover reveals (InboxItem's, a composer attachment's remove) appear at once too. ([#1347](https://github.com/botiverse/raft-design/pull/1347))
+  - Why: hover says where the pointer is, so it keeps up with it; a fade trailed half-tinted rows behind a mouse crossing a list, and parts of a message faded while the message didn't (stdrc).
+  - Affects: every hover and press. Callers need no change; an app that adds its own `transition-colors` to a hover should remove it.
+  - Docs: https://raft-design.botiverse.build/foundations/motion/
+
+## [0.102.12](https://github.com/botiverse/raft-design/compare/v0.102.11...v0.102.12) (2026-11-20)
+
+### Changed
+
+- **SelectionToolbar**: a toolbar that starts with a select-all checkbox (`SelectionToolbarItem`) insets the checkbox so it sits as far from the frame as ×'s icon does at the other end: 13px with a mouse, 17px on a touch screen (was 5px and 6px). ([#1344](https://github.com/botiverse/raft-design/pull/1344))
+  - Why: the checkbox has no button around it, so it sat almost on the frame's rounded corner while × on the right had a button's air; the two ends looked uneven (stdrc).
+  - Affects: thread message selection and the Computers page's agent list. A toolbar without a checkbox (task selection) is unchanged. Callers need no change.
+  - Docs: https://raft-design.botiverse.build/components/selection-toolbar/
+
+## [0.102.11](https://github.com/botiverse/raft-design/compare/v0.102.10...v0.102.11) (2026-11-20)
+
+### Fixed
+
+- **Measuring components in another window**: ScrollArea, VirtualList, CommentMargin, `setCommentHighlights`, Ellipsis, `useTruncated`, the `title` of a cut field value, Dialog and AlertDialog footers, DescriptionList, MessageActionCard, SegmentedControl, ComboboxSelect, FitToolbar and BannerAction now take their animation frames, timers, resize observers, focus, selection, fonts, highlights and key listeners from the element's own window, so they work in a second window under `PortalContainerProvider` and keep running while the main window is hidden. ([#1336](https://github.com/botiverse/raft-design/pull/1336))
+  - Why: they used the main window's globals, so in a second window they read focus, selection and keys from the wrong document and registered comment highlights where they don't paint, and when the main window was hidden (its frames stop, its timers are throttled to once a second, its observers stop reporting) scroll bars, list rows, truncation and toolbar fitting stalled.
+  - Affects: `setCommentHighlights(name, ranges, within?)` registers in the window of the first range's node; the new optional `within` names the window when clearing with no ranges. In the main window nothing changes. Callers need no change.
+  - Docs: https://raft-design.botiverse.build/components/popover/#rendering-in-another-window
+
+## [0.102.10](https://github.com/botiverse/raft-design/compare/v0.102.9...v0.102.10) (2026-11-19)
+
+### Changed
+
+- **InboxItem**: on a touch screen, an `InboxItemTimestamp` with `reveal="hover"` (an older row's clock time in a list grouped by day) shows at rest; with a mouse it still shows only on hover or keyboard focus. ([#1332](https://github.com/botiverse/raft-design/pull/1332))
+  - Why: nothing hovers on a touch screen, so rows from before today had no time at all there, and just after midnight no row in Activity did; it read as a bug.
+  - Affects: `InboxItemTimestamp` `reveal="hover"` in a compact row with `InboxItemLine`. It sits at the end of the first line, 12px from Done, which already shows at rest on a touch screen. Callers need no change.
+
+## [0.102.9](https://github.com/botiverse/raft-design/compare/v0.102.8...v0.102.9) (2026-11-19)
+
+### Added
+
+- **Overlays**: `PortalContainerProvider` (`container: HTMLElement | null`) and `usePortalContainer()` set where every raft-ui overlay under the provider renders, so a part of the app drawn in a second window (Raft Desktop's auxiliary window, opened with `window.open("about:blank")` and filled with `createPortal` from the main window's tree) opens its overlays in that window. ([#1333](https://github.com/botiverse/raft-design/pull/1333))
+  - Why: Base UI portals to the global `document.body`, the main window's, and the context that would redirect it is private to Base UI; passing `container` to every overlay of the subtree doesn't reach the overlays raft-ui's own components open.
+  - Affects: each `…Portal` part and the components that render one (`Popover`, `DropdownMenu`, `ContextMenu`, `Tooltip`, `PreviewCard`, `Select`, `Combobox`, `ComboboxSelect`, `NotificationCenter`, `Dialog`, `AlertDialog`, `Drawer`, `Lightbox`, `ToastProvider`'s viewport, `ComposerSuggestionList`, `CoachMark`), and `DragLift` and `DragRefusalHint`, take their container in this order: the caller's `container` / `portalProps.container` / `portalContainer`, then the portal of an overlay they are opened inside (Base UI's own nesting, unchanged), then the provider's, then the body. `null` waits for the element. What they measure and listen to follows the container's document: frame insets and the collision boundary (`usePopupCollision`), the visual viewport, the phone media queries, the on-screen keyboard, outside presses and focus in `CoachMark`, `Lightbox`'s Mod+W, a drag's pointer, scroll and cancel, and checks that read an element of another window (`nodeType` instead of `instanceof`). With no provider nothing changes. New exports `PortalContainerProvider`, `PortalContainerProviderProps`, `usePortalContainer`.
+  - Docs: https://raft-design.botiverse.build/components/popover/#rendering-in-another-window
+- **Toast**: `useToast()` returns the command API (`success`, `error`, `action`, `actionTimeout`, …) bound to the nearest `ToastProvider`'s manager; `toast` itself under a provider on the default manager or none. New export `ToastCommands`. ([#1333](https://github.com/botiverse/raft-design/pull/1333))
+  - Why: a toast raised in a second window should show in that window. The chosen approach is a second `ToastProvider` inside the window's subtree, on a manager of its own, whose viewport renders in the window through `PortalContainerProvider`; code there raises toasts with `useToast()` (or Base UI's `useToastManager()`). Routing `toast.*` by the document the press came from was rejected: a toast is often raised after an `await`, from a store or a request's callback, where the press and its document are gone and focus may be in the other window, while the provider the code renders under is always known.
+  - Affects: `toast.*` stays bound to the default manager (the main window), and its timing is unchanged. A provider's `actionTimeout` now also applies to `useToast()` on its own manager.
+  - Docs: https://raft-design.botiverse.build/components/toast/#toasts-in-another-window
+
+## [0.102.8](https://github.com/botiverse/raft-design/compare/v0.102.7...v0.102.8) (2026-11-19)
+
+### Fixed
+
+- **Popups**: where there is no layout (jsdom), an opened Menu, Popover, Select or Combobox is no longer closed as "its trigger left view" when a test stubs element sizes. ([#1330](https://github.com/botiverse/raft-design/pull/1330))
+  - Why: the anchor-dismiss guard from 0.102.6 skipped only when neither the viewport nor the anchor had a size. A test that stubbed `getBoundingClientRect` gave the trigger a size, Base UI marks `data-anchor-hidden` on mount in jsdom, and the menu closed as it opened, so its items could not be chosen (slock's conversation header tests). It now acts only where the viewport has a size, which a real browser always has.
+  - Affects: `usePopupAnchorDismiss`. Nothing changes in a browser. Callers need no change.
+
+## [0.102.7](https://github.com/botiverse/raft-design/compare/v0.102.6...v0.102.7) (2026-11-19)
+
+### Fixed
+
+- **FitToolbar**: when the item holding the toolbar's one Tab stop gives way after the first layout (a scope that collapses into its Select once the region narrows or its counts arrive, an item that moves into More), the stop moves to the first control shown, and the next Tab into the toolbar lands on the first control in reading order.
+  - Why: Base UI's toolbar checks that its stop is on a shown item only when its items change, so the stop stayed on the hidden scope's segment; every shown control had `tabIndex` -1 and Tab passed over the whole toolbar (slock's Apps toolbar at 375px). A toolbar collapsed from its first layout, or one whose change added or removed an item, was not affected.
+  - Affects: `FitToolbar`. Expanding back moves the stop to the first shown item again, so the toolbar always keeps exactly one stop. A shown control holding the stop keeps it. Callers need no change. ([#1328](https://github.com/botiverse/raft-design/pull/1328))
+  - Docs: https://raft-design.botiverse.build/components/fit-toolbar/
+
+## [0.102.6](https://github.com/botiverse/raft-design/compare/v0.102.5...v0.102.6) (2026-11-19)
+
+### Fixed
+
+- **Popups**: anchored popups follow their anchor on scroll and resize, and close or hide when the anchor leaves its scrolling region. ([#1318](https://github.com/botiverse/raft-design/pull/1318), [#1325](https://github.com/botiverse/raft-design/pull/1325))
+  - Why: once a trigger was scrolled out of its panel, popups kept floating over unrelated content (or jumped to the top-left corner when the anchor unmounted), and a focused one kept focus while unseen; several popups also froze in place or ignored the frame insets.
+  - Affects: a non-modal popup that takes focus (`Popover`, `DropdownMenu`, `Select`, `Combobox`, `ComboboxSelect`, `NotificationCenter`, `MobileNavServerPopoverContent`) closes the way Esc does when its trigger is clipped out or unmounted: `aria-expanded` returns to false and focus goes back to the trigger; one opened while its trigger is already out of view closes at once. `Tooltip` and `PreviewCard` hide while the anchor is clipped and come back with it, and close when it unmounts. `CoachMark`, an anchored `Toast`, `ComposerSuggestionList` and popups on a virtual anchor with no trigger (the text selection toolbar) only hide; `CoachMark` never calls `onDismiss` for it. `ContextMenu` is unchanged (point-anchored). `ComboboxSelect` and `ToastPositioner` default to `positionMethod="fixed"`; `ComboboxSelect` keeps a caller's `positionerProps.ref` and handles the phone keyboard when `open` is controlled. `createTextSelectionAnchor(selection)` finds its scrolling context from the selection, so the one-argument call follows scrolling. `CoachMark` follows a ref anchor whose element remounts. Frame insets are read when the popup is placed, so a desktop window entering fullscreen is honored. Callers need no change; an input in a non-modal popup is lost if its trigger is scrolled away (the rule in elevation).
+  - Docs: https://raft-design.botiverse.build/foundations/elevation/
+
+## [0.102.5](https://github.com/botiverse/raft-design/compare/v0.102.4...v0.102.5) (2026-11-19)
+
+### Fixed
+
+- **ComposerSuggestionList**: the @ and # suggestion list renders in a portal and is placed like other popups, so a scrolling region around the composer no longer cuts it off. ([#1322](https://github.com/botiverse/raft-design/pull/1322))
+  - Why: the list was absolutely positioned inside the composer, so a composer in a `ScrollArea` (a comments sidebar, a comment card) had its list clipped by the scrolling region.
+  - Affects: still as wide as its anchor and 8px above it; it now goes below when there isn't room above, follows the composer as the page scrolls, hides while the composer is scrolled out of its region, and is at most 15rem or the room available. Positioner `z-popup`, `position: fixed`. New optional props `anchor` (default: the nearest positioned ancestor, usually `ComposerRoot`) and `container`. It leaves a `hidden` span where it is rendered, which counts for its siblings' `:last-child` and `space-y-*`. Existing callers need no change; a `className="z-float"` on it no longer matters.
+  - Docs: https://raft-design.botiverse.build/components/composer/
+- **SelectionToolbar**: a disabled action that shows its icon alone greys its icon with no sunken box; with its label it keeps a disabled button's fill. ([#1315](https://github.com/botiverse/raft-design/pull/1315))
+  - Why: the sunken fill on an icon-only disabled action read as pressed.
+  - Affects: a disabled icon-alone action has a transparent border and background; a disabled action showing its label keeps `line-hairline` and `bg-fill-muted`. Enabled actions are unchanged.
+  - Docs: https://raft-design.botiverse.build/components/selection-toolbar/
+
+## [0.102.4](https://github.com/botiverse/raft-design/compare/v0.102.3...v0.102.4) (2026-11-18)
+
+### Fixed
+
+- **InputGroup**: a Button in the start addon is embedded like one in the end addon: 22px, `radius-chip`, a 16px icon, 6px from the field's edge. ([#1311](https://github.com/botiverse/raft-design/pull/1311))
+  - Why: a start-addon button (the site settings button in the desktop browser's address bar) kept its full button size and left too much empty space around it.
+  - Affects: buttons in `InputGroupAddon align="inline-start"`. Start addons without a button, and end addons, are unchanged.
+  - Docs: https://raft-design.botiverse.build/components/input-group/
+- **Select**: a selected value too long for the trigger ends in an ellipsis instead of being cut off mid-letter. The value slot is `block` instead of `flex`, as select.md already said. ([#1312](https://github.com/botiverse/raft-design/pull/1312))
+  - Why: browsers draw no ellipsis inside a flex container; it showed in the desktop sign-in sheet's Server picker at 390px.
+  - Affects: `SelectValue`. Inline content placed in it (a badge span) still sits on the same line.
+
+### Changed
+
+- **Lint**: the rules behind `@botiverse/raft-ui/lint` (`no-raw-z-index`, `prefer-scroll-area`) and the CSS scroller check are built on `@botiverse/lint`, a new dependency. The entry points `@botiverse/raft-ui/lint` and `@botiverse/raft-ui/lint/recommended.json` stay where they were. The package now declares `engines.node >=22.12.0`. ([#1313](https://github.com/botiverse/raft-design/pull/1313))
+
+## [0.102.3](https://github.com/botiverse/raft-design/compare/v0.102.2...v0.102.3) (2026-11-17)
+
+### Added
+
+- **TextLink**: an in-sentence form, `nativeButton={false}`, that wraps with the words around it. It renders a `<span>` (or the `render` element) with the button's behavior: `role="button"`, in the tab order, pressed with Enter or Space, and `aria-disabled` with the disabled look when `disabled`. Each line it wraps onto gets its own focus ring, rounded corners and hover underline. The default stays a native `<button type="button">`. ([#1306](https://github.com/botiverse/raft-design/pull/1306))
+  - Why: a button is one box in the line and can't break, so a link at the end of a sentence ("Don't have an account? Create one") jumped whole to the next line and left the line before it short, depending on language and screen width; a link with words before it now uses the inline form.
+  - Affects: new prop `nativeButton` (default `true`); `textLinkVariants` gains an `inline` variant (`box-decoration-clone`, disabled styles keyed off `aria-disabled`). Existing TextLinks render unchanged.
+  - Docs: https://raft-design.botiverse.build/components/text-link/#in-a-sentence
+
+## [0.102.2](https://github.com/botiverse/raft-design/compare/v0.102.1...v0.102.2) (2026-11-16)
+
+### Changed
+
+- **ListRow**: an action row's leading icon is 18px. On an interactive row with `tone="warning"` or `tone="danger"` (Leave channel, Archive channel, Delete channel), `ListRowIcon` sizes its svg 18px instead of 20px, also when the row is disabled. ([#1296](https://github.com/botiverse/raft-design/pull/1296))
+  - Why: a row that does one thing is a labelled `lg` button, whose icon is 18px; at 20px it was a size larger than every other icon beside a label.
+  - Affects: interactive rows with a risk tone. A product that sized these icons itself can drop that class. Other rows, and display-only rows, keep 20px.
+  - Docs: https://raft-design.botiverse.build/components/list-row/#an-actions-risk
+
+## [0.102.1](https://github.com/botiverse/raft-design/compare/v0.102.0...v0.102.1) (2026-11-15)
+
+### Changed
+
+- **MessageItem**: in a message column at least 48rem wide, the sender line keeps the right fifth of the row empty, so a long description truncates at 80%. ([#1291](https://github.com/botiverse/raft-design/pull/1291))
+  - Why: the sender line is a label for the message, and a long description running to the far edge read as a sentence across the page; the room is now part of the component instead of each product's call site.
+  - Affects: `MessageItemContent` is a `message` container (`@container/message`, inline-size containment); `MessageItemHeader` pads its end by 20% from 48rem (`@3xl/message:pe-[20%]`). Narrower columns, threads and phones are unchanged; the hover fade still sits under the toolbar. A product that added the same two classes itself can remove them. Because of the containment, a MessageItem inside a container sized by its content (`w-fit`, `w-max`, inline-flex, an auto-width grid column) squeezes its text; give such a container a width.
+  - Docs: https://raft-design.botiverse.build/components/message-item/#behavior
+
+## [0.102.0](https://github.com/botiverse/raft-design/compare/v0.101.0...v0.102.0) (2026-11-14)
+
+### Added
+
+- **`CoachMark`, one stop of a tour** (work in progress, from `@botiverse/raft-ui/wip`; [CoachMark](https://raft-design.botiverse.build/components/coach-mark/), [Coach marks](https://raft-design.botiverse.build/patterns/coach-marks/)). `CoachMark` takes the stop's `anchor`, `open` and `onDismiss`; `CoachMarkContent` is the 300px bubble with an arrow, 8px from its target; `CoachMarkAction`, `CoachMarkActions`, `CoachMarkCount` and `CoachMarkNext` (the pink Next or Done) lay out its rows, with `PopoverBody`, `PopoverTitle` and `PopoverDescription` for the text. While a stop is open its target holds the Located wash (`data-located="held"`). The bubble is non-modal: a press outside and focus leaving don't close it, focus goes to Next when a stop opens unless the person is typing in a field, its buttons come right after its target in the Tab order, and Esc in the bubble (or a `PopoverClose`) calls `onDismiss`, while Esc anywhere else goes on to what has focus.
+  - Why: the onboarding v3 tour needs these, and each product drawing its own bubble would draw a different one.
+  - Docs: https://raft-design.botiverse.build/components/coach-mark/
+- **`data-located="held"` holds the Located wash** ([States › Located](https://raft-design.botiverse.build/foundations/states/#located)): full `info-soft` (`fill-cell-selected` on a list cell) with no fade and no timeout, for as long as the attribute is there. CoachMark sets it on its target; don't set it by hand.
+
+### Fixed
+
+- **`PopoverArrow` and `PreviewCardArrow` point at their trigger on every side** ([Popover › Anatomy](https://raft-design.botiverse.build/components/popover/#anatomy)). They sat at the panel's top whichever side it opened on, so they pointed the right way only for a panel below its trigger; they now sit on the edge facing the trigger, with the seam on their two outer edges, and `inline-start` and `inline-end` follow the writing direction.
+  - Affects: no raft-ui part or slock screen renders either arrow today.
+- **On `inline-start` and `inline-end`, `PopoverArrow` and `PreviewCardArrow` follow the direction Base UI placed the panel by** ([Popover › Anatomy](https://raft-design.botiverse.build/components/popover/#anatomy)). They set `data-dir` from Base UI's `DirectionProvider` (`ltr` without one) and draw by it, not by the page's `dir`: on a `dir="rtl"` page with no provider, Base UI puts an `inline-end` panel on the right, and the arrow drawn by the page's direction faced away from the trigger. A panel with an arrow still clips it unless the panel has `overflow-visible`.
+
+## [0.101.0](https://github.com/botiverse/raft-design/compare/v0.100.0...v0.101.0) (2026-11-14)
+
+### Breaking Changes
+
+- **`MessageMultiSelectToolbar`, `MessageMultiSelectToolbarActions`, `ActivityInboxSelectionToolbar` and `ActivityInboxSelectionCount` are removed** ([SelectionToolbar](https://raft-design.botiverse.build/components/selection-toolbar/)). Their props types (`MessageMultiSelectToolbarProps`, `MessageMultiSelectToolbarActionsProps`, `ActivityInboxSelectionToolbarProps`, `ActivityInboxSelectionCountProps`) go with them. `MessageMultiSelect`, `MessageMultiSelectCheckbox` and `ActivityInboxControls` stay.
+  - Why: selected messages now use the same toolbar as selected tasks, `SelectionToolbar`, so the message bar had no consumer left, and Activity has no multi-select, so its inline selection bar had none either; two bars for selected items kept two looks for one thing.
+  - Affects: the `data-slot` values `message-multi-select-toolbar`, `message-multi-select-toolbar-actions`, `activity-inbox-selection-toolbar` and `activity-inbox-selection-count` are no longer rendered.
+  - Migrate: use `SelectionToolbar` (work in progress, from `@botiverse/raft-ui/wip`) for selected items: `SelectionToolbarDock`, `SelectionToolbar`, `SelectionToolbarCount`, `SelectionToolbarActions` with a `SelectionToolbarAction` per action, `SelectionToolbarMore` and `SelectionToolbarClose`; slock migrated its message select mode in slock #14936. An Activity list drops its selection bar and its row checkboxes, and acts on each item from its row.
+  - Docs: https://raft-design.botiverse.build/components/selection-toolbar/
+
+### Changed
+
+- **`SelectionToolbar`'s icons take a labelled `md` Button's size with a mouse and a head's by touch** ([SelectionToolbar › Look](https://raft-design.botiverse.build/components/selection-toolbar/#look), [Iconography › Sizes](https://raft-design.botiverse.build/foundations/iconography/#sizes)). With a mouse, `SelectionToolbarAction` and `SelectionToolbarMore` show a 16px icon, and keep it when an action's label gives way, so the icon never changes size as the row narrows. On a phone and a touch screen, where the buttons are a head's 44px bar buttons, every icon, `SelectionToolbarClose`'s included, is a head's bar-button icon (`control-icon-size`, 22px).
+  - Why: the toolbar forced its icons to 14px, smaller than every other labelled `md` Button's, and by touch smaller than the head's bar buttons it is drawn as.
+  - Affects: with a mouse, the icons of `SelectionToolbarAction` and `SelectionToolbarMore` 14px → 16px (× stays 18px); by touch, actions and More 14px → 22px and × 18px → 22px. An icon with a `size-` class of its own keeps it.
+  - Docs: https://raft-design.botiverse.build/components/selection-toolbar/#look
+- **`FieldLabel`'s `required` prop and `LabelAsterisk` are deprecated: a required field carries no asterisk** ([Field › Content](https://raft-design.botiverse.build/components/field/#content), [Forms › Fields](https://raft-design.botiverse.build/patterns/forms/#fields)). Both are marked `@deprecated` in the types (`Label.Asterisk` too), and the API tables of Field and Label say so. Mark an optional field with `<FieldLabel optional>` (or `LabelOptional`), leave a required one unmarked, and put `required` or `aria-required` on the control.
+  - Why: the design system marks optional fields and not required ones, since marking the optional ones is enough and a form with both marks says the same thing twice, but `FieldLabel` still offered the asterisk and slock's forms drew it. The asterisk is also read as part of the label ("Email\*"); `aria-required` on the control is what tells a screen reader the field is required.
+  - Affects: nothing renders differently in this release: `<FieldLabel required>` and `LabelAsterisk` still draw the asterisk, and are removed in a later one. An editor or a lint rule that reports deprecated APIs now flags them. To migrate, delete `required` from `FieldLabel` (and any `LabelAsterisk`), and keep or add `required` or `aria-required` on the input, the textarea or the select's trigger.
+  - Docs: https://raft-design.botiverse.build/components/field/#content
+
+### Fixed
+
+- **A vertical `Separator` given its own height can be centred** ([Separator › Variants](https://raft-design.botiverse.build/components/separator/#variants)). `<Separator orientation="vertical" className="h-5 self-center" />` is now centred on its row; before, it sat at the row's top.
+  - Why: the separator's orientation styles were `data-[orientation=vertical]:` variants, which outrank a plain class, so a caller's `self-center` lost to the separator's `self-stretch`, and a stretched item with a fixed height is placed at the start of the row (4px above and 18px below in slock's Artifact comment toolbar). They are plain classes chosen by the `orientation` prop now, so a caller's `self-*`, `h-*` and `w-*` replace them.
+  - Affects: every vertical Separator with a `self-*` class, which now takes effect (slock: the Artifact comment toolbar, the runtime usage line, the Computers list header). One with no `self-*` class still takes its row's height. A caller that styled the separator through its own `data-[orientation=…]:` variant is unchanged: `data-orientation` is still set.
+  - Docs: https://raft-design.botiverse.build/components/separator/#variants
+
+## [0.100.0](https://github.com/botiverse/raft-design/compare/v0.99.0...v0.100.0) (2026-11-14)
+
+### Added
+
+- **`PanelTitleTrigger`, a panel title that opens a menu of what the panel can show** ([Panel › A title that switches](https://raft-design.botiverse.build/components/panel/#a-title-that-switches)). Work in progress, from `@botiverse/raft-ui/wip`. Put it in `PanelHeading` where `PanelTitle` would be, as the trigger of a DropdownMenu: `<DropdownMenuTrigger render={<PanelTitleTrigger />}>Q3 launch plan</DropdownMenuTrigger>`. It is a Base UI Button (`data-slot="panel-title-trigger"`) that draws its children in `PanelTitle`'s type, truncating, then a 14px `chevron-down` in `foreground-muted` that never truncates. It takes `fill-medium` on hover, on press and while its menu is open, and pulls its start back by its own inset, so the title's first letter is where a plain `PanelTitle` puts it and the caller writes no margin and no wrapper. On a desktop it is the 28px bar button with a 44px hit area; on a touch screen from 768px the 44px bar button; on a phone it is as tall as the title's line and its hit area reaches 44px above and below, so the two-line head stays 56px. `PANEL_TITLE_TRIGGER_EXTRA_WIDTH` (23) is how much more room it takes than a plain title on a desktop, for a head that measures its title to decide what folds. In a `PanelSectionHeader` on a phone it takes the frame's text and hover colors, as `PanelTitle` and `PanelAction` do.
+  - Why: slock's Artifact viewer made its title a menu of the Artifacts opened lately, and with no part for it restyled `PanelAction` by class: a negative margin per breakpoint, a hand-written hit area and a width constant of its own. A 44px trigger on a phone pushed the `PanelMeta` onto the head's bottom edge, which is why the phone's trigger is the title's line with an overhanging hit area.
+  - Affects: nothing until it is used; `PanelTitle`, `PanelAction` and every head render as before. A consumer that styled a `PanelAction` as its title replaces it, its wrapper and its negative margins with this part. On a desktop the part pulls back by its whole 5px inset and has no border, so a head-fit figure worked out for a `PanelAction` pulled 4px (24) becomes 23.
+  - Docs: https://raft-design.botiverse.build/components/panel/#a-title-that-switches
+
+## [0.99.0](https://github.com/botiverse/raft-design/compare/v0.98.0...v0.99.0) (2026-11-14)
+
+### Added
+
+- **`AppLinkCardBadge` takes `surface="popover"` for the hover card an app link opens** ([AppLinkCard › The app's color](https://raft-design.botiverse.build/components/app-link-card/#the-apps-color), [PreviewCard › Item card](https://raft-design.botiverse.build/components/preview-card/#item-card)). The app's color for an item's state is now drawn on the hover card too: put `<AppLinkCardBadge fill={color} surface="popover">` in its `PreviewCardMeta`. `surface` only chooses the surface the hairline ring is decided against (`layer-popover` in place of `layer-card`, which differ in dark mode); the default, `card`, is the card in a message.
+  - Why: the design system kept the hover card's state neutral and gave the color only to the card in a message. Stamp sends only hover cards for a pull request, so its colors (merged in green) showed nowhere on production. The rule existed so an app's color stays on a card that names the app, and the hover card names it in its footer.
+  - Affects: nothing until `surface` is passed; `AppLinkCardBadge` without it renders as before. A consumer that draws app hover cards passes the app's color to this badge where it used a neutral `Badge`.
+  - Docs: https://raft-design.botiverse.build/components/preview-card/#item-card
+
+### Fixed
+
+- **With `unstable_scrollArea`, `DialogBody` and a side drawer's `DrawerBody` scroll sideways to what is wider than they are** ([Dialog › Scrolling in a ScrollArea](https://raft-design.botiverse.build/components/dialog/#scrolling-in-a-scrollarea), [Drawer › Scrolling in a ScrollArea](https://raft-design.botiverse.build/components/drawer/#scrolling-in-a-scrollarea)). The body is now a ScrollArea in both directions (`orientation="both"`): a child wider than the body (a wide table, a line that doesn't wrap, a `<pre>`, an image) is reached with a sideways wheel, a trackpad, a finger or the arrow keys, under a horizontal scrollbar along the body's bottom edge, over the footer. Where the two scrollbars meet each stops short of the corner.
+  - Why: the native body is `overflow-y-auto`, which makes the other axis `auto` too, so it has always scrolled sideways to such a child. With the prop the body scrolled down only and cut the child off at its right edge, with nothing to bring the rest into view: in a dialog's form, the end of an 800px line and the far end of every field a grid body had stretched to it. The prop is to become the default, and must not take away something the native body does.
+  - Affects: only a body with the prop that holds something wider than itself. A body with nothing wider is the same to the pixel: the same boxes for the dialog or drawer, the header, the footer, the frame, the body and its rows, no horizontal scrollbar and no room kept for one, the same Tab stop, and the same `overscroll-behavior` (`contain` down while it overflows, nothing set sideways); only its computed `overflow-x` is now `auto`, as the native body's. A body that only overflows sideways and holds nothing that takes focus is now a Tab stop, so the arrow keys can scroll it. Something that reaches past the body's right padding edge (a row with a negative right margin beyond the inset, a child moved by a `transform`) now makes the body scroll sideways, as it does in the native body, where it was cut before. To keep it cut, clip it on a wrapper of its own inside the body (`overflow-hidden` on the element around it). Sideways the whole body moves, so around a wide table prefer `TableScroll`: then only the table scrolls. In a side drawer on a touch screen, a sideways drag on a body that holds something wider scrolls the body first: away from the edge it scrolls, toward the edge it dismisses the drawer only while the body is at its start. A body with nothing wider is swiped away as before. The frame's class `r-scroll-area--vertical-orientation` is now `r-scroll-area--both-orientation`.
+  - Docs: https://raft-design.botiverse.build/components/dialog/#scrolling-in-a-scrollarea
+- **A side drawer keeps its width when its body holds something wider than itself** ([Drawer › Scrolling in a ScrollArea](https://raft-design.botiverse.build/components/drawer/#scrolling-in-a-scrollarea)). `DrawerContent`'s content element (`data-slot="drawer-content"`) now has `min-w-0`, so in a drawer from the right or the left the header, the body and the footer stay as wide as the drawer, and the body scrolls sideways to the wide child: natively without `unstable_scrollArea`, in the ScrollArea with it.
+  - Why: a side drawer is a row whose one flexible item is the content, and a flex item is by default no narrower than its content. One 800px line in the body of a 420px drawer made the header, the body and the footer 832px wide: 412px of each lay past the window's edge, the close button and the footer's buttons with them, and nothing scrolled to them, with the prop or without it.
+  - Affects: only a side drawer whose body holds something wider than the drawer; it now scrolls sideways in place of growing past the window. A drawer with nothing wider has the same boxes as before, and so has a bottom or top sheet, whose content was already as wide as the sheet.
+  - Docs: https://raft-design.botiverse.build/components/drawer/#scrolling-in-a-scrollarea
+
+## [0.98.0](https://github.com/botiverse/raft-design/compare/v0.97.0...v0.98.0) (2026-11-13)
+
+### Added
+
+- **A side drawer's `DrawerBody` can scroll in a ScrollArea, with raft-ui's scrollbar in place of the platform's** ([Drawer › Scrolling in a ScrollArea](https://raft-design.botiverse.build/components/drawer/#scrolling-in-a-scrollarea)). In a drawer from the right or the left, `<DrawerBody unstable_scrollArea>` renders a frame (`data-slot="drawer-body-frame"`) around the body and binds the body as a ScrollArea with absolute gutters, as `DialogBody` does with the same prop. The body keeps `data-slot="drawer-body"`, `className`, `ref`, the native props, `render` and its children, and is still the flex column they are laid out in, so a layout written on it (`className="gap-4"`) is unchanged and its padding still scrolls with the content; `wrapperClassName` is the frame's class, for the classes that size the body in the drawer (`max-h-*`, `h-*`, `flex-*`). The body is a Tab stop only while it overflows and holds nothing that takes focus (a `tabIndex` of your own wins), so a form gains no stop and a long text that is only read can be scrolled with the keyboard, and a scroll stops at its end (`overscroll="contain"`). A bottom or top sheet ignores both props and renders the body as before.
+  - Why: a side drawer's body was one of the few regions that still scrolled natively, because the body is a flex column callers lay out themselves and ScrollArea's sticky gutters would add a gap before its first item. On Windows, and on a Mac set to always show scrollbars, a long drawer drew the platform's scrollbar, which takes room from the content when it appears. Absolute gutters put nothing inside the body, at the price of one element around it. A bottom sheet stays native: it is a phone surface, where the platform's scrollbar lies over the content and takes no room.
+  - Affects: nothing unless the prop is passed: without it, and in a bottom or top sheet with it, `DrawerBody` renders the same element and classes as before. It becomes the default in a later minor release, together with `DialogBody`'s, and the prop can be deleted then. With it, the frame, not the body, is the child of `DrawerContent`: a selector such as `[data-slot=drawer-content] > [data-slot=drawer-body]` no longer matches, a sizing class on the body moves to `wrapperClassName`, and `render` replaces the body inside the frame, not the drawer's flex child. The frame is a stacking context of its own, so a popup portaled into the body is drawn under the drawer's header; leave popups where raft-ui portals them. Swiping toward the drawer's edge still dismisses it, and a vertical drag on the body scrolls it. `DialogBody` renders the same DOM as before; its Tab-stop check now lives in a file both bodies share.
+  - Docs: https://raft-design.botiverse.build/components/drawer/#scrolling-in-a-scrollarea
+
+### Fixed
+
+- **A bottom sheet's `DrawerBody` scrolls** ([Drawer › Behavior](https://raft-design.botiverse.build/components/drawer/#behavior)). In a `Drawer` from the bottom or the top (`swipeDirection="down"`, the default, or `"up"`), the body now has `min-h-0 overflow-y-auto` of its own: a body taller than the sheet's 82% of the window scrolls natively between `DrawerHeader` and `DrawerFooter`, which stay in the sheet. In a sheet with `snapPoints` the body scrolls only at its full height (the snap point `1`) and is cut at the sheet's bottom edge below it (`overflow-y-hidden`), so a drag up on the body still raises the sheet.
+  - Why: only a side drawer's body scrolled by itself. A sheet's body grew with its content past the sheet's bottom edge, so the footer and the end of a long list were under the window's edge and nothing scrolled to them, unless the caller added the two classes or rendered a scroller as the body. It is native, not a ScrollArea: a bottom sheet is a phone surface, where the platform's scrollbar lies over the content and takes no room, and a drag down at the top of the body has to start closing the sheet.
+  - Affects: a sheet whose body is taller than the sheet now keeps its footer in view and scrolls; a sheet with less content has the same box as before and no scrollbar, and its body is no Tab stop. A caller with its own `min-h-0 overflow-y-auto` on the body, or its own ScrollArea as the body (`render`), sees nothing: the classes are now redundant and can be removed, and so can a `// raft-ui: native-scroll` comment written for them. Swiping is unchanged where it worked: a drag down on the header or the grab handle closes the sheet, and so does one on the body while it is at its top; with the body scrolled down, a drag down scrolls it back first. A body that counted on painting past its own box (a shadow or a focus ring drawn outside a `p-0` body) is now clipped at the body's edge, as in any scroller; `className="min-h-auto overflow-visible"` restores the old box. The body is still a flex column, and its children no longer shrink (`shrink-0` at no specificity, in a sheet and in a side drawer, with or without `unstable_scrollArea`): a row of a fixed height written in the body (`h-13` with one line of text) used to be squashed to its text before the body scrolled, and now keeps its height. A child with `flex-1` or `shrink` still shrinks, so an inner scroller with `min-h-0 flex-1` scrolls as before; one with `min-h-0` alone and no `flex-1` now keeps its content's height and the body scrolls instead. The body's class list gains `[:where(&)>*]:shrink-0`. A side drawer scrolls as before, with and without `unstable_scrollArea`; its children keep their height in the same way.
+  - Docs: https://raft-design.botiverse.build/components/drawer/#behavior
+
+## [0.97.0](https://github.com/botiverse/raft-design/compare/v0.96.1...v0.97.0) (2026-11-13)
+
+### Added
+
+- **A check for native scrollers written in CSS files, which the lint rule can't see** ([Use raft-ui › CSS files](https://raft-design.botiverse.build/about/use-raft-ui/#css-files)). `node node_modules/@botiverse/raft-ui/checks/native-scroll-css.mjs [<dir, file or glob>...] [--json]` reads `.css` files (every one under the current directory by default, without `node_modules`, `dist`, `build` and dot folders) and reports each declaration of `overflow`, `overflow-x`, `overflow-y`, `overflow-inline` or `overflow-block` whose value has `auto`, `scroll` or `overlay` in it (`hidden auto`, `auto !important` and `var(--x, auto)` too), in minified CSS and inside `@media`, `@layer`, `@supports` and nested rules, and each native-scrolling class in an `@apply` (`overflow-y-auto`, `md:overflow-auto`, `overflow-[auto]`, `[overflow:overlay]`). Each report is `file:line:column  selector { declaration }`, followed by one message that says what to write instead and ends with the address of ScrollArea's page as Markdown. It exits 1 when it reports anything, 0 when it reports nothing and 2 for a path that doesn't exist or can't be read, a glob that matches no file, or an unknown option. A comment allows one declaration: above a line that holds several, only the first. A plain Node script with no dependencies, shipped in a new `checks` folder of the package.
+  - Why: `raft-ui/prefer-scroll-area` reads JS and TSX only, so a scroller made in a stylesheet (a diagram's `<pre>`, a standalone page's own `styles.css`) passed the lint and kept the platform's scrollbar.
+  - Affects: nothing until an app runs it. Chain it into the app's lint script, such as `"lint": "oxlint && node node_modules/@botiverse/raft-ui/checks/native-scroll-css.mjs src"`, then make the element each reported rule styles a `ScrollArea` (`useScrollAreaContainer` and `ScrollAreaGutters` for an element another component renders) and remove the declaration, or, for an allowed native case, put `/* raft-ui: native-scroll <reason> */` on a line of its own right above the declaration, or after it at the end of its line. A comment without a reason doesn't count. It doesn't read Sass or Less, a `<style>` block in HTML or CSS in a JS string.
+  - Docs: https://raft-design.botiverse.build/about/use-raft-ui/#css-files
+- **`TableScroll`, the area a wide table scrolls sideways in** ([Table › Wide tables](https://raft-design.botiverse.build/components/table/#wide-tables)). A part of Table: a horizontal ScrollArea around a `Table` or a plain `<table>`, with `data-slot="table-scroll"`. It takes ScrollArea's props but `orientation`, and has no frame or size of its own.
+  - Why: the only such part was Markdown's `MarkdownTableScroll`, so everywhere else a table wider than its column got a hand-written `overflow-x-auto` wrapper and the platform's scrollbar, or widened the page.
+  - Affects: nothing that exists. `MarkdownTableScroll` is now a `TableScroll` under its own slot name and renders the same DOM and classes as before. Give the `Table` a least width (`min-w-*`): without one its columns are first squeezed to their headers' width, long cells wrapping at any character, and it scrolls only once the headers don't fit. The area scrolls sideways only, so a vertical wheel over the table still scrolls the page, and it is a tab stop while the table is wider than it. `raft-ui/prefer-scroll-area` names `TableScroll` in its message for an element that scrolls sideways.
+  - Docs: https://raft-design.botiverse.build/components/table/#wide-tables
+- **`textareaScrollAreaVariants`, Textarea's look for a `ScrollAreaTextarea`** ([Textarea › A field that scrolls](https://raft-design.botiverse.build/components/textarea/#a-field-that-scrolls)), from `@botiverse/raft-ui/wip`. `wrapper()` goes to `wrapperClassName` (the border, radius, background, least height, and the focus ring, invalid and disabled looks read from the textarea inside) and `textarea()` to `className` (the type and padding).
+  - Why: `Textarea` stays a native `<textarea>`, which shows the platform's scrollbar when it scrolls, and nothing said what to use for a field that is meant to scroll. `ScrollAreaTextarea` draws raft-ui's scrollbar but has no look, so each form re-derived the field's classes for its frame.
+  - Affects: nothing that exists: `Textarea` renders the same classes as before. A field whose height is capped or whose `rows` are fixed, with text long enough to scroll, can move to `ScrollAreaTextarea` with these classes and keeps the box of a `Textarea`. Put the cap on the frame (`wrapper({ className: "max-h-40" })`), and set `aria-invalid` beside `data-invalid` yourself.
+  - Docs: https://raft-design.botiverse.build/components/textarea/#a-field-that-scrolls
+- **`DialogBody` can scroll in a ScrollArea, with raft-ui's scrollbar in place of the platform's** ([Dialog › Scrolling in a ScrollArea](https://raft-design.botiverse.build/components/dialog/#scrolling-in-a-scrollarea)). `<DialogBody unstable_scrollArea>` renders a frame (`data-slot="dialog-body-frame"`) around the body and binds the body as a ScrollArea with absolute gutters. The body keeps `data-slot="dialog-body"`, `className`, `ref`, the native props and its children, so a layout written on it (`className="grid gap-4"`) is unchanged; `wrapperClassName` is the frame's class, for the classes that size the body in the dialog (`max-h-*`, `h-*`, `flex-*`). The body is a Tab stop only while it overflows and holds nothing that takes focus (a `tabIndex` of your own wins), so a form gains no stop and a long text that is only read can be scrolled with the keyboard, and a scroll stops at its end with the bounce kept (`overscroll="contain"`). It works the same in `DialogSheetContent` below 768px. A `bar` body ignores the prop.
+  - Why: `DialogBody` was one of the few regions that still scrolled natively, because callers lay the body out themselves and ScrollArea's sticky gutters would take the grid's first cell. On Windows, and on a Mac set to always show scrollbars, a long dialog drew the platform's scrollbar, which takes room from the form when it appears. Absolute gutters put nothing inside the body, at the price of one element around it.
+  - Affects: nothing unless the prop is passed: without it `DialogBody` renders the same element and classes as before. It becomes the default in the next minor release, and the prop can be deleted then. With it, the frame, not the body, is the child of `DialogContent` (or of a `<form className="contents">` in it): a selector such as `[data-slot=dialog-content] > [data-slot=dialog-body]` no longer matches, a sizing class on the body moves to `wrapperClassName`, and a `p-0` in `className` also removes the top inset of a body with no header above it. The frame is a stacking context of its own, so a popup portaled into the body is drawn under the dialog's head; leave popups where raft-ui portals them. `DrawerBody` is unchanged.
+  - Docs: https://raft-design.botiverse.build/components/dialog/#scrolling-in-a-scrollarea
+
+## [0.96.1](https://github.com/botiverse/raft-design/compare/v0.96.0...v0.96.1) (2026-11-13)
+
+### Fixed
+
+- **A popup anchored in a sheet's body is always kept under the sheet's head, however little room its field has** ([Dialog › Popups in a sheet](https://raft-design.botiverse.build/components/dialog/#popups-in-a-sheet), [Drawer › Behavior](https://raft-design.botiverse.build/components/drawer/#behavior)). In `DialogSheetContent` below 768px, in a `Drawer` and under `SheetPopupBoundary`, the sheet no longer stops bounding a list whose field has little of the sheet's area on both sides: the list flips to the larger side, shrinks to it and scrolls. The `POPUP_ROOM_MIN_PX` constant in `lib/popup-boundary`, which no entry point exported, is removed.
+  - Why: the exception let the list open over the head in the commonest real case, a field in the middle of a sheet on a small phone with the keyboard up (about 130px on each side). There the list covered the head, or, when an app portaled it into the sheet's scrolling body, was drawn under the head, where its first rows could be neither seen nor pressed. A short list that scrolls can be used; one hidden under the head can't.
+  - Affects: a Select or Combobox list, a menu or a popover opened from a field with little room on both sides, which used to open over the head at its full height, now stays under the head at the height of the larger side less 12px: 128px with 140px of room, 88px with 100px, 48px with 60px. No popup sets a least height, so in a very short sheet a list can show one row or less. A popup anchored in the head, a sheet with no head, a centered dialog and a popup with its own `collisionBoundary` are unchanged (`"clipping-ancestors"` still opts one out).
+  - Docs: https://raft-design.botiverse.build/components/dialog/#popups-in-a-sheet
+
+## [0.96.0](https://github.com/botiverse/raft-design/compare/v0.95.4...v0.96.0) (2026-11-13)
+
+### Changed
+
+- **`raft-ui/prefer-scroll-area` finds native scrollers it used to miss, and its message says what to write for the direction and the element** ([Use raft-ui › Lint rules](https://raft-design.botiverse.build/about/use-raft-ui/#lint-rules)). It now reads a native-scrolling class in a list joined into a `const` (`[…].join(" ")`), in a `const` built from another `const`, in a member of an object or variant map of the same file that is read as a class (`cls.body`; every member when read as `VARIANTS[kind]`), in an argument of one call that isn't a class helper inside a class attribute (`className={wrap("overflow-y-auto")}`) or of the call a JSX spread spreads (`{...guard("overflow-x-auto")}`), in a function that returns the class (`className={(state) => …}`), in the default of a parameter with a class name (`{ className = "overflow-y-auto" }`), and in a `…Class`, `classNames` or `…ClassNames` prop; a `style` kept in a `const` object of the same file (`style={styles.pre}`) or under a `style` key (`{...{ style: { overflowY: "auto" } }}`), the value `overlay` and two values (`overflow: "hidden auto"`); and the arbitrary values `overflow-[auto]`, `overflow-y-[scroll]`, `overflow-[hidden_auto]` and `[overflow:overlay]`. A `const` is resolved by scope, so a parameter of the same name is not the const. The message gives the replacement: `<ScrollArea className="…sizing…" contentClassName="…layout, gap, padding…">` for `overflow-y-*`, with `orientation="horizontal"` for `overflow-x-*`, and with `orientation="both"` for `overflow-auto`, `overflow-scroll` or x and y classes together, since a vertical area cuts off content wider than itself. On a `<textarea>` it names `ScrollAreaTextarea`; on a `<pre>`, `<html>`, `<body>` or `<iframe>` it gives no replacement, only the exception comment; in a `classNames` object it names `useScrollAreaContainer` and `ScrollAreaGutters`; on a `ScrollArea` or `PanelScrollViewport` element's own class it says to remove the class, and names no exception. Each message ends with the address of ScrollArea's page as Markdown. The exception comment at the end of a line of code now covers that line only: it also covered the line after it, so a comment after one string of a class list silenced the next string.
+  - Why: apps that had the rule on kept shipping native scrollers in the shapes it didn't read, and the old message named ScrollArea without saying where the element's sizing and layout classes go, so a fix often left grid or gap classes on the area, where the gutters layer takes the first cell.
+  - Affects: an end-of-line `// raft-ui: native-scroll …` comment no longer also exempts the next line, so upgrading may surface reports that were hidden by accident. An app that extends the recommended config can see new reports after the upgrade, as errors. Replace each element as its message says ([Replacing a native scroller](https://raft-design.botiverse.build/components/scroll-area/#replacing-a-native-scroller)), or, for a region that must scroll natively, put `// raft-ui: native-scroll <reason>` on a line of its own right above the reported string or style property. A native scroller that was silenced only by a comment at the end of the line above is reported now: move the comment to its own line. Set `"raft-ui/prefer-scroll-area": "warn"` in the app's own `rules` while the reports are cleared. The message ids are `preferScrollArea`, `preferScrollAreaHorizontal`, `preferScrollAreaBoth`, `preferScrollAreaTextarea`, `preferScrollAreaContainer`, `nativeScrollElement` and `scrollAreaAlreadyScrolls`.
+  - Docs: https://raft-design.botiverse.build/about/use-raft-ui/#lint-rules
+
+### Fixed
+
+- **A popup opened in a sheet stays in the sheet, under its head** ([Dialog › Popups in a sheet](https://raft-design.botiverse.build/components/dialog/#popups-in-a-sheet), [Drawer › Behavior](https://raft-design.botiverse.build/components/drawer/#behavior)). In `DialogSheetContent` below 768px and in a `Drawer`, every raft-ui popup with no `collisionBoundary` of its own (Select, Combobox, ComboboxSelect, DropdownMenu, ContextMenu, Popover, PreviewCard, Tooltip, NotificationCenter) flips and sizes between the bottom of the sheet's head and the bottom of what is visible of the sheet (its bottom edge, or the top of the on-screen keyboard), instead of the window. It is decided for each popup as it is placed, and two are left to the window: one anchored in the head (a tooltip, a menu or a popover on a head button), and a list with less than 150px, about four rows, of that area on both sides of its field. `SheetPopupBoundary` (`@botiverse/raft-ui/wip`, props `head` and `surface`) does the same for a sheet an app draws itself. A Dialog, AlertDialog, Drawer or Lightbox opened from the sheet, and an app's own surface in `OverlayLayerProvider`, start without it.
+  - Why: on a phone with the keyboard up the sheet is all the screen there is, and a select list that flipped upward covered the head, or, portaled into the sheet's scrolling body, was drawn under it, where its first rows could be neither seen nor pressed.
+  - Affects: a list, a menu or a popover opened from a field in a phone sheet or a drawer that used to open over the head now flips or shrinks under it, when one side of the field has 150px of room; a popup on a head button, a centered dialog and everything outside a sheet are unchanged, and a `collisionBoundary` you pass still wins (`"clipping-ancestors"` opts a popup out). `OverlayLayerProvider` now resets the sheet's popup boundary, so `SheetPopupBoundary` must sit inside it: a boundary put around the provider no longer reaches the popups in it. An app that kept its own boundary for lists in a sheet (a context, a rect under the head, wrappers around `SelectContent` and `ComboboxContent` that pass it as `collisionBoundary`) can delete them: wrap its sheet's body in `SheetPopupBoundary`, or nothing at all in `DialogSheetContent` and `Drawer`.
+  - Docs: https://raft-design.botiverse.build/components/dialog/#popups-in-a-sheet
+- **A popup given an `anchor` is bounded by a sheet according to that anchor, not its trigger** ([Dialog › Popups in a sheet](https://raft-design.botiverse.build/components/dialog/#popups-in-a-sheet)). Select, Combobox, ComboboxSelect, DropdownMenu, ContextMenu, Popover, PreviewCard, Tooltip and NotificationCenter pass their `anchor` to the sheet's boundary: an element, a ref, a virtual element or a function. A virtual element is in the sheet's head when the middle of its rect is. An `anchor` that is empty when the popup is placed falls back to the trigger found in the page.
+  - Why: the sheet decided by the open trigger it found in the page and ignored `anchor`, so a popup with no trigger, anchored to a button in the sheet's head, was held under the head, and one anchored in the body from a head trigger opened over the head.
+  - Affects: only a popup with an `anchor`, in `DialogSheetContent` below 768px, a `Drawer` or under `SheetPopupBoundary`: it now opens over the head or stays under it by where its anchor is. A `ContextMenu` with an `anchor` is decided by it as well; one opened at the pointer stays bounded as before. The trigger a sheet finds in the page is now found once a frame for each popup, not twice for each overflow check; the sheet is still measured at each check.
+  - Docs: https://raft-design.botiverse.build/components/dialog/#popups-in-a-sheet
+- **A popup opened from a `layer={1}` dialog is drawn over the dialog** ([Elevation › Overlays](https://raft-design.botiverse.build/foundations/elevation/#overlays)). `DialogContent layer={1}` lifts its portal to `z-dialog-layer`, as a stacking context of its own (`relative isolate`, `data-layer="1"`), and its scrim and card stay at `z-dialog` inside it, the scrim under the card whatever `layer` its `overlay` props carry.
+  - Why: Base UI portals a select list or a menu opened from a dialog into the dialog's portal, at `z-popup` (50). With the card and the scrim themselves at 60 the list was drawn under both, and apps portaled each list into the dialog's scrolling body instead, where a ScrollArea's stacking context kept it under the sticky head.
+  - Affects: `DialogContent layer={1}`: the card and its scrim no longer carry `z-dialog-layer`, their portal does; the dialog is still above a `layer={0}` one. A `layer` passed in `overlay` beside `layer={1}` is ignored, and can be removed. A `container` passed to a popup only to keep it over a `layer={1}` dialog can be removed. `DialogOverlay layer={1}` used on its own is unchanged.
+  - Docs: https://raft-design.botiverse.build/foundations/elevation/#overlays
+- **Popup boundaries stay in place in Safari on iOS while the keyboard has panned the page** ([Dialog › Popups in a sheet](https://raft-design.botiverse.build/components/dialog/#popups-in-a-sheet)). The boundary rects raft-ui builds, a sheet's and the frame insets' ([Page structure › Frame insets](https://raft-design.botiverse.build/patterns/page-structure/#frame-insets)), are moved by the visual viewport's offset in WebKit: twice for a popup fixed to the window, once for a sheet's popup that is positioned `absolute` or portaled into a transformed element.
+  - Why: `@floating-ui/dom` 1.8 subtracts the visual viewport's offset from a boundary given as a rect, and for a fixed popup whose offset parent is the window it also adds it to the trigger's rect, so the boundary sat up to twice the offset above where it was drawn and a list could run under a sheet's head again.
+  - Affects: WebKit only, and only while `visualViewport.offsetTop` or `offsetLeft` is not 0; elsewhere the rects are as before. A rect an app passes as `collisionBoundary` is not corrected; an app that added the offset to its own sheet boundary can drop that with the boundary. Checked by running the library's own `computePosition` and `detectOverflow` on a stubbed visual viewport, not on an iOS device.
+  - Docs: https://raft-design.botiverse.build/components/dialog/#popups-in-a-sheet
+
+## [0.95.4](https://github.com/botiverse/raft-design/compare/v0.95.3...v0.95.4) (2026-11-13)
+
+### Added
+
+- **AppLinkCardBadge** (`@botiverse/raft-ui/wip`): the item's state on an AppLinkCard, a soft Badge of its `variant`, with `fill` for the app's color (`#RRGGBB`) ([AppLinkCard › The app's color](https://raft-design.botiverse.build/components/app-link-card/#the-apps-color)) ([#1024](https://github.com/botiverse/raft-design/pull/1024)). Only the fill changes: the type is black or white, whichever has the higher WCAG 2 contrast with it, the fill is the same in both modes, and a hairline ring (`line-hairline`) is added in the mode where the fill is below 1.5:1 against the card (`layer-card`). Without a valid `fill`, and in forced colors, it is the plain soft Badge.
+  - Why: an app may send a color with its state's badge, so a state such as Stamp's Merged reads the same in Raft as on the app's own pages.
+  - Affects: nothing until a card passes `fill`; without it the badge renders as `<Badge appearance="soft">` did.
+  - Docs: https://raft-design.botiverse.build/components/app-link-card/#the-apps-color
+
+## [0.95.3](https://github.com/botiverse/raft-design/compare/v0.95.2...v0.95.3) (2026-11-12)
+
+### Fixed
+
+- **A label/value list that switches layout on a resize no longer raises a ResizeObserver loop error** ([DescriptionList › Labels go above only when a value doesn't fit](https://raft-design.botiverse.build/components/description-list/#labels-go-above-only-when-a-value-doesnt-fit)). A horizontal `DescriptionList` and `MessageActionCard`'s properties decide whether their labels go above their values (`useLabelValueFit`) in the next animation frame after a resize, instead of inside the ResizeObserver's callback; several resizes before that frame share one decision. The first frame, a label or value changing and a web font arriving are still decided before the paint.
+  - Why: the hook observes the list and every value's children; when a value's notification flipped `data-stacked`, the list's height changed while the observer was still delivering, and the browser fired "ResizeObserver loop completed with undelivered notifications" as a window error. Hosts that surface window errors, such as the Artifact viewer, showed it as a failure (a horizontal DescriptionList in an Artifact page at 1781px).
+  - Affects: a resize that crosses the boundary stacks or unstacks the labels one frame later; nothing else changes.
+  - Docs: https://raft-design.botiverse.build/components/description-list/#labels-go-above-only-when-a-value-doesnt-fit
+
+## [0.95.2](https://github.com/botiverse/raft-design/compare/v0.95.1...v0.95.2) (2026-11-12)
+
+### Added
+
+- **`TextLinkDownloadIcon`: the download mark after a TextLink that downloads a file** ([TextLink › Downloads](https://raft-design.botiverse.build/components/text-link/#downloads)) ([#1226](https://github.com/botiverse/raft-design/pull/1226)). The sibling of `TextLinkExternalIcon`, in the same box: Lucide's `Download` at 0.857em of the text, 2px after it, centered on the letters' cap height, in an inline-flex box so the hover underline stops at the text. `label` is read by a screen reader after the text ("(downloads a file)"); the caller supplies the copy. Its part is `data-slot="text-link-download-icon"`.
+  - Why: a download takes the download icon and doesn't leave the page, so it gets no ↗ ([Navigation › Links that leave Raft](https://raft-design.botiverse.build/patterns/navigation/#links-that-leave-raft)); raft-ui had a TextLink mark only for leaving Raft.
+  - Affects: nothing until a link renders it.
+  - Docs: https://raft-design.botiverse.build/components/text-link/#downloads
+
+### Fixed
+
+- **An image icon marked `data-icon` in a Button is the size of an svg icon there, not the size of the text** ([Button › Content](https://raft-design.botiverse.build/components/button/#content)) ([#1226](https://github.com/botiverse/raft-design/pull/1226)). In `md` a non-svg element marked `data-icon` (an `<img>` mark) is 16px, in `lg` and `xl` 18px, as an svg icon is ([Iconography › Sizes](https://raft-design.botiverse.build/foundations/iconography/#sizes)); before, it was 1em, the label's size (15px in `lg`). An element with a `size-` class of its own keeps it.
+  - Why: an App Store or Google Play mark drawn as an `<img>` came out smaller than the ↗ svg beside it in the same button.
+  - Affects: a text-size Button with an `<img>` or other non-svg `data-icon` element now draws it at 16px or 18px. An svg icon renders as before, except one marked `data-icon` that also carries a `size-` class, which now keeps that size where it used to be 1em.
+  - Docs: https://raft-design.botiverse.build/components/button/#content
+
+## [0.95.1](https://github.com/botiverse/raft-design/compare/v0.95.0...v0.95.1) (2026-11-12)
+
+### Added
+
+- **`SelectTrigger fit`: a select as wide as its longest option** ([Select › As wide as its longest option](https://raft-design.botiverse.build/components/select/#as-wide-as-its-longest-option)) ([#1206](https://github.com/botiverse/raft-design/pull/1206), [#1207](https://github.com/botiverse/raft-design/pull/1207)). With `fit`, the trigger is as wide as the longest label in the root's `items` or its placeholder, at least 11rem and at most 20rem; past 20rem the value ends in an ellipsis. `SelectValue` lays every label out in its own place, invisible, 0px high and hidden from screen readers, so the width needs no script and stays the same whichever value is chosen.
+  - Why: a settings row's select sits at the row's end, as wide as its longest option ([Forms › A setting's row](https://raft-design.botiverse.build/patterns/forms/#a-settings-row)); a trigger that only lays out its value would shrink to a short one and move the row's end with each choice.
+  - Affects: nothing until a trigger sets `fit`. It needs `items` on `Select` and a `SelectValue` in the trigger; without `items` it stays at 11rem. A trigger without `fit` renders as before.
+  - Docs: https://raft-design.botiverse.build/components/select/#as-wide-as-its-longest-option
+
+### Changed
+
+- **An attached row under a row that is a target keeps its hairline and top inset** ([ListRow › A row that belongs to the setting above](https://raft-design.botiverse.build/components/list-row/#a-row-that-belongs-to-the-setting-above)) ([#1201](https://github.com/botiverse/raft-design/pull/1201)). A display-only `attached` row (`interactive={false}`) right under an interactive row now draws the hairline above it and, as a `plain` row, keeps its top inset. `ListRow` decides this from the row above (it now sets `data-interactive`), so callers change nothing.
+  - Why: under a target, dropping them left the target's hover and press fill ending on an edge you couldn't see, right against the attached row's own buttons (a pinned item with Remove and Replace under it).
+  - Affects: only that pair. An attached row under a display-only setting (quiet hours' times), and attached rows that are targets themselves (a level's per-channel rows), look as before.
+  - Docs: https://raft-design.botiverse.build/components/list-row/#a-row-that-belongs-to-the-setting-above
+- **`ArtifactIcon` (`@botiverse/ricons` 0.1.1): its page is drawn 2 wider** ([#1210](https://github.com/botiverse/raft-design/pull/1210)). raft-ui 0.95.1 depends on ricons 0.1.1.
+  - Why: Lucide's portrait page is 16 wide where the icons beside it in a rail or a menu are 20, so at the same size it read one size smaller.
+  - Affects: the page spans x 3 to 21 of the 24 grid (was 4 to 20), same height; `FollowArtifactIcon` and `UnfollowArtifactIcon` use the same page. The `< >` is unchanged.
+  - Docs: https://raft-design.botiverse.build/components/icons/
+
+## [0.95.0](https://github.com/botiverse/raft-design/compare/v0.94.0...v0.95.0) (2026-11-11)
+
+### Breaking
+
+- **raft-ui no longer exports its own icons: import them from `@botiverse/ricons`** ([Icons](https://raft-design.botiverse.build/components/icons/)). `MessageIcon`, `ChatIcon`, `DirectMessageIcon`, `ThreadIcon`, `CommentIcon`, `FeedbackIcon`, `ArtifactIcon`, `FollowThreadIcon`, `UnfollowThreadIcon`, `JoinChannelIcon`, `LeaveChannelIcon`, `JoinPrivateChannelIcon`, `LeavePrivateChannelIcon`, `JoinJointChannelIcon`, `LeaveJointChannelIcon`, `FollowArtifactIcon`, `UnfollowArtifactIcon`, `AddCommentIcon`, `ReopenTaskIcon` and the types `ActionIconProps`, `ConversationIconProps` and `ObjectIconProps` moved to the new package `@botiverse/ricons` (packages/icons), with the same names, types and drawings. raft-ui depends on it for its own components and doesn't export them: the icons have one import path.
+  - Why: the icons are their own package, kept in this repository, so an app can use them without raft-ui; a second path through raft-ui would leave two ways to import the same icon.
+  - Affects: an import of any of these names from `@botiverse/raft-ui` no longer compiles. Add `@botiverse/ricons` to the app's dependencies and import them from it: `import { FollowThreadIcon, UnfollowThreadIcon, ThreadIcon } from "@botiverse/ricons";`. The `[data-icon-sizes]` rule (`UnfollowArtifactIcon`'s minus at 16px) moved to `@botiverse/ricons/styles.css`, which raft-ui's `styles.css` imports, so an app that loads raft-ui's stylesheet needs no other CSS.
+  - Docs: https://raft-design.botiverse.build/components/icons/
+
+### Changed
+
+- **Base UI 1.9: a closed Select or Combobox popup unmounts on its own, even with `actionsRef`** ([Select](https://raft-design.botiverse.build/components/select/), [Combobox](https://raft-design.botiverse.build/components/combobox/)). raft-ui now depends on `@base-ui/react` 1.9, which decouples automatic unmounting from `actionsRef` for Select, Combobox and Autocomplete. Before, passing `actionsRef` kept the popup mounted after it closed until you called `actionsRef.current.unmount()`. Now it unmounts when closing finishes unless `onOpenChange` opts out.
+  - Why: the dependency update (#1193). raft-ui itself does not use `actionsRef` or `unmount()`.
+  - Affects: only an app that passes `actionsRef` to `Select` or `Combobox` and relied on the popup staying mounted, for example to run its own closing animation. In `onOpenChange`, call `eventDetails.preventUnmountOnClose()` when it closes, then `actionsRef.current.unmount()` as before. Nothing else changes.
+
+## [0.94.0](https://github.com/botiverse/raft-design/compare/v0.93.0...v0.94.0) (2026-11-11)
+
+### Added
+
+- **`closestOverlay(node)`: the raft-ui overlay a node is inside** ([Popover › Inside an overlay](https://raft-design.botiverse.build/components/popover/#inside-an-overlay)). It returns the portal container of the innermost overlay holding `node` (an overlay opened from another is inside both, and this is the inner one's), or `null`. `isInsideOverlay(node)` is now `closestOverlay(node) !== null`.
+  - Why: a handler that needs the overlay itself, not only whether there is one, such as whether a press in an overlay is in the same overlay as a region the page draws there, still had to read `[data-base-ui-portal]`.
+  - Affects: nothing renders differently. Replace `target.closest("[data-base-ui-portal]")` with `closestOverlay(target)`.
+  - Docs: https://raft-design.botiverse.build/components/popover/#inside-an-overlay
+
+## [0.93.0](https://github.com/botiverse/raft-design/compare/v0.92.0...v0.93.0) (2026-11-11)
+
+### Added
+
+- **`isInsideOverlay(node)`: whether a node is inside a raft-ui overlay** ([Popover › Inside an overlay](https://raft-design.botiverse.build/components/popover/#inside-an-overlay)). It is `true` for a node inside a popover, menu, select list, combobox, tooltip, preview card, the notification center, a dialog, an alert dialog, a drawer, a lightbox or a toast, rendered through its portal, and `false` for a node of the page and for `null`; a text node counts by its parent element. Every `…Portal` part now marks its container with `data-raft-ui-overlay`, and the helper reads that attribute.
+  - Why: slock tested `element.closest("[data-base-ui-portal]")` to leave events from an overlay alone; that attribute is internal to Base UI, not part of raft-ui's API, and can change with any Base UI release.
+  - Affects: each overlay's portal container gains `data-raft-ui-overlay=""`; nothing else renders differently. Replace `closest("[data-base-ui-portal]")` with `isInsideOverlay(node)` from `@botiverse/raft-ui`.
+  - Docs: https://raft-design.botiverse.build/components/popover/#inside-an-overlay
+
+### Changed
+
+- **`raft-ui/no-raw-z-index` is an error in the recommended config** ([Use raft-ui › Lint rules](https://raft-design.botiverse.build/about/use-raft-ui/#lint-rules)). `recommended.json` and `configs.recommended` now turn it on as `"error"` (it was `"off"` since 0.85.0); every rule of the plugin is now an error in it.
+  - Why: slock has moved its z-index values to the layer names and turned the rule on as an error in its own config, and Stamp is doing the same.
+  - Affects: an app that extends the recommended config and still writes a z-index number gets an error for each one on the upgrade. Use a layer name ([Layer order](https://raft-design.botiverse.build/foundations/elevation/#layer-order)), or keep a number with a `// raft-ui: z-index <reason>` comment on the line above; `"raft-ui/no-raw-z-index": "warn"` in the app's own `rules` lowers it while the reports are cleared.
+  - Docs: https://raft-design.botiverse.build/about/use-raft-ui/#lint-rules
+- **ScrollArea's scrollbars are at `z-scrollbar` (49), not 2147483647** ([ScrollArea › Rules](https://raft-design.botiverse.build/components/scroll-area/#rules)). The gutters layer takes `var(--z-index-scrollbar)`, the top in-page layer. The area's root is still `isolate`, so the value ranks the scrollbars only among the area's own content: they stay over every named layer inside it, sticky headings (`z-sticky`), raised parts, floating controls and chrome up to `z-app` (45). It was the last z-index number raft-ui kept for want of a name.
+  - Why: the large number was kept only until the apps' layers inside their ScrollAreas had names, which slock has now done; a sticky heading at z-15 had covered the thumb, and every named in-page layer is below 49.
+  - Affects: nothing for content inside an area that uses the layer names. A part inside a ScrollArea with a z-index of 50 or more (an overlay's number, a raw value such as 100 or 1000) is now drawn over the scrollbar, where it used to be drawn under it; name it, or portal it if it is a popup. Nothing changes outside the area.
+  - Docs: https://raft-design.botiverse.build/components/scroll-area/#rules, https://raft-design.botiverse.build/foundations/elevation/#layer-order
+
+## [0.92.0](https://github.com/botiverse/raft-design/compare/v0.91.0...v0.92.0) (2026-11-11)
+
+### Fixed
+
+- **Components used only on an app's lazy pages stay out of the chunk that loads raft-ui first.** `dist/index.mjs` and `dist/wip.mjs` are now the drag Escape guard import plus `export * from "./index-exports.mjs"` / `"./wip-exports.mjs"`; the names live in those two modules, which are not listed in `sideEffects`. Exports and types are unchanged, and the guard still installs when raft-ui loads.
+  - Why: both entries are in `sideEffects` so a bundler keeps the guard import, but a module with side effects keeps every import it has, so Rolldown put every raft-ui component an app used anywhere (the task board, InboxItem, SelectionToolbar, Meter, Search…) into that first chunk. Raft Desktop's first screen grew past its size gate; with this and slock's startup closure reading the barrel, it is about 10.7 KiB gzip smaller.
+  - Affects: nothing in an app's code. A bundler that follows `sideEffects` can now leave unused components out of the first chunk.
+
+## [0.91.0](https://github.com/botiverse/raft-design/compare/v0.90.0...v0.91.0) (2026-11-10)
+
+### Fixed
+
+- **`FitToolbarSearch` cuts a placeholder that doesn't fit at a word: "Search…", not "Search …"** ([FitToolbar › Behavior](https://raft-design.botiverse.build/components/fit-toolbar/#behavior)). It measures the placeholder in the input's own font against the field's room, again when the field changes size, a font arrives or the placeholder changes, and shows the longest prefix that ends at a word (between any two characters in Chinese or Japanese) and fits with "…" after it, trailing spaces trimmed. A placeholder that fits is shown whole. `placeholder:text-ellipsis` is gone from the input; typed text still ends in an ellipsis.
+  - Why: CSS `text-overflow: ellipsis` cuts after the space and showed "Search …", which reads as a typo.
+  - Affects: a FitToolbarSearch whose placeholder is cut; its input's `placeholder` attribute is now the cut text. The accessible name is still the whole `aria-label`. Pages pass the whole placeholder as before.
+  - Docs: https://raft-design.botiverse.build/components/fit-toolbar/
+
+## [0.90.0](https://github.com/botiverse/raft-design/compare/v0.89.0...v0.90.0) (2026-11-10)
+
+### Changed
+
+- **`FitToolbarSearch`'s least width is capped at 120px** ([FitToolbar › Behavior](https://raft-design.botiverse.build/components/fit-toolbar/#behavior)). `FIT_SEARCH_MAX_LEAST` is now 120 (was 160): the search icon, the field's side padding and "Search…", the same cap at every width. The measured least width is still the icon and the whole placeholder when that is smaller; a longer placeholder ends in an ellipsis.
+  - Why: slock's Members › Agents at 375px left "Agents ▾" under 160px and the search collapsed to its icon.
+  - Affects: a search whose placeholder takes more than 120px ("Search tasks" takes about 140px) now keeps its field down to 120px with the placeholder cut, and the toolbar's earlier steps stop sooner. An explicit `minWidth` is unchanged and not capped.
+  - Docs: https://raft-design.botiverse.build/components/fit-toolbar/
+
+## [0.89.0](https://github.com/botiverse/raft-design/compare/v0.88.0...v0.89.0) (2026-11-10)
+
+### Changed
+
+- **`FitToolbarSearch` keeps at most 160px by default; a longer placeholder ends in an ellipsis** ([FitToolbar › Behavior](https://raft-design.botiverse.build/components/fit-toolbar/#behavior)). Its measured least width is now its icon and its whole placeholder, or 160px, whichever is smaller; the cap is exported as `FIT_SEARCH_MAX_LEAST`. A placeholder that doesn't fit the field is cut with an ellipsis (`text-overflow: ellipsis` on the input and its `::placeholder`) and the field stays shown instead of collapsing to its button.
+  - Why: on a 375px phone the Members toolbar's "Search members" (16px on a touch screen, so iOS doesn't zoom) needed about 180px where about 165px was free, so the search collapsed to its icon; the placeholder is only a hint and goes once the person types.
+  - Affects: a search whose placeholder takes more than 160px now keeps its field down to 160px, and the toolbar's earlier steps stop sooner. A placeholder that fits is measured as before. An explicit `minWidth` is unchanged and not capped.
+  - Docs: https://raft-design.botiverse.build/components/fit-toolbar/
+
+## [0.88.0](https://github.com/botiverse/raft-design/compare/v0.87.0...v0.88.0) (2026-11-10)
+
+### Added
+
+- **`FitToolbarSplitButton`: a split button as one FitToolbar item** ([FitToolbar › Anatomy](https://raft-design.botiverse.build/components/fit-toolbar/#anatomy)). The primary action and its ▾ (Create agent and the other ways to add an agent) are `Button`'s split parts, `ButtonSplit`, `ButtonSplitMain` and `ButtonSplitMenu`, each rendered as a toolbar button. The pair takes its steps as a whole: from `plusOrder` on the main part is + alone, from `labelOrder` on its icon alone (only with an `icon`), its label kept as its name and tooltip, and the ▾ stays. It never moves into More. `groupLabel` names the pair, `menuLabel` the ▾, and `menuTrigger` is the menu's trigger (`<DropdownMenuTrigger />`); `disabled` disables both parts, and other props go on the main part. In the toolbar the arrow keys reach the main part, then the ▾; the toolbar stays one Tab stop.
+  - Why: slock's Members toolbar built Create agent from two `FitToolbarButton`s with the split's classes copied onto them: no die-cut edge in dark mode, and the parts gave way one by one.
+  - Affects: nothing existing. Move a hand-built split in a FitToolbar onto it.
+  - Docs: https://raft-design.botiverse.build/components/fit-toolbar/
+
+### Fixed
+
+- **A FitToolbar or SegmentedControl rendered before it is in the document gets its Tab stop once attached** ([FitToolbar › Accessibility](https://raft-design.botiverse.build/components/fit-toolbar/#accessibility)). Base UI's composite lists number only the items connected when they register, and attaching a subtree later registers nothing again, so every toolbar item and segment kept `tabIndex` -1 and Tab passed over the toolbar. Each now watches the document while it is detached and, once attached, makes its items register again, without remounting them.
+  - Why: slock's channel Tasks section renders into a host attached after its first commit, and remounted its toolbar to get a Tab stop back (#14149).
+  - Affects: nothing for a toolbar or control mounted in the document. Another Base UI composite inside a detached toolbar (a ToggleGroup, Tabs) is not covered: render into a host that is already attached where you can.
+
+## [0.87.0](https://github.com/botiverse/raft-design/compare/v0.86.0...v0.87.0) (2026-11-10)
+
+### Added
+
+- **ListRow `tone="warning"` and `tone="danger"`: an action's risk** ([An action's risk](https://raft-design.botiverse.build/components/list-row/#an-actions-risk)). An action row in a danger zone, such as Archive, Leave or Delete at the end of a channel's details, colors its title and its leading `ListRowIcon` `warning-strong` (it interrupts but can be undone) or `danger-strong` (it cannot be undone), with Button's names and meanings. Nothing else changes: the description, the value, the chevron and the hover and press fills stay as on any row. Only an interactive row takes it (a display-only row ignores it: only an action has a risk), and a disabled row greys everything as for every tone. The row still carries `data-tone`. The new `RiskTone` type (`"warning" | "danger"`) is exported beside `RowTone`; `SidebarItem` keeps `RowTone`.
+  - Why: slock's channel details panel colored these rows by hand (`text-danger-strong` on the row, `text-current` on the title and icon), so the color, its contrast and the disabled state were each product's to get right (slock channel details). The strong inks keep at least 4.5:1 on every surface, hovered or pressed, in both modes and every theme (`list-row.risk-contrast.test.ts`).
+  - Affects: `ListRowIcon` now reads `text-(--list-row-risk-ink,var(--list-row-ink-3))` instead of `text-(--list-row-ink-3)`, and `ListRowTitle` gains `text-(--list-row-risk-ink)`; both render as before on a row without a risk tone (the title inherits the row's ink, as it did). A row colored with a class of its own keeps working; move it onto `tone`. Feedback, Forms and Color now name the danger zone's colored rows as the one place an action is colored before its confirmation; a menu item still isn't.
+  - Docs: https://raft-design.botiverse.build/components/list-row/#an-actions-risk
+
+## [0.86.0](https://github.com/botiverse/raft-design/compare/v0.85.0...v0.86.0) (2026-11-10)
+
+### Added
+
+- **FitToolbar follows the list-toolbar rule: one thing fills each line, at most two lines** ([The toolbar over a list](https://raft-design.botiverse.build/patterns/responsive/#the-toolbar-over-a-list)). New, all optional:
+  - `FitToolbarSearch`: the search field of a list's toolbar. It fills the rest of its line and keeps at least what its icon and its whole placeholder take (measured in the field's own font, again when fonts load or the placeholder changes; `minWidth` takes a number instead), so the toolbar's other steps come first. From `collapseOrder` on it is a search icon button at the line's start that opens the field in the scope's place, More and the primary action kept at the line's end. A search with text never collapses. Esc empties it, then closes an open field; Esc that ends an input method's composition is the IME's. `clearLabel` adds a clear button that empties it and keeps focus.
+  - `FitToolbarGroup` `moreOrder` and `moreItem`: a group of how-to-show controls (sort, grouping, view) moves into More together at that step, each as its `moreItem` (a view switch as a radio choice in the menu).
+  - `FitToolbarGroup` `end`: an item pinned at the end of a scrolling group (`overflow="scroll"`), such as a filter line's Clear all ×. Without `overflow="scroll"` it is not rendered, and development warns.
+  - `FitToolbarMore` and `FitToolbarMoreItems`: the More (⋯) button, shown only while something is in it, and the items it holds. Its label comes from the page, in the page's language ("More" by default, in English).
+  - Why: a list toolbar with nothing at the start of a line left its buttons hanging, and the search was the first thing squeezed out when a page narrowed (rule in #1158).
+  - Affects: nothing for an existing toolbar. Step names (`label`, `more`, `collapse`, `wrap`, `plus`) and their order are unchanged, and toolbars that use none of the new parts lay out as before. slock's Tasks, Members, Computers, Search and Apps move onto the new parts in their own PR.
+  - Docs: https://raft-design.botiverse.build/components/fit-toolbar/
+
+## [0.85.0](https://github.com/botiverse/raft-design/compare/v0.84.0...v0.85.0) (2026-11-10)
+
+### Added
+
+- **Named layers, `z-below` to `z-drag`, and the lint rule `raft-ui/no-raw-z-index`**: every z-index has a name and a place in one order ([Layer order](https://raft-design.botiverse.build/foundations/elevation/#layer-order)). The names are ordinary Tailwind `z-*` utilities from `--z-index-*` theme variables in `styles.css` (`@theme static`, so CSS can always read `var(--z-index-sticky)`): in the page `z-below` -1, `z-base` 0, `z-raised` 1, `z-control` 10, `z-sticky` 20, `z-float` 30, `z-chrome` 35, `z-cover` 40, `z-app` 45, `z-scrollbar` 49; overlays `z-popup` and `z-dialog` 50, `z-dialog-layer` 60, `z-lightbox` 70, `z-toast` 80, `z-drag` 999. They take every variant (`max-md:z-chrome`, `before:z-below`), and `cn` and the recipes merge them with a number an app passes (`z-popup` and `z-40` keep `z-40`). raft-ui's own components use them. The new rule reports a z class with a number or an arbitrary value (`z-10`, `-z-1`, `z-[60]`), a numeric `zIndex` in a style object, a `zIndex={n}` prop and `el.style.zIndex = n`; a number kept on purpose takes a `// raft-ui: z-index <reason>` comment on the line above. `z-index-named.test.ts` holds raft-ui's own code to the same rule, CSS included, with its kept exceptions listed.
+  - Why: slock alone writes 186 z-index values, and the same role has up to five numbers (sticky headers at 2, 10, 15, 20 and 30) while one number has up to seven roles; a share lightbox at 100 hides its own toast, and a badge menu at 1000 sits above the drag lift.
+  - Affects: nothing on the upgrade for an app that extends `recommended.json`: the rule is `"off"` in it for now, so an app that lints with `--max-warnings=0` (slock) stays green. It turns on there as `"error"` once slock has moved to the names. An app can opt in early with `"raft-ui/no-raw-z-index": "warn"` or `"error"` in its own `rules`. Map each value with the table in Elevation: a local lift is `z-raised` inside an `isolate` root (there is no third local level: order a third part by DOM order); a popup, menu, dialog, lightbox, toast or drag copy takes raft-ui's component and no z-index of its own. Nothing may sit above the toasts (80) or the drag lift (999). slock's InlineBadgeEditor (1000) and SelectShareLightbox (100) are not exceptions: they move onto `Popover` and `z-lightbox` when slock moves to the names.
+  - Docs: https://raft-design.botiverse.build/foundations/elevation/#layer-order, https://raft-design.botiverse.build/about/use-raft-ui/#lint-rules
+
+### Changed
+
+- **raft-ui's in-page layers take the scale's values**: where a component's z-index moved to a name with another number, it renders the same inside the component, but its number against an app's own layers changes. Overlays keep theirs (50, 60, 70, 80, 999).
+  - Raised parts 10 → 1 (`z-raised`): Button's and Toast's label and loading indicator, Avatar's badge, InboxItem's lead, badge, selection, text, trail and corner (its trigger is `z-base`, 0), ChoiceList's control column, Comment's cover and active comment, CodeBlock's actions, ComposerAttachment's veils, FilePreview's corner badge, MessageImageGallery's "+N" veil, MessageItem's trailing meta, MobileNav's icons, Select's scroll arrows, Tabs' tab content and drop placeholder, Tooltip's kbd, Lightbox's arrows, info dock and counter, ConversationPanelEmptyState's illustration. 20 → 1: CodeBlock's corners, ComposerAttachment's progress bar (over the veil by DOM order), ComposerDropOverlay's second icon (and its first, 10 → 1), Lightbox's close, a dragged TaskDraggable. MessageList's end fade 5 → 1.
+  - Up: MessageList's jump controls and SelectionToolbar 10 → 30 (`z-float`), the pull-to-refresh indicator 10 → 20 (`z-sticky`), PanelHeader's sticky phone header 30 → 35 (`z-chrome`), ThreadPanel's header 20 → 35 (inside the panel's `isolate`), AppShellOverlaySlot 20 → 40 (`z-cover`).
+  - Down: MessageItem's hover toolbar 20 → 10 and ComposerAttachment's remove button 20 → 10 (`z-control`), the composer attachment row's arrows 30 → 10 (outside the row's ScrollArea, so still over it). The sidebar header mask -10 → -1 (`z-below`).
+  - Isolation: a tab is now `isolate` instead of `z-10`, and a dragged tab is lifted by `var(--z-index-raised)` instead of 20, all inside the tab list's `isolate`. TaskDraggable is `isolate`, so a card's own parts rank only inside the card, and a dragged card at `z-raised` is above every other card.
+  - Why: the scale has one number per role; the old numbers made the same role differ between components and forced slock to workarounds (a day heading at `z-15`, an `isolate` around the artifacts dashboard, `max-md:z-40` beside the phone header).
+  - Affects: an app layer that sat between the old and the new number of a raft-ui layer it overlaps. In slock, move these in the same upgrade: a cover at `z-30` beside a PanelHeader (MainLayout, ProfilePanel, ChannelSideArea, LegacyTaskPanel, TaskConversationDialog, `index.css`) to `z-cover`, or the header, now 35, is drawn over it; the typing line (`z-6`) to `z-float`, so it stays over the end fade and beside the jump pills; a hit target at `z-10` in a message (MessageItem) to `z-raised`, so the hover toolbar, now 10, stays above it; ThreadsInbox's day heading (`z-15`) and "new" pill (`z-20`) to `z-sticky` and `z-float`, which InboxItem's parts at 1 now allow.
+  - Docs: https://raft-design.botiverse.build/foundations/elevation/#in-page-layers
+
+## [0.84.0](https://github.com/botiverse/raft-design/compare/v0.83.0...v0.84.0) (2026-11-10)
+
+### Added
+
+- **LightboxBody, the scrolling body of a document-mode lightbox** (from `@botiverse/raft-ui/wip`): a ScrollArea under `LightboxToolbar` that fills the rest of the content (`min-h-0 flex-1`), takes the pointer back from `LightboxContent` (`pointer-events-auto`), and never passes a scroll on to the page under the scrim (`overscroll-contain`), on `layer-canvas`, the toolbar's surface. `className` sets another surface (`bg-layer-sidebar`); every other ScrollArea prop, `render` included, is the area's, except `overscroll`. It carries `data-slot="lightbox-body"`. It is a tab stop even when it has nothing to scroll (`tabIndex={0}`), with the inset focus ring (a 2px `foreground` outline inside its edge, after keyboard input only) instead of ScrollArea's ring outside it, which the window's edges hid. Its content is padded by `env(safe-area-inset-left|right|bottom)`, and `contentClassName` and `contentStyle` style a box of the caller's inside that (`data-slot="lightbox-body-content"`), so a phone held sideways doesn't put a wide file under the notch or its end under the home bar, and the scrollbar stays at the window's edge.
+  - Why: slock's FileViewerShell and SelectShareLightbox each write a lightbox's scrolling body of their own. A ScrollArea stops a scroll only while it has something to scroll, so a body too short to scroll passed the wheel on to the page under the scrim, which document mode doesn't lock.
+  - Affects: nothing until a lightbox uses it. The document-mode example on the Lightbox page now does, with the same DOM and classes as before apart from `data-slot`, `overscroll-contain`, `tabIndex` and the focus ring, and the safe-area box its `contentClassName` now sits in.
+  - Docs: https://raft-design.botiverse.build/components/lightbox/#document-mode
+- **Lightbox document mode.** `<Lightbox modal="trap-focus">` traps focus without locking the page's scroll, for a file read top to bottom whose own body scrolls (a PDF, Markdown, a diagram); the content stays neither `inert` nor hidden, so find in page reaches it. In document mode `LightboxContent` takes Base UI's own focus defaults: focus moves into the lightbox when it opens and back to `LightboxTrigger` when it closes. A lightbox opened from state passes `finalFocus={openerRef}` to send focus back to what opened it.
+  - Why: slock's FileViewerShell (images and attachment previews: PDF, documents, Mermaid) and SelectShareLightbox move onto raft-ui's Lightbox, and they kept their own body-scroll switch and focus return.
+  - Affects: nothing changes for a lightbox until it passes `modal="trap-focus"`; `modal` keeps its default, `true`, and in it `initialFocus` and `finalFocus` stay `false`.
+  - Docs: https://raft-design.botiverse.build/components/lightbox/#document-mode
+- **`attached` on ListRow: a row that belongs to the setting above it**: in a `ListRowGroup`, an `attached` row draws no hairline above it, and a `plain` one has no top padding, so it follows the row it belongs to with only that row's 12px bottom inset between them. An interactive one (a chevron, a menu) keeps the control height as its least, so it stays a 44px target on a phone and a touch screen (34px with a mouse on a desktop, which it already is). The row carries `data-attached`. Tie it to its setting for assistive technology with the setting's title id: a display-only attached row takes `role="group"` and `aria-labelledby`, an interactive one `aria-describedby`; ListRow can't know which title it belongs to. The row above keeps its height, and its switch stays centered on its own title and description; the row after draws its hairline as usual.
+  - Why: a hairline says "another setting", so quiet hours' start and end times, or a server's channel overrides under its level, read as settings of their own.
+  - Affects: nothing until a row passes `attached`: without it, `ListRow` renders the same DOM and classes as before. slock's quiet hours times, its channel overrides and the message font size preview should take it.
+  - Docs: https://raft-design.botiverse.build/components/list-row/#a-row-that-belongs-to-the-setting-above, https://raft-design.botiverse.build/patterns/forms/#a-settings-row
+- **FitToolbar's `plus` step: the primary action as + alone** (from `@botiverse/raft-ui/wip`). `FitToolbarButton` takes `plusOrder`: from that step on it is a + square, its icon and label gone, the label kept as its accessible name and shown as its tooltip; it carries `data-fit-plus`, and `useFitItem({ plus })` gives any item the step. Every item's steps share one order for the toolbar, by their numbers (lower first; at the same number the last item first, and one item's steps as `label`, `more`, `collapse`, `wrap`, `plus`). Give `plus` a higher number than any `wrap`, so the primary becomes + only once the groups have wrapped. `FitToolbarButton`'s `icon` is optional now, for a primary that has none until it is +.
+  - Why: Tasks at 375px and 420px: once the filters have wrapped to their own scrolling line, the first line (Mine and All with their counts, sort, list or board, Create task) fits only with Create task as +. The step was left out of 0.83.0 for want of a test.
+  - Affects: nothing until a button passes `plusOrder`: without it, `FitToolbarButton` renders the same DOM and classes as before.
+  - Docs: https://raft-design.botiverse.build/components/fit-toolbar/#behavior
+- **`messageCard` and `messageEmbed`, from `@botiverse/raft-ui`**: the recipes every card in a message is drawn from, so an app's own card takes the same parts. `messageCard()` gives `source` (with `sourceIcon`, `sourceName`, `sourceHost`, `sourceHostText`), `sourceFooter`, `body`, `eyebrow`, `title`, `heading`, `meta`, `actions`, `actionRow`, `inset`, `actionGroup` (the buttons as one item of a row that also holds a status line) and `popover`; `messageEmbed({ size })` the frame and its widths, which `MessageEmbed size` applies.
+  - Why: the rule for a card in a message is to take its inset, title, details and buttons from these recipes, never classes of its own; slock's Artifact, audio and app message cards can't follow it without them.
+  - Affects: nothing until an app uses them.
+  - Docs: https://raft-design.botiverse.build/patterns/cards-in-messages/#one-place-for-the-styles
+- **`size="item"` on PopoverContent**: a popover about an app's item is 400px wide (never wider than the room the positioner leaves it, so on a phone the screen less its padding), and its `PopoverBody`, `PopoverTitle` and `PopoverActions` take a card's parts: the 12px inset, the `text-subhead` bold title, one row of buttons. The content carries `data-size="item"`.
+  - Why: the question an app's link asks before it shows previews stands in for the item card it leads to, so it looks like that card; a popover belongs to the family of what it is about.
+  - Affects: nothing until a popover passes `size="item"`; the default renders the same DOM and classes as before. slock's link-preview question should take it.
+  - Docs: https://raft-design.botiverse.build/components/popover/#about-an-item
+- **FitToolbarPicker and FitToolbarButton's `collapsedIcon`, for the Tasks filters** (from `@botiverse/raft-ui/wip`). `FitToolbarPicker` is a picker's trigger as one toolbar item: pass the popup's trigger as `trigger` (`<DropdownMenuTrigger />`, `<PopoverTrigger />`) with an `icon`, a label and what is chosen (`value`); it is a PickerTriggerButton, filled `info-soft` once a value is chosen (an applied filter, Select › Filters); a count is set in Space Mono and any other value in the label's font. From `labelOrder` on its label gives way and the icon, the value and the chevron stay (👤 1 ⌄), named "Assignee 1". `FitToolbarButton`'s `collapsedIcon` shows only once its label has given way, in place of `icon` (Clear filters becomes ×). A `FitToolbarButton` with neither refuses its `label` step.
+  - Why: the Tasks filters are pickers that must keep what is chosen in view once they narrow, and Clear filters reads as text while it has room.
+  - Affects: nothing until a page uses them. A `FitToolbarButton` without `collapsedIcon` renders the same DOM and classes as before, plus `data-fit-needs-icon`.
+  - Docs: https://raft-design.botiverse.build/components/fit-toolbar/#anatomy
+
+### Changed
+
+- **Toasts are drawn above a lightbox**: the toast viewport and an anchored toast's positioner move from `z-70` to `z-80`, above the lightbox's `z-70`. Elevation now writes the order down ([Layer order](https://raft-design.botiverse.build/foundations/elevation/#layer-order)).
+  - Why: a toast fired from inside a lightbox (Link copied, a failed download from FileViewerShell's toolbar) was drawn under it, and in document mode the lightbox's body is opaque, so it couldn't be seen.
+  - Affects: every toast; it is drawn as before over the page, the popups and the dialogs. Nothing else sits between `z-70` and `z-80`.
+  - Docs: https://raft-design.botiverse.build/foundations/elevation/#layer-order, https://raft-design.botiverse.build/components/toast/#where-it-appears
+
+- **SaveStatus shows only a failure, and takes no room otherwise**: an empty `SaveStatus` is hidden (`empty:hidden`) and has no height, so a setting with it is as tall as one without it. With a `SaveStatusError` in it, the line appears 4px under the control or the description, as before, and the setting grows by it. `SaveStatusSaved` is deprecated: it renders nothing, whatever its children (no check, no "Saved", no live region). `ListRow variant="plain"` no longer leaves a SaveStatus line out of what its ends center on: its ends center on the whole row, with an error shown too.
+  - Why: a setting that applies at once needs no "Saved": the control showing its new value is the confirmation, as in macOS's and iOS's settings. The reserved, usually empty line made those rows taller than their neighbors. This replaces the reserved "Saved" line chosen on 2026-10-30.
+  - Affects: every `SaveStatus` while it holds no error, and every plain `ListRow` whose body ends in one (slock's `ImmediateSaveStatus` and `ImmediateSwitchRow`, its Language & region, onboarding, member permissions, server translation and system channels settings, the composer's send key and the channel's thread sort): the row or field is shorter by the line and its 4px, and a switch at a row's end moves up by half of that. A failure now grows the setting by its line, and a row's ends move down by half of it. Drop `SaveStatusSaved` and its "Saved" copy; render `SaveStatusError` when a change failed and nothing otherwise. A plain row without a SaveStatus is unchanged except that it no longer carries the `--list-row-status-space` classes. slock, on upgrading:
+    - `SETTINGS_STACK_CARD_DESKTOP` (settingsCardClasses.ts:12) still draws a stacked card's last SaveStatus inside the 16px below it (`[&_[data-slot=save-status]:last-child]:mt-0` and `mb-[calc(-1lh)]`, the 2026-11-04 rule this replaces). With an error shown, its 18px line overlaps the next setting by 2px, or runs into the card's padding, and the setting doesn't grow. On staging only PublicVisibilitySection takes the class, with no SaveStatus, so nothing shows it yet; drop the two classes.
+    - `settingsImmediateApply.behavior.test.tsx` fails: `assertIdleLine` looks for the "Saved" live region (`getByRole("status")`, `data-slot=save-status-saved`), and "Saved shows the check inside the same line" waits for "Saved". Assert the idle line is hidden and empty instead, and drop the Saved test. The "saved" state in ImmediateSetting.tsx becomes dead; `SETTING_SAVED_MS` is also used by AppNotificationsControls.tsx, so keep it while that does.
+  - Docs: https://raft-design.botiverse.build/components/save-status/, https://raft-design.botiverse.build/patterns/forms/#settings-that-apply-at-once
+
+- **Cards in messages take their styles from one place**: MessageEmbed's recipe now holds the card frame and its two widths, `size="item"` (at most 400px, the message's width below 768px) and `size="content"` (at most 560px), and the `messageCard` recipe beside it holds the parts every card and item popover shares: the source row, the body and its 12px inset, the id line, the title (`text-subhead`, 2 lines), the state and details row and the buttons row (at most two buttons; a third action goes in a More menu the card supplies; a status line or note wraps onto its own line before the buttons do, and they go under each other, whole, only in a column narrower than both). AppLinkCard, PreviewCard's body parts, MessageActionCard, MessageForwardedBundle and MessageReplies are drawn from them, and a test (`card-styles.test.ts`) fails, naming the file, line and class, on a card or popover component that writes its own radius, width, inset or title size.
+  - Why: the same frame had widths from 176 to 576px, insets of 16, 12 and 10px and titles of 17 and 15px; a card's style changed alone and drifted from the others (change one card and the others follow).
+  - Affects: `MessageEmbed` without `size` renders as before.
+    - AppLinkCard: its header, body and buttons sit 12px from the edges instead of 16px, and its title is `text-subhead` (15px on a phone, 14px on a desktop) instead of `text-headline` (17/16px), so the card is shorter.
+    - PreviewCard: `PreviewCardBody`, `PreviewCardActions` and `PreviewCardFooter` take the same 12px, and a `PreviewCardTitle` in a body the same title and its link styles. This is every card that uses them, the item card (`size="item"`) and a default-size card that puts its sentence in `PreviewCardBody`, such as slock's 300px connect-account card. A profile card (`PreviewCardHeader`, `PreviewCardDescription`) is unchanged.
+    - MessageActionCard: at most 400px instead of 440px, and the message's width on a phone; its properties stack at the narrower width sooner. `MessageActionCardActionsNote` is now a line of its own above the buttons, not beside them.
+    - MessageForwardedBundle: at most 560px instead of 544px. MessageReplies: at most 560px instead of 480px; it stays a filled, borderless block, 10px x 8px.
+  - Docs: https://raft-design.botiverse.build/patterns/cards-in-messages/
+
+### Fixed
+
+- **Lightbox document mode: the keys scroll the document, never the page under the scrim**: with `initialFocus` unset, a document lightbox with a `LightboxBody` focuses the body when opened by a click or a key, so Page Down, the arrow keys and Space scroll the file at once; before, focus landed on the first toolbar control (Close), and those keys scrolled the page under the scrim while the file stayed put. A tap still focuses the lightbox itself, and a lightbox without a body still focuses its first control. A key that would scroll the page from elsewhere in the lightbox (a toolbar button, the lightbox itself after a tap) scrolls `LightboxBody` instead, by the browser's own steps, and does nothing with a body of the caller's own; keys a control uses (a text field's, a button's Space, a menu's arrows) are left to it.
+  - Affects: document-mode lightboxes with a `LightboxBody` (none in slock yet). An `initialFocus` of the caller's still wins.
+  - Docs: https://raft-design.botiverse.build/components/lightbox/#accessibility
+- **Lightbox document mode focuses as Base UI does when opened by a tap**: with `initialFocus` unset, a document lightbox opened by a tap focuses itself, not its first toolbar control, so a phone shows no ring and opens no keyboard; a click or a key still focuses the first control.
+- **The drag hint is drawn with the lifted copy, at `999`**: it sat at `z-70` with the lightbox, where the DOM order decided which was on top; elevation.md's Layer order lists it.
+- **TaskBoard:** `TaskBoardColumnChevron` draws a `ChevronDown` when given no children, so a column heading always shows whether the column is open. slock passed it empty, so no column had the arrow and a collapsed Closed column read as "Closed 2" over nothing.
+
+- **What opens inside a lightbox is drawn above it, and a lightbox opened from a dialog has its scrim**: `LightboxPortal` is a stacking context of its own at `z-70` (`relative isolate z-70`), with the scrim and the content inside it in document order. Base UI already put a Tooltip, Popover, menu and its submenus, Select, Combobox, PreviewCard, Dialog, AlertDialog or Drawer opened inside `LightboxContent` in the lightbox's portal; now its own `z-50` counts inside the lightbox, above the content. The lightbox's scrim is always rendered (`forceRender`), and the lightbox joins the stack of modal surfaces: opened from a dialog it draws `layer-backdrop-nested` (`data-nested`), and a Dialog, AlertDialog or Drawer opened inside it draws the nested scrim over it.
+  - Why: the scrim and the content sat at `z-70` and `z-71` among the page's layers, so a popup opened inside, at `z-50` in the lightbox's portal, was drawn under the scrim, and a press on it landed on the scrim and closed the lightbox. And Base UI renders no backdrop for a dialog opened under another, so a lightbox opened from a dialog had no scrim: the dialog showed through undimmed, and a press beside the file went to the dialog.
+  - Affects: every lightbox. The DOM is the same; the portal element gains `relative isolate z-70`, the scrim loses `z-70` and the content `z-71`, and a scrim stacked on another surface carries `data-nested`. A popup given a `container` outside the lightbox, or an app's own portal to the body, is drawn under the lightbox, as before. `LightboxPortalProps` takes a string `className`, as `LightboxContentProps` does.
+  - Docs: https://raft-design.botiverse.build/components/lightbox/#popups-inside, https://raft-design.botiverse.build/components/lightbox/#behavior
+- **A cover or an excerpt no longer cuts off a card's corners**: `MessageEmbedContent` that is the card's first or last part takes the card's inner corner, `radius-container` less the 1px border, on the two corners it shares with the card, and clips what it holds to them (`overflow: clip`). A cover at the top is round at the top and square at its foot. The card itself still clips nothing, so a title link's focus ring around the whole card (its `::after`) still shows.
+  - Why: an Artifact card's cover or excerpt ran square to the card's edges and covered the border's arc, so its top corners looked cut off, in light and dark. The docs' link card had the same fault.
+  - Affects: every card on MessageEmbed whose first or last part is `MessageEmbedContent`: slock's Artifact card, the docs' link card, and MessageForwardedBundle's items when the bundle has no footer (they now clip at the card's bottom corners). Content between two rows is unchanged, and so is MessageQuotedPreview: its frame is a square bar (`data-frame="bar"` on its root and on `MessageQuotedPreviewLoading`), so its content stays square and clips nothing.
+  - Docs: https://raft-design.botiverse.build/components/message-embed/#anatomy
+- **FitToolbar measures only what is laid out in its rows**: it leaves out what is hidden, out of flow (`position: absolute` or `fixed`) or of no size, and looks through `display: contents` on its lines too. A line has broken only where an item sits wholly below or above the first on it, so items of different heights on one line (a primary Button beside 32px filters) no longer read as a broken line.
+  - Why: a popover or menu opened from a toolbar item puts Base UI focus guards beside its trigger, fixed at the window's corner, and the toolbar counted them: opening it made labels give way. And a wrapping toolbar whose first line mixed heights wrapped or gave way where it fit.
+  - Affects: every FitToolbar and SelectionToolbar. Opening a popup from one no longer changes it; a wrapping toolbar with items of different heights on a line gives way less, only where it doesn't fit.
+  - Docs: https://raft-design.botiverse.build/components/fit-toolbar/#behavior
+- **DialogFooter and AlertDialogFooter decide whether to stack from the buttons laid out in their row only**: they leave out what is hidden, out of flow (`position: absolute` or `fixed`) or of no size, and look through `display: contents`, as FitToolbar does (one shared measure). There is no new prop.
+  - Why: an open Menu or Popover puts Base UI focus guards beside its trigger, and a Select or Combobox always adds a hidden input, each fixed at the window's corner. The footer counted them as the row's start, so the row reached to the window's left edge: a menu opened from the footer stacked the buttons at any width, and a Select in the footer stacked them for good, nothing open.
+  - Affects: a footer holding a Menu or Popover trigger, a Select or a Combobox now stacks only when its buttons don't fit. A button inside a `display: contents` wrapper now counts toward the row; before, the wrapper read as no size and its button was left out. Every other footer is unchanged.
+  - Docs: https://raft-design.botiverse.build/components/dialog/#the-footer, https://raft-design.botiverse.build/patterns/responsive/#switch-on-the-regions-width
+- **BannerAction comes back beside the text with a menu open from it, or a Select in it**: once the actions had taken a line of their own, they measured their width with a Range over all their contents. They now measure from their first laid-out item's left to the last one's right, with the same shared measure. There is no new prop.
+  - Why: the Range took in an open menu's focus guards and a Select's hidden input, fixed at the window's corner, so the actions seemed as wide as the distance to the window's left edge: they stayed under the text while a menu was open, and for good with a Select in them.
+  - Affects: a banner whose actions hold a Menu or Popover trigger, a Select or a Combobox. Actions of plain buttons measure the same width as before.
+  - Docs: https://raft-design.botiverse.build/components/banner/#anatomy, https://raft-design.botiverse.build/patterns/responsive/#switch-on-the-regions-width
+- **A sorted board column shows that it is the place while a card is over it**: `TaskDropZone` takes `dragInto`. With it, the zone carries `data-drag-into` and takes `fill-subtle` while a card it allows is over it, its cards and all; never at rest, and never while it refuses the card (`dropState` `blocked`).
+  - Why: Drag and drop says a column whose order isn't the person's to set (sorted by last update, by due date) is itself the place and takes `fill-subtle` while the item is over it, with no placeholder between its items. TaskDropZone had no way to: a sorted column with cards showed nothing while a card was over it, only an empty one its placeholder (the channel Tasks panel shares the column).
+  - Affects: nothing until a `TaskDropZone` passes `dragInto`: without it, every zone renders the same DOM and classes as before, and a column whose cards are drop targets keeps its placeholder as the one signal.
+  - Docs: https://raft-design.botiverse.build/components/task-dnd/#states, https://raft-design.botiverse.build/components/task-board/#states, https://raft-design.botiverse.build/patterns/drag-and-drop/#where-it-will-land
+- **FitToolbar's focus follows the reading order, and a SegmentedControl in it is one toolbar item**: the arrow keys go through its controls line by line as they show, and Tab first enters at the first control on screen. A SegmentedControl inside registers as one item of the toolbar, so the toolbar stays one Tab stop and its arrow keys reach the segments without choosing one (Space chooses; Up and Down choose nothing). When the focused item moves into More, focus goes to More instead of the page. Items of the same kind in one group (the same `label` or `plus` step at the same number) change form at the same time. A SegmentedControl of text alone, or a FitToolbarButton with no icon, refuses its `label` step. There is no new prop.
+  - Why: a wrapped group moves with CSS `order`, later on screen than in the DOM, and the browser's Tab order and Base UI's toolbar followed the DOM: focus jumped to the second line and back (WCAG 2.4.3). The SegmentedControl was a second Tab stop whose arrow keys chose as they moved, and Mine and All, with no icons, emptied to nothing at their `label` step; at 780px three filters became icons while Assignee kept its label.
+  - Affects: every FitToolbar and SelectionToolbar: arrow-key order is the screen's, which is the DOM's unless a group has wrapped. A SegmentedControl in a FitToolbar is no longer a Tab stop of its own. Outside a FitToolbar nothing changes.
+  - Docs: https://raft-design.botiverse.build/components/fit-toolbar/#accessibility, https://raft-design.botiverse.build/components/segmented-control/#accessibility
+- **A FitToolbar's scrolling group scrolls only as its last state, and stays where the person scrolled it**: while it can still wrap, it counts as not fitting whenever its items overflow, so its labels give way and it wraps before it scrolls. Each measure keeps its scroll position, only the item that just became active comes into view (on mount the first active one), not every active one with the first winning, and a resize after the person has scrolled leaves it there. There is no new prop.
+  - Why: at 780px the filters scrolled on the first line, the last ones hidden past the fade, where giving their labels fit them all; and a count changing or a measure pulled the group back to the active filter under the person's finger.
+  - Affects: a FitToolbar with `wrap` and an `overflow="scroll"` group that can wrap now gives its labels and wraps sooner. Every scrolling group keeps its scroll position across a measure.
+  - Docs: https://raft-design.botiverse.build/components/fit-toolbar/#behavior
+
+### Design System
+
+- **A setting that applies at once shows no "Saved" and reserves no line**: the control showing its new value is the confirmation; only a failure appears under it, saying what failed, while the control goes back to its old value. Where a section's settings are stored ("Saved on this device") is said once for the section, not on every row. This replaces the way chosen on 2026-10-30 ("Saved" for a moment, on a line kept when empty) and the settings row's centering on its title and description above that line (2026-11-09).
+  - Docs: https://raft-design.botiverse.build/patterns/forms/#settings-that-apply-at-once, https://raft-design.botiverse.build/foundations/alignment/#a-control-and-its-label
+- **A section of settings may hold more than one group, split by topic**: in Appearance, the message font size and its preview are one `ListRowGroup` and the display switches another, 12px apart (`stack-y-3`) under the section's one header, with no hairline joining them. `ListRowGroup` is unchanged: it sets no space around itself, and the column of groups sets it.
+  - Docs: https://raft-design.botiverse.build/components/list-row/#more-than-one-group-in-a-section, https://raft-design.botiverse.build/patterns/forms/#a-settings-row
+
+## [0.83.0](https://github.com/botiverse/raft-design/compare/v0.82.0...v0.83.0) (2026-11-10)
+
+### Added
+
+- **`placement="top"` on DialogContent**, on a desktop and a tablet (and on DialogSheetContent there): the dialog stays centered across, its top edge at `var(--dialog-top, 8vh)`, and it is never taller than the window less that top and 16px, so it never runs past the window's bottom. Its width still comes from `size`. The content carries `data-placement="top"`. To anchor the card to something, the app measures it and sets `--dialog-top` in the content's `style`; raft-ui measures nothing. Below 768px it does nothing.
+  - Why: search opens from the top bar's field, and its panel's top edge belongs on the field, which a centered dialog can't do (slock drew it on DialogSurface with its own positioning).
+  - Affects: nothing until a dialog passes `placement="top"`: `"center"`, the default, renders the same DOM and classes as before.
+  - Docs: https://raft-design.botiverse.build/components/dialog/#at-the-top
+- **On a phone every centered dialog moves up while the on-screen keyboard is open**, whatever its `placement`: its top edge goes where the phone's top bar ends (`--header-height` below the top of what is visible, under the status bar), it ends at least 16px above the keyboard, and it goes back to the middle when the keyboard closes. While lifted the content carries `data-soft-keyboard`. A phone sheet doesn't move; it keeps its own keyboard box.
+  - Why: a centered dialog covered by the keyboard is always wrong, its field or its buttons out of sight, so this is platform behavior and no app opts in (centered unless the keyboard is open). slock did it with its own `narrow="top"`; that maps to the default now.
+  - Affects: every centered `DialogContent` below 768px, only while a text field in it has focus and the visible area is over 100px shorter than the window; at rest nothing changes. A DialogSheetContent's keyboard box now reads the keyboard through the same check, once a frame: a focused checkbox, radio or button no longer counts as typing. An app that lifted its dialogs itself (slock's `narrow="top"`) can drop that code.
+  - Docs: https://raft-design.botiverse.build/components/dialog/#the-keyboard
+- **SelectionToolbar** (from `@botiverse/raft-ui/wip`): the floating toolbar for selected items (messages, tasks), in the BatchBar style. `SelectionToolbarDock` floats it 12px above the bottom (plus the safe area) and 20px from the sides; `SelectionToolbarCount` (with the number in `SelectionToolbarCountValue`, Space Mono), `SelectionToolbarHint`, `SelectionToolbarActions` with `SelectionToolbarAction` (`secondary`, `menu`, `moreItem`), `SelectionToolbarMore` with `SelectionToolbarMoreItems` in its menu, `SelectionToolbarItem` for another control such as a select-all checkbox, and `SelectionToolbarClose`. A floating panel's frame (`line-seam` ring, `shadow-float`) as tall as a head: 44px with `md` buttons 4px apart with a mouse, 56px with 44px bar buttons side by side showing their icons alone by touch. It is a Base UI Toolbar (one Tab stop, arrow keys inside) and never wraps: when its row doesn't fit the width it floats in, measured, the hint, the secondary actions, the labels (the first action's last) and then the other actions give way, the last first; the count and × stay.
+  - Why: the toolbar for selected items is one bar shared by message multi-select and task bulk actions, in the BatchBar style: `md` ghost buttons with a 14px icon and a label, no primary; by touch it aligns with the head, so a phone fits the tasks' Status, Assignee and Nudge at 360px.
+  - Affects: nothing yet. The stable `MessageMultiSelectToolbar` and `MessageMultiSelectToolbarActions` keep their earlier bar until SelectionToolbar leaves wip; move to it from `@botiverse/raft-ui/wip` when you are ready.
+  - Docs: https://raft-design.botiverse.build/components/selection-toolbar/, https://raft-design.botiverse.build/components/#toolbar-for-selected-items
+- **FitToolbar** (from `@botiverse/raft-ui/wip`): a Base UI Toolbar whose items give way in named steps as the region it sits in narrows: `label` (to an icon), `more` (into More), `collapse` (a group to one button) and `wrap` (a group to a line of its own, with `wrap`; groups with the same `wrapLine` share one, and a wrapped group gets back what its items gave before it wrapped). Items declare their steps and order with `useFitItem`, or are a `FitToolbarButton`; a `FitToolbarGroup overflow="scroll"` scrolls sideways instead, its `data-active` items kept in view; groups are `FitToolbarGroup` (`firstLine`, `wrapOrder`, `wrapLine`, `collapsed`, `collapseOrder`); More takes `useFitMore` and lists `FitToolbarMoreItems`. It measures its own region's width, never the window's, again when its content changes on its own, and writes each step as `data-fit-<step>`. A SegmentedControl inside it follows its `label` step; its own `iconsOnlyBelow` is off there.
+  - Why: one measured engine for every toolbar that has to give way (responsive.md "measure the content rather than guess a width"), used by SelectionToolbar now and meant for the list toolbars (Tasks, Members and the like), instead of a breakpoint guess or a hook per app. Its step names and API stay in wip until those toolbars have confirmed them.
+  - Docs: https://raft-design.botiverse.build/components/fit-toolbar/
+
+### Changed
+
+- **DialogSheetContent, DialogCommit and DialogSheetBack are stable**: import them, and their props types, from `@botiverse/raft-ui`. `@botiverse/raft-ui/wip` no longer exports them.
+  - Why: slock is moving its own dialogs, its phone sheets among them, onto raft-ui, and a product builds on the stable entry.
+  - Affects: an import from `@botiverse/raft-ui/wip` fails; import from `@botiverse/raft-ui` instead. No app imported them from `/wip` (slock draws its sheets itself today), and the docs' examples have moved.
+  - Docs: https://raft-design.botiverse.build/components/dialog/#making-a-dialog-a-sheet
+
+### Fixed
+
+- **A label/value list puts its labels above when a chip or a long word of a wrapping value can't fit beside its label**: DescriptionList `direction="horizontal"` and MessageActionCard's properties now also stack when one chip of a value that wraps either way (a row of chips wider than the list) is wider than the value column but no wider than the list, and likewise when a long word in such a value (an ID, a commit SHA, a URL) is: beside the label the chip was cut and the word ran past the value column. A word set to `overflow-wrap: anywhere` breaks where it must, and doesn't decide. There is no new prop.
+  - Why: the one-line rule let a row of chips wider than the list stay beside its labels, where one long chip was cut off with no way to read it (the Computer page's Detected Runtimes chip).
+  - Affects: lists whose value wraps either way and holds a chip or a long word wider than the value column now stack instead of staying beside their labels (slock's Computer page among them). Such a word used to run past the value column in DescriptionList and break mid-word in MessageActionCard properties; it now reads whole on its own line. Every other list lays out as before; the extra measurement runs only for values wider than the list.
+  - Docs: https://raft-design.botiverse.build/components/description-list/#labels-go-above-only-when-a-value-doesnt-fit
+- **The server tab's popover keeps one whole server row and opens on the current server**: `MobileNavServerPopoverList` is never shorter than one two-line row. Where the footer actions and the pages would leave it less inside 60% of the screen, `MobileNavServerPopoverContent` grows past 60% as far as that row needs; where the screen is too short even for that, the whole popover scrolls, the footer and the pages with it, in a ScrollArea. On open the list scrolls, with no animation, to the row with `aria-current="true"`, and focus goes to that row (a touch still focuses the popover itself), so focus no longer scrolls the list back to the top.
+  - Why: with 5 pages in the grid, a 360dp phone squeezed the list until the current server was half hidden, and the list always opened at the top.
+  - Affects: every `MobileNavServerPopoverContent`. A popover that fit before is unchanged except that it opens scrolled to the current server; one whose list was squeezed below a row is now taller than 60%, or scrolls as a whole. Opening from a mouse or keyboard focuses the current server's row instead of the first row; pass `initialFocus` to choose otherwise. The popover's parts now sit in a ScrollArea (`data-slot="mobile-nav-server-popover-scroll"`) inside the popup, so a selector for a direct child of `mobile-nav-server-popover-content` no longer matches them. Mark the current server's row with `aria-current="true"` for the scroll and the focus to find it.
+  - Docs: https://raft-design.botiverse.build/components/mobile-nav/#the-server-tab
+- **A settings row's switch centers on its text, not on the SaveStatus line under it**: in a `ListRow variant="plain"` whose `ListRowBody` ends with a `SaveStatus`, both ends (the switch, value, chevron, checkbox, radio or button, and a leading icon, avatar or tile) center on the title and description. The row moves the line's reserved space (4px and one footnote line) into its bottom padding, so its height is unchanged and nothing moves when "Saved" or a one-line error appears. There is no new prop.
+  - Why: the ends centered on the whole body, the empty reserved line included, so the switch sat visibly below the text (slock's Administration › Hide #all channel).
+  - Affects: in such rows the ends move up by half the reserved line (11px). A row without a `SaveStatus` is unchanged. An error that wraps still grows the row, and the ends move down by half of each extra line. Beside a title alone on a phone, the 30px switch keeps 12px above it, so that row is 76px instead of 70px. A local wrapper that put an invisible line under the switch to compensate (slock's) now lifts it too far: remove it.
+  - Docs: https://raft-design.botiverse.build/components/list-row/#anatomy, https://raft-design.botiverse.build/components/save-status/#behavior
+
+## [0.82.0](https://github.com/botiverse/raft-design/compare/v0.81.0...v0.82.0) (2026-11-09)
+
+### Changed
+
+- **OtterIndicator uses Ottie's approved four poses**: relaxed side-lying, quiet typing, a puzzled head tilt with a question mark, and one celebratory hop. The SVG props and ref remain supported. It pauses outside the viewport and in hidden documents; reduced motion shows a still. The HTML art layer sizes from the SVG box so Safari/WebKit scales it correctly at 40px and larger.
+  - Why: the previous unrelated otter drawing and sleeping wait pose did not match Ottie or the recent-activity card.
+  - Affects: consumers of OtterIndicator, including Raft's recent-activity card. Artwork loads as separate transparent WebP files only for a displayed status; there is no frame timer or per-frame React update.
+  - Docs: https://raft-design.botiverse.build/components/steps/#ottie-illustration
+
+### Breaking
+
+- **`ComposerDropOverlayPrompt` takes its text as `children`, which is required**: the icon cluster stays, and the text under it is what you pass. It no longer falls back to the built-in "Drop files to attach", and children no longer replace the icons.
+  - Why: the component library carried product copy in English that no app could translate.
+  - Affects: `<ComposerDropOverlayPrompt />` no longer type-checks; pass the text, e.g. `<ComposerDropOverlayPrompt>{t("dropToAttach")}</ComposerDropOverlayPrompt>`. A caller that passed children for a label without icons uses `ComposerDropOverlayLabel` instead.
+  - Docs: https://raft-design.botiverse.build/components/composer/
+
+### Added
+
+- **Data parts beside the explanation parts**: three additive parts, so data no longer has to sit in a slot meant for a sentence that explains. Nothing existing changes: no prop, part or style is renamed or restyled.
+  - `ListRowSubtitle`: data about a row's subject under its title (an agent's description, a channel's topic, an app's byline), in the title's ink at 400 and `text-footnote`. It follows the row's tone and disabled state with the title. `ListRowDescription` stays the place for a setting's consequence.
+  - ChoiceList items take `meta`: lines of data people compare across rows (a quota, free disk, a count, a status), in `text-footnote` in `foreground-muted` as the description is, after the `description` lines. A row still draws at most two lines in all, the description's first; a meta line has a description line's height, so moving a line from one to the other doesn't move the rows. Radios and checkboxes are described by the description lines, then the meta lines.
+  - `MessageActionCardHeaderMeta`: the time on a resolved card, in Space Mono at the hint tier: a line of its own under the title, or the end of the `MessageActionCardHeaderDescription` line it is placed in ("Approved by Martin · 10:51").
+  - Why: grey text is to mean one of two things, a sentence written to explain or a component's own notes on its data (times, counts, IDs), and data people read as the content uses the body ink. Apps had put data in the explanation parts (`ListRowDescription`, a ChoiceList item's `description`, `MessageActionCardHeaderDescription`) because there was nowhere else for it; these parts give it a place before those parts are kept for explanations.
+  - Affects: nothing until an app uses them. Data moved into `ListRowSubtitle` gets darker and a size smaller than in `ListRowDescription`; data moved into a ChoiceList item's `meta` looks as it did in `description`; a time moved into `MessageActionCardHeaderMeta` is set in Space Mono at the hint tier.
+  - Docs: https://raft-design.botiverse.build/components/list-row/#data-and-explanation, https://raft-design.botiverse.build/components/choice-list/#content, https://raft-design.botiverse.build/components/message-action-card/#anatomy
+
+### Fixed
+
+- **A Resizable seam's handle no longer covers the scrollbar beside it**: the 12px handle (24px under a coarse pointer) lies over the start of the panel after the boundary instead of straddling it; its hover and focus line stays on the seam.
+  - Why: a panel's scrollbar runs along its end edge, the seam's other side, and the centered handle covered its last 6px, where the thumb is, so dragging the thumb resized the panel instead (Raft app's Activity list).
+  - Affects: the handle now takes the pointer over the first 12px of the next panel (24px by touch) instead of 6px on each side. Nothing else moves.
+  - Docs: https://raft-design.botiverse.build/components/resizable/#behavior
+
+- **ScrollArea measures in the frame after mounting, not while React commits**: where a `ResizeObserver` watches the sizes, the first read of the container's `clientHeight` and `scrollHeight` waits for the next animation frame, as every later one already did. Without a `ResizeObserver` it still measures at once.
+  - Why: the read in the commit forced a layout of the whole page each time an area mounted. Entering a server in the Raft app mounts the sidebar, the message list and the panels at once, and those reads took about 120ms of layout.
+  - Affects: the frame runs before the paint that first shows the area, so nothing on screen changes. Until it runs, an overflowing area has no thumb length and no overflow classes, and `onEdgeChange` is first called in it: code that reads them in a layout effect right after mounting finds them unset, and can call `actionsRef.measure` for a measure at once.
+  - Docs: https://raft-design.botiverse.build/components/scroll-area/
+
+## [0.81.0](https://github.com/botiverse/raft-design/compare/v0.80.0...v0.81.0) (2026-11-09)
+
+### Fixed
+
+- **ScrollArea's scrollbars paint over everything inside the area**: the gutters layer is at the highest `z-index`, and the area's root is a stacking context of its own (`isolation: isolate`), so a sticky heading or any other positioned content inside the area, whatever its `z-index`, no longer covers the thumb, with sticky and absolute gutters alike, and the scrollbars still never paint over anything outside the area.
+  - Why: in the Raft app's activity list each day's sticky heading (an opaque background at z-15) painted over the thumb as it slid by, cutting it into pieces, while the gutters were at z-1. Starting the scrollbar below the stuck heading (`railInset`) fixed only the heading at the top, not the ones scrolling past.
+  - Affects: content inside a ScrollArea can no longer cover anything outside it, whatever its `z-index`: a popup, a menu or a dragged copy rendered in place inside an area stacks with the area. Render those through a portal (raft-ui's overlays do, and now `DragLift` by default, below). The scrollbars' strip at the edge now takes the pointer over positioned content there too, as it already did over the rest. How the scrollbars look is unchanged.
+  - Docs: https://raft-design.botiverse.build/components/scroll-area/
+- **`DragLift` renders the copy in `document.body` by default**: the lifted copy goes through a portal to the body unless `container` names another element, or `null` keeps it in place; the portal keeps the theme scope it was rendered in. `TaskDragOverlay` follows, as `SortableTabsList` and `SortableComposerAttachments` already did.
+  - Why: in place inside a ScrollArea, now a stacking context, the copy couldn't rise above anything outside the area. On the Raft app's Tasks board a dragged card was cut off by the left rail and covered by the top bar (`TaskDragOverlay` with no `container`).
+  - Affects: a `DragLift` or `TaskDragOverlay` without `container` now renders its copy in the body: CSS that styles the copy through an ancestor of the item (`.board [data-slot=drag-lift]`) no longer reaches it, and neither do CSS variables set on that ancestor; style the copy through its own children. The writing direction (`dir`) is carried over, below. Pass `container={null}` for the old in-place copy. How the copy looks is unchanged.
+  - Docs: https://raft-design.botiverse.build/components/drag/#anatomy
+- **In a right-to-left layout the dragged copy keeps its direction**: `DragLift`'s portal carries the item's computed writing direction (`dir`) to the body, as it carries the theme scope.
+  - Why: in the body, the copy took its direction from `<html>`, so an item dragged out of a right-to-left container came out left-to-right.
+  - Affects: a copy of an item in a `dir="rtl"` container now lays out right-to-left. Nothing else around the item reaches the copy (font, colour, a container's custom properties); the docs now say so.
+  - Docs: https://raft-design.botiverse.build/components/drag/#anatomy
+- **ChoiceList's row actions keep clear of the scrollbar**: in a list that scrolls (search on, or `fill`), a row's action sits 12px from the end instead of 4px, and rows with an action keep their text 52px from the end instead of 44px.
+  - Why: the scrollbar's 16px strip at the end of a ScrollArea now paints over and takes the pointer from everything in the area; the last 8px of each 32px action lay under it, so a click there paged the list instead.
+  - Affects: in a scrolling ChoiceList, each action moves 8px toward the start, and a long name or description cuts off 8px sooner. A list that doesn't scroll is unchanged.
+  - Docs: https://raft-design.botiverse.build/components/choice-list/#behavior
+
+## [0.80.0](https://github.com/botiverse/raft-design/compare/v0.79.0...v0.80.0) (2026-11-09)
+
+### Changed
+
+- **A panel head is one line from 768px by touch too**: `PanelHeaderContent` puts the `PanelMeta` after the title on its line from 768px at any pointer, where it used to do so only with a mouse; a phone still puts it under the title.
+  - Why: a touch tablet stacked the title and its count while a laptop showed them on one line, so the same page looked different on the two, and the Raft app had started overriding the layout page by page.
+  - Affects: on a touch screen 768px or wider, every panel head (Tasks, Artifacts, a thread, a profile, a channel) shows its subtitle on the title's line, and the subtitle truncates first. Head heights don't change (56px by touch). An app that stacked them itself can drop its override.
+  - Docs: https://raft-design.botiverse.build/components/panel/#anatomy
+
+### Fixed
+
+- **A gallery row of three images sits three across**: `MessageImageGalleryRow` with three images (`count: 3`) lays them out three across at every width, on the shorter rows already sized for three, where it used to put two over one.
+  - Why: six images showed as rows of 2, 1, 2, 1 and read as an F.
+  - Affects: three, six and nine images in a message now show three to a row; each image is narrower (about 117px instead of 178px in a 360px gallery), so a wide screenshot is cropped more in the thumbnail. Opening an image still shows all of it.
+  - Docs: https://raft-design.botiverse.build/components/message-attachment/#rules
+
+## [0.79.0](https://github.com/botiverse/raft-design/compare/v0.78.0...v0.79.0) (2026-11-09)
+
+### Changed
+
+- **A sidebar row out of view isn't laid out or painted**: `SidebarItem` sets `content-visibility: auto`, with one line (`1lh`) as its content height until it has been laid out (the last laid-out height after that, for a row that wraps) and a 2px `overflow-clip-margin`.
+  - Why: a server with hundreds of channels relaid every row whenever the window's width changed, about 115ms per relayout at 300 channels. On a 300-row sidebar, a width sweep's layout time drops from 95–122ms to 29–33ms (70 width changes, 3 runs each).
+  - Affects: nothing visible. The selected row's outer sticker edge, which reaches 1.5px past the row, still paints. A browser without `overflow-clip-margin` keeps laying every row out. Something an app draws past a row's box by more than 2px gets clipped.
+  - Docs: https://raft-design.botiverse.build/components/sidebar/#behavior
+
+## [0.78.0](https://github.com/botiverse/raft-design/compare/v0.77.1...v0.78.0) (2026-11-08)
+
+### Changed
+
+- **`raft-ui/prefer-scroll-area` also reads class lists kept in a const and a `className` property**: a native-scrolling class in a `const` of the same file is reported when the const is used as a class there (`const log = "max-h-64 overflow-auto"`, then `className={log}` or `cn(log)`), wherever in the file it is declared; and so is one in a `className`, `class` or `*ClassName` property, such as a recipe slot's option (`content({ className: "overflow-y-auto" })`). The escape comment works on them as before. ([#1078](https://github.com/botiverse/raft-design/pull/1078))
+  - Why: apps keep many class lists in consts; Stamp's port of the rule found four native scrollers this way that the rule missed.
+  - Affects: upgrading can report scrollers the rule didn't see before; fix them, or mark an allowed exception. The Raft app gets one, the onboarding form panel (`ONBOARDING_CREATE_FORM_PANEL_CLASS`); its desktop app none. A string in a const that is never used as a class is still not reported.
+  - Docs: https://raft-design.botiverse.build/about/use-raft-ui/#lint-rules
+
+## [0.77.1](https://github.com/botiverse/raft-design/compare/v0.77.0...v0.77.1) (2026-11-08)
+
+### Fixed
+
+- **The lint plugin's recommended config keeps the app's own Oxlint plugins**: `recommended.json` sets `"plugins": []`. ([#1076](https://github.com/botiverse/raft-design/pull/1076))
+  - Why: an extended config without `plugins` counts as Oxlint's default plugins, so extending it turned `unicorn` back on in an app that lists its plugins without it (36 new warnings in slock). Same on Oxlint 1.85, 1.87 and 1.91.
+  - Affects: an app that extends `recommended.json` keeps exactly the `plugins` it lists; an app that lists none keeps Oxlint's defaults, as before. The ESLint config is unchanged.
+  - Docs: https://raft-design.botiverse.build/about/use-raft-ui/#lint-rules
+
+## [0.77.0](https://github.com/botiverse/raft-design/compare/v0.76.1...v0.77.0) (2026-11-08)
+
+### Changed
+
+- **Select, Combobox and ComboboxSelect lists scroll in a ScrollArea**: each list is a `useScrollAreaContainer` container with absolute gutters, inside a frame (`data-slot="select-list-frame"`, `combobox-list-frame`) that holds the overlay scrollbar. The list is never a Tab stop: focus stays in the input or on the options. ([#1074](https://github.com/botiverse/raft-design/pull/1074))
+  - Why: they were the last native-scrolling exception for Base UI lists; on Windows they drew a classic scrollbar with arrows that took width from the options.
+  - Affects: the scrollbar is the thin overlay thumb on every platform. `SelectList` / `ComboboxList` render a frame `<div>` around the list element; `ref`, `className`, `style` and the other props still go to the list. CSS or tests that expected the list to be the popup's direct child, or waited on `document.getAnimations()` to finish (the thumb runs on a scroll timeline), need updating.
+  - Docs: https://raft-design.botiverse.build/components/scroll-area/
+
+## [0.76.1](https://github.com/botiverse/raft-design/compare/v0.76.0...v0.76.1) (2026-11-08)
+
+### Fixed
+
+- **Select and Combobox lists never scroll sideways**: a Select list reaches into the popup's 4px inset and pads it back, so a `SelectSeparator` meets the popup's edge and stays inside the list, and Select and Combobox lists set `overflow-x-hidden`. ([#1070](https://github.com/botiverse/raft-design/pull/1070))
+  - Why: the separator reached 4px past each side of the list, which is the scroller, so the list scrolled sideways by 8px, and a classic scrollbar (Windows) drew a horizontal bar under the runtimes list. The list also clipped the line 4px short of the popup's edge.
+  - Affects: every Select with a separator, such as the runtime picker's Show installed only row: no sideways scroll, and the line now runs to the popup's border. Options keep their inset. A list action keeps its highlight after it adds items above it, as before.
+  - Docs: https://raft-design.botiverse.build/components/scroll-area/
+
+## [0.76.0](https://github.com/botiverse/raft-design/compare/v0.75.0...v0.76.0) (2026-11-08)
+
+### Changed
+
+- **VirtualList writes no `--virtual-list-width`**: the list no longer writes its width as a CSS variable on its scroller, and `refreshListWidth()` on its imperative API does nothing (deprecated; it will be removed). ([#1068](https://github.com/botiverse/raft-design/pull/1068))
+  - Why: the variable inherits, so a write on the scroller restyled every row under it, on every frame of a window resize, and nothing read it.
+  - Affects: CSS that read `var(--virtual-list-width)` gets nothing; read the width with the list's `onResize` or a ResizeObserver. Neither raft-ui nor the Raft app read it.
+  - Docs: https://raft-design.botiverse.build/components/virtual-list/
+
+### Fixed
+
+- **Resizing a window no longer restyles everything inside a ScrollArea**: the sizes ScrollArea measures are no longer written on the root. With sticky gutters, the viewport's height (`--r-scroll-area-viewport-height`) and the container's padding (`--r-scroll-area-padding-top`, `-left` and `-right`) go on the gutters layer, and with `fade` the viewport's height and width (`--r-scroll-area-viewport-width`) on the content its mask is on; with absolute gutters, which read none of them, nothing is written. They are registered not to inherit (`@property`). A message timeline (`useScrollAreaContainer` on a VirtualList) restyled every message on every frame of a window drag. ([#1068](https://github.com/botiverse/raft-design/pull/1068))
+  - Why: in the app, dragging the window's edge took 61-73ms a frame, 75-85% of it restyling, because the viewport's size changed on the root of each column's message list.
+  - Affects: dragging the window's edge in the Raft app (a channel with a thread open, 1600 to 900 to 1600px wide): style recalculation 2.7s to 1.5s and the median step 52 to 27ms with this release, 0.3s and 17ms together with the app's own fix. CSS that read those variables inside an area now sees their initial values (100% and 0px); they were internal, and neither raft-ui nor the Raft app read them. How the scrollbars and `fade` look is unchanged.
+  - Docs: https://raft-design.botiverse.build/components/scroll-area/
+
+## [0.75.0](https://github.com/botiverse/raft-design/compare/v0.74.0...v0.75.0) (2026-11-08)
+
+### Changed
+
+- **A horizontal DescriptionList puts its labels above their values only when a value doesn't fit**: the list measures its labels and values and keeps each label beside its value while every value fits on one line there; once one doesn't (but would on a line of its own), or the value column would be narrower than 160px, the whole list stacks. It no longer stacks below a fixed 24rem (384px), and is no longer a size container. MessageActionCard's properties follow the same rule. ([#1065](https://github.com/botiverse/raft-design/pull/1065))
+  - Why: an agent's Role, Computer and Model stacked in a 370px profile though they fit beside their labels; the switch should follow the content, not a width picked for the longest label.
+  - Affects: short facts in panels from about 300px to 384px, and on a phone, now stand beside their labels. A list whose values are wide still stacks, at the width they stop fitting.
+  - Docs: https://raft-design.botiverse.build/components/description-list/#labels-go-above-only-when-a-value-doesnt-fit
+
+### Fixed
+
+- **Chinese text on Linux uses Noto Sans CJK**: the Simplified Chinese fallback lists `Noto Sans CJK SC`, the name Linux distributions install it under, after `Noto Sans SC`, as the Traditional Chinese list already did with `Noto Sans CJK TC`. ([#1063](https://github.com/botiverse/raft-design/pull/1063))
+  - Why: on a Linux machine with only the distribution's CJK font, Chinese and its full-width punctuation fell to the system's last-resort face, whose colon sits centered with space around it (seen in the read line's screenshots from CI).
+  - Affects: Linux desktops and CI screenshots; Mac and Windows already matched PingFang SC or Microsoft YaHei first.
+  - Docs: https://raft-design.botiverse.build/foundations/typography/
+
+## [0.74.0](https://github.com/botiverse/raft-design/compare/v0.73.0...v0.74.0) (2026-11-08)
+
+### Added
+
+- **Lint rules for apps**: `@botiverse/raft-ui/lint` is a lint plugin with the design system's rules for app code, in the ESLint plugin format, which Oxlint loads as a JS plugin. Its first rule, `raft-ui/prefer-scroll-area`, reports a class or an inline style that makes an element scroll natively (`overflow-auto`, `overflow-scroll` and their `-x-` and `-y-` forms, with any variant) where an app writes it, unless a `// raft-ui: native-scroll <reason>` comment on the line above says which exception it is. The comment covers the string on the next line only, not the rest of a multi-line `cn(...)`, so a class added to the list later is still checked. Turn on every rule at once by extending `./node_modules/@botiverse/raft-ui/dist/lint/recommended.json` from `.oxlintrc.json` (or `configs.recommended` in an ESLint flat config); a rule added later reaches the app with the upgrade. ([#1058](https://github.com/botiverse/raft-design/pull/1058), [#1059](https://github.com/botiverse/raft-design/pull/1059))
+  - Why: the design system's rules should reach the apps, and the agents working in them, with raft-ui itself rather than through each repository's instructions; every region that scrolls is a ScrollArea, and nothing outside raft-ui checked it.
+  - Affects: nothing until an app turns the plugin on. Then each native scroller in its code is reported: make it a ScrollArea (or `PanelScrollViewport` in a Panel), or add the comment with its reason.
+  - Docs: https://raft-design.botiverse.build/about/use-raft-ui/#lint-rules
+
+### Changed
+
+- **useScrollAreaContainer gives its container the overflow**: the classes in `containerProps.className` make the element scroll in the `orientation`, as ScrollArea's own container does (vertical: `overflow-y: auto` and `overflow-x: hidden`; horizontal: the other way round; both: `auto`), so the element needs no overflow class of its own and nothing for `raft-ui/prefer-scroll-area` to report. `ComposerInput` and `ActivityInboxViewport` no longer carry `overflow-y-auto`. ([#1059](https://github.com/botiverse/raft-design/pull/1059))
+  - Why: the hook asked the app to add a native overflow class, which the new lint rule reports.
+  - Affects: apps can drop the overflow class from a `useScrollAreaContainer` element. One they keep still wins (the hook's rule has no specificity), so nothing breaks. A vertical container that had only `overflow-y-auto` now clips sideways (`overflow-x: hidden`) instead of scrolling sideways with no scrollbar; pass `orientation="both"` for content that scrolls both ways.
+  - Docs: https://raft-design.botiverse.build/components/scroll-area/#your-own-container
+
+### Design System
+
+- **A thread's timeline**: conversation.md lists what a thread's timeline shows (the message it started from and every message a person wrote), when it appears, the rail for a mouse, the Timeline entry in the thread's More menu on every device, a half-height sheet on a phone and a popover wider, and how its items are marked. No raft-ui component changed. ([#1057](https://github.com/botiverse/raft-design/pull/1057))
+  - Why: a long thread buries the few messages people wrote under agents' work.
+  - Docs: https://raft-design.botiverse.build/patterns/conversation/#a-threads-timeline
+
+## [0.73.0](https://github.com/botiverse/raft-design/compare/v0.72.0...v0.73.0) (2026-11-08)
+
+### Changed
+
+- **Every region that scrolls is a ScrollArea**: `PanelScrollViewport`, `ActivityInboxViewport`, `SearchShellViewport`, `NotificationCenterScroller`, `FilesViewport`, `TasksPanelViewport`, ChoiceList's scroller, `MobileNavServerPopoverList`, `ComposerSuggestionList`, `AnnouncementDialogBody`, `MessageActionCardScopeListViewport` and `DialogNav` show ScrollArea's overlay scrollbar instead of the platform's. Native scrolling stays only in the places scroll-area.md lists, each with its reason, and a test fails on any other. ([#1055](https://github.com/botiverse/raft-design/pull/1055))
+  - Why: one look for scrollbars on every platform and theme, and a scrollbar that takes no room from a list's 8px inset.
+  - Affects: **keyboard order**: a `PanelScrollViewport` whose content overflows is now a Tab stop of its own, before the controls inside it (a scrolling region must be reachable by keyboard). Check tests that depend on Tab order when upgrading. `PanelScrollViewport`'s `data-slot` (`panel-scroll-viewport`) replaces ScrollArea's own `scroll-area` on that element, so a selector for `[data-slot=scroll-area]` doesn't match it. On a phone MessageList keeps its native scroller. ChoiceList, DialogNav, the mobile server list and the composer suggestions keep their scroller out of the Tab order (`tabIndex={-1}`), since their rows take focus. `scrollbar-list` and `useScrollbarSize` are now only for a native scroller that can't be a ScrollArea.
+  - Docs: https://raft-design.botiverse.build/components/scroll-area/
+
+### Fixed
+
+- **FilterChipRemove**: on a touch screen its 44px tap area no longer reaches over the chip's label. It grows 10px up and down, 6px toward the label (exactly to its edge) and 14px outward, so a tap on the label's end no longer clears the filter. ([#1054](https://github.com/botiverse/raft-design/pull/1054))
+  - Why: the tap area grew 10px on every side, across the 6px gap and 4px into the label.
+  - Affects: touch screens. Keep the next control 16px from the chip (was 12), since the tap area now reaches 10px past the chip's end.
+  - Docs: https://raft-design.botiverse.build/components/filter-chip/
+- **ArtifactIcon** is pinned to Lucide's `file-code` by a test, so a Lucide upgrade that changes that icon fails instead of letting the rail drift from the Artifact chip. ([#1054](https://github.com/botiverse/raft-design/pull/1054))
+
+## [0.72.0](https://github.com/botiverse/raft-design/compare/v0.71.0...v0.72.0) (2026-11-07)
+
+### Changed
+
+- **ArtifactIcon** is Lucide's `file-code`, a page with a folded corner and `< >`: the same icon as an HTML Artifact's link chip in messages, so the rail and the chips use one icon. **FollowArtifactIcon** and **UnfollowArtifactIcon** draw that page with the plus or minus at the bottom-right, at least 1.6 units clear of the page. ([#1052](https://github.com/botiverse/raft-design/pull/1052))
+  - Why: the old page-with-lines icon was plain and hard to tell apart, and after several rounds of proposals the chip's icon was chosen.
+  - Affects: every place that shows these three icons (the Artifacts rail item, Artifact menus, the mobile server popover). Names, props and the small heavier minus are unchanged.
+  - Docs: https://raft-design.botiverse.build/components/icons/
+
+### Design System
+
+- **A toast holds its page height while it shows**, so content above it moves up only; the keyboard isn't held. ([#1051](https://github.com/botiverse/raft-design/pull/1051))
+  - Docs: https://raft-design.botiverse.build/components/toast/
+
+## [0.71.0](https://github.com/botiverse/raft-design/compare/v0.70.0...v0.71.0) (2026-11-06)
+
+### Design System
+
+- **Popups that don't hold focus close when focus tabs out of them**, and focus continues from the element that opened them, never left on an invisible element or the page's start while the popup stays open. It applies to popups an app draws itself too. No raft-ui component changed in this release. ([#1044](https://github.com/botiverse/raft-design/pull/1044))
+  - Why: a card opened from an embedded page stayed open after Tab passed its last control, with focus on invisible focus guards, so a keyboard user couldn't see where they were.
+  - Docs: https://raft-design.botiverse.build/foundations/elevation/#popups
+
+### Breaking Changes
+
+- **ModeBar** removed, with its parts (`ModeBarContent`, `ModeBarTitle`, `ModeBarDescription`, `ModeBarAction`) and their 5 types, from `@botiverse/raft-ui` and `@botiverse/raft-ui/wip`. ([#1047](https://github.com/botiverse/raft-design/pull/1047))
+  - Why: no product uses it any more. The Raft web app dropped it, and its one named use, commenting on an Artifact, moved to the viewer's bottom bar (#991, #1045).
+  - Migrate: while people comment on an Artifact, show the bottom bar along the bottom of the viewer, with Pick elements, Undo and Redo, Discard and Send N.
+  - Docs: https://raft-design.botiverse.build/patterns/comments/#commenting-on-an-artifact
+
+### Added
+
+- **FieldLabel** `optional` takes the marker's text as well as `true`: `optional="（选填）"` writes it in Chinese. A marker that opens with a full-width bracket, such as （, 【 or 「, gets no margin before it; "(optional)" and any other marker keep the 4px. ([#1045](https://github.com/botiverse/raft-design/pull/1045))
   - Why: field.md and forms.md (#991) say a full-width （选填） follows the label with no margin, because its bracket already carries its space, but `FieldLabel` always put 4px before the marker and wrote it only in English.
   - Affects: nothing for `optional` and `optional={true}`, which render "(optional)" 4px after the label as before.
   - Docs: https://raft-design.botiverse.build/components/field/#content
@@ -48,11 +1518,11 @@
 ### Added
 
 - **SidebarSectionEndChevron**, and `chevronAtEnd` on **SidebarSectionHeader**: the section's chevron as the last of its controls with a mouse on a desktop, as sidebar.md has described since 0.65.0. It is a second trigger of the section (it toggles it and turns with it), out of the tab order and the accessibility tree, and a press leaves focus where it was; the title stays the one toggle for the keyboard and a screen reader. `chevronAtEnd` only hides the chevron before the title with a mouse; on a touch screen it shows as before.
-  - Why: the Raft web app drew its own end chevron (Kirby's review of slock #12730, 2026-11-05).
+  - Why: the Raft web app drew its own end chevron.
   - Affects: nothing until a header opts in.
   - Docs: https://raft-design.botiverse.build/components/sidebar/
 - **WebTopBarRoot**, **WebTopBarStart**, **WebTopBarCenter** and **WebTopBarEnd** (`@botiverse/raft-ui/wip`): the web top bar (page-structure.md, "The web top bar") as a component: 44px with a mouse and 48px on touch (`--frame-item-height` + 2 × `--header-air`), the frame surface with its seam inside that height, its start on the rail's items, its center on the window and its end on the column margin. ([#1021](https://github.com/botiverse/raft-design/pull/1021))
-  - Why: the bar was hand-built in the app-shell composition (#proj-raft-ui:#199).
+  - Why: the bar was hand-built in the app-shell composition.
   - Affects: nothing until an app moves its bar onto it.
 
 ## [0.65.0](https://github.com/botiverse/raft-design/compare/v0.64.0...v0.65.0) (2026-11-05)
@@ -60,23 +1530,23 @@
 ### Added
 
 - **MessageItemTrailing** (`@botiverse/raft-ui/wip`): a slot that ends a message's last line, the body's last child, such as the faces of the agents that read it. It takes no column: the last line keeps room for it and the text wraps under it only when that line is full; under a code block, a table or an image it has a line of its own.
-  - Why: the read faces kept a 63-77px column beside every message (stdrc, 2026-11-05).
+  - Why: the read faces kept a 63-77px column beside every message.
   - Docs: https://raft-design.botiverse.build/components/message-item/#trailing
 
 ### Changed
 
 - **Size chain tokens**: control, row, option and header heights are now one chain of variables in `tokens.json` and `foundation.css`, built on the existing `--control-height`, `--control-hit-inset` and `--control-embedded-size`; components read them instead of fixed sizes. New: `--row-height`, `--option-height`, `--control-air`, `--field-gap`, `--header-air`, `--header-height`, `--header-height-short`, `--bar-button-size`, `--bar-button-radius`, `--frame-item-height`, `--switch-width`, `--switch-height`, `--settings-row-inset`, `--section-gap`, `--page-inset`, `--rail-width`, `--rail-item`.
-  - Why: the desktop sizing review (stdrc, sizing option A, 2026-11-04) set one size per role; a component that hard-coded 32 or 56 drifted from the rest.
+  - Why: the desktop sizing review (sizing option A) set one size per role; a component that hard-coded 32 or 56 drifted from the rest.
   - Affects: nothing visible on its own; #973 and #974 set the desktop and touch values.
   - Docs: https://raft-design.botiverse.build/foundations/spacing/
 - **Desktop density** (with a mouse from 768px; touch is unchanged): one 34px control height for buttons, fields, selects, tabs, menu items and rows; 44px heads (34 + 2 × 5); 28px bar buttons with a 44px hit area; content 16px from a surface's edges (`--page-inset`, `--surface-inset`), 12px under a head (`--page-top`); settings cards 20 inside, 16 apart; sidebar rows and titles on two axes (glyphs at 16, text at 40) with a section's chevron at the end of its header; quick reactions a control high; empty states 16 from their sides. Also visible with a mouse: the rail is 49px wide with 36px items (was 57 and 40; `--rail-width-short`, `--rail-item-short`); a Switch is 38 × 22 (was 50 × 30); an IconTile takes its corner by size (27 chip, 35 control, 51 container) and an interactive badge is 20px high with the sticker corner; the hover toolbar is 42px (34px buttons) and floats half its height above the row; the Lightbox head is the header height.
-  - Why: stdrc's sizing review, rounds 3–9 (2026-11-04/05); the rules are in design/foundations/desktop-density.md.
+  - Why: the desktop sizing review; the rules are in design/foundations/desktop-density.md.
   - Affects: every desktop surface with a mouse. Apps that pad inside a raft-ui dialog, drawer or panel section with their own `md:` classes should drop them: the surface inset now replaces a caller's `px-*` again.
   - Migrate: read `--surface-inset` / `--page-inset` instead of `px-5` for a surface's own padding; browser tests that measured 32px controls or 36px toolbars on a desktop now see 34 and 42.
   - New variables: `--page-top`, `--rail-width-short`, `--rail-item-short` (tokens); `--surface-inset`, `--sidebar-glyph-axis`, `--sidebar-text-axis` (styles.css, next to `--column-margin`).
   - Docs: https://raft-design.botiverse.build/foundations/desktop-density/
 - **Touch density** (a phone width, and a touch screen at any width): 44px controls with a 10px radius (`--control-radius`; below 768px a mouse gets it too), denser rich rows (56px Activity, Inbox and person rows), a small ComboboxSelect keeps 8; icon tiles by size on touch.
-  - Why: the sizing audit's touch column (stdrc, 2026-11-04).
+  - Why: the sizing audit's touch column.
   - Affects: phone widths and touch screens; a desktop with a mouse from 768px is unchanged.
   - Docs: https://raft-design.botiverse.build/foundations/spacing/#hit-targets
 
@@ -91,18 +1561,18 @@
 ### Added
 
 - **ButtonSplit**, **ButtonSplitMain** and **ButtonSplitMenu** (from `@botiverse/raft-ui/wip`): a `primary` or `default` Button with its ▾ menu, one shape in two parts. The parts touch and share one `radius-control` outline, the menu part's start border divides them, and each part hovers, presses, focuses and disables on its own; `disabled` on the group disables both. ([#1009](https://github.com/botiverse/raft-design/pull/1009))
-  - Why: Raft Chat's Members header needs Create agent with a ▾ for Take over a local session and Connect an external agent (cindyz, #triage:36bfa2f8; rule in [#1008](https://github.com/botiverse/raft-design/pull/1008)), and raft-ui only had `PanelSplitAction`, the frameless split of a panel header.
+  - Why: Raft Chat's Members header needs Create agent with a ▾ for Take over a local session and Connect an external agent (rule in [#1008](https://github.com/botiverse/raft-design/pull/1008)), and raft-ui only had `PanelSplitAction`, the frameless split of a panel header.
   - Affects: nothing until used.
   - Docs: https://raft-design.botiverse.build/components/button/#split-buttons
 - **AppLinkCard** and its parts (from `@botiverse/raft-ui/wip`): an app link's card drawn in the message itself, after the link's paragraph, where the app's answer lists one (protocol version 3: a `card` item with `placement: "block"` in `items`). The link is never replaced: it stays a chip when the answer lists `inline`, and the author's plain link when it doesn't. `AppLinkCardHeader` (with `AppLinkCardIcon`, `AppLinkCardName` and `AppLinkCardHost`) is Raft's row naming the app; `AppLinkCardBody`, `AppLinkCardEyebrow`, `AppLinkCardTitle` and `AppLinkCardMeta` are the item, as on the hover card, and the title holds a link that opens the item; `AppLinkCardActions` holds at most two of the app's buttons and ⋯ for the rest, where an Open link goes; `AppLinkCardPlaceholder` is the card's size while a cached answer loads. 400px wide, the message's width in the phone layout. Navigation's App links now say what each item of an answer draws, in the list's order, with nothing inferred. ([#1010](https://github.com/botiverse/raft-design/pull/1010))
-  - Why: a card whose buttons matter, such as a Stamp approval, could be acted on only by hovering its chip on desktop, and not at all on a phone. The app lists every way its link is drawn, a chip, a hover card or a block card, as artin decided in #proj-raft-ui:d3528715 after the prototype (https://app.raft.build/artifacts/Q6r36on3znYNHnSbczSH3S); AppFather defined version 3 (#proj-raft-ui:46e9d07e and 8051e1a8). Tenny asked that Raft always draw the app's name and icon in its own frame.
+  - Why: a card whose buttons matter, such as a Stamp approval, could be acted on only by hovering its chip on desktop, and not at all on a phone. The app lists every way its link is drawn, a chip, a hover card or a block card (protocol version 3), and Raft always draws the app's name and icon in its own frame.
   - Affects: nothing until a product draws one. PreviewCard is untouched.
   - Docs: https://raft-design.botiverse.build/components/app-link-card/ and https://raft-design.botiverse.build/patterns/navigation/#what-an-apps-answer-lists
 
 ### Fixed
 
 - **CommentMarginItem**: a `CommentMargin` renders its cards where the browser has no `ResizeObserver` (jsdom, some embedded webviews) instead of throwing. Each card keeps the height it had when placed. ([#1007](https://github.com/botiverse/raft-design/pull/1007))
-  - Why: the same gap #996 closed in `useCommentMarginFits`; slock's Artifact viewer works around it today by not drawing the margin there (Remy, slock #13062).
+  - Why: the same gap #996 closed in `useCommentMarginFits`; slock's Artifact viewer works around it today by not drawing the margin there.
   - Affects: only environments without `ResizeObserver`; there a card that grows after it is placed doesn't push the cards below it.
   - Docs: https://raft-design.botiverse.build/components/comment/
 
@@ -111,7 +1581,7 @@
 ### Fixed
 
 - **Fonts**: Cyrillic text no longer shows with its letters spaced apart. The sans and heading stacks try Arial and Helvetica Neue before the CJK faces. ([#994](https://github.com/botiverse/raft-design/pull/994))
-  - Why: Space Grotesk has no Cyrillic, so Russian and Ukrainian fell through to the CJK faces, whose Cyrillic glyphs are fullwidth (Hands #155, artin, #triage:83068786).
+  - Why: Space Grotesk has no Cyrillic, so Russian and Ukrainian fell through to the CJK faces, whose Cyrillic glyphs are fullwidth.
   - Affects: only characters Space Grotesk lacks (Cyrillic, Greek and a few symbols such as arrows), on every page language. Latin and CJK text keeps its faces.
   - Docs: https://raft-design.botiverse.build/foundations/typography/
 
@@ -120,7 +1590,7 @@
 ### Added
 
 - **InboxItemLine**, **InboxItemStatus**, **InboxItemListGroup** and **InboxItemListHeading** (from `@botiverse/raft-ui/wip`): a compact InboxItem row with no trailing column, and a list of rows grouped by day. ([#999](https://github.com/botiverse/raft-design/pull/999), rules in [#998](https://github.com/botiverse/raft-design/pull/998))
-  - Why: the trailing column held the time and task number on their own, wasting the row's width; the time now sits at the end of the first line and the preview takes the full width (stdrc, #proj-raft-ui:e09717fb).
+  - Why: the trailing column held the time and task number on their own, wasting the row's width; the time now sits at the end of the first line and the preview takes the full width.
   - Affects: nothing until a row uses `InboxItemLine`. Rows built with `InboxItemTrailing` render the same DOM and classes as 0.62.0 (a parity test compares them).
   - Docs: https://raft-design.botiverse.build/components/inbox-item/
 - **InboxItemTimestamp**: `reveal="hover"`, for an older row in a list with `InboxItemLine`: the time is hidden at rest and shows while the row is hovered or holds keyboard focus; never on touch. In a compact row's heading the time can carry a tooltip, and a click on it opens the item.
@@ -131,7 +1601,7 @@
 ### Changed
 
 - **AppShellSidebarTrigger**: its built-in labels are in sentence case: "Collapse sidebar" and "Expand sidebar", instead of "Collapse Sidebar" and "Expand Sidebar". ([#995](https://github.com/botiverse/raft-design/pull/995))
-  - Why: every clickable label in the Raft Design System now uses sentence case, with capitals only for the first word and for names ([decision 0044](https://raft-design.botiverse.build/decisions/0044-sentence-case-for-labels/), stdrc, #proj-raft-ui:10ce032d). The docs' rules and examples (buttons, menu items, tabs, links, tooltips, accessible names and the task status In progress) change with it.
+  - Why: every clickable label in the Raft Design System now uses sentence case, with capitals only for the first word and for names ([decision 0044](https://raft-design.botiverse.build/decisions/0044-sentence-case-for-labels/)). The docs' rules and examples (buttons, menu items, tabs, links, tooltips, accessible names and the task status In progress) change with it.
   - Affects: the trigger's `aria-label` and `title`. A trigger with your own `aria-label` is unchanged.
   - Migrate: update tests and selectors that find the trigger by "Collapse Sidebar" or "Expand Sidebar" to the new names.
   - Docs: https://raft-design.botiverse.build/components/app-shell/
@@ -139,7 +1609,7 @@
 ### Fixed
 
 - **useCommentMarginFits**: answers `false` where the browser has no `matchMedia` or `ResizeObserver` (jsdom, some embedded webviews) instead of throwing during render. ([#996](https://github.com/botiverse/raft-design/pull/996))
-  - Why: a viewer that used the hook crashed on its first render in jsdom, which failed every DOM test of slock's Artifact viewer (Remy, slock #12976, #proj-workspace:#176).
+  - Why: a viewer that used the hook crashed on its first render in jsdom, which failed every DOM test of slock's Artifact viewer.
   - Affects: only environments without those APIs; there the margin never fits and the viewer keeps its `CommentMarker`s.
   - Docs: https://raft-design.botiverse.build/components/comment/
 
@@ -148,7 +1618,7 @@
 ### Changed
 
 - **AvatarGroup** and **AvatarGroupButton**: faces overlap directly, with no ring of the surface color between them; the seam sits on a face's straight edge, never in its corner. The "+N" chip has the faces' ink edge. ([#988](https://github.com/botiverse/raft-design/pull/988))
-  - Why: the ring read as a gap between faces, and the app's own stacks (Working now, typing, thread followers) had none, so the same stack looked two ways (stdrc, #proj-raft-ui:7531279d).
+  - Why: the ring read as a gap between faces, and the app's own stacks (Working now, typing, thread followers) had none, so the same stack looked two ways.
   - Affects: every AvatarGroup, AvatarGroupButton and CommentMarker stack. Geometry is unchanged: 19px and 14px faces, 5px overlap (the smallest that clears the 4px corner), so fixed widths built on it still hold. Hover on AvatarGroupButton now fills only around the stack.
   - Docs: https://raft-design.botiverse.build/components/avatar/
 
@@ -303,7 +1773,7 @@
 ### Fixed
 
 - **SidebarSectionControls**: a section's controls are always shown, with a mouse as on a touch screen. ([#942](https://github.com/botiverse/raft-design/pull/942))
-  - Why: shown only on hover, they hid what the header can do, and a long title's room changed as the pointer passed (stdrc).
+  - Why: shown only on hover, they hid what the header can do, and a long title's room changed as the pointer passed.
   - Affects: the controls are no longer hidden at rest with a mouse; a collapsed section's attention mark sits before them in the row and hides only while the section is open.
   - Docs: https://raft-design.botiverse.build/components/sidebar/
 - **Edge pull of a header's first and last control** (sidebar section controls, panel and dialog heads, Lightbox actions): it holds while that control's menu is open. ([#942](https://github.com/botiverse/raft-design/pull/942))
@@ -367,7 +1837,7 @@
 
 ### Changed
 
-- **Sidebar section header:** its controls rest in the title's hint color and turn body color only on hover, focus or with their menu open; the controls end on the header's line, and the title starts where the rows' content starts (stdrc, 2026-10-31). ([#922](https://github.com/botiverse/raft-design/pull/922))
+- **Sidebar section header:** its controls rest in the title's hint color and turn body color only on hover, focus or with their menu open; the controls end on the header's line, and the title starts where the rows' content starts. ([#922](https://github.com/botiverse/raft-design/pull/922))
 
 ### Fixed
 
@@ -393,7 +1863,7 @@
 
 ### Design System
 
-- **Expand-type actions (Expand, Focus Mode, Open in New Page) are their own header buttons, left of ⋯, never in it** (stdrc, 2026-10-31). ([#917](https://github.com/botiverse/raft-design/pull/917), [#918](https://github.com/botiverse/raft-design/pull/918))
+- **Expand-type actions (Expand, Focus Mode, Open in New Page) are their own header buttons, left of ⋯, never in it**. ([#917](https://github.com/botiverse/raft-design/pull/917), [#918](https://github.com/botiverse/raft-design/pull/918))
   - Docs: https://raft-design.botiverse.build/components/panel/
 - **Raft Chat:** Drafts after Saved in the sidebar and on phone Home ([#904](https://github.com/botiverse/raft-design/pull/904)); Mark Thread as Unread in the thread's menus ([#853](https://github.com/botiverse/raft-design/pull/853)); English fixes and their zh sync ([#910](https://github.com/botiverse/raft-design/pull/910), [#912](https://github.com/botiverse/raft-design/pull/912)).
 
@@ -405,9 +1875,9 @@
 
 ### Design System
 
-- **A setting that applies at once shows its result on a reserved line 4px under the control** (stdrc, 2026-10-30). ([#906](https://github.com/botiverse/raft-design/pull/906))
+- **A setting that applies at once shows its result on a reserved line 4px under the control**. ([#906](https://github.com/botiverse/raft-design/pull/906))
   - Docs: https://raft-design.botiverse.build/patterns/forms/
-- **Activity thread and task rows lead with their own mark; the channel's icon goes in the corner badge** (cindyz, stdrc, 2026-10-30). `InboxItemLeadingBadge` holds any one icon. ([#905](https://github.com/botiverse/raft-design/pull/905))
+- **Activity thread and task rows lead with their own mark; the channel's icon goes in the corner badge**. `InboxItemLeadingBadge` holds any one icon. ([#905](https://github.com/botiverse/raft-design/pull/905))
   - Docs: https://raft-design.botiverse.build/components/inbox-item/
 - **Icon meanings:** one meaning per icon on a screen, one Lucide drawing per concept, More is ⋯ in a row of actions and ⋮ for one object's menu, Back is an arrow, success `circle-check` and error `triangle-alert`, Reopen is not restart, outline only. `CreateTaskIcon` is deprecated. ([#903](https://github.com/botiverse/raft-design/pull/903))
   - Docs: https://raft-design.botiverse.build/foundations/iconography/
@@ -486,7 +1956,7 @@
 
 ### Design System
 
-- **Usage shows what is used:** a Meter fills with what is used, not what is left, and its text always says it ("62% used · resets in 3h", never a bare "62%"). It turns `warning` from 80% used, the same point as 20% left before, so the same data keeps its colour; used up is a full `warning` bar with "Used up". A remaining amount can go in a tooltip ("378 GB free of 994 GB"). Decided on 2026-10-29 (stdrc). ([#879](https://github.com/botiverse/raft-design/pull/879))
+- **Usage shows what is used:** a Meter fills with what is used, not what is left, and its text always says it ("62% used · resets in 3h", never a bare "62%"). It turns `warning` from 80% used, the same point as 20% left before, so the same data keeps its colour; used up is a full `warning` bar with "Used up". A remaining amount can go in a tooltip ("378 GB free of 994 GB"). Decided on 2026-10-29. ([#879](https://github.com/botiverse/raft-design/pull/879))
   - Docs: https://raft-design.botiverse.build/components/meter/
 
 ### Added
@@ -790,7 +2260,7 @@
 
 ### Design System
 
-- **Search:** matched words sit on a yellow fill, no edge, no bold (stdrc); a leading @ or # is part of the hit. Principle 3 names the inline "you" highlight as the one full-yellow highlight without an edge. ([#796](https://github.com/botiverse/raft-design/pull/796))
+- **Search:** matched words sit on a yellow fill, no edge, no bold; a leading @ or # is part of the hit. Principle 3 names the inline "you" highlight as the one full-yellow highlight without an edge. ([#796](https://github.com/botiverse/raft-design/pull/796))
   - Docs: https://raft-design.botiverse.build/components/search/
 
 ## [0.34.0](https://github.com/botiverse/raft-design/compare/v0.33.0...v0.34.0) (2026-10-24)
@@ -805,7 +2275,7 @@
 
 ### Design System
 
-- **Read mark:** a bare check, since the light with an ink check read as a black frame (stdrc). It is no longer a status light. ([#794](https://github.com/botiverse/raft-design/pull/794))
+- **Read mark:** a bare check, since the light with an ink check read as a black frame. It is no longer a status light. ([#794](https://github.com/botiverse/raft-design/pull/794))
   - Docs: https://raft-design.botiverse.build/components/message-item/
 - **Touch screens:** a right swipe on an Activity row marks it read or unread, one button with the menu's icon and word, no toast; under Unread or Mentions the row stays until the person leaves the list or changes the filter. ([#793](https://github.com/botiverse/raft-design/pull/793))
 
@@ -859,7 +2329,7 @@
 ### Design System
 
 - **A row swipe on a phone**: a swipe starts once the finger has gone 10px on the web (twice as far across as up or down), and swipes that start within 24px of the screen edge stay with the browser. A release applies the action past 40% of the row's width, or past 20% with a quick flick. The uncovered layer is soft until a release would apply, then solid `success` with ink, and ticks once on Android as it turns solid. It says "Done"; the menu keeps "Mark as Done". The row leaves at once, with an 8-second Undo. On a phone, Activity's Mark as Done stays in the row as a button only screen readers see. ([#775](https://github.com/botiverse/raft-design/pull/775), [#776](https://github.com/botiverse/raft-design/pull/776))
-  - Why: Activity on a phone moved Mark as Done to the swipe (stdrc); the swipe must be predictable, reversible, and reachable without swiping.
+  - Why: Activity on a phone moved Mark as Done to the swipe; the swipe must be predictable, reversible, and reachable without swiping.
   - Affects: a rule for products.
   - Docs: https://raft-design.botiverse.build/patterns/responsive/#touch-screens
 
@@ -878,7 +2348,7 @@
 ### Design System
 
 - **A dialog whose job is to choose keeps an open list**: when choosing is the dialog's main content (a computer to move an agent to, people to add), the choices stay open as a list at any count, not a select: a radio circle for one choice, a checkbox for several. A search field shows always when people look for something they know by name, and from 6 choices when they choose by comparing. Filtering never clears the choice; the chosen rows stay first. A row may have two description lines, and a details button at its end outside the row's label. ([#767](https://github.com/botiverse/raft-design/pull/767), [#772](https://github.com/botiverse/raft-design/pull/772))
-  - Why: a dropdown hides what people came to compare (stdrc, xxchan).
+  - Why: a dropdown hides what people came to compare.
   - Affects: a rule for products; raft-ui adds `ChoiceList` (wip).
   - Docs: https://raft-design.botiverse.build/components/choice-list/
 
@@ -892,11 +2362,11 @@
 ### Design System
 
 - **A mention's read mark is the online light with an ink check**: once an agent has read a message that mentions it, the online light (the 8px lime square with its ink edge) shows at the mention's top right with an ink check in it. A light with no check means presence; a light with a check means read. It never covers the name: the mention keeps 10px after it. Nothing shows until the agent has read the message, the hover card still says Read or Not read yet, and on a touch screen the read light alone says it. Colored fills carry ink, never white. ([#770](https://github.com/botiverse/raft-design/pull/770))
-  - Why: the bare gray check was too faint to notice (artin), and the corner light is what people knew from the app; the check keeps it apart from presence (decided by artin and stdrc).
+  - Why: the bare gray check was too faint to notice, and the corner light is what people knew from the app; the check keeps it apart from presence.
   - Affects: a rule for products; `MessageReferenceReadMark` draws the new mark; status and color rules list the read light.
   - Docs: https://raft-design.botiverse.build/components/message-item/#read-receipts-on-a-mention
 - **On a phone, Activity's Mark as Done is the left swipe and the press-and-hold menu**: no button at rest on a phone; a tablet or a desktop keeps it. A swipe starts only when the finger moves clearly sideways. ([#769](https://github.com/botiverse/raft-design/pull/769))
-  - Why: a list of rows to clear read as a column of buttons; swiping a row away is how people clear lists on a phone (decided by stdrc).
+  - Why: a list of rows to clear read as a column of buttons; swiping a row away is how people clear lists on a phone.
   - Affects: a rule for products.
   - Docs: https://raft-design.botiverse.build/patterns/responsive/#touch-screens
 
@@ -910,12 +2380,12 @@
 ### Design System
 
 - **Toasts: one at a time, no Dismiss, above the composer on a phone**: a toast shows alone; a new one replaces it at once and the replaced one is closed, not queued. It has no Dismiss: it closes by itself after 5 seconds, or 8 with an action or as an error, and can be swiped away or closed with Esc. It stays at the bottom center: at the bottom of the window on a desktop, and on a phone just above the composer, the tab bar or the keyboard, which the app sets with `--toast-viewport-bottom`. ([#675](https://github.com/botiverse/raft-design/pull/675))
-  - Why: stacked toasts and a × on each one asked people to manage messages that were only receipts; at the very bottom of a phone a toast sat under the composer and the keyboard (decided with stdrc).
+  - Why: stacked toasts and a × on each one asked people to manage messages that were only receipts; at the very bottom of a phone a toast sat under the composer and the keyboard.
   - Affects: a rule for products; raft-ui's Toast defaults.
   - Docs: https://raft-design.botiverse.build/components/toast/#where-it-appears
 
 - **Pull to refresh looks like Android's own on Android**: on Android web the indicator is Material 3's: a small disc with a shadow slides down over the list, which stays still; inside, a progress arc with an arrowhead grows with the pull, faint until the pull is armed and faint again when it is pulled back (disarmed); while refreshing the arc turns; at the end the disc scales away. iOS and everything else keep the Spinner. The disc is the one round surface besides switches, radios and grab handles, and its turning arc the one other looping animation. ([#765](https://github.com/botiverse/raft-design/pull/765))
-  - Why: a pull on Android should look the way it does in every Android app (decided by stdrc); armed and disarmed now look different.
+  - Why: a pull on Android should look the way it does in every Android app; armed and disarmed now look different.
   - Affects: `PullToRefresh` (wip) on Android; shape, motion and navigation rules record the exception.
   - Docs: https://raft-design.botiverse.build/components/pull-to-refresh/#on-android
 

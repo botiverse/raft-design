@@ -1,0 +1,109 @@
+[
+  {
+    "name": "TabBar",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "A pane's first row: its tabs (`Tabs` › `TabsList`), then at its end only + and Maximize (pressed, as Restore, while maximized), with All tabs before them while the tabs don't fit. What is done to a tab or its pane is in the tab's own menu; the bar has no ⋯.",
+    "native": true,
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The pane's `Tab`s, pinned ones first. All tabs lists them from their props (`value`, `prefix` and `title`, `icon`, `unread`, `unreadDot`), or, for a Tab inside a wrapper that doesn't pass them on, from the Tab itself.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "density",
+        "type": "\"compact\" | \"regular\"",
+        "required": false,
+        "default": "\"regular\"",
+        "description": "`compact`, for a pane under 280px: every tab shows its title alone, in front or not (no icon; its × laid over the title's end, the front tab's always, another's on hover), and All tabs its count and chevron (its name stays its tooltip and accessible name).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "insertAt",
+        "type": "number",
+        "required": false,
+        "default": "null",
+        "description": "A tab is being dropped into this bar before the tab at this index of its `children` (their count puts it at the end of them, before the divider): a line in the gap the tabs open. `null` for no drop here.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "The tab list's accessible name: the pane's name, or \"Tabs\".",
+        "from": "raft-ui"
+      },
+      {
+        "name": "maximized",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "from": "raft-ui"
+      },
+      {
+        "name": "merged",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The `Tab`s of the column merged into this pane in a narrow window, after a divider. They are the bar's tabs as much as its `children` are: the same width rule and fit, All tabs (after the same divider), any of them the bar's `value`, each with its ×, menu and drag.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "mergedInsertAt",
+        "type": "number",
+        "required": false,
+        "default": "null",
+        "description": "The same for the `merged` tabs: a drop into the merged column, before its tab at this index (their count puts it at the end). An index of its own, as the merged tabs are another pane's. `insertAt` wins if both are given.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "messages",
+        "type": "Partial<TabBarMessages>",
+        "required": false,
+        "from": "raft-ui"
+      },
+      {
+        "name": "onEmptyDoubleClick",
+        "type": "() => void",
+        "required": false,
+        "description": "A double click on the bar's empty part: maximize or restore.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onNewTab",
+        "type": "() => void",
+        "required": false,
+        "description": "The + button: a new tab. Without it there is no +.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onToggleMaximize",
+        "type": "() => void",
+        "required": false,
+        "description": "The Maximize button, and Restore while maximized. Without it neither shows.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "required": true,
+        "from": "raft-ui"
+      },
+      {
+        "name": "squeezed",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Every other pane's tabs while this one is maximized, after a divider (`Tab` with `squeezed`): dimmed, never in front, given only the room the bar's own tabs leave (they give way first, then move into All tabs, after a divider). Choosing one comes to `onValueChange`, for the app to restore the layout with.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "description": "The front tab's value: the `Tab` with this value is in front.",
+        "from": "raft-ui"
+      }
+    ]
+  }
+]

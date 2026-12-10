@@ -11,7 +11,7 @@ const sender = [
 export const messageItem = tv({
   slots: {
     root: [
-      "group/message relative flex h-fit gap-3",
+      "group/message relative flex h-fit gap-avatar-column-gap",
       // The toolbar/continuation-time affordances key off variables the root
       // sets on itself for hover / focus-within / an open popup; the old
       // group-has-* variants styled descendants off an ancestor :has() —
@@ -58,11 +58,11 @@ export const messageItem = tv({
       // input. Never the browser's own outline.
       "outline-none focus-visible:keyboard:inset-ring-2 focus-visible:keyboard:inset-ring-foreground",
     ],
-    gutter: ["relative shrink-0 self-stretch", "w-[35px]"],
+    gutter: ["relative shrink-0 self-stretch", "w-avatar-column"],
     avatarSlot: [
       "relative shrink-0 self-start",
-      "flex w-[35px] justify-center",
-      "[&_[data-slot=avatar][data-size=md]]:size-(--mi-avatar,35px)",
+      "flex w-avatar-column justify-center",
+      "[&_[data-slot=avatar][data-size=md]]:size-(--mi-avatar,var(--avatar-column-size))",
     ],
     continuationTime: [
       "absolute right-0 select-none whitespace-nowrap tabular-nums",
@@ -70,7 +70,10 @@ export const messageItem = tv({
       "font-mono text-mono-meta",
       "text-(--mi-ct-color,transparent)",
     ],
-    content: ["min-w-0 flex-1", "text-body text-foreground"],
+    // The message's column is a container ("message"), so the header can
+    // leave room by the column's width, not the window's: a thread panel
+    // beside a wide conversation stays a narrow column.
+    content: ["@container/message min-w-0 flex-1", "text-body text-foreground"],
     // The header keeps no room for the hover toolbar: it takes the full
     // width at rest and on hover, so hovering never reflows the line. Where
     // the line is long enough to reach the corner, its end fades out under
@@ -89,8 +92,17 @@ export const messageItem = tv({
     // centring the boxes lifts the smaller notes off the line by up to 1px.
     // Space Mono and Space Grotesk share a cap height (0.7em), so on one
     // baseline the time's digits stand as tall as the role's capitals.
+    //
+    // In a column at least 48rem wide, the line keeps the right fifth empty
+    // (cindyz, 2026-11-13): a long description stops at 80% and truncates
+    // there, so the author line reads as a label, not a sentence across the
+    // whole page. Padding, not a max-width: the hover fade is drawn on the
+    // header's box from its end, and a max-width would move it onto the
+    // time; a max-width on the sender group would override its max-w-max and
+    // stretch a delegated row's owner (slock #14749).
     header: [
       "mb-px flex min-w-0 items-baseline gap-1.5 overflow-hidden",
+      "@3xl/message:pe-[20%]",
       "mask-(--mi-header-mask,none)",
       "has-data-[slot=message-item-delegated-by]:[--mi-owner-basis:3rem] has-data-[slot=message-item-delegated-by]:[--mi-owner-flex:1_0]",
     ],
@@ -162,7 +174,7 @@ export const messageItem = tv({
     // Not part of the message's text: never selected or copied with it (the
     // body's **:select-text would win without the importance).
     trailing: [
-      "absolute end-0 bottom-0 z-10 flex h-lh items-center",
+      "absolute inset-e-0 bottom-0 z-raised flex h-lh items-center",
       "select-none! **:select-none!",
     ],
     body: [
@@ -176,12 +188,18 @@ export const messageItem = tv({
     attachments: ["stack-y-2", "mt-2"],
     footer: ["mt-1.5 flex flex-wrap items-center gap-1.5"],
     toolbar: [
-      "absolute z-20 flex items-center",
+      "absolute z-control flex items-center",
       "opacity-(--mi-toolbar-opacity,0)",
       "[pointer-events:var(--mi-toolbar-pe,none)]",
-      // Half its height above the row: 36px (28px buttons, 4px inside) by touch,
-      // 42px (the control height) with a mouse on a desktop.
-      "top-[-18px] md:pointer-fine:top-[calc(-1*(var(--control-height)+8px)/2)] right-3 gap-1 overflow-visible rounded-container p-1",
+      // Its height, 36px (28px buttons, 4px inside) by touch and 42px (the
+      // control height) with a mouse on a desktop, times the lift: half on a
+      // full row, so it rides the top edge over the sender line; all of it on
+      // a continuation row, which has no header to cover, so it sits on the
+      // row with no gap and never covers its text; half again when that
+      // would be clipped (data-straddle, MessageItemToolbar).
+      "[--mi-toolbar-height:36px] md:pointer-fine:[--mi-toolbar-height:calc(var(--control-height)+8px)]",
+      "top-[calc(-1*var(--mi-toolbar-height)*var(--mi-toolbar-lift,0.5))] data-straddle:[--mi-toolbar-lift:0.5]",
+      "right-3 gap-1 overflow-visible rounded-container p-1",
       "bg-layer-popover ring-1 ring-line-seam ring-inset shadow-float",
     ],
     toolbarButton: [
@@ -196,7 +214,7 @@ export const messageItem = tv({
   },
   variants: {
     compact: {
-      true: { root: ["border-t-0"] },
+      true: { root: ["border-t-0", "[--mi-toolbar-lift:1]"] },
     },
   },
 });

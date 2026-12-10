@@ -2,6 +2,7 @@
   {
     "name": "Lightbox",
     "entry": "@botiverse/raft-ui",
+    "description": "A full-screen viewer over the scrim for images and attachment previews, with previous and next, thumbnails and one button to close. Pass `modal=\"trap-focus\"` for a file read top to bottom (document mode).",
     "native": false,
     "props": [
       {
@@ -15,6 +16,15 @@
         "type": "boolean",
         "required": false,
         "default": "true",
+        "description": "Whether Cmd+W (Ctrl+W) closes the lightbox instead of the browser tab.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "modal",
+        "type": "boolean | \"trap-focus\"",
+        "required": false,
+        "default": "true",
+        "description": "How the lightbox holds the page while it is open. - `true`: focus is trapped in it and the page's scroll is locked. For an image or a preview that fits the window. - `\"trap-focus\"`: document mode, for a file read top to bottom (a PDF, a document, a diagram). Focus is still trapped, but the page's scroll is not locked: the document's own body scrolls, and Base UI's lock would only rewrite the page's `<html>` and `<body>` styles under it, again on every resize. The scrim still covers the page. - `false`: nothing is held; focus can leave the lightbox.",
         "from": "raft-ui"
       },
       {
@@ -38,14 +48,6 @@
         "required": false,
         "default": "false",
         "description": "Whether to prevent the dialog from closing on outside presses. For non-modal dialogs, this also prevents the dialog from closing when focus moves outside of it.",
-        "from": "base-ui"
-      },
-      {
-        "name": "modal",
-        "type": "boolean | \"trap-focus\"",
-        "required": false,
-        "default": "true",
-        "description": "Determines if the dialog enters a modal state when open. - `true`: user interaction is limited to just the dialog: focus is trapped, document page scroll is locked, and pointer interactions on outside elements are disabled. - `false`: user interaction with the rest of the document is allowed. - `'trap-focus'`: focus is trapped inside the dialog, but document page scroll is not locked and pointer interactions outside of it remain enabled.",
         "from": "base-ui"
       },
       {
@@ -117,13 +119,13 @@
   {
     "name": "LightboxContent",
     "entry": "@botiverse/raft-ui",
+    "description": "The full-screen layer, with the scrim behind it. Popups opened inside it are drawn above it (`LightboxPortal`). `initialFocus` and `finalFocus` are `false` by default, so focus doesn't move when it opens or closes, except in document mode (`modal=\"trap-focus\"`): focus moves into the lightbox when it opens and back to `LightboxTrigger` when it closes. It lands on `LightboxBody`, so the keys that scroll scroll the document at once; on the first control when there is no body; and on the lightbox itself after a tap, so a phone shows no ring and opens no keyboard. A key that would scroll the page under the scrim scrolls the body instead.",
     "native": true,
     "props": [
       {
         "name": "finalFocus",
         "type": "boolean | RefObject<HTMLElement | null> | ((closeType: InteractionType) => boolean | HTMLElement | null | void)",
         "required": false,
-        "default": "false",
         "description": "Determines the element to focus when the dialog is closed.",
         "from": "base-ui"
       },
@@ -131,7 +133,6 @@
         "name": "initialFocus",
         "type": "boolean | RefObject<HTMLElement | null> | ((openType: InteractionType) => boolean | HTMLElement | null | void)",
         "required": false,
-        "default": "false",
         "description": "Determines the element to focus when the dialog is opened. By default, focus moves to the first tabbable element inside the popup, except when the dialog is opened by touch — then the popup itself is focused to avoid opening the virtual keyboard.",
         "from": "base-ui"
       },
@@ -308,6 +309,7 @@
   {
     "name": "LightboxPortal",
     "entry": "@botiverse/raft-ui",
+    "description": "The lightbox's own stacking context, at `z-lightbox` (70) above the page's dialogs and popups: the scrim, the content, and every Base UI popup opened from inside, which Base UI portals into this element by default, in DOM order. A popup's own `z-popup` then counts inside the lightbox, so it is drawn above the content instead of under the scrim, and a press on it is a press inside the lightbox.",
     "native": true,
     "props": [
       {
@@ -451,6 +453,119 @@
         "required": false,
         "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
         "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "LightboxBody",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The scrolling body of a document-mode lightbox (`modal=\"trap-focus\"`), under `LightboxToolbar`: a ScrollArea that fills the rest of the content (`min-h-0 flex-1`) on `layer-canvas`, the toolbar's surface. Pass a `className` for another surface (`bg-layer-sidebar`). It takes the pointer back from `LightboxContent`, which lets it through to the scrim, and never passes a scroll on to the page under the scrim (`overscroll-contain`, also while it has nothing to scroll; `overscroll-none` in `className` also stops the bounce). Every other ScrollArea prop, `render` included, is the area's.",
+    "native": true,
+    "props": [
+      {
+        "name": "actionsRef",
+        "type": "((instance: ScrollAreaActions | null) => void | (() => void | { [UNDEFINED_VOID_ONLY]: never; }) | DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES]) | RefObject<ScrollAreaActions | null>",
+        "required": false,
+        "description": "Methods to scroll from code that the container doesn't have natively.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The scrolling content, in ScrollArea's own container.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "contentClassName",
+        "type": "string",
+        "required": false,
+        "description": "Class of a content element around `children`, inside the container: put padding and the content's own layout (grid, flex, `gap`, `stack-y-*`) here, so the scrollbars stay at the edges and the gutters layer is never one of the laid-out children. Only with it, `contentStyle` or `fade` is there one.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "contentRef",
+        "type": "RefObject<HTMLElement | null>",
+        "required": false,
+        "description": "An element whose size is the content's, watched for size changes (such as a hidden mirror of a textarea's text). Without it each element child of the container is watched, and children added or removed.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "contentStyle",
+        "type": "CSSProperties",
+        "required": false,
+        "description": "Style of the content element; renders it, as `contentClassName` does.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "fade",
+        "type": "boolean",
+        "required": false,
+        "description": "Fade the content out toward an edge that has more past it. The scrollbars don't fade.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "hideDelay",
+        "type": "number",
+        "required": false,
+        "description": "How long the scrollbars stay after scrolling stops, in ms. At least 100 with `trigger=\"scroll\"`.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onEdgeChange",
+        "type": "(edges: ScrollAreaEdges) => void",
+        "required": false,
+        "description": "Called when the area reaches or leaves an edge, and after mounting when the content overflows.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onScroll",
+        "type": "UIEventHandler<HTMLDivElement>",
+        "required": false,
+        "description": "The container's scroll events.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "orientation",
+        "type": "ScrollAreaOrientation",
+        "required": false,
+        "description": "The directions the area scrolls in. Content too wide for a vertical area is cut off.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "railInset",
+        "type": "ScrollAreaRailInset",
+        "required": false,
+        "description": "Room in px the scrollbars keep clear at each end, such as a sticky header's height, so they don't run over it. Also settable in CSS, on the root: `--r-scroll-area-rail-inset-{top,bottom,left,right}`, which don't inherit.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Another element in place of ScrollArea's own `<div>`, as the container (an element or a function that gets the props). It must hold children: the gutters are its first child.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "size",
+        "type": "ScrollAreaSize",
+        "required": false,
+        "description": "Thumb thickness: `small` is 5px, `medium` 7px; both grow while pointed at or dragged.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "tabIndex",
+        "type": "number",
+        "required": false,
+        "description": "The container's: by default `0` while there is something to scroll.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "trigger",
+        "type": "ScrollAreaTrigger",
+        "required": false,
+        "description": "When the scrollbars show. They always show while scrolling or dragging.",
+        "from": "raft-ui"
       }
     ]
   }

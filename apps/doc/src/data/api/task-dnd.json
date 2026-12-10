@@ -105,7 +105,7 @@
         "name": "container",
         "type": "Element | DocumentFragment",
         "required": false,
-        "description": "Render the copy in another element, such as `document.body` when an ancestor has a transform.",
+        "description": "Where the copy renders: `document.body` by default, so it rises above everything outside a ScrollArea the board is in. `null` renders it in place (`DragLift`'s `container`).",
         "from": "raft-ui"
       }
     ]
@@ -179,6 +179,14 @@
         "type": "boolean",
         "required": false,
         "default": "false",
+        "from": "raft-ui"
+      },
+      {
+        "name": "dragInto",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "The zone is itself the place, as a column sorted by a field is: its cards carry no `dropId` and no placeholder opens between them. While a card it allows is over it, it carries `data-drag-into` and takes `fill-subtle`; never at rest, and never while it refuses the card. Without it the zone is never filled, and only a `TaskDropPlaceholder` says where the card lands.",
         "from": "raft-ui"
       },
       {

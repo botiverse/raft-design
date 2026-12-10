@@ -1,13 +1,26 @@
-import { createContext, use, useCallback, useLayoutEffect, useRef, useState } from "react";
+import {
+  cloneElement,
+  createContext,
+  use,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useAttachCount } from "../../lib/use-attach-count";
+import { ownerDocument, ownerWindow } from "../../lib/owner-window";
 import { useMergedRef } from "../../lib/use-merged-ref";
 import { useTapActivation } from "../../lib/tap-activation";
 import type { ComponentPropsWithRef, ReactElement, Ref } from "react";
 import type { TooltipProps } from "../tooltip/tooltip";
 import { Radio as BaseRadio } from "@base-ui/react/radio";
+import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { tv } from "../../lib/tv";
 import type { StyledProps } from "../../lib/styled-props";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip/tooltip";
+import { useInFitToolbar } from "../fit-toolbar/fit-toolbar";
 
 const segmentedControl = tv({
   slots: {
@@ -30,14 +43,16 @@ const segmentedControl = tv({
       // and a menu row (stdrc, 2026-11-04). The track is the segment plus its
       // 3px padding and stays concentric. An icons-only segment is the same
       // square.
-      "[--segment-size:2rem] md:pointer-fine:[--segment-size:var(--control-height)]",
+      "[--segment-size:var(--control-height-small)]",
       // While it scrolls, it scrolls sideways only: a segment's tap area,
       // which reaches past the track by touch, must not scroll it up and down
       // (there the tap area stops at the track's edge).
+      // Native scroll, an allowed exception (scroll-area.md#native-scrolling): a
+      // one-line strip with no scrollbar by design.
       "data-overflowing:overflow-x-auto data-overflowing:overflow-y-hidden data-overflowing:overscroll-x-contain data-overflowing:scrollbar-none",
     ],
     item: [
-      "inline-flex min-w-0 shrink-0 items-center gap-1.5",
+      "inline-flex min-w-0 shrink-0 items-center gap-1.5 select-none",
       "outline-none disabled:pointer-events-none",
       "[&_svg]:pointer-events-none [&_svg]:shrink-0",
       "h-(--segment-size) justify-center rounded-control border-[1.5px] border-transparent bg-transparent px-3",
@@ -51,7 +66,7 @@ const segmentedControl = tv({
       "font-sans text-callout font-semibold text-foreground-muted",
       "[&_svg:not([class*='size-'])]:size-4",
       "hover:bg-fill-medium active:bg-fill-medium",
-      "data-checked:border-sticker-ink data-checked:bg-selected data-checked:font-bold data-checked:text-sticker-ink data-checked:ring-[1.5px] data-checked:ring-sticker-edge",
+      "select-none data-checked:border-sticker-ink data-checked:bg-selected data-checked:font-bold data-checked:text-sticker-ink data-checked:ring-[1.5px] data-checked:ring-sticker-edge",
       "data-checked:hover:bg-selected data-checked:active:bg-selected data-checked:active:overlay-sticker-medium",
       "focus-visible:shadow-focus",
       "data-disabled:cursor-not-allowed data-disabled:text-foreground-disabled data-disabled:hover:bg-transparent",
@@ -67,7 +82,7 @@ const segmentedControl = tv({
           "bg-fill-frame-medium",
           "**:data-[slot=segmented-control-item]:text-foreground-on-frame-muted **:data-[slot=segmented-control-item]:hover:text-foreground-on-frame",
           "**:data-[slot=segmented-control-item]:hover:bg-transparent **:data-[slot=segmented-control-item]:hover:overlay-frame-medium **:data-[slot=segmented-control-item]:active:bg-transparent **:data-[slot=segmented-control-item]:active:overlay-frame-medium",
-          "**:data-[slot=segmented-control-item]:data-checked:border-line-frame-active **:data-[slot=segmented-control-item]:data-checked:bg-layer-frame-active **:data-[slot=segmented-control-item]:data-checked:text-foreground-on-frame-active",
+          "select-none **:data-[slot=segmented-control-item]:data-checked:border-line-frame-active **:data-[slot=segmented-control-item]:data-checked:bg-layer-frame-active **:data-[slot=segmented-control-item]:data-checked:text-foreground-on-frame-active",
           "**:data-[slot=segmented-control-item]:data-checked:hover:bg-layer-frame-active **:data-[slot=segmented-control-item]:data-checked:hover:bg-none **:data-[slot=segmented-control-item]:data-checked:active:bg-layer-frame-active",
         ],
       },
@@ -110,6 +125,15 @@ const segmentedControl = tv({
         ],
       },
     },
+    inFitToolbar: {
+      true: {
+        root: [
+          "shrink-0",
+          "data-fit-label:**:data-[slot=segmented-control-item]:relative data-fit-label:**:data-[slot=segmented-control-item]:w-(--segment-size) data-fit-label:**:data-[slot=segmented-control-item]:px-0",
+          "data-fit-label:**:data-[slot=segmented-control-label]:sr-only data-fit-label:**:data-[slot=segmented-control-count]:sr-only",
+        ],
+      },
+    },
     iconsOnlyMeasured: {
       true: {
         root: [
@@ -144,6 +168,19 @@ function isIconsOnlyPreset(value: string | undefined): value is SegmentedControl
 
 const SegmentedControlIconsOnlyContext = createContext(false);
 
+/**
+ * In a FitToolbar: whether the control holds the toolbar's one tab stop
+ * (`undefined` outside a toolbar, where the radio group keeps its own).
+ */
+const SegmentedControlToolbarStopContext = createContext<boolean | undefined>(undefined);
+
+/**
+ * How many times the control was attached to the document after it mounted
+ * outside it (`useAttachCount`): each segment registers with the radio group
+ * again, so the group numbers them and one holds its Tab stop.
+ */
+const SegmentedControlAttachContext = createContext(0);
+
 export type SegmentedControlProps<T extends string = string> = StyledProps<
   BaseRadioGroup.Props<T>
 > & {
@@ -174,7 +211,7 @@ function lengthToPx(value: string, container: Element): number | undefined {
   if (!match) return undefined;
   const amount = Number(match[1]);
   if (match[2] === "px") return amount;
-  const fontOf = match[2] === "rem" ? document.documentElement : container;
+  const fontOf = match[2] === "rem" ? ownerDocument(container).documentElement : container;
   return amount * parseFloat(getComputedStyle(fontOf).fontSize);
 }
 
@@ -258,7 +295,11 @@ function useTrackFit(
   const [overflowing, setOverflowing] = useState(false);
   const measured = iconsOnlyBelow !== undefined && !isIconsOnlyPreset(iconsOnlyBelow);
   useLayoutEffect(() => {
-    if (!track || typeof ResizeObserver === "undefined") return undefined;
+    if (!track) return undefined;
+    // The track's own window: another window's under PortalContainerProvider,
+    // whose frames and observers keep running while the page's window is hidden.
+    const view = ownerWindow(track);
+    if (typeof view.ResizeObserver === "undefined") return undefined;
     const reference = !measured
       ? null
       : iconsOnlyBelow === "auto"
@@ -293,13 +334,13 @@ function useTrackFit(
       setOverflowing(track.scrollWidth - track.clientWidth > 1);
     };
     const schedule = () => {
-      if (frame === 0) frame = requestAnimationFrame(measure);
+      if (frame === 0) frame = view.requestAnimationFrame(measure);
     };
     const update = () => {
       fitIcons();
       schedule();
     };
-    const resize = new ResizeObserver(update);
+    const resize = new view.ResizeObserver(update);
     const observeAll = () => {
       resize.disconnect();
       resize.observe(track);
@@ -321,12 +362,12 @@ function useTrackFit(
       attributeFilter: ["data-checked"],
     });
     if (reference) mutation.observe(reference, { childList: true });
-    const fonts = typeof document === "undefined" ? undefined : document.fonts;
+    const fonts = view.document.fonts;
     fonts?.addEventListener("loadingdone", update);
     fitIcons();
     measure();
     return () => {
-      if (frame !== 0) cancelAnimationFrame(frame);
+      if (frame !== 0) view.cancelAnimationFrame(frame);
       resize.disconnect();
       mutation.disconnect();
       fonts?.removeEventListener("loadingdone", update);
@@ -357,22 +398,28 @@ function useIconsOnlyWarning(
 
 export function SegmentedControl<T extends string = string>({
   disabled = false,
-  iconsOnlyBelow,
+  iconsOnlyBelow: iconsOnlyBelowProp,
   variant = "default",
   className,
   ref,
   ...props
 }: SegmentedControlProps<T>) {
+  // In a FitToolbar the toolbar's `label` step decides, through
+  // `data-fit-label`: the control measures nothing of its own.
+  const inFitToolbar = useInFitToolbar();
+  const iconsOnlyBelow = inFitToolbar ? undefined : iconsOnlyBelowProp;
   const preset = isIconsOnlyPreset(iconsOnlyBelow);
   const { root } = segmentedControl({
     iconsOnlyBelow: preset ? iconsOnlyBelow : undefined,
     iconsOnlyMeasured: iconsOnlyBelow !== undefined && !preset ? true : undefined,
+    inFitToolbar: inFitToolbar || undefined,
     variant,
   });
   const rootRef = useRef<HTMLDivElement>(null);
   const [track, setTrack] = useState<HTMLDivElement | null>(null);
   const [setRef] = useMergedRef<HTMLDivElement>(rootRef, setTrack, ref);
   const overflowing = useTrackFit(track, iconsOnlyBelow);
+  const attached = useAttachCount(track);
   useIconsOnlyWarning(rootRef, iconsOnlyBelow);
   // Keep the checked segment in view when the track scrolls.
   const value = props.value;
@@ -388,18 +435,75 @@ export function SegmentedControl<T extends string = string>({
     if (start < track.scrollLeft) track.scrollLeft = start;
     else if (end > track.scrollLeft + track.clientWidth) track.scrollLeft = end - track.clientWidth;
   }, [overflowing, value]);
-  return (
-    <SegmentedControlIconsOnlyContext value={iconsOnlyBelow !== undefined}>
-      <BaseRadioGroup
-        ref={setRef}
-        disabled={disabled}
-        data-slot="segmented-control"
-        data-overflowing={overflowing ? "" : undefined}
-        className={root({ className })}
-        {...props}
-      />
-    </SegmentedControlIconsOnlyContext>
+  const group = (
+    <BaseRadioGroup
+      ref={setRef}
+      disabled={disabled}
+      data-slot="segmented-control"
+      data-overflowing={overflowing ? "" : undefined}
+      // In a FitToolbar a control of text alone (Mine and All) refuses the
+      // `label` step: with no icons there would be nothing left to show.
+      data-fit-needs-icon={inFitToolbar ? "" : undefined}
+      className={root({ className })}
+      {...props}
+    />
   );
+  return (
+    <SegmentedControlAttachContext value={attached}>
+      <SegmentedControlIconsOnlyContext value={inFitToolbar || iconsOnlyBelow !== undefined}>
+        {inFitToolbar ? <ToolbarItem group={group} /> : group}
+      </SegmentedControlIconsOnlyContext>
+    </SegmentedControlAttachContext>
+  );
+}
+
+/**
+ * In a FitToolbar the control is one item of the toolbar's list (Base UI
+ * Toolbar), so the toolbar keeps one tab stop: its segments are reachable by
+ * Tab only while the control holds it, and the toolbar's arrow keys reach
+ * them. Registered through `Toolbar.Link`'s render function, the one toolbar
+ * part that adds no role or keys of its own: the radio group is the item. Its
+ * own tab stop is the segments', never the group's.
+ */
+function ToolbarItem({ group }: { group: ReactElement<{ ref?: Ref<HTMLDivElement> }> }) {
+  const render = useCallback<ToolbarLinkRender>(
+    ({ ref, tabIndex, ...itemProps }) => (
+      <ToolbarItemGroup
+        group={group}
+        itemProps={itemProps}
+        itemRef={ref as Ref<HTMLDivElement> | undefined}
+        stop={tabIndex === 0}
+      />
+    ),
+    [group],
+  );
+  return <BaseToolbar.Link render={render} />;
+}
+
+type ToolbarLinkRender = Extract<BaseToolbar.Link.Props["render"], (...args: never[]) => unknown>;
+
+function ToolbarItemGroup({
+  group,
+  itemProps,
+  itemRef,
+  stop,
+}: {
+  group: ReactElement<{ ref?: Ref<HTMLDivElement> }>;
+  itemProps: object;
+  itemRef: Ref<HTMLDivElement> | undefined;
+  stop: boolean;
+}) {
+  const [setRef] = useMergedRef<HTMLDivElement>(itemRef, group.props.ref);
+  return (
+    <SegmentedControlToolbarStopContext value={stop}>
+      {cloneElement(group, { ...itemProps, ref: setRef })}
+    </SegmentedControlToolbarStopContext>
+  );
+}
+
+/** A new ref for each attach count, each setting the same merged ref. */
+function attachRef(setRef: (element: HTMLElement | null) => void, _attached: number) {
+  return (element: HTMLElement | null) => setRef(element);
 }
 
 export type SegmentedControlItemProps<T extends string = string> = StyledProps<
@@ -413,18 +517,26 @@ export function SegmentedControlItem<T extends string = string>({
 }: SegmentedControlItemProps<T>) {
   const { item } = segmentedControl();
   const iconsOnly = use(SegmentedControlIconsOnlyContext);
+  const toolbarStop = use(SegmentedControlToolbarStopContext);
   // Switches when the finger lifts (design/patterns/navigation.md#switching-on-finger-lift).
   const tapRef = useTapActivation<HTMLElement>();
   const [setRef] = useMergedRef<HTMLElement>(tapRef, ref as Ref<HTMLElement> | undefined);
+  // A new ref once the control is attached after mounting detached: React
+  // detaches the old one and attaches this, so the segment registers with
+  // the radio group again, now in the document.
+  const attached = use(SegmentedControlAttachContext);
+  const radioRef = useMemo(() => attachRef(setRef, attached), [setRef, attached]);
   const radio = (
     <BaseRadio.Root
-      ref={setRef}
+      ref={radioRef}
       render={<button type="button" />}
       nativeButton
       data-slot="segmented-control-item"
       className={item({
         className: `group/segmented-control-item ${className ?? ""}`.trim(),
       })}
+      // Out of the tab order while another toolbar item holds the tab stop.
+      {...(toolbarStop === false ? { tabIndex: -1 } : {})}
       {...props}
     />
   );

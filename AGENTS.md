@@ -10,6 +10,10 @@ Docs are local at `node_modules/vite-plus/docs` or online at https://viteplus.de
 
 `vp <name>` runs a built-in command. `vp run <name>` runs a `package.json` script or a `vite.config.ts` task. Scripts cannot overwrite built-ins, so `vp dev` and `vp run dev` may do different things. Check `package.json` and `vite.config.ts` first, and run `vp run <name>` when the project defines a script or task with that name.
 
+## Running Scripts
+
+Run TypeScript and JavaScript files with `vpx <file>`, for example `vpx ./scripts/seed.ts --dry-run`. It handles enums, decorators, JSX, and tsconfig `paths`, so do not add `tsx` or `ts-node` to run scripts. `vpx --watch <file>` reruns the file when a file it uses changes, in place of `tsx watch`. `vp node <file>` runs plain Node.js.
+
 ## Tool Versions
 
 Run `vp toolchain` to show versions and relationships in the active Vite+
@@ -26,12 +30,18 @@ release. Add a tool name to select part of the graph. For example, run
 
 <!--VITE PLUS END-->
 
+The block above is Vite+'s own and it rewrites it, so this repository's rules go below it. Here `vp check` formats and lints only; the type check is tsrs: `vp run -r typecheck:tsrs` ([Local Checks](#local-checks-only-what-you-changed)).
+
+# pnpm
+
+The workspace pins pnpm 12 (`packageManager` in the root `package.json`); `vp install`, pnpm 11 or later, and corepack run that version (pnpm 10 can't switch to it: pnpm 12's binary comes through an install script). After an install, pnpm lists dependencies whose agent skills await approval: don't run `pnpm approve` for them, since it links the skill into `.claude/skills` for every agent working here. `pnpm pack` is what turns raft-ui's `workspace:^` dependency on ricons into a version range, and `scripts/check-pack.mjs` fails CI and the release when it doesn't.
+
 # Local Checks: Only What You Changed
 
 Most of us work on shared hosts with a memory limit per job, and a whole check can go past it and be killed. On 2026-11-04 a root `vp check` went past a 3 GiB limit, and later the same day a second `vp check` of `packages/ui` did too, run again with nothing changed since the first.
 
 - Lint and format only the files you changed, by passing them to `vp check`, from the package they are in: `cd packages/ui && pnpm exec vp check --fix src/components/table/table.tsx src/components/table/table.md` (the pre-commit hook does the same with the staged files).
-- Run the type check on its own, once: `cd packages/ui && pnpm exec vp check --no-fmt --no-lint`. It is the heavy part; don't fold it into a check of the files.
+- Run the type check on its own, once, with tsrs: `cd packages/ui && pnpm run typecheck:tsrs` (every TS type check uses tsrs; `vp check` formats and lints, its type check is off). It is the heavy part; don't fold it into a check of the files.
 - Don't run a check again when nothing has changed since it last passed. Run it again after a change.
 - Run only the tests that cover your change, and one heavy job at a time per host, parent and sub-agents together.
 - The full check of the repo is CI's: the PR's `check` job runs it on every push. A package or file passing is not "all checks pass": say what you checked, and let CI's `check` be the evidence for the rest.

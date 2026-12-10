@@ -6,7 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
   Banner,
-  BannerDescription,
+  BannerTitle,
   Button,
   CopyableCode,
   CopyableCodeAction,
@@ -42,12 +42,12 @@ function AddMachineDialogParts() {
         </CopyableCodeRoot>
         <Banner status="info" size="md" className="mb-5">
           <Spinner aria-hidden />
-          <BannerDescription>Waiting for computer to connect...</BannerDescription>
+          <BannerTitle>Waiting for computer to connect…</BannerTitle>
         </Banner>
       </DialogBody>
       <DialogFooter>
-        <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-        <Button variant="accent" disabled>
+        <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+        <Button variant="primary" disabled>
           Done
         </Button>
       </DialogFooter>

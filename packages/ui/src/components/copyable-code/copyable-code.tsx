@@ -18,11 +18,7 @@ const copyableCode = tv({
       "text-mono-code text-foreground",
     ],
     codeInner: ["block w-full min-w-0 max-w-full break-all"],
-    action: [
-      "shrink-0",
-      "**:data-[slot=button]:transition-[color,background-color,box-shadow]",
-      "**:data-[slot=button]:duration-150 [&_[data-slot=button]]:ease-out",
-    ],
+    action: ["shrink-0"],
     iconSwap: [
       "relative inline-grid",
       "**:data-[slot=copyable-code-icon]:col-start-1 **:data-[slot=copyable-code-icon]:row-start-1",
@@ -139,6 +135,8 @@ export type CopyableCodeProps = ComponentPropsWithRef<"code"> & {
 export function CopyableCode({ children, className, truncate, ...props }: CopyableCodeProps) {
   const { size } = useCopyableCode("CopyableCode");
   const { code, codeInner } = copyableCode({ size });
+  // Native scroll, an allowed exception (scroll-area.md#native-scrolling): a
+  // one-line `<code>` strip with no scrollbar by design; it holds phrasing content only.
   const scrollClassName =
     "overflow-x-auto overflow-y-hidden break-normal whitespace-nowrap text-clip [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 

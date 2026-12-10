@@ -1,0 +1,537 @@
+[
+  {
+    "name": "FitToolbar",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "A toolbar whose items give way, in named steps and an order the items declare, as the region it sits in narrows: it measures its content in its own width, never the window's. The steps are written on each item as `data-fit-<step>` for its styles. A Base UI Toolbar: one Tab stop, the arrow keys inside.",
+    "native": true,
+    "props": [
+      {
+        "name": "wrap",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Groups may move to a line of their own (the `wrap` step) when the row runs out of room. Off for a toolbar that floats over content: a second line would cover it, so its last step is into More.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "from": "base-ui"
+      },
+      {
+        "name": "loopFocus",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "If `true`, using keyboard navigation will wrap focus to the other end of the toolbar once the end is reached.",
+        "from": "base-ui"
+      },
+      {
+        "name": "orientation",
+        "type": "BaseToolbar.Orientation",
+        "required": false,
+        "default": "'horizontal'",
+        "description": "The orientation of the toolbar.",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "FitToolbarButton",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "A toolbar button that can give way: an `md` Button (ghost unless you say) with an icon and a label, an icon square with its label as a tooltip from `labelOrder` on, a + square with its label as a tooltip from `plusOrder` on, and hidden from `moreOrder` on.",
+    "native": true,
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Its label: its accessible name and, once it has given way, its tooltip.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "collapsedIcon",
+        "type": "ReactNode",
+        "required": false,
+        "description": "An icon shown only once its label has given way (the `label` step), in place of `icon`: a button that reads as text while it has room (\"Clear filters\") and as an icon (×) once it hasn't.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Its icon, which stays when its label gives way. A button with a `label` step needs one (or a `collapsedIcon`).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "labelOrder",
+        "type": "number",
+        "required": false,
+        "description": "When its label gives way (the `label` step).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": "Busy: shows the spinner and blocks activation (click, Enter, Space and form submission) while keeping the button focusable. A busy button is `aria-disabled`, not natively `disabled`, so the focus a press left on it stays there and is still there when the wait ends.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "loadingLabel",
+        "type": "string",
+        "required": false,
+        "description": "The spinner's accessible name while `loading`: say what is happening.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "moreItem",
+        "type": "ReactNode",
+        "required": false,
+        "description": "What it is in More's menu.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "moreOrder",
+        "type": "number",
+        "required": false,
+        "description": "When it moves into More (the `more` step).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "plusOrder",
+        "type": "number",
+        "required": false,
+        "description": "When it shows as + alone, its icon and label gone (the `plus` step): for the primary action, after the groups have wrapped.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "variant",
+        "type": "\"primary\" | \"accent\" | \"warning\" | \"danger\" | \"default\" | \"outline\" | \"information\" | \"muted\" | \"success\" | \"danger-secondary\" | \"danger-outline\" | \"ghost\" | \"on-frame\"",
+        "required": false,
+        "default": "\"ghost\"",
+        "from": "raft-ui"
+      },
+      {
+        "name": "focusableWhenDisabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the button should be focusable when disabled.",
+        "from": "base-ui"
+      },
+      {
+        "name": "nativeButton",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop. Set to `false` if the rendered element is not a button (for example, `<div>`).",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "FitToolbarGroup",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "A group of items in one row, a fixed gap apart. A toolbar wraps only between groups, the last first; groups with the same `wrapLine` share a line, any other takes one of its own.",
+    "native": true,
+    "props": [
+      {
+        "name": "collapsed",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The group as one button (a Filter button for its filters), shown once it collapses.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "collapseOrder",
+        "type": "number",
+        "required": false,
+        "description": "When it shows `collapsed` instead of its items (the `collapse` step).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "end",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Pinned at the group's end, outside its scroll, with `overflow=\"scroll\"`: Clear all, as ×, at the end of the filters' line. It changes form with the group's items and keeps the form it took once the group wraps, while the items get theirs back.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "firstLine",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Stays on the first line: it never wraps. The page decides which groups do.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "moreItem",
+        "type": "ReactNode",
+        "required": false,
+        "description": "What the group is in More's menu while it is there (`FitToolbarMoreItems`).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "moreOrder",
+        "type": "number",
+        "required": false,
+        "description": "When the whole group moves into More (the `more` step), its items together: the sort, the grouping and the view switch of a list's toolbar, folded into one menu. Give the group a `moreItem` for More's menu.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "overflow",
+        "type": "\"scroll\"",
+        "required": false,
+        "description": "`scroll`: the group takes the rest of its line and scrolls sideways instead of giving way, its items whole, the side that hides more fading. Mark an applied or chosen item `data-active`: it is kept in view.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "wrapLine",
+        "type": "string",
+        "required": false,
+        "description": "Groups with the same `wrapLine` wrap onto the same line, in their order, a fixed gap apart; a group without one takes a line of its own.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "wrapOrder",
+        "type": "number",
+        "required": false,
+        "default": "0",
+        "description": "When it moves to a line of its own (the `wrap` step), in a toolbar that allows it.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "When `true` all toolbar items in the group are disabled.",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "FitToolbarMore",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The toolbar's More as one toolbar item: a ghost ⋯ icon button, shown only while an item is in More, its name as a tooltip. Put it where the items it holds were: on a list's toolbar, before the primary action.",
+    "native": true,
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "required": false,
+        "description": "Defines a string value that labels the current element. Its accessible name and tooltip, in the page's language: \"More\" by default, in English.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Its icon: ⋯ by default.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "trigger",
+        "type": "ReactElement<{ render?: unknown; }, string | JSXElementConstructor<any>>",
+        "required": true,
+        "description": "Its menu's trigger, which opens the menu holding `FitToolbarMoreItems`: `<DropdownMenuTrigger />`. It renders it as a toolbar button.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "focusableWhenDisabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the button should be focusable when disabled.",
+        "from": "base-ui"
+      },
+      {
+        "name": "nativeButton",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop. Set to `false` if the rendered element is not a button (for example, `<div>`).",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "FitToolbarPicker",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "A picker's trigger as one toolbar item (a filter: Assignee, Channel): a PickerTriggerButton with an icon, a label, what is chosen and a chevron, filled `info-soft` once a value is chosen, as an applied filter is (Select › Filters). From `labelOrder` on its label gives way, while its icon, what is chosen and the chevron stay (\"# ⌄\", \"👤 1 ⌄\"); its label stays its accessible name, read before the value (\"Assignee 1\"), and shows as its tooltip.",
+    "native": true,
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Its label (\"Assignee\"): part of its accessible name and, once it has given way, its tooltip.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Its icon, which stays when its label gives way.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "labelOrder",
+        "type": "number",
+        "required": false,
+        "description": "When its label gives way (the `label` step).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "moreItem",
+        "type": "ReactNode",
+        "required": false,
+        "description": "What it is in More's menu.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "moreOrder",
+        "type": "number",
+        "required": false,
+        "description": "When it moves into More (the `more` step).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "trigger",
+        "type": "ReactElement<{ render?: unknown; }, string | JSXElementConstructor<any>>",
+        "required": true,
+        "description": "The picker's trigger, which opens its popup: `<PopoverTrigger />`, `<DropdownMenuTrigger />` or a Base UI `Menu.Trigger`. The picker renders it as a toolbar button, so the page nests nothing itself.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "value",
+        "type": "(string | number | readonly string[]) & (ReactNode | null)",
+        "required": false,
+        "description": "What is chosen: the value (\"In progress\", \"Kirby\") or a count (`1`). It stays in view when the label gives way, and follows the label in the accessible name. A count (a number, or a string of digits) is set in Space Mono, as machine-written text; any other value keeps the label's font.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "focusableWhenDisabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the button should be focusable when disabled.",
+        "from": "base-ui"
+      },
+      {
+        "name": "nativeButton",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop. Set to `false` if the rendered element is not a button (for example, `<div>`).",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "FitToolbarSearch",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The search field of a list's toolbar: it fills the rest of its line and keeps at least the room its icon and its whole placeholder take, up to 120px (measured, or `minWidth`), so the toolbar's other steps come before it is squeezed. From `collapseOrder` on it is a search icon button at the start of the line, which opens the field in the scope's place, More and the primary action kept at the line's end; the field closes once it is empty and loses focus, or on Esc. A search with text stays open. Put it straight in the FitToolbar, between its groups.",
+    "native": true,
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "required": true,
+        "description": "Its accessible name (\"Search tasks\"): the field's and, once it is an icon, the button's, and the button's tooltip.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "clearLabel",
+        "type": "string",
+        "required": false,
+        "description": "The clear button's accessible name (\"Clear search\"): with it, the field has one at its end once it has text.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "collapseOrder",
+        "type": "number",
+        "required": false,
+        "description": "When it shows as a search icon button at the start of its line instead of the field (the `collapse` step): the toolbar's last step. Without it, it never collapses.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "required": false,
+        "default": "\"\"",
+        "description": "The text it starts with, when it holds its own.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "required": false,
+        "default": "<Search />",
+        "description": "The icon at the field's start and on the button: a search icon by default.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "minWidth",
+        "type": "number",
+        "required": false,
+        "description": "The least it may be, in px, before the toolbar gives way. By default it is measured: what its search icon and its whole placeholder (or, with none, its `aria-label`) take, in the field's own font, so the empty field shows what it is for, up to `FIT_SEARCH_MAX_LEAST` (120px): a longer placeholder ends in an ellipsis. A number given here isn't capped.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "required": false,
+        "description": "Called with the new text as the person types, clears it or presses Esc.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "suppressPasswordManager",
+        "type": "boolean",
+        "required": false,
+        "description": "Add common password-manager ignore hints for non-credential fields where extension overlays would obscure custom UI.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "description": "The text, when the page holds it.",
+        "from": "raft-ui"
+      }
+    ]
+  },
+  {
+    "name": "FitToolbarSplitButton",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "A split button (Button › Split buttons) as one toolbar item: the main action and its ▾, which opens a menu of other ways to the same result (Create agent and its ▾). The pair takes its steps as a whole: from `labelOrder` on the main part shows its icon alone, from `plusOrder` on + alone, its label kept as its accessible name and tooltip, while the ▾ stays beside it. It never moves into More: a menu item can't hold a menu of its own, and the primary action stays on the toolbar. Both parts are toolbar buttons: one Tab stop for the toolbar, the arrow keys reaching the main part, then the ▾. Props other than these go on the main part.",
+    "native": true,
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The main part's label: its accessible name and, once it has given way, its tooltip.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Disables both parts, as on `ButtonSplit`.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "groupLabel",
+        "type": "string",
+        "required": true,
+        "description": "The name of the pair, a `role=\"group\"`, in the page's language (\"New agent\"): not the main part's name ([Button › Split buttons](../button/button.md#split-buttons)).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Its icon, which stays when its label gives way (the `label` step).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "labelOrder",
+        "type": "number",
+        "required": false,
+        "description": "When the main part shows its icon alone (the `label` step); needs an `icon`.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": "Busy: shows the spinner and blocks activation (click, Enter, Space and form submission) while keeping the button focusable. A busy button is `aria-disabled`, not natively `disabled`, so the focus a press left on it stays there and is still there when the wait ends.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "loadingLabel",
+        "type": "string",
+        "required": false,
+        "description": "The spinner's accessible name while `loading`: say what is happening.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "menuLabel",
+        "type": "string",
+        "required": true,
+        "description": "The menu part's accessible name and tooltip (\"More ways to create an agent\").",
+        "from": "raft-ui"
+      },
+      {
+        "name": "menuTrigger",
+        "type": "ReactElement<{ render?: unknown; }, string | JSXElementConstructor<any>>",
+        "required": true,
+        "description": "The menu's trigger, which opens the menu of the other ways: `<DropdownMenuTrigger />`. It renders it as the split's ▾, a toolbar button.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "plusOrder",
+        "type": "number",
+        "required": false,
+        "description": "When the main part shows as + alone, its icon and label gone (the `plus` step): for the primary action, after the groups have wrapped. The ▾ stays.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "variant",
+        "type": "ButtonSplitVariant",
+        "required": false,
+        "default": "\"default\"",
+        "description": "The Button variant; give both parts the same one.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "focusableWhenDisabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the button should be focusable when disabled.",
+        "from": "base-ui"
+      },
+      {
+        "name": "nativeButton",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop. Set to `false` if the rendered element is not a button (for example, `<div>`).",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  }
+]

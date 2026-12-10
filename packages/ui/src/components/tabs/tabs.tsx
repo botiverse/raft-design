@@ -1,14 +1,4 @@
-import {
-  createContext,
-  use,
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { createContext, use, useCallback, useId, useLayoutEffect, useMemo, useState } from "react";
 import type { ComponentPropsWithRef, CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { closestCenter, DndContext } from "@dnd-kit/core";
@@ -20,7 +10,7 @@ import {
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { DragLift, useDragSiblingTransition, useLiftContainer } from "../drag/drag-lift";
+import { DragLift, useDragSiblingTransition } from "../drag/drag-lift";
 import { createDragAnnouncements, dragInstructions } from "../drag/drag-announcements";
 import type { DragAnnouncementSource, DragMessages } from "../drag/drag-announcements";
 import { useDragSensors } from "../drag/drag-sensors";
@@ -29,7 +19,16 @@ import { tv } from "../../lib/tv";
 import type { VariantProps } from "../../lib/tv";
 import { useTapActivation } from "../../lib/tap-activation";
 import { useMergedRef } from "../../lib/use-merged-ref";
+import { useOverflowEdges } from "../../lib/overflow-edges";
 import type { StyledProps } from "../../lib/styled-props";
+
+// A sideways underline row keeps 10px inside its box at each end, for the
+// focus ring of its first and last tab (the text runs to the tab's sides, so
+// the ring reaches past it), given back with a negative margin.
+const UNDERLINE_ROW = [
+  "-mx-2.5 px-2.5 max-w-[calc(100%+20px)]",
+  "scroll-px-[calc(var(--fade-edge)+10px)]",
+];
 
 const tabs = tv({
   slots: {
@@ -44,29 +43,36 @@ const tabs = tv({
     ],
     background: ["", "hidden"],
     tab: [
-      "relative z-10 flex shrink-0 cursor-pointer touch-manipulation select-none [-webkit-touch-callout:none] items-center gap-1.5 whitespace-nowrap outline-none",
+      "relative isolate flex shrink-0 cursor-pointer touch-manipulation select-none [-webkit-touch-callout:none] items-center gap-1.5 whitespace-nowrap outline-none",
       "data-[reorderable=true]:cursor-pointer data-[dragging-source=true]:cursor-grabbing",
       "font-sans text-callout font-semibold text-foreground-muted",
-      "transition-[background-color,box-shadow,color] duration-100 ease-out",
       "after:absolute after:content-['']",
-      "focus-visible:shadow-focus",
       "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:stroke-2 [&_svg:not([class*='size-'])]:size-4",
       "data-disabled:pointer-events-none data-disabled:text-foreground-disabled",
     ],
-    content: ["relative z-10 inline-flex items-center gap-[inherit]"],
+    content: ["relative z-raised inline-flex items-center gap-[inherit]"],
     label: [""],
     panel: ["outline-none"],
     indicator: ["", "hidden"],
   },
   variants: {
+    // The row clips whatever is drawn past its box (it scrolls, and its edge
+    // fade is a mask), so it keeps room inside its box for what a tab draws
+    // past its own: the focus ring, and a selected sticker's outer edge. A
+    // negative margin gives the room back, so the first tab stays on the
+    // content's edge (raft-design #1447).
     variant: {
       default: {
-        list: ["gap-0.5"],
+        // 4px on every side: the outward focus-ring (2px gap, 2px ink).
+        list: ["gap-0.5 -m-1 p-1 max-w-[calc(100%+8px)]"],
         tab: [
-          "h-8 md:pointer-fine:h-control justify-center gap-1.5 rounded-control border-[1.5px] border-transparent px-3",
+          "h-control-small justify-center gap-1.5 rounded-control border-[1.5px] border-transparent px-3",
           "after:inset-x-0 after:-inset-y-1.5",
           "hover:bg-fill-medium active:bg-fill-medium",
-          "data-active:border-sticker-ink data-active:bg-selected data-active:font-bold data-active:text-sticker-ink data-active:ring-[1.5px] data-active:ring-sticker-edge",
+          "select-none data-active:border-sticker-ink data-active:bg-selected data-active:font-bold data-active:text-sticker-ink data-active:ring-[1.5px] data-active:ring-sticker-edge",
+          // The ring outside the sticker, over the 2px gap: the focused tab
+          // is raised above its neighbours.
+          "focus-visible:z-raised focus-visible:shadow-focus",
           "data-active:active:overlay-sticker-medium",
           "data-disabled:bg-transparent",
         ],
@@ -76,16 +82,27 @@ const tabs = tv({
         tab: [
           "h-11 justify-center rounded-none border-0 bg-transparent px-0",
           "after:inset-y-0 after:-inset-x-2.5",
+          // The text runs to the tab's sides, so the ring is a shape of its
+          // own around it (placement sets its size); the selected line stays
+          // on the tab, apart from the ring.
+          "before:pointer-events-none before:absolute before:rounded-control before:content-['']",
+          "focus-visible:keyboard:before:inset-ring-2 focus-visible:keyboard:before:inset-ring-foreground",
           "hover:text-foreground active:text-foreground",
           "data-active:text-foreground",
         ],
       },
     },
+    // Native scroll, an allowed exception (scroll-area.md#native-scrolling):
+    // the row of tabs has no scrollbar by design (`scrollbar-none` above), and
+    // Base UI's list lays its tabs out itself, where gutters would be one more.
     placement: {
       top: {
         list: [
           "items-center overflow-x-auto overflow-y-hidden",
           "data-[sorting=true]:overflow-x-hidden",
+          // A tab focused from the keyboard scrolls clear of the edge fade,
+          // so its ring isn't faded out (the variant adds the ring's reach).
+          "scroll-px-(--fade-edge)",
         ],
       },
       bottom: {
@@ -94,6 +111,7 @@ const tabs = tv({
           "order-last",
           "items-center overflow-x-auto overflow-y-hidden",
           "data-[sorting=true]:overflow-x-hidden",
+          "scroll-px-(--fade-edge)",
         ],
       },
       left: {
@@ -123,21 +141,42 @@ const tabs = tv({
   },
   compoundVariants: [
     {
+      variant: "default",
+      placement: ["top", "bottom"],
+      class: { list: "scroll-px-[calc(var(--fade-edge)+4px)]" },
+    },
+    {
       variant: "underline",
       placement: "top",
-      class: { tab: "data-active:shadow-[inset_0_-2px_0_var(--foreground)]" },
+      class: {
+        list: UNDERLINE_ROW,
+        tab: [
+          "data-active:shadow-[inset_0_-2px_0_var(--foreground)]",
+          "first:after:inset-s-0 last:after:inset-e-0",
+          // The ring: the control's height, 10px past the text on each side.
+          "before:inset-y-1.5 before:-inset-x-2.5",
+        ],
+      },
     },
     {
       variant: "underline",
       placement: "bottom",
-      class: { tab: "data-active:shadow-[inset_0_2px_0_var(--foreground)]" },
+      class: {
+        list: UNDERLINE_ROW,
+        tab: [
+          "data-active:shadow-[inset_0_2px_0_var(--foreground)]",
+          "first:after:inset-s-0 last:after:inset-e-0",
+          // The ring: the control's height, 10px past the text on each side.
+          "before:inset-y-1.5 before:-inset-x-2.5",
+        ],
+      },
     },
     {
       variant: "underline",
       placement: "left",
       class: {
         list: "gap-0 border-r border-line-seam",
-        tab: "h-9 px-4 data-active:shadow-[inset_-2px_0_0_var(--foreground)]",
+        tab: "h-9 px-4 before:inset-0 data-active:shadow-[inset_-2px_0_0_var(--foreground)]",
       },
     },
     {
@@ -145,7 +184,7 @@ const tabs = tv({
       placement: "right",
       class: {
         list: "gap-0 border-l border-line-seam",
-        tab: "h-9 px-4 data-active:shadow-[inset_2px_0_0_var(--foreground)]",
+        tab: "h-9 px-4 before:inset-0 data-active:shadow-[inset_2px_0_0_var(--foreground)]",
       },
     },
   ],
@@ -233,68 +272,16 @@ export type TabsListProps = StyledProps<BaseTabs.List.Props> & {
   variant?: TabsListVariant;
 };
 
-/**
- * A horizontal tab row that has more tabs than room: it scrolls by itself
- * (its scrollbar hidden), a vertical mouse wheel scrolls it sideways, it marks
- * which side holds hidden tabs (`data-overflow="start" | "end" | "both"`, for
- * the edge fade), and it keeps the selected tab in view.
- */
-function useTabsRowOverflow(enabled: boolean) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    const row = ref.current;
-    if (!enabled || !row) return;
-    const update = () => {
-      const max = row.scrollWidth - row.clientWidth;
-      const start = row.scrollLeft > 1;
-      const end = max > 1 && row.scrollLeft < max - 1;
-      const next = start && end ? "both" : start ? "start" : end ? "end" : null;
-      if (next) row.setAttribute("data-overflow", next);
-      else row.removeAttribute("data-overflow");
-    };
-    const revealActive = () => {
-      const active = row.querySelector<HTMLElement>("[data-slot=tabs-tab][data-active]");
-      if (!active || row.scrollWidth <= row.clientWidth) return;
-      const inset = parseFloat(getComputedStyle(row).paddingLeft) || 0;
-      const left = active.offsetLeft - inset;
-      const right = active.offsetLeft + active.offsetWidth + inset - row.clientWidth;
-      if (left < row.scrollLeft) row.scrollLeft = left;
-      else if (right > row.scrollLeft) row.scrollLeft = right;
-    };
-    const onWheel = (event: WheelEvent) => {
-      if (row.scrollWidth <= row.clientWidth) return;
-      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-      const before = row.scrollLeft;
-      row.scrollLeft += event.deltaY;
-      if (row.scrollLeft !== before) event.preventDefault();
-    };
-    revealActive();
-    update();
-    row.addEventListener("scroll", update, { passive: true });
-    row.addEventListener("wheel", onWheel, { passive: false });
-    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    resize?.observe(row);
-    const mutations =
-      typeof MutationObserver === "undefined"
-        ? null
-        : new MutationObserver(() => {
-            revealActive();
-            update();
-          });
-    mutations?.observe(row, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["data-active"],
-    });
-    return () => {
-      row.removeEventListener("scroll", update);
-      row.removeEventListener("wheel", onWheel);
-      resize?.disconnect();
-      mutations?.disconnect();
-    };
-  }, [enabled]);
-  return ref;
+/** Brings the selected tab into view in a row that scrolls, clear of the
+ *  row's own inline padding. */
+function revealActiveTab(row: HTMLElement) {
+  const active = row.querySelector<HTMLElement>("[data-slot=tabs-tab][data-active]");
+  if (!active || row.scrollWidth <= row.clientWidth) return;
+  const inset = parseFloat(getComputedStyle(row).paddingLeft) || 0;
+  const left = active.offsetLeft - inset;
+  const right = active.offsetLeft + active.offsetWidth + inset - row.clientWidth;
+  if (left < row.scrollLeft) row.scrollLeft = left;
+  else if (right > row.scrollLeft) row.scrollLeft = right;
 }
 
 export function TabsList({
@@ -306,15 +293,15 @@ export function TabsList({
 }: TabsListProps) {
   const placement = use(TabsPlacementContext);
   const { list } = tabs({ variant, placement });
-  const overflowRef = useTabsRowOverflow(placement === "top" || placement === "bottom");
-  const listRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      overflowRef.current = node;
-      if (typeof ref === "function") ref(node);
-      else if (ref) (ref as { current: HTMLDivElement | null }).current = node;
-    },
-    [overflowRef, ref],
-  );
+  // A horizontal row with more tabs than room scrolls by itself (its
+  // scrollbar hidden), a vertical wheel scrolls it sideways, data-overflow
+  // names the side that hides tabs (for the edge fade), and the selected tab
+  // stays in view.
+  const overflowRef = useOverflowEdges<HTMLDivElement>({
+    enabled: placement === "top" || placement === "bottom",
+    onChange: revealActiveTab,
+  });
+  const [listRef] = useMergedRef(overflowRef, ref);
 
   return (
     <TabsListVariantContext.Provider value={variant}>
@@ -413,7 +400,6 @@ export function SortableTabsList<T extends string = string>({
   const sensors = useDragSensors();
   const [copies] = useState(() => new Map<string, ReactNode>());
   const [nodes] = useState(() => new Map<string, HTMLElement>());
-  const liftContainer = useLiftContainer(container);
   const selectedValue = use(TabsValueContext);
   const { tab: tabClassName, content: contentClassName } = tabs({ variant, placement });
   const tabIds = useMemo(() => value.map(String), [value]);
@@ -497,7 +483,7 @@ export function SortableTabsList<T extends string = string>({
           </TabsList>
         </TabsReorderContext.Provider>
       </SortableContext>
-      <DragLift className="rounded-control" container={liftContainer}>
+      <DragLift className="rounded-control" container={container}>
         {activeId === undefined ? null : (
           <span
             data-slot="tabs-tab"
@@ -575,7 +561,7 @@ export function SortableTabsTab<T extends string = string>({
             ? `translate3d(0, ${translate}px, 0)`
             : `translate3d(${translate}px, 0, 0)`,
       transition,
-      zIndex: isDragging ? 20 : baseStyle?.zIndex,
+      zIndex: isDragging ? "var(--z-index-raised)" : baseStyle?.zIndex,
       cursor: isDragging ? "grabbing" : "pointer",
       ...(isDragging && !home ? PLACE_STYLE : null),
     }),
@@ -607,6 +593,7 @@ export function SortableTabsTab<T extends string = string>({
       data-dragging-source={isDragging ? "true" : undefined}
       data-drag-origin={isDragging && home ? "" : undefined}
       data-reorderable="true"
+      data-long-press-owner=""
       style={style}
       {...sortableAttributes}
       {...sortableListeners}
@@ -657,7 +644,7 @@ function TabsTabButton<T extends string = string>({
       >
         {children}
       </span>
-      {dropPlace ? <DropPlaceholder className="absolute inset-0 z-10 rounded-control" /> : null}
+      {dropPlace ? <DropPlaceholder className="absolute inset-0 z-raised rounded-control" /> : null}
     </BaseTabs.Tab>
   );
 }

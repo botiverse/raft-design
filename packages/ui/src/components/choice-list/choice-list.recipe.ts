@@ -17,22 +17,35 @@ export const choiceList = tv({
       "font-sans text-caption font-bold text-foreground-hint",
     ],
     item: [
-      "col-span-2 flex min-w-0 items-start gap-2.5 rounded-chip px-2.5",
+      "col-span-2 flex min-w-0 items-start gap-2.5 rounded-chip px-2.5 select-none",
       "min-h-option py-option-inset",
       "pointer-coarse:min-h-11 pointer-coarse:py-[calc((--spacing(11)-1lh)/2)]",
       "text-left font-sans text-subhead",
       "not-data-disabled:hover:bg-brand-soft not-data-disabled:active:overlay-medium",
       "data-disabled:cursor-not-allowed",
     ],
-    media: ["flex h-lh shrink-0 items-center"],
+    media: ["flex h-lh shrink-0 items-center", "in-data-disabled:opacity-dimmed"],
     body: ["grid min-w-0 flex-1 gap-0.5"],
     label: ["truncate font-semibold text-foreground", "in-data-disabled:text-foreground-disabled"],
     description: [
       "block truncate font-sans text-footnote font-normal text-foreground-muted",
-      "in-data-disabled:text-foreground-disabled",
+      "in-data-disabled:text-foreground-hint!",
     ],
+    meta: [
+      "block truncate font-sans text-footnote font-normal text-foreground-muted",
+      "in-data-disabled:text-foreground-hint!",
+    ],
+    metaGrouped: [
+      "block overflow-x-clip font-sans text-footnote font-normal text-foreground-muted",
+      "in-data-disabled:text-foreground-hint!",
+    ],
+    metaGroups: ["ms-[-0.65em] flex flex-wrap items-center"],
+    metaGroup: ["flex min-w-0 items-center"],
+    metaSeparator: ["w-[0.65em] shrink-0 text-center"],
+    metaFacts: ["min-w-0"],
+    metaFact: ["whitespace-nowrap"],
     action: [
-      "relative z-10 col-start-2 flex h-lh items-center self-start pr-1",
+      "relative z-raised col-start-2 flex h-lh items-center self-start pr-1",
       "mt-option-inset pointer-coarse:mt-[calc((--spacing(11)-1lh)/2)]",
       "font-sans text-subhead",
     ],
@@ -41,17 +54,22 @@ export const choiceList = tv({
   },
   variants: {
     scroll: {
-      true: { scroller: ["max-h-72 overflow-y-auto overscroll-contain"] },
+      true: { scroller: ["max-h-72"], action: ["pr-3"] },
     },
     fill: {
       true: {
         root: ["flex min-h-0 flex-1 flex-col"],
         frame: ["min-h-0 flex-1"],
-        scroller: ["flex-1 overflow-y-auto overscroll-contain"],
+        scroller: ["flex-1"],
+        action: ["pr-3"],
       },
     },
     hasAction: {
       true: { item: ["pr-11"] },
     },
   },
+  compoundVariants: [
+    { scroll: true, hasAction: true, class: { item: ["pr-13"] } },
+    { fill: true, hasAction: true, class: { item: ["pr-13"] } },
+  ],
 });

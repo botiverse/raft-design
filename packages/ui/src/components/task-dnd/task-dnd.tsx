@@ -318,6 +318,7 @@ export function TaskDraggable({
       {...mergedProps}
       ref={mergedRef}
       data-slot="task-draggable"
+      data-long-press-owner={disabled ? undefined : ""}
       data-dragging={isDragging ? "true" : undefined}
       data-drag-origin={lifted ? "" : undefined}
       data-drop-over={isDropOver ? "true" : undefined}
@@ -338,9 +339,25 @@ export type TaskDropZoneProps = useRender.ComponentProps<"div", TaskDropZoneStat
   id: UniqueIdentifier;
   disabled?: boolean;
   data?: TaskDropData;
+  /**
+   * The zone is itself the place, as a column sorted by a field is: its
+   * cards carry no `dropId` and no placeholder opens between them. While a
+   * card it allows is over it, it carries `data-drag-into` and takes
+   * `fill-subtle`; never at rest, and never while it refuses the card.
+   * Without it the zone is never filled, and only a `TaskDropPlaceholder`
+   * says where the card lands.
+   */
+  dragInto?: boolean;
 };
 
-export function TaskDropZone({ id, data, disabled = false, render, ...props }: TaskDropZoneProps) {
+export function TaskDropZone({
+  id,
+  data,
+  disabled = false,
+  dragInto = false,
+  render,
+  ...props
+}: TaskDropZoneProps) {
   const context = use(TaskDndContext);
   const { setNodeRef, isOver } = useDroppable({ id, data, disabled });
   const dropState = getDropState(context, id, isOver, data);
@@ -353,6 +370,7 @@ export function TaskDropZone({ id, data, disabled = false, render, ...props }: T
     props: {
       "data-slot": "task-drop-zone",
       "data-drop-state": dropState,
+      "data-drag-into": dragInto && dropState === "allowed" ? "" : undefined,
       ...props,
     },
   });
@@ -405,7 +423,11 @@ export function TaskDropPlaceholder({
 export type TaskDragOverlayProps = {
   children?: ReactNode;
   className?: string;
-  /** Render the copy in another element, such as `document.body` when an ancestor has a transform. */
+  /**
+   * Where the copy renders: `document.body` by default, so it rises above
+   * everything outside a ScrollArea the board is in. `null` renders it in
+   * place (`DragLift`'s `container`).
+   */
   container?: Element | DocumentFragment | null;
 };
 

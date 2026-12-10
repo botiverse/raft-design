@@ -1,0 +1,288 @@
+[
+  {
+    "name": "Scrubber",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The progress bar of a video: a slider over its length (Base UI Slider) with the buffered range, and a lane of markers above it for comments or chapters.",
+    "native": true,
+    "props": [
+      {
+        "name": "keyStep",
+        "type": "number",
+        "required": false,
+        "default": "5",
+        "description": "Seconds an arrow key moves; Shift and Page Up / Page Down move `largeKeyStep`.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "largeKeyStep",
+        "type": "number",
+        "required": false,
+        "default": "10",
+        "from": "raft-ui"
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": true,
+        "description": "The length of the video, in seconds. Before it is known (`NaN`), the bar stays at 0.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: number) => void",
+        "required": false,
+        "description": "Seek while the bar is dragged, clicked or moved with the keys.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onValueCommitted",
+        "type": "(value: number) => void",
+        "required": false,
+        "description": "The time the person let go at (end of a drag, a click, a key).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "description": "The time the video is at, in seconds. The scrubber is always controlled by the video.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the slider should ignore user interaction.",
+        "from": "base-ui"
+      },
+      {
+        "name": "form",
+        "type": "string",
+        "required": false,
+        "description": "Identifies the form that owns the slider inputs. Useful when the slider is rendered outside the form.",
+        "from": "base-ui"
+      },
+      {
+        "name": "format",
+        "type": "Intl.NumberFormatOptions",
+        "required": false,
+        "description": "Options to format the value.",
+        "from": "base-ui"
+      },
+      {
+        "name": "locale",
+        "type": "string | Intl.Locale | readonly (string | Intl.Locale)[]",
+        "required": false,
+        "description": "The locale used by `Intl.NumberFormat` when formatting the value. Defaults to the user's runtime locale.",
+        "from": "base-ui"
+      },
+      {
+        "name": "minStepsBetweenValues",
+        "type": "number",
+        "required": false,
+        "default": "0",
+        "description": "The minimum steps between values in a range slider.",
+        "from": "base-ui"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Identifies the field when a form is submitted.",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      },
+      {
+        "name": "thumbAlignment",
+        "type": "\"center\" | \"edge\" | \"edge-client-only\"",
+        "required": false,
+        "default": "'center'",
+        "description": "How the thumb(s) are aligned relative to `Slider.Control` when the value is at `min` or `max`: - `center`: The center of the thumb is aligned with the control edge - `edge`: The thumb is inset within the control such that its edge is aligned with the control edge - `edge-client-only`: Same as `edge` but renders after React hydration on the client, reducing bundle size in return",
+        "from": "base-ui"
+      },
+      {
+        "name": "thumbCollisionBehavior",
+        "type": "\"none\" | \"push\" | \"swap\"",
+        "required": false,
+        "default": "'push'",
+        "description": "Controls how thumbs behave when they collide during pointer interactions.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "ScrubberBuffered",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "How far the video has loaded past the current time, behind the indicator.",
+    "native": true,
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "description": "Where the buffered range around the current time ends, in seconds.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "ScrubberControl",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The bar itself: press or drag anywhere on it to seek. Holds the track and the thumb.",
+    "native": true,
+    "props": [
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "ScrubberIndicator",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The played part of the bar, from the start to the thumb.",
+    "native": true,
+    "props": [
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "ScrubberMarker",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "One marked time (a comment, a chapter): a small square above the bar at its time. It is a button; the caller names it (`aria-label`, usually with the time) and says what pressing it does (seek there, open the comment). `aria-current=\"true\"` marks the one being read, in the info colour.",
+    "native": true,
+    "props": [
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "ScrubberMarkers",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The lane above the bar that holds the markers. Leave it out when there are none.",
+    "native": true,
+    "props": [
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "ScrubberThumb",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "The handle, and the slider's focusable input. Give it the accessible name (`aria-label`); its value reads as the time (`m:ss.mmm`) unless `getAriaValueText` says otherwise. The arrow keys move `keyStep` seconds, with Shift or Page Up / Page Down `largeKeyStep`; Home and End go to the start and the end.",
+    "native": true,
+    "props": [
+      {
+        "name": "aria-valuetext",
+        "type": "string",
+        "required": false,
+        "description": "A string value forwarded to the [`aria-valuetext`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-valuetext) attribute of the `input`. Ignored when `getAriaValueText` is provided.",
+        "from": "base-ui"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the thumb should ignore user interaction.",
+        "from": "base-ui"
+      },
+      {
+        "name": "getAriaLabel",
+        "type": "(index: number) => string",
+        "required": false,
+        "description": "A function which returns a string value for the [`aria-label`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label) attribute of the `input`.",
+        "from": "base-ui"
+      },
+      {
+        "name": "getAriaValueText",
+        "type": "(formattedValue: string, value: number, index: number) => string",
+        "required": false,
+        "description": "A function which returns a string value for the [`aria-valuetext`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-valuetext) attribute of the `input`. This is important for screen reader users.",
+        "from": "base-ui"
+      },
+      {
+        "name": "index",
+        "type": "number",
+        "required": false,
+        "description": "The index of the thumb which corresponds to the index of its value in the `value` or `defaultValue` array. This prop is required to support server-side rendering for range sliders with multiple thumbs.",
+        "from": "base-ui"
+      },
+      {
+        "name": "inputRef",
+        "type": "((instance: HTMLInputElement | null) => void | (() => void | { [UNDEFINED_VOID_ONLY]: never; }) | DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES]) | RefObject<HTMLInputElement | null>",
+        "required": false,
+        "description": "A ref to access the nested input element.",
+        "from": "base-ui"
+      },
+      {
+        "name": "onBlur",
+        "type": "FocusEventHandler<HTMLInputElement>",
+        "required": false,
+        "description": "A blur handler forwarded to the `input`.",
+        "from": "base-ui"
+      },
+      {
+        "name": "onFocus",
+        "type": "FocusEventHandler<HTMLInputElement>",
+        "required": false,
+        "description": "A focus handler forwarded to the `input`.",
+        "from": "base-ui"
+      },
+      {
+        "name": "onKeyDown",
+        "type": "KeyboardEventHandler<HTMLInputElement>",
+        "required": false,
+        "description": "A keydown handler forwarded to the `input`.",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      },
+      {
+        "name": "tabIndex",
+        "type": "number",
+        "required": false,
+        "description": "Optional tab index attribute forwarded to the `input`.",
+        "from": "base-ui"
+      }
+    ]
+  }
+]

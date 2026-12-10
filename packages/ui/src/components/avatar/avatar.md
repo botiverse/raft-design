@@ -131,7 +131,8 @@ The bottom-right corner holds one thing at a time:
 
 - `AvatarImage` stays hidden while it loads or fails to load, and `AvatarFallback` shows in its place.
 - In `AvatarGroup`, each avatar overlaps the one before it by 5px at every size, with nothing between them and the seam on the straight edge ([Stacks](#stacks)). How many faces a "who is working" stack shows is in [Working agents](../../../../../design/people-and-agents/working-agents.md#the-summary-and-working-now).
-- When someone joins or leaves a stack, the faces slide and fade ([Motion](../../../../../design/foundations/motion.md#usage)).
+- When someone joins or leaves a stack, the faces slide and fade ([Motion](../../../../../design/foundations/motion.md#usage)). The faces that show who has read a message don't: they change in place, with no animation ([Conversation](../../../../../design/patterns/conversation.md#who-has-read-it)).
+- An avatar that opens something (a profile card, a profile) hovers like media: give the button around it the `group/avatar-trigger` class and the avatar lays `ink-8` over its face on hover and press, at once, under the marks in its corners ([Hover and press](../../../../../design/foundations/states.md#hover-and-press)). The light and any corner mark keep their color, and the root is its own stacking context (`isolate`), so these layers stack only inside the avatar and never over the row or popup around it. Never hover an avatar with a `brightness` filter: it barely moves a dark face, so dark avatars showed no hover.
 - In dark mode the avatar keeps its colors and gains the die-cut edge ([Dark mode](../../../../../design/foundations/dark-mode.md#the-die-cut-edge)).
 
 ## Content
@@ -159,6 +160,7 @@ The bottom-right corner holds one thing at a time:
 - Draw every stack of faces with `AvatarGroup` or `AvatarGroupButton`, never a stack of your own, and put no ring, gap or outline between the faces ([Stacks](#stacks)).
 - Overlap faces past the corner: the seam sits on the straight edge, never in the corner ([Stacks](#stacks)).
 - Use only the five avatar sizes. Don't make a 32px or 40px avatar: the pixels of the face stop being even. `3xs` (14px) is outside the scale.
+- Make a tile that sits among faces, the +N count or an empty tile with a `user-plus` to add someone, the faces' size, and change size with them: where the faces step from `md` to `sm` with a mouse on a desktop, so do the tiles. A 35px add tile after a row of 27px faces read as a bigger, louder thing than the people it adds to (stdrc, 2026-11-09, #proj-raft-ui:86e0a7e1).
 - Never make a presence light blink or breathe ([Motion](../../../../../design/foundations/motion.md)).
 - Put one thing in the corner: a presence light, an assistant's face on a person's avatar, or the thread badge on a thread row, never two of them ([The corner](#the-corner)).
 - Fill the gap around a presence light with the surface the avatar sits on (card, sidebar, frame, popover), so the light reads as cut out of it.
