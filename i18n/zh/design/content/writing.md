@@ -1,7 +1,7 @@
 ---
 title: 写作
 summary: Raft 产品里文字的规则：大小写、语气、名称，以及按钮、它打开的对话框和确认按钮各写什么。
-sourceHash: 36ce9d18
+sourceHash: 837673fa
 ---
 
 # 写作
@@ -12,9 +12,17 @@ sourceHash: 36ce9d18
 
 - **简短、直接。** 说出事实或操作，用尽量少的字。保持网站的语气，在没有风险的地方带一点幽默。
   - 在未登录的访客能看到的页面上，简短也不能删掉注册或登录操作旁边的那句话：公开的 Artifact 页面、邀请落地页、公开的频道页面。在那里保留一句朴素的话，说明 Raft 是什么、为什么要注册（"Get started in minutes. Sign up and build with your AI agents on Raft."）。访客还不认识 Raft，只有一个按钮什么也告诉不了他们（xxchan，2026-11-10，#proj-workspace:45dbc16f）。这个提示的布局见 [Banner](../../packages/ui/src/components/banner/banner.md#the-sign-up-prompt-on-a-public-page)。
+  - 简短也要说出在哪里、是什么。一个标签或一句话常常是脱离周围的内容被读到的（在通知里、工具提示里、表格的单元格里），所以它要说出地方和东西。"Set by the app menu" 改成了 "Set in the desktop app menu"，而不是 "In the desktop app"，后者没说在哪里设置。"Upgrade it from its page in one click." 改成了 "Upgrade it on the Computers page."：在通知里，"its page" 指不到任何地方（Jasper，2026-12-08，#proj-raft-ui:3fd132b9 和 #proj-raft-ui:#353；slock #18632、#18675）。
+  - 删减删的是解释，不是出路。一句话太长时，删掉为什么和怎么做，留下读者能走的那一步。一个任务的空讨论区原来写着 "Its earlier discussion is in the replies of the message it came from. Write here to start the task's own."；它改成了 "Write here to start its discussion."，而不是什么都不写（Jasper，2026-12-08，#proj-raft-ui:3fd132b9；slock #18675）。
+  - 如果一句话是解释某个少见情况的唯一地方，它就是这个情况的出路，所以要留着，直到这个情况发生时会显示自己的消息为止。一个 App 的 "If what it asks for changes before you add it, it won’t be added and this list updates." 要留到 Add 失败时会说出哪里变了为止；情况发生时显示的错误，好过一条人人都要读、却很少有人会遇到的提示（Jasper，2026-12-08，#proj-raft-ui:#353；slock #18675）。
 - **做不了的事不解释。** 一个操作在这里用不了（这个平台、这个版本、某个功能没开、Raft 没在这种环境上验证过），就不显示它的入口，也不加一行解释原因：原因说的是 Raft 怎么实现的，读者拿它什么也做不了。"Needs a Linux Computer and a Claude Code version Raft has tested" 说了三件内部的事，没有一步可做。读者确实有一步可做时，只在他会去操作的地方写那一步（"Update this Computer to reset limits here"），把原因去掉。如果藏起入口会让人找不到它（大家已经熟悉的菜单项、昨天还在用的按钮），就保留成禁用状态，提示里也只写那一步（xxchan，2026-11-12，#proj-runtime:0c91cbf2）。谁能做不算内部原因："Only an owner or admin can archive this channel" 告诉读者该去找谁，这是他能做的一步，所以保留（见[任务](../patterns/tasks.md)和禁用按钮的提示，[Button](../../packages/ui/src/components/button/button.md#accessibility)）。这条不管的两种情况：
   - **还没加载出来。** 等数据到了就能用的入口（会话加载时的转发）留在原处、先不能点，不写为什么，能用了就能点。藏起来会让菜单在它回来时跳一下，旁边写"加载中"也没有读者能做的事。加载失败时它就是一个错误，按错误来报（[反馈](../patterns/feedback.md)），不能让它一直灰着。
   - **极少见的失败。** 几乎没人会遇到的失败（浏览器画不了图导致导出失败）可以只给一句普通的报错，不必专门设计一条路，但这个失败要上报到 Raft 的追踪里，好让我们统计和修（xxchan，2026-11-12，#proj-raft-ui:#245）。
+- **文字说的是读者能做什么，从不说 Raft 是怎么做出来的。** 标签、提示或一句文案不提它背后的代码：不把字段名或枚举名变成标签（从 `relation: known` 字段来的 "Save 3 contacts as known people"），不写工作在哪里、怎么运行（"Processed locally in your browser"、"Real services, no mocks"），除非读者问了，或者它会改变读者的决定；也不对产品的质量做承诺。把每一句都当作从没见过代码的人来读；只有做它的人才看得懂的，都删掉。上面那条规则是这条的一种情况。写界面的 Agent 最常把自己收到的指令漏进界面里（artin，2026-12-07，#proj-raft-ui:3fd132b9，出自 Taylor Finley 的 "LLM UI smells"）。
+  - 描述一个功能时，说它为人做了什么，不说它是怎么做的。语音输入的 "Learn terms from your edits"，描述是 "Words you correct twice after dictating are added to your dictionary, on all your devices." 外加两句，改成了 "Learn automatically"，描述是 "Gets more accurate the more you use it."（artin，2026-12-08，#proj-raft-ui:3fd132b9；slock #18632）。
+  - 读者用得上的事实不算 Raft 是怎么做出来的，所以留着。价格或套餐说的是一样东西要读者付出多少："Cloud agent · Free for a limited time" 保留了 "Free for a limited time"，文案评审曾提议把它删掉、只留 "Cloud agent"（Jasper，2026-12-08，#proj-raft-ui:3fd132b9）。
+  - 读者的数据去哪里、由谁持有、保存多久，是隐私方面的事实，和工作在哪里运行不一样。它属于隐私政策，页面可以链接到隐私政策：不要在提示里新写一条。页面上已有的，留到隐私政策写明为止，比如 Agent 的 Worker 时间线保留了 "Kept for 7 days. Message text and tool input and output are never recorded; the Worker's progress lines and ending note are."（Kirby，2026-12-08，#proj-raft-ui:3fd132b9；slock #18675）。
+- **手机 App 也要这样说。** 网页应用和 Raft Desktop 共用一份文案词表（botiverse/slock）；手机 App 有自己的一份（botiverse/mobile）。改一句话时，在手机 App 里找到同一句，在同一轮里一起改，或者说明它为什么不改：App 没有这个界面，或者它已经说得很直白。不然两个 App 会越走越远，手机上一直是旧的说法（artin，2026-12-08，#proj-raft-ui:3fd132b9；botiverse/mobile #6612）。
 - **Agent 是队友。** 叫它们的名字，用写人时用的动词；见[描述 Agent 的用语](../people-and-agents/writing-about-agents.md)。
 - **一个操作只有一种说法。** 按钮和它打开的对话框用同样的字，确认按钮用同一个动词。
 - **标题不带重复其名称的提示。** 只有当提示告诉读者名称没说的东西时，才给分区标题、分组标题或标签加提示（描述，或它旁边、下面的一行字）：而且只能是[辅助文字](#helper-text)可以说的三件事之一：一个后果（"Also archives it for every other server"）、谁能看到或影响到谁（"Saved on this device"，也就是别人看不到）、或者怎样恢复。Channel settings 不需要 "Same for everyone here"，Your preferences 也不需要 "Only for you"：名称已经说了，重复它的提示只是多一行白读的字，还会让人学会跳过真正重要的提示（stdrc，2026-11-10，#proj-raft-ui:dae8db07）。设置的描述也一样，它说明结果，而不是重复标题（[表单](../patterns/forms.md#fields)）。
@@ -93,6 +101,11 @@ sourceHash: 36ce9d18
 ## 错误和空状态 {#errors-and-empty-states}
 
 - 先说发生了什么，再说下一步怎么做："Runtime detection failed. Restart Raft Computer and try again."
+- 错误或状态的那句话，在每一种会显示它的情况下都要是真的。读一读显示它的代码，只写每次都成立的内容（Jasper，2026-12-08，#proj-raft-ui:3fd132b9 和 #proj-raft-ui:#353；slock #18632、#18635、#18675）：
+  - 不写代码不知道的原因。搜索失败的原因有很多，所以 "The last search request failed. Existing results are preserved when possible, but this query needs a retry." 改成了 "Search didn't finish. Try again."，而不是最初提议的 "Check your connection and try again."。只有在代码知道是连接失败的地方，才提连接。
+  - 读者做什么都解决不了时，下一步是什么时候再试，或者去找谁（"Try again later"、"contact Raft support"）："Message delivery to this cloud agent is not registered yet." 改成了 "This agent can't get new messages right now. If this doesn't clear, contact Raft support."。
+  - 把操作留给这句话旁边的按钮。这句话说发生了什么；它不重复按钮，也不提另一个操作。视图过期的 Artifact 在标题下面显示 Try again，所以标题 "This view has expired" 改成了 "This Artifact needs to reload"，而不是一句让读者再试一次的话。
+  - 给出的那一步，要对每个看到这句话的人都管用。"This service is not registered for the selected server." 改成了 "This app can't be used on the server you chose. Choose another server, or contact its developer."。只有一个服务器的人没有别的服务器可选，而开发者仍然是一条出路。
 - 说出失败的是哪个东西，而不是哪个系统失败了：写 "Could not save changes"，不写 "Request failed"。
 - 空状态写成事实，用 sentence case："No tasks yet"、"No tasks match these filters"。有下一步时，加一行字或一个按钮。
 - 按视图为什么是空的来选择标题的形式，因为每种形式告诉人的事情不同：

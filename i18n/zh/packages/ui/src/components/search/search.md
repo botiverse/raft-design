@@ -1,7 +1,7 @@
 ---
 title: Search
 summary: 网页顶栏里的搜索入口，以及搜索结果的各个部分：地点和人的行、消息和消息列的命中项，按类型分组，匹配的词带标记。
-sourceHash: 4d0a0786
+sourceHash: 47c53304
 ---
 
 # Search
@@ -75,6 +75,7 @@ search/compositions/search-no-results
 - 结果按类型分组（[对话](../../../../../design/patterns/conversation.md#search)）：先是地点和人，然后是消息。
 - 结果之间、两个消息列之间都不画线。结果是一个列表单元格（[列表](../../../../../design/patterns/lists.md)）：悬停、按下、菜单打开、键盘高亮和焦点环都画在同一个圆角形状上，和结果一样高，两侧各内缩 8px。`SearchResultsList` 和一个消息列里的消息都是列，间隔 2px，上下各留 8px，所以两个有填充的结果之间露出 2px，第一个结果在它的标题下方 8px。分节标题、概要和消息列的头部把各组分开；它们从往里 20px 的地方开始，也就是结果内容开始的地方。结果的内容从它的形状算内边距：开头和末尾都在形状内 12px，上下 8px，不论用什么指针（`list-row-inset`，和动态的条目一样），所以图标和时间都不会碰到形状（[列表](../../../../../design/patterns/lists.md#rules)）。`SearchShellViewport` 使用 8px 的列表滚动条，并公布它的宽度，这样有经典滚动条时，形状离两边仍然是 8px。
 - 范围、发送者、地点和时间范围作为筛选条件放在筛选行里，每个都是选择框或组合框。
+- 筛选行里的每样东西都做成和这一行一样高的控件。固定在一个地方的搜索（频道自己的搜索，[导航](../../../../../design/patterns/navigation.md#search-on-a-phone)）在这一行里把那个地方显示成一个已选中的地点筛选：和选中某个频道时同样的标签片，带地方的图标、名称和 ×，和旁边的筛选一样是 32px。按它会离开这个范围，和 Search everywhere 一样；它的无障碍名称会说明这一点（「In #launch-week. Search everywhere」）。控件中间放一个更小的徽标，看起来就是不配套的（32px 的筛选旁边放 22px 的「In #channel」徽标）；而一个控件大小、却什么都不做的标签片是假按钮：人们会去按它，因为它看起来和周围的筛选一样（artin、sindresorhus、Jasper，2026-12-05，#proj-mobile:38e3d243）。
 - 在侧面板里打开选中的结果（[对话](../../../../../design/patterns/conversation.md#search)）。消息列里的命中项直接打开那个消息列。
 - 按下方向键把键盘高亮从输入框移到结果里，按 Enter 打开高亮的结果。
 

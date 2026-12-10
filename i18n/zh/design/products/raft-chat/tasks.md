@@ -1,7 +1,7 @@
 ---
 title: Raft Chat — 任务
 summary: 任务这个目的地（Mine 和 All，它的头部和计数，Channel、Status、Creator 和 Assignee 筛选，排序，New task，选中任务的操作，它不包含什么），频道的 Tasks 分区，以及它们的空状态。
-sourceHash: 8b8bd181
+sourceHash: 74fe06fb
 ---
 
 # Raft Chat — 任务
@@ -13,9 +13,10 @@ sourceHash: 8b8bd181
 页面占满导航条右边的主区域；任务没有侧栏。从上到下：
 
 1. **头部**（`PanelSectionHeader`；手机上是这个一级页面的顶栏）：标题 Tasks，旁边是用 Space Mono 写的计数 "12"，有筛选或搜索缩小列表时是 "3 / 12"。
-2. **工具栏**：Mine / All，各带它的计数；占满这一行的搜索框「Search tasks」（中文界面为「搜索任务」）；Channel、Status、Creator 和 Assignee，有筛选生效时后面跟 Clear all；末端是排序、List / Board 和 New task。筛选在搜索框旁边放不下时，换到第二行，这一行横向滚动；在手机上总是这样（[列表上方的工具栏](../../patterns/responsive.md#the-toolbar-over-a-list)）。搜索框以前在头部末端（stdrc 请 Jasper 根据调研来决定，#proj-raft-ui:f9756e85，2026-11-10）。
-3. **任务**：列表里是 Mine 的两个分区 Assigned to you 和 Started by you，或者 All 的一个列表；或者看板。每一行和每张卡片都写着所属的频道。
-4. **选中任务的工具栏**，有任务被选中时浮在底部。
+2. **工具栏**：Mine / All，各带它的计数；占满这一行的搜索框「Search tasks」（中文界面为「搜索任务」）；Filter 按钮；末端是排序、List / Board 和 New task。它在任何宽度下都是一行。搜索框以前在头部末端（stdrc 请 Jasper 根据调研来决定，#proj-raft-ui:f9756e85，2026-11-10）。
+3. **已应用的筛选**，只在有筛选生效时出现：工具栏下面的一行，每个筛选一个标签片，"Status: In progress, Done"，末尾是 Clear all（[FilterMenu](../../../packages/ui/src/components/filter-menu/filter-menu.md)）。
+4. **任务**：列表里是 Mine 的两个分区 Assigned to you 和 Started by you，或者 All 的一个列表；或者看板。每一行和每张卡片都写着所属的频道。
+5. **选中任务的工具栏**，有任务被选中时浮在底部。
 
 任务在列表右边的一列里打开，在手机上作为推入页面打开（[打开的任务](../../patterns/tasks.md#the-open-task)）。
 
@@ -28,7 +29,7 @@ raft-ui 尚未实现：这个示例展示的是 [0045](../../decisions/0045-the-
 ## 规则 {#rules}
 
 - 标签页叫 Mine 和 All，Mine 的两个分区叫 Assigned to you 和 Started by you。Started by you 放这个人创建的、以及从这个人的消息创建的（「从我的消息创建的」，stdrc，2026-11-09）、由别人负责或没有人负责的任务。
-- 提供四个筛选：Channel、Status、Creator 和 Assignee。Creator 和 Assignee 共用一份服务器里人和 Agent 的列表，Creator 最前面是 "Created by me"，Assignee 最前面是 "Assigned to me" 和 "Unassigned"（[筛选](../../patterns/tasks.md#filters)）。Status 列出五种状态和它们的像素点，没有搜索。
+- 提供四个筛选，在 Filter 菜单里按这个顺序：Channel、Status、Creator 和 Assignee，每个都可以选几个值。Creator 和 Assignee 共用一份服务器里人和 Agent 的列表，Creator 最前面是 "Created by me"，Assignee 最前面是 "Assigned to me" 和 "Unassigned"（[筛选](../../patterns/tasks.md#filters)）。Channel、Creator 和 Assignee 带搜索；Status 列出五种状态和它们的像素点，不带搜索。在菜单的第一层输入 "done"，能找到 "Status: Done"。
 - 提供三种排序：Recently updated（默认）、Least recently updated 和 Recently created。
 - New task 是带 `plus` 的主按钮，放在工具栏最后。它打开 Create task，这个对话框把任务作为这个人的消息发到一个频道里：最前面是 Post in，Channel 筛选恰好选了一个频道时预先填好，然后是消息和 Send and create task（[从对话框发出任务](../../patterns/tasks.md#posting-a-task-from-a-dialog)）。Post in 列出这个人加入了、能发消息的频道，不包括已归档的。新任务在列表旁边打开。在关闭了任务对话的服务器上，New task 改为打开以前的 Create task 表单，只有 Channel 字段和标题。
 - 选中任务的工具栏有 Status、Assignee、Nudge、Follow 和 Delete，其中 Follow 和 Delete 是 `secondary`（[选择任务](../../patterns/tasks.md#selecting-tasks)）。Assignee 的菜单先是 Me，然后是 Unassigned，然后是人和 Agent：筛选和行里都把没有负责人的任务叫作 Unassigned，所以菜单也用这个词（Noel 和 Jasper，2026-11-10）。Nudge 要等服务器有了对每个负责人未完成工作的统一计数（Agent 的空闲提醒也用这个计数）才会加上；在那之前，工具栏只有另外四个。
