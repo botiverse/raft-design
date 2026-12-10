@@ -129,3 +129,32 @@ it("wrapping in a phone-wide block: the lines below the actions still use the wh
   const widest = Math.max(...lines.filter((r) => r.top >= actions.bottom).map((r) => r.right));
   expect(widest).toBeGreaterThan(actions.left);
 });
+
+it("wrapping: a line wider than the scrolling block but narrower than the wrapping one keeps the toggle", async () => {
+  // Measure the scrolling block: its pre's width, the actions' column, a character.
+  const probe = show(block("x".repeat(40), false, "probe"));
+  const probePre = screen.getByTestId("probe-pre");
+  const charWidth = lineBoxes(probePre)[0]!.width / 40;
+  const scrolling = probePre.clientWidth;
+  const column =
+    screen.getByTestId("probe-copy").getBoundingClientRect().right -
+    probePre.getBoundingClientRect().right;
+  probe.unmount();
+  // A line half a column wider than the scrolling pre: it overflows while
+  // scrolling, and would fit the wrapping pre's whole width.
+  const line = "y".repeat(Math.round((scrolling + column / 2) / charWidth));
+  show(block(line, false));
+  const toggle = await waitFor(() => screen.getByTestId("block-toggle"));
+  toggle.click();
+  await waitFor(() =>
+    expect(screen.getByTestId("block-toggle").getAttribute("aria-pressed")).toBe("true"),
+  );
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const pressed = screen.queryByTestId("block-toggle");
+  expect(pressed).not.toBeNull();
+  expect(pressed!.getAttribute("aria-pressed")).toBe("true");
+  pressed!.click();
+  await waitFor(() =>
+    expect(screen.getByTestId("block-toggle").getAttribute("aria-pressed")).toBe("false"),
+  );
+});

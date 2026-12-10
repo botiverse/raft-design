@@ -247,10 +247,15 @@ export function CodeBlockPre({
       }
       // A wrapping pre never overflows, so measure it unwrapped for a moment:
       // set back before the browser paints, and before a ResizeObserver
-      // looks again, so nothing flickers or observes it.
+      // looks again, so nothing flickers or observes it. Beside actions in
+      // the body it also spans their column, so measure against the width it
+      // has while it scrolls (less the room, which is that column): a line
+      // between the two widths keeps the toggle that unwraps it.
+      const room = pre.querySelector(":scope > [data-slot=code-block-actions-room]");
+      const scrollingWidth = pre.clientWidth - (room?.getBoundingClientRect().width ?? 0);
       const whiteSpace = pre.style.whiteSpace;
       pre.style.whiteSpace = "pre";
-      setLongLines(pre.scrollWidth > pre.clientWidth);
+      setLongLines(pre.scrollWidth > scrollingWidth);
       pre.style.whiteSpace = whiteSpace;
     };
     const resize = new ResizeObserver(measure);
