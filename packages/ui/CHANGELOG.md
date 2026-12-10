@@ -1,3 +1,11 @@
+## Unreleased
+
+### Changed
+
+- **Actions in a header-less code block float over the code**: `CodeBlockActions` placed in `CodeBlockBody` sits over the code at its top right, on the code's own surface, 6px from the corner, and stays there while the code scrolls sideways. The code takes the block's whole width under it, wrapping or scrolling: the column kept beside a scrolling block and the room `CodeBlockPre` floated beside a wrapping one are gone. With a mouse the actions show only while the pointer is on the block or focus is in it, at once; on a touch screen they always show. The wrap toggle still shows only while a line is wider than the block. A header's actions are unchanged.
+  - Why: a column kept for the buttons left empty space beside wrapped code; full-width code under floating buttons is how most code views do it.
+  - Docs: https://raft-design.botiverse.build/components/code-block/#rules
+
 ## [0.118.1](https://github.com/botiverse/raft-design/compare/v0.118.0...v0.118.1) (2026-12-10)
 
 ### Fixed

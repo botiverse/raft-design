@@ -16,9 +16,19 @@ export const codeBlock = tv({
     title: ["min-w-0 flex-1 truncate font-mono", "text-mono-meta"],
     actions: [
       "ml-auto flex items-center gap-1",
-      "[[data-slot=code-block-body]>&]:col-start-2 [[data-slot=code-block-body]>&]:row-start-1",
-      "[[data-slot=code-block-body]>&]:z-raised [[data-slot=code-block-body]>&]:ml-3",
+      // In the body: in the code's own cell, over it at the top right, 6px
+      // from the frame's corner (the margins reach into the body's padding),
+      // on the code's own surface so no text shows through, with 8px of it
+      // before the buttons. The code keeps the whole width under them, and
+      // the cell is tall enough for them, with 6px under them.
+      "[[data-slot=code-block-body]>&]:z-raised [[data-slot=code-block-body]>&]:self-start [[data-slot=code-block-body]>&]:justify-self-end",
       "[[data-slot=code-block-body]>&]:my-[calc(var(--control-embedded-inset)-0.5rem-1px)] [[data-slot=code-block-body]>&]:mr-[calc(var(--control-embedded-inset)-0.75rem-1px)]",
+      "[[data-slot=code-block-body]>&]:rounded-control [[data-slot=code-block-body]>&]:bg-layer-code [[data-slot=code-block-body]>&]:pl-2",
+      // With a mouse they appear while the pointer is on the block or focus is
+      // in it, at once (no fade); a touch screen has no hover, so they stay.
+      "pointer-fine:[[data-slot=code-block-body]>&]:opacity-0",
+      "pointer-fine:group-hover/code-block:[[data-slot=code-block-body]>&]:opacity-100",
+      "pointer-fine:group-focus-within/code-block:[[data-slot=code-block-body]>&]:opacity-100",
     ],
     corner: [
       "pointer-events-none absolute z-raised size-1",
@@ -27,7 +37,8 @@ export const codeBlock = tv({
       "hidden",
     ],
     body: [
-      "relative grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start *:col-start-1",
+      // One cell: the code and the actions over it.
+      "relative grid min-w-0 grid-cols-[minmax(0,1fr)] items-start *:col-start-1 *:row-start-1",
       // Native scroll, an allowed exception (scroll-area.md#native-scrolling): the
       // `<pre>` holds phrasing content only, and is often the highlighter's own.
       "p-4 font-mono [&_pre]:overflow-x-auto",
@@ -55,10 +66,5 @@ export const codeBlock = tv({
       "[&_svg:not([class*='size-'])]:size-4.5",
     ],
     preWrap: ["whitespace-pre-wrap wrap-anywhere"],
-    // A wrapping pre beside actions in the body spans the actions' column too;
-    // its first child, the room for the actions, keeps the lines beside them
-    // clear, and the lines below use the whole width.
-    preAroundActions: ["-col-end-1 row-start-1"],
-    actionsRoom: ["pointer-events-none float-right"],
   },
 });

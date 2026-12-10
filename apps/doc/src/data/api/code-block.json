@@ -54,7 +54,7 @@
   {
     "name": "CodeBlockActions",
     "entry": "@botiverse/raft-ui",
-    "description": "Trailing action region. In the header it ends the header. In the body it sits at the top right: beside code that scrolls it takes a column of its own; code that wraps (in a `CodeBlockPre`) goes around it.",
+    "description": "Trailing action region. In the header it ends the header. In the body it floats over the code at the top right, on the code's surface, and the code keeps the whole width under it; with a mouse it shows while the pointer is on the block or focus is in it, and on a touch screen always.",
     "native": true,
     "props": [
       {
@@ -98,7 +98,7 @@
   {
     "name": "CodeBlockPre",
     "entry": "@botiverse/raft-ui",
-    "description": "The code's `pre`. In a block that wraps (`defaultWrap` or `wrap`, or its `CodeBlockWrapToggle` pressed) long lines wrap inside it; when the actions sit in the body beside it, only the lines beside them make room for them, and the lines below use the whole width. Otherwise a long line scrolls inside it; while it does, it is a named region the keyboard can reach (`tabindex=\"0\"`, `role=\"region\"`, its `aria-label`, \"Code\" by default), since Safari doesn't focus a scroller on its own. Code that fits adds no Tab stop.",
+    "description": "The code's `pre`. In a block that wraps (`defaultWrap` or `wrap`, or its `CodeBlockWrapToggle` pressed) long lines wrap inside it, across its whole width. Otherwise a long line scrolls inside it; while it does, it is a named region the keyboard can reach (`tabindex=\"0\"`, `role=\"region\"`, its `aria-label`, \"Code\" by default), since Safari doesn't focus a scroller on its own. Code that fits adds no Tab stop.",
     "native": true,
     "props": [
       {
