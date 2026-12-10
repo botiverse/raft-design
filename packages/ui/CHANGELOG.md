@@ -1,3 +1,24 @@
+## [0.118.0](https://github.com/botiverse/raft-design/compare/v0.117.1...v0.118.0) (2026-12-10)
+
+### Changed
+
+- **`CodeBlockWrapToggle` now wraps** (`@botiverse/raft-ui/wip`): pressed (`aria-pressed`, the yellow sticker) means the block's long lines wrap; before, pressed meant they scroll sideways. Its label is "Wrap Lines" and its icon Lucide `wrap-text`. ([#1661](https://github.com/botiverse/raft-design/pull/1661))
+  - Why: artin chose the editors' and GitHub's model, where Wrap Lines is a switch people turn on; a lit wrap icon on a block that doesn't wrap would read backwards.
+  - Affects: a block given `defaultWrap` now shows its toggle pressed. Code in messages should drop `defaultWrap` and pass the app's remembered `wrap` and `onWrapChange` instead (below); give the toggle the `wrap-text` icon and the "Wrap Lines" label.
+  - Docs: https://raft-design.botiverse.build/components/code-block/#behavior
+
+### Added
+
+- **CodeBlock `wrap`, `onWrapChange`**: the app can hold whether a block wraps, so one remembered choice applies to every code block in its messages, and pressing any block's toggle changes all of them. Without `wrap` a block holds its own choice from `defaultWrap`, as before. ([#1661](https://github.com/botiverse/raft-design/pull/1661))
+  - Why: people who wrap one block want the next one wrapped too, after a reload and in another channel.
+  - Docs: https://raft-design.botiverse.build/components/code-block/
+
+### Design System
+
+- **Code in a message scrolls until people wrap it, and the choice is remembered**: a fenced block in a message scrolls its long lines sideways, as in an editor or on GitHub; the wrap toggle before Copy wraps them, and the app keeps that choice on the device for every message's code until it is pressed again. The toggle still shows only while a line is wider than the block. Components: CodeBlock, Markdown. ([#1661](https://github.com/botiverse/raft-design/pull/1661))
+  - Why: the industry's model (editors, GitHub) keeps code in its columns until people ask; a remembered switch covers the narrow chat column without a toggle press per block.
+  - Docs: https://raft-design.botiverse.build/components/code-block/#behavior
+
 ## [0.117.1](https://github.com/botiverse/raft-design/compare/v0.117.0...v0.117.1) (2026-12-10)
 
 ### Added
