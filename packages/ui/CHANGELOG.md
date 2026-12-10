@@ -1,16 +1,16 @@
-## Unreleased
+## [0.117.0](https://github.com/botiverse/raft-design/compare/v0.116.6...v0.117.0) (2026-12-10)
 
 ### Design System
 
-- **Chips are one height on a desktop**: a task or status chip, an attachment chip, a tag and a soft or outline Badge are `control-height-compact` at `control-radius-compact`: 22px at 6px on a phone and a touch screen, 20px at 4px with a mouse from 768px, the count badge's size. Components: Badge, Button compact, TaskChip, TaskCardStatus, TaskCard, MessageQuotedPreview, MessageForwardedBundle, MessageList, Lightbox.
+- **Chips are one height on a desktop**: a task or status chip, an attachment chip, a tag and a soft or outline Badge are `control-height-compact` at `control-radius-compact`: 22px at 6px on a phone and a touch screen, 20px at 4px with a mouse from 768px, the count badge's size. Components: Badge, Button compact, TaskChip, TaskCardStatus, TaskCard, MessageQuotedPreview, MessageForwardedBundle, MessageList, Lightbox. ([#1658](https://github.com/botiverse/raft-design/pull/1658))
   - Why: on a desktop line a 22px task chip sat beside 20px badges, so one kind of thing read at two sizes.
   - Affects: new token `control-radius-compact` (6px; 4px on a desktop). Chips 22px → 20px and `radius-chip` → `radius-sticker` with a mouse from 768px; phones and touch screens unchanged.
   - Docs: https://raft-design.botiverse.build/foundations/shape/
-- **A list row has one density**: a default ListRow follows the shared row (`list-row-min-height`, `list-row-inset`) with a mouse too, as an Activity item and a search result do. Components: ListRow.
+- **A list row has one density**: a default ListRow follows the shared row (`list-row-min-height`, `list-row-inset`) with a mouse too, as an Activity item and a search result do. Components: ListRow. ([#1658](https://github.com/botiverse/raft-design/pull/1658))
   - Why: the same kind of row was 64px with 12px padding in ListRow and had no floor with 8px in Activity and search, so two lists on one desktop read as two kinds.
   - Affects: ListRow `default` with a mouse: minimum height 64px → none, padding above and below 12px → 8px (a two-line row 64px → 56px). Touch unchanged.
   - Docs: https://raft-design.botiverse.build/foundations/spacing/#heights
-- **The toolbar over a list measures its air on the segments**: a segmented control's track is a tint behind its segments, so its 3px inset takes 3px of the toolbar's 8px air. Components: TasksPanelToolbar.
+- **The toolbar over a list measures its air on the segments**: a segmented control's track is a tint behind its segments, so its 3px inset takes 3px of the toolbar's 8px air. Components: TasksPanelToolbar. ([#1658](https://github.com/botiverse/raft-design/pull/1658))
   - Why: Board / List's 38px track made the phone's Tasks toolbar 55px, taller than every other list's 49px.
   - Affects: TasksPanelToolbar on a phone and a touch screen: a line with Board / List 55px → 49px (two lines 95px → 89px). Segments stay 32px, their tap area 44px.
   - Docs: https://raft-design.botiverse.build/components/segmented-control/
