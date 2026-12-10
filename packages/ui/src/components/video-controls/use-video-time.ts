@@ -57,7 +57,12 @@ export function useVideoTime(
   );
 
   const getSnapshot = useCallback(
-    () => (element ? videoFrameTime(element, frameRate) : 0),
+    // Played to the end, the length: the last frame's start would leave the time and the scrubber
+    // a frame short of the end. A step or a comment still goes from the last frame (getCurrentTime).
+    () => {
+      if (!element) return 0;
+      return element.ended ? element.currentTime : videoFrameTime(element, frameRate);
+    },
     [element, frameRate],
   );
 

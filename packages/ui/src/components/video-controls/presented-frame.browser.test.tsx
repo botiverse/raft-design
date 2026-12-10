@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "vite-plus/test";
 import { act, cleanup, render } from "@testing-library/react";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { frameMomentTime, useVideoPlayback } from "./use-video-playback";
 import type { VideoPlayback } from "./use-video-playback";
 import { useVideoTime } from "./use-video-time";
@@ -52,7 +52,9 @@ function setup() {
   const held: { playback?: Omit<VideoPlayback, "ref">; fake?: ReturnType<typeof fakeVideo> } = {};
   function Player() {
     const { ref, ...playback } = useVideoPlayback({ frameRate: FPS });
-    held.playback = playback;
+    useEffect(() => {
+      held.playback = playback;
+    });
     const setVideo = useCallback(
       (node: HTMLVideoElement | null) => {
         if (node && !held.fake) held.fake = fakeVideo(node);
@@ -87,6 +89,20 @@ describe("paused, the time is the frame the picture shows", () => {
 
     expect(frameMomentTime(held.playback.getCurrentTime(), FPS)).toBe(1.06);
     expect(view.container.querySelector("output")?.textContent).toBe("1.040");
+  });
+
+  it("shows the length once played to the end", () => {
+    const { held, view } = setup();
+    const video = held.playback.element!;
+    act(() => {
+      held.fake.time = 10;
+      Object.defineProperty(video, "ended", { configurable: true, get: () => true });
+      present(held.fake, 9.96);
+      video.dispatchEvent(new Event("ended"));
+    });
+    expect(view.container.querySelector("output")?.textContent).toBe("10.000");
+    // The last frame either way.
+    expect(frameMomentTime(held.playback.getCurrentTime(), FPS)).toBe(9.98);
   });
 
   it("goes by the clock while a seek is on its way", () => {
