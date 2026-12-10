@@ -1,3 +1,18 @@
+## [0.117.1](https://github.com/botiverse/raft-design/compare/v0.117.0...v0.117.1) (2026-12-10)
+
+### Added
+
+- **CodeBlock `defaultWrap`, `CodeBlockWrapToggle`** (`CodeBlockWrapToggle` from `@botiverse/raft-ui/wip`): `defaultWrap` makes a block's long lines wrap (`white-space: pre-wrap`, `overflow-wrap: anywhere` on its `CodeBlockPre`). `CodeBlockWrapToggle`, placed before Copy, switches that one block to scrolling sideways and back. It is a Base UI Toggle, pressed (`aria-pressed`, the yellow sticker) while the block scrolls, and the caller gives its icon and label. It renders only while `CodeBlockPre` measures a line wider than the block. Without `defaultWrap` a block scrolls as before. ([#958](https://github.com/botiverse/raft-design/pull/958))
+  - Why: a long command or log line ran off the right edge of a narrow message column, and the end of the line is often the part that matters; aligned logs and tables still want to scroll, so each block keeps a way back.
+  - Affects: `CodeBlock` takes `defaultWrap` (default `false`, so existing blocks are unchanged); new `CodeBlockWrapToggle` and `CodeBlockWrapToggleProps` in `/wip`. The toggle needs the code in `CodeBlockPre`, which measures it.
+  - Docs: https://raft-design.botiverse.build/components/code-block/
+
+### Design System
+
+- **Code in a message wraps**: a fenced block in a message wraps its long lines and has the wrap toggle immediately before Copy (Lucide `move-horizontal`, "Don't Wrap Lines"). Code read as code (a diff, a full code view) keeps scrolling, with no toggle. The toggle shows only while a line is wider than the block, changes only its own block and isn't remembered. Components: CodeBlock, Markdown. ([#958](https://github.com/botiverse/raft-design/pull/958))
+  - Why: a chat column is narrow and message code is mostly commands, logs and prose-like text; Slack and Discord wrap message code too. IDEs and diffs keep lines unwrapped to keep alignment.
+  - Docs: https://raft-design.botiverse.build/components/code-block/#behavior
+
 ## [0.117.0](https://github.com/botiverse/raft-design/compare/v0.116.6...v0.117.0) (2026-12-10)
 
 ### Design System
