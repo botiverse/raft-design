@@ -1,4 +1,4 @@
-import { MoveHorizontal } from "lucide-react";
+import { WrapText } from "lucide-react";
 import {
   CodeBlock,
   CodeBlockActions,
@@ -16,12 +16,12 @@ const CODE = `curl -X POST https://api.raft.chat/v1/channels/launch-crew/message
 export function WrapCodeBlockComposition() {
   return (
     <div className="w-full max-w-sm">
-      <CodeBlock defaultWrap>
+      <CodeBlock>
         <CodeBlockHeader>
           <CodeBlockTitle>bash</CodeBlockTitle>
           <CodeBlockActions>
-            <CodeBlockWrapToggle title="Don't Wrap Lines" aria-label="Don't Wrap Lines">
-              <MoveHorizontal className="size-3.5" aria-hidden />
+            <CodeBlockWrapToggle title="Wrap Lines" aria-label="Wrap Lines">
+              <WrapText className="size-3.5" aria-hidden />
             </CodeBlockWrapToggle>
             <CodeCopyAction code={CODE} />
           </CodeBlockActions>

@@ -50,7 +50,7 @@ plain block
 
   // The wrap toggle appears once CodeBlockPre has measured a line wider than the block, in a
   // browser (code-block.wrap.test.tsx); rendered on a server, nothing has been measured yet.
-  it("wraps a message's code blocks, and shows no wrap toggle before they are measured", () => {
+  it("scrolls a message's code blocks until people wrap them, and shows no wrap toggle before they are measured", () => {
     const markup = renderMarkdown(`
 \`\`\`bash
 curl -X POST https://api.raft.chat/v1/channels/launch-crew/messages -H "Authorization: Bearer $RAFT_TOKEN"
@@ -61,9 +61,9 @@ plain block
 \`\`\`
 `);
 
-    expect(markup.match(/data-wrap=""/g)).toHaveLength(2);
+    expect(markup).not.toContain('data-wrap=""');
     expect(markup).not.toContain('data-slot="code-block-wrap-toggle"');
-    expect(markup.match(/whitespace-pre-wrap wrap-anywhere/g)).toHaveLength(2);
+    expect(markup).not.toContain("whitespace-pre-wrap wrap-anywhere");
   });
 
   it("sanitizes raw user HTML before it reaches the UI primitives", () => {

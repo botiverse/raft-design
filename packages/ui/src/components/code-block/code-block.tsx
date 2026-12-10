@@ -27,19 +27,45 @@ const CodeBlockContext = createContext<CodeBlockContextValue | null>(null);
 export type CodeBlockProps = useRender.ComponentProps<"div"> & {
   /**
    * Soft-wrap the block's long lines when it mounts, instead of scrolling
-   * them sideways. Pass it for code in a message; leave it off where people
-   * read code as code (a diff, a full code view). A `CodeBlockWrapToggle`
-   * switches this one block afterwards; nothing is remembered.
+   * them sideways. Without it the block scrolls, as code does in an editor
+   * and on GitHub; a `CodeBlockWrapToggle` lets people wrap it.
    */
   defaultWrap?: boolean;
+  /**
+   * Whether the long lines wrap, when you hold it yourself: pass it with
+   * `onWrapChange` to remember people's choice and give it to every block,
+   * the way a message list does. Leave it out and the block holds its own,
+   * starting from `defaultWrap`.
+   */
+  wrap?: boolean;
+  /** Called when the `CodeBlockWrapToggle` asks to wrap (`true`) or scroll (`false`). */
+  onWrapChange?: (wrap: boolean) => void;
 };
 
 /** Framed code surface. Compose a header and a body inside it. */
-export function CodeBlock({ className, render, defaultWrap = false, ...props }: CodeBlockProps) {
+export function CodeBlock({
+  className,
+  render,
+  defaultWrap = false,
+  wrap: wrapProp,
+  onWrapChange,
+  ...props
+}: CodeBlockProps) {
   const { root } = codeBlock();
-  const [wrap, setWrap] = useState(defaultWrap);
+  const [ownWrap, setOwnWrap] = useState(defaultWrap);
+  const wrap = wrapProp ?? ownWrap;
+  const setWrap = useCallback(
+    (next: boolean) => {
+      if (wrapProp === undefined) setOwnWrap(next);
+      onWrapChange?.(next);
+    },
+    [wrapProp, onWrapChange],
+  );
   const [longLines, setLongLines] = useState(false);
-  const context = useMemo(() => ({ wrap, setWrap, longLines, setLongLines }), [wrap, longLines]);
+  const context = useMemo(
+    () => ({ wrap, setWrap, longLines, setLongLines }),
+    [wrap, setWrap, longLines],
+  );
   const defaultProps: useRender.ElementProps<"div"> = {
     className: root({ className }),
   };
@@ -172,8 +198,8 @@ export function CodeBlockBody({ children, className, render, ...props }: CodeBlo
 export type CodeBlockPreProps = useRender.ComponentProps<"pre">;
 
 /**
- * The code's `pre`. In a block that wraps (`defaultWrap`, until its
- * `CodeBlockWrapToggle` is pressed) long lines wrap inside it. Otherwise a long
+ * The code's `pre`. In a block that wraps (`defaultWrap` or `wrap`, or its
+ * `CodeBlockWrapToggle` pressed) long lines wrap inside it. Otherwise a long
  * line scrolls inside it; while it does, it is a named region the keyboard can
  * reach (`tabindex="0"`, `role="region"`, its `aria-label`, "Code" by
  * default), since Safari doesn't focus a scroller on its own. Code that fits
@@ -260,12 +286,13 @@ export type CodeBlockWrapToggleProps = Omit<
   DataAttributes;
 
 /**
- * Switches its block between wrapping long lines and scrolling them
- * sideways: a Base UI Toggle, pressed (`aria-pressed`, the yellow sticker)
- * while the block scrolls. Place it in `CodeBlockActions`, before Copy. It
- * changes only its own block. It renders nothing until a line is wider than
- * the block's `CodeBlockPre`, which measures it: with no such line, wrapping
- * changes nothing. The consumer gives the icon and the `aria-label`.
+ * Switches its block between scrolling long lines sideways and wrapping
+ * them: a Base UI Toggle, pressed (`aria-pressed`, the yellow sticker) while
+ * the block wraps. Place it in `CodeBlockActions`, before Copy. It changes its
+ * own block, or, through the block's `wrap` and `onWrapChange`, whatever the
+ * app holds. It renders nothing until a line is wider than the block's
+ * `CodeBlockPre`, which measures it: with no such line, wrapping changes
+ * nothing. The consumer gives the icon and the `aria-label`.
  */
 export function CodeBlockWrapToggle({
   className,
@@ -279,7 +306,7 @@ export function CodeBlockWrapToggle({
   const handlePressedChange = useCallback<NonNullable<BaseToggle.Props["onPressedChange"]>>(
     (pressed, details) => {
       onPressedChange?.(pressed, details);
-      if (!details.isCanceled) setWrap?.(!pressed);
+      if (!details.isCanceled) setWrap?.(pressed);
     },
     [onPressedChange, setWrap],
   );
@@ -296,7 +323,7 @@ export function CodeBlockWrapToggle({
       nativeButton={nativeButton ?? defaultNativeButton(render)}
       type="button"
       data-slot="code-block-wrap-toggle"
-      pressed={!context.wrap}
+      pressed={context.wrap}
       onPressedChange={handlePressedChange}
       className={wrapToggle({ className })}
     />
