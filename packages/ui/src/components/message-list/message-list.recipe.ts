@@ -9,6 +9,9 @@ import { tv } from "../../lib/tv";
 // cut, and over the empty end of the list it shows nothing. At `z-raised`:
 // over the list, under the jump controls (`z-float`) and the line of who is
 // about to post.
+// The unread line has the date line's rhythm, with the rule in attention pink
+// and the label as a pink sticker with ink text at its end (0014): pink is
+// what waits for you.
 // The notice is a row of its own: a row's lead above it, the row inset under
 // it.
 export const messageList = tv({
@@ -27,6 +30,13 @@ export const messageList = tv({
       "inline-flex items-center",
       "font-mono text-mono-meta whitespace-nowrap text-foreground-hint",
     ],
+    unreadDividerRoot: [
+      "flex select-none items-center",
+      "gap-2 px-4",
+      "pt-[calc(var(--spacing-timeline-section)-var(--spacing-timeline-row)-var(--text-mono-meta--line-height)/2)]",
+      "pb-[calc(var(--spacing-timeline-section)-var(--spacing-timeline-lead)-var(--text-mono-meta--line-height)/2)]",
+    ],
+    unreadDividerRule: ["flex-1", "min-w-3 border-t border-attention"],
     endFade: [
       "pointer-events-none absolute inset-x-0 bottom-0 z-raised",
       "h-timeline-section",
@@ -59,7 +69,8 @@ export const messageList = tv({
 // The jump controls float over the list, centred, 12px from its edge and 8px
 // apart. At the bottom they rise by `--message-list-bottom-inset`, the height
 // of what else floats on that edge (the line of who is about to post), so they
-// never cover it. The pills are Buttons at `outline md`, from the Button
+// never cover it; at the top they drop by `--message-list-top-inset`, the
+// height of a bar pinned there (search, offline, archived). The pills are Buttons at `outline md`, from the Button
 // recipe, so their type, icon and height can't drift from it. Two that don't
 // fit side by side (a phone) stack 12px apart, so their 44px hit areas don't
 // overlap, the first one nearest the edge. A loading pill keeps its colors
@@ -93,7 +104,7 @@ export const messageListJump = tv({
           "flex-wrap-reverse",
         ],
       },
-      top: { controls: ["top-3"] },
+      top: { controls: ["top-[calc(--spacing(3)+var(--message-list-top-inset,0px))]"] },
     },
   },
   defaultVariants: {

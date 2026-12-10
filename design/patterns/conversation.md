@@ -142,11 +142,30 @@ A long thread is mostly agents at work, and the few messages people wrote, the o
 
 A conversation grows at its bottom while people read it, and so does every other timeline with the newest at the bottom, such as an agent's Activity log ([Agent profile](../products/raft-chat/agent-profile.md)). What arrives must never take away what the person is reading: a log that jumped back to its top on each new step, so the reader had to scroll down again for the newest, was reported on the web and in the app (artin, 2026-11-09, #triage:44ed2937).
 
-- Open the timeline at its newest entry, unless the person comes to a given entry, which opens in view ([Navigation](./navigation.md#going-somewhere)).
+- Open the timeline at its newest entry, unless the person comes to a given entry, which opens in view ([Navigation](./navigation.md#going-somewhere)). Unread messages don't change this ([Coming back to unread messages](#coming-back-to-unread-messages)).
 - While the end is in view, keep it in view as entries arrive: the timeline follows the newest.
 - Once the person has scrolled up, keep what they are reading where it is: a new entry adds below and moves nothing in view. Say how many arrived in the Back to bottom pill, in the timeline's own word: "3 new messages", "3 new steps" ([MessageList](../../packages/ui/src/components/message-list/message-list.md#jump-controls)), and follow again once the end is back in view.
 - Keep each entry the same element across updates, keyed by the entry and never by its place in the list, so a timeline that drops its oldest entries to stay within a limit leaves the rest of it, and the reader's place, alone. Follow on the newest entry changing, not on the count: at the limit the count stays the same while entries keep arriving.
 - At the top, the row that stands for older entries ("Loading older messages…", then "Beginning of messages" or the history-limit notice) is one height in all its states, so swapping one for another moves nothing. The list keeps the reader's entries where they are by moving the scroll position by any difference, so a loading line 4px taller than the notice that replaced it moved every conversation read near its start by 4px when its history ran out (Kirby, 2026-12-02, #triage:#740). The loading line takes the notice's line height. The history-limit chip is still taller and is a known exception to fix.
+
+### Coming back to unread messages
+
+A person often comes back to a conversation with messages they haven't read: from the sidebar, from Activity, from a notification. It opens at its newest message, as every conversation does, and the place where the unread messages begin is marked and one tap away. Opening at the first unread message put the reader somewhere in the middle, with no sense of how far the end was, and they scrolled down to the newest anyway; a mention among the unread was found only by reading all of them (Lagoon, 2026-12-06, #proj-raft-ui:4b74130a).
+
+```example
+message-list/compositions/unread-above
+```
+
+- Open at the newest message when the person comes to the conversation: from the sidebar, a row in Activity or Inbox, a notification, or a thread's reply count under its message. This holds for a channel, a direct message, a thread and a task's conversation, on the web and in the app. The one exception is coming back from the sidebar to a conversation that got no new message since the person left it scrolled up: it opens where they left it ([Freshness](./freshness.md)). Once a message has arrived, it opens at the newest too: from Activity, Inbox or a notification it always does, since the person came because something new happened.
+- Open at the message when the person comes to a message: a search result, a message link, a quote, Jump to this message, View in channel. It is in view and located ([Navigation](./navigation.md#going-somewhere)), and the top pill doesn't show: the person came for that message.
+- Mark where the unread messages began with the unread line, above the first message that was unread when the person came in ([MessageList](../../packages/ui/src/components/message-list/message-list.md#anatomy)). It stays for the whole visit, though the conversation is marked read on arrival, so the reader can still find where they left off; the next visit has no line. It goes after a date line that falls in the same place.
+- When the unread line is above the view on arrival, show a pill at the top that goes there: "14 unread messages", with `arrow-up`. When all the unread messages fit in view, there is no pill: the line already shows where they begin.
+- When any of those messages mentions the person, the pill is "Mentioned you", with `at-sign`, and goes to the earliest of those messages, located, a third of the way down the view. A mention is what was asked of the reader; a count of messages they may skim is not. Once the reader has reached it, the pill turns into the unread messages' if the line is still above the view. The words are the sidebar's for the same fact, in every language.
+- Take the reader to the unread line at the top of the view, so they read down from it.
+- Remove the pill when what it goes to is in view, by the pill or by scrolling, or when the person dismisses it with its ×: a person who opened at the newest may not want the backlog. Dismissed, it stays away until they leave.
+- Take the count from the server's unread count, not from the messages loaded. With many unread, the line may not be loaded yet: the pill loads that part first and then goes there, the same way a search result does ([Navigation](./navigation.md#going-somewhere)).
+- Count the unread messages once, on arrival. The count doesn't fall as the reader scrolls and doesn't grow as messages arrive: those are the bottom pill's ("3 new messages", [Following the newest](#following-the-newest)). The top pill and the bottom pill show at the same time.
+- The top holds one pill: Mentioned you, then the unread messages, then the earliest unread thread ([MessageList](../../packages/ui/src/components/message-list/message-list.md#jump-controls)).
 
 ### Floating controls
 
