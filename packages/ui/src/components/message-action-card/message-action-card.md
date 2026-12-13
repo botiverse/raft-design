@@ -73,7 +73,7 @@ message-action-card/compositions/waiting-on-someone
 | Done                   | Folded to its header, lime; the description says who did it and when                                                                                                                                |
 | Denied, Declined       | Folded, neutral; the description says who decided and when, and for Declined that nothing changed                                                                                                   |
 | Expired, Withdrawn     | Folded, neutral; the description says when, and who withdrew it                                                                                                                                     |
-| Closed                 | Folded, neutral; the description says who closed it and when: Closed by Martin · 10:42                                                                                                             |
+| Closed                 | Folded, neutral; the description says who closed it and when: Closed by Martin · 10:42                                                                                                              |
 | Failed                 | Open or folded as its kind sets, orange; what failed and the next step                                                                                                                              |
 | Unavailable            | Folded, warning; what it depends on is not available now                                                                                                                                            |
 
