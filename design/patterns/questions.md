@@ -46,9 +46,9 @@ A question an agent asks through `question:ask` and the person answers in Raft. 
 
 ## When it ends unanswered
 
-The person asked can end a question without answering it: the × at the end of the card's header, in either shape, waits 1.5 seconds with "Closed · Undo" in its place, then the card settles as Closed and the agent is told to decide for itself ([Ending a card without doing it](./cards-in-messages.md#ending-a-card-without-doing-it)).
+The person asked can end a question without answering it: the × at the end of the card's header, or in a question answered in one row of buttons at the end of its question line, waits 1.5 seconds with "Closed · Undo" in its place, then the card settles as Closed and the agent is told to decide for itself ([Ending a card without doing it](./cards-in-messages.md#ending-a-card-without-doing-it)).
 
-A question can end without an answer, and the card says which happened, in one line where the question was: expired ("Mei didn't answer within 3 days. Scout was told."), withdrawn ("Scout withdrew these questions.") or closed ("Maya closed this question."). Each names who ended it, or for an expired card the agent that asked and the person who didn't answer, so the channel reads what happened without opening anything. Don't draw buttons on an ended card. Its state label and tone, Expired, Withdrawn or Closed, all neutral, follow [How it ended](./cards-in-messages.md#how-it-ended).
+A question can end without an answer, and the card says which happened, in one line where the question was: expired ("Mei didn't answer within 3 days. Scout was told."), withdrawn ("Scout withdrew these questions.") or closed ("Maya closed this question."). That sentence is the line where the question was, as for expired and withdrawn questions; folded, the card's record line is the one every card uses, "Closed by Maya" with its time ([The record line](./cards-in-messages.md#the-record-line)). Each names who ended it, or for an expired card the agent that asked and the person who didn't answer, so the channel reads what happened without opening anything. Don't draw buttons on an ended card. Its state label and tone, Expired, Withdrawn or Closed, all neutral, follow [How it ended](./cards-in-messages.md#how-it-ended).
 
 ## Words
 
