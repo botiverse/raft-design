@@ -1,6 +1,6 @@
 ---
 title: Questions
-summary: How an agent asks a person a question in a conversation — answered where the message is when the question is short, in a card when it isn't — and how an answered, expired or withdrawn question reads.
+summary: How an agent asks a person a question in a conversation — answered where the message is when the question is short, in a card when it isn't — and how an answered, expired, withdrawn or closed question reads.
 ---
 
 # Questions
@@ -22,7 +22,7 @@ A question an agent asks through `question:ask` and the person answers in Raft. 
 - Under the row, one line of `foreground-hint`: "Fixer is waiting for your answer · 7 days left". Someone who isn't the person asked sees the buttons disabled and "Waiting on Maya to answer".
 - Answered, the row is replaced by one line: a `read-mark` check, then "Maya answered **Fix all 4 on a branch**", the answer in bold. Nothing is left to press. The question's `description` stays above it ([Rules](#rules)).
 
-**A confirm.** A question with one option asks the person to confirm one thing, not to choose: "Deploy to production?" with one option, "Deploy". It is not a list of one row. It is one bordered button with the option's label (`outline`, `md`, as the card's own submit), and it offers no Other: a way out of one option is not answering, which the person can already do by leaving it. In a card with other questions it is a choice like any other: pressing it chooses it, and until the card is sent it shows as pressed, a check before the label (pressed again, an optional one is taken back). When it is the card's only question it sits in the card's actions row and pressing it sends the answer. Either way, once the answer is sent the question is replaced like any other, "Maya answered **Deploy**", and no button is left ([Rules](#rules)). An agent asks for it with one option (`raft action prepare --help` has the example); `other` is refused on it (#proj-apps:#65, slock #14497).
+**A confirm.** A question with one option asks the person to confirm one thing, not to choose: "Deploy to production?" with one option, "Deploy". It is not a list of one row. It is one bordered button with the option's label (`outline`, `md`, as the card's own submit), and it offers no Other: the way out of one option is the card's × ([When it ends unanswered](#when-it-ends-unanswered)). In a card with other questions it is a choice like any other: pressing it chooses it, and until the card is sent it shows as pressed, a check before the label (pressed again, an optional one is taken back). When it is the card's only question it sits in the card's actions row and pressing it sends the answer. Either way, once the answer is sent the question is replaced like any other, "Maya answered **Deploy**", and no button is left ([Rules](#rules)). An agent asks for it with one option (`raft action prepare --help` has the example); `other` is refused on it (#proj-apps:#65, slock #14497).
 
 **B · The card.** Everything else: more than one question, a written answer, more than one choice per question, or a question long enough that answering it means reading the card. The card holds the questions and the answer control.
 
@@ -46,7 +46,9 @@ A question an agent asks through `question:ask` and the person answers in Raft. 
 
 ## When it ends unanswered
 
-A question can end without an answer, and the card says which happened, in one line where the question was: expired ("Mei didn't answer within 3 days. Scout was told.") or withdrawn ("Scout withdrew these questions."). Both name the agent that asked and, for an expired card, the person who didn't answer, so the channel reads what happened without opening anything. Don't draw buttons on an ended card. Its state label and tone, Expired or Withdrawn, both neutral, follow [How it ended](./cards-in-messages.md#how-it-ended).
+The person asked can end a question without answering it: the × at the end of the card's header, or in a question answered in one row of buttons at the end of its question line, waits 1.5 seconds with "Closed · Undo" in its place, then the card settles as Closed and the agent is told to decide for itself ([Ending a card without doing it](./cards-in-messages.md#ending-a-card-without-doing-it)).
+
+A question can end without an answer, and the card says which happened, in one line where the question was: expired ("Mei didn't answer within 3 days. Scout was told."), withdrawn ("Scout withdrew these questions.") or closed ("Maya closed this question."). That sentence is the line where the question was, as for expired and withdrawn questions; folded, the card's record line is the one every card uses, "Closed by Maya" with its time ([The record line](./cards-in-messages.md#the-record-line)). Each names who ended it, or for an expired card the agent that asked and the person who didn't answer, so the channel reads what happened without opening anything. Don't draw buttons on an ended card. Its state label and tone, Expired, Withdrawn or Closed, all neutral, follow [How it ended](./cards-in-messages.md#how-it-ended).
 
 ## Words
 
@@ -57,4 +59,4 @@ A question can end without an answer, and the card says which happened, in one l
 
 ## Built from
 
-Both shapes are the message's own parts, not a new component: a [MessageActionCard](../../packages/ui/src/components/message-action-card/message-action-card.md) in a message, its answer control a [ChoiceList](../../packages/ui/src/components/choice-list/choice-list.md) for B and a row of `default` [Button](../../packages/ui/src/components/button/button.md) for C. An answered, expired or withdrawn question is the same card with its controls taken away and the line above in their place.
+Both shapes are the message's own parts, not a new component: a [MessageActionCard](../../packages/ui/src/components/message-action-card/message-action-card.md) in a message, its answer control a [ChoiceList](../../packages/ui/src/components/choice-list/choice-list.md) for B and a row of `default` [Button](../../packages/ui/src/components/button/button.md) for C. An answered, expired, withdrawn or closed question is the same card with its controls taken away and the line above in their place.

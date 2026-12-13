@@ -35,6 +35,7 @@ message-action-card/compositions/action-card-interactive
   - `MessageActionCardHeaderMeta`: the time the card records, in Space Mono at the hint tier. At the end of the description, inside its `HelperText`'s content, it closes that line ("Approved by Martin · 10:51"); directly in the title, alone, it is a line of its own under the title. It stays in view while the card is folded.
   - `MessageActionCardStatus`: where the card stands, as a pixel and a word: what it waits for (Waiting, Members changing) or how it ended (Done). Whom it waits on is not in the header but in the action row ([Waiting on someone](#waiting-on-someone)).
   - `MessageActionCardCollapseTrigger`: folds the card to its header and back.
+  - Close: the header's last control, on an open card the person can act on that can't already end as Denied or Declined (from a button on it or in the sheet its button opens): a ghost [Button](../button/button.md) at `size="icon-sm"` with the `x` icon, composed by the product, not a part of its own. It ends the card without doing it, so it is a press on the card, not a way to hide it; while the close waits for Undo, "Closed · Undo" takes its place. An open card has it and, in the compositions, only a settled card has the collapse trigger, so the two don't share the header ([Ending a card without doing it](../../../../../design/patterns/cards-in-messages.md#ending-a-card-without-doing-it)).
 - `MessageActionCardContent`: everything under the header; it folds.
   - `MessageActionCardNotice`: a standing note from Raft about consequences or permissions. At most one.
   - `MessageActionCardProperties`, `MessageActionCardProperty`, `MessageActionCardPropertyLabel`, `MessageActionCardPropertyValue`: the values the person checks, as a description list ([DescriptionList](../description-list/description-list.md)): the label beside its value, and above it only when a value doesn't fit beside its label, at any width, as in a DescriptionList ([Labels go above only when a value doesn't fit](../description-list/description-list.md#labels-go-above-only-when-a-value-doesnt-fit)).
@@ -72,6 +73,7 @@ message-action-card/compositions/waiting-on-someone
 | Done                   | Folded to its header, lime; the description says who did it and when                                                                                                                                |
 | Denied, Declined       | Folded, neutral; the description says who decided and when, and for Declined that nothing changed                                                                                                   |
 | Expired, Withdrawn     | Folded, neutral; the description says when, and who withdrew it                                                                                                                                     |
+| Closed                 | Folded, neutral; the description says who closed it and when: Closed by Martin · 10:42                                                                                                              |
 | Failed                 | Open or folded as its kind sets, orange; what failed and the next step                                                                                                                              |
 | Unavailable            | Folded, warning; what it depends on is not available now                                                                                                                                            |
 
@@ -104,6 +106,7 @@ message-action-card/compositions/resolution-states
 - Give `MessageActionCardCollapseTrigger` an `aria-label` ("Show or hide details"); it shows only an icon.
 - Give `MessageActionCardScopeListViewport` an `aria-label` that names the list ("Permissions"). It is a Tab stop only while it overflows, so keyboard users can scroll it.
 - The header icon is hidden from assistive technology; the title carries the meaning.
+- Give the header Close `aria-label` "Close"; it shows only an icon. While the close waits, focus moves to Undo, and goes back to the × when Undo is pressed; "Closed" is said aloud once.
 
 ## Rules
 
@@ -113,3 +116,4 @@ message-action-card/compositions/resolution-states
 - Keep the card in the conversation after it is resolved, as the record of the action.
 - Show no buttons to someone without the permission to act. Say whom the card waits on instead, in the action row, and keep the header's status to Waiting.
 - Keep a notice neutral, never in a warning color.
+- Don't put a Close button in the action row: the header × is how a card ends without doing it ([Ending a card without doing it](../../../../../design/patterns/cards-in-messages.md#ending-a-card-without-doing-it)).

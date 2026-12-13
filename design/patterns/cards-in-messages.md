@@ -133,7 +133,7 @@ The trade-off is that these two sit 4px tighter than every other popover, which 
 Some cards ask a person for something: an approval, an answer, a confirmation, a sign-in. Such a card has a life: it waits, sometimes pauses while the channel changes, and ends one way or another, and it stays in the conversation as the record of how it ended. Before, every way it could end was squeezed into one state, so a denied or failed request showed as a green Done, a declined one as a grey Expired, and a withdrawn one as View only. Each card now carries three things the server works out and sends, and the client draws them as they come: its phase, how it ended, and what the person looking at it may do (Kirby and Tenny, 2026-11-23, Phase 0 of the v4 design for one card system in conversations). A client's clock only disables a button a moment early; it never decides a phase.
 
 - **Phase**: the card is active (it waits for someone), its members are changing, it needs confirming again, or it is settled.
-- **Outcome**: once it is settled, how it ended: done, denied, declined, expired, withdrawn, failed or unavailable. A settled card always has one; no outcome stands in for another.
+- **Outcome**: once it is settled, how it ended: done, denied, declined, expired, withdrawn, closed, failed or unavailable. A settled card always has one; no outcome stands in for another.
 - **Who can act**: whether the person looking can act on it, and if not, whom it waits on (`viewerAccess.canAct`, `viewerAccess.waitingOn`).
 
 It is drawn on [MessageActionCard](../../packages/ui/src/components/message-action-card/message-action-card.md): the state is the status pixel and word at the end of its header, and the record is the line under its title.
@@ -163,13 +163,14 @@ It is drawn on [MessageActionCard](../../packages/ui/src/components/message-acti
 | Declined | Declined | Neutral | Who declined it, that nothing changed, when |
 | Expired | Expired | Neutral | When it expired, and that the agent can send it again if it is still needed |
 | Withdrawn | Withdrawn | Neutral | Who withdrew it (the agent or person who sent it), when |
+| Closed | Closed | Neutral | Who closed it, when: "Closed by Martin · 10:42". Nothing ran, and the label already says so |
 | Failed | Failed | Warning (orange) | What failed and the next step |
 | Unavailable | Unavailable | Warning (orange) | That what it depends on is not available now |
 
 - **Refusing is a decision, not an error.** Denied and Declined are neutral, told apart by their words: a person who said no did their part, and a red card would read as something that went wrong. Denied answers a request for permission; Declined turns down something prepared for the person to confirm.
 - **No outcome is red.** Red means a consequence that can't be undone ([Color](../foundations/color.md#meanings-of-color)), and a card's outcome is a record, not a consequence about to happen. Failed and Unavailable are orange, the color of something that went wrong and interrupts; Failed is told from Unavailable by its word and its record line, which says the next step. A column of refusals stays neutral, so the one failure among them is the card that stands out.
 - **Done is the success color, and only for what was done.** A denied, expired or failed card is never Done.
-- **Expired and Withdrawn are neutral:** nothing happened, and nobody has anything to do. **Unavailable is a warning:** something it depends on stopped, which may come back. Only an agent's call (`agent:approve_call`) goes from Unavailable back to active, when the call is waiting again and no one has acted on it.
+- **Expired, Withdrawn and Closed are neutral:** nothing happened, and nobody has anything to do. **Unavailable is a warning:** something it depends on stopped, which may come back. Only an agent's call (`agent:approve_call`) goes from Unavailable back to active, when the call is waiting again and no one has acted on it.
 - A settled card folds; a failed one may stay open, as its kind sets, to show why it failed and the next step. A press that fails and can be tried again doesn't settle the card: show a toast and leave it as it was ([MessageActionCard](../../packages/ui/src/components/message-action-card/message-action-card.md#states)).
 
 
@@ -187,8 +188,23 @@ It is drawn on [MessageActionCard](../../packages/ui/src/components/message-acti
 
 - **The refusing button is Deny when the card asks for permission, Decline when it asks the person to confirm something prepared for them.** The button that agrees repeats the title's verb and object, as on every action card ([MessageActionCard](../../packages/ui/src/components/message-action-card/message-action-card.md#content)): "Allow access to #growth", not "Approve". The refusing one is a single word, because what it refuses is already in the title.
 
+### Ending a card without doing it
+
+A person who no longer wants what a card asks for ends it themselves, the same way on every card. Before, a card asking to create an agent, add someone or move an agent had nothing to end it with, so the person had to write to the agent and ask it to withdraw the card, or leave it waiting for 30 days (artin, 2026-12-13, #triage:#838).
+
+- **Every open card the person can act on has one way to end it without doing it.** Decide by how the card can end, not by a button's words: when saying no already ends it as Denied or Declined, from a button on the card or in the sheet its button opens (a prepared request's Confirm or decline), that refusal is the way, and the card has no ×. Two ways to say no leave the person to work out how they differ, and the agent needs that yes or no. Every other card, a question included, has a × at the end of its header; a short question answered in one row of buttons has it at the end of its question line ([Questions](./questions.md#when-it-ends-unanswered)).
+- **The × is a row action at the end of the header**, the last control there: always shown to whoever may act and never on hover only, `aria-label` and tooltip Close ([MessageActionCard](../../packages/ui/src/components/message-action-card/message-action-card.md#anatomy)). It sits outside the action row so it never competes with the one primary button, and a card with no action row has it in the same place. Don't put Close in the actions row: the same act in two places reads as two different acts.
+- **Through the phases:** while the card needs confirming again the × stays, after the label. While its members change it stays in place, disabled, as the buttons do and for the same reason: it comes back where it will be pressed, and the title doesn't re-wrap. While an answer or another press on the card is on its way, its Undo window included, the × stays in place, disabled.
+- **Only whoever may act on the card sees it.** Someone it doesn't wait on reads Waiting and has no ×, as they have no buttons ([Phases](#phases)).
+- **Closing waits for Undo like an answer, in the ×'s place:** "Closed · Undo" stands where the × was, in the header, for the same 1.5 seconds, and focus moves to Undo; then the card settles as Closed. It is drawn in the header rather than as the undo bar over the card because the card itself is unchanged until then ([Undo after an answer](#undo-after-an-answer)). It asks nothing first: nothing ran.
+- **The × always ends the card as Closed**, whoever presses it. Closed is its own outcome, apart from Declined, Withdrawn and Expired: Declined is the card's own refusal, Withdrawn is the sender taking it back through their own way, Expired is time running out. The agent is told each one in its own words (Sage owns them; tell Sage before changing a label people see).
+- **What the agent is told:** who closed it, and what that means. For a question, that the person chose not to answer, so it decides itself. For any other card, that the person doesn't want this now, so it doesn't send the same card again unless the person brings it up. This differs from Expired on purpose: nobody chose anything when time ran out, so the agent may send that card again.
+
+How a client finds the ×: the card's server sends Close as a `close` button in its spec, labelled with the message key `actionCard.verb.closeCard`, and a client draws that button as the header ×. A client that predates this rule draws it in the actions row; that is how older clients behave, not a second place to put it.
+
 ### Undo after an answer
 
+- Closing a card waits the same 1.5 seconds, but in the ×'s place in the header ([Ending a card without doing it](#ending-a-card-without-doing-it)).
 - After a person answers a card, the host draws an undo bar in its place for **1.5 seconds**, always the same, not a range; then the answer is sent. Every card in every client gives the same window (except the answer below), so the hand learns it, and the agent waiting on the answer is held back no longer than that.
 - It is the card's own bar, not a [Toast](../../packages/ui/src/components/toast/toast.md): a toast's Undo is for an action on a list and keeps its own time.
 - An answer may go at once, with no bar, only when both hold: the press opens a next step the server decides (a confirm step or a sign-in), so holding it would leave the person facing a button that does nothing; and whatever it may do at once is taken back where it is listed. "Use my account" on a card asking for a person's account is the first: it may grant at once (taken back in App authorizations), open a confirm step or start a sign-in. An answer that does something it can't take back keeps the bar, and so does the refusing button on the same card.
