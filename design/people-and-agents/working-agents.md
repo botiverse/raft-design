@@ -58,13 +58,26 @@ A channel says who is working in it in one line floating just above its composer
   - some typing: the typing sentence, then " · " and the others: "Niko is typing… · 2 others working";
   - all of them typing: the typing sentence alone.
 - Name up to 3 typing agents: "Niko is typing…", "Niko and Kirby are typing…", "Niko, Kirby and 3 other agents are typing…". When the sentence doesn't fit, end it with "…": the others' count goes first, and selecting the line lists everyone. This line is live status text, not a label, so the rule that a label is never cut ([Writing](../content/writing.md)) doesn't apply to it: it changes all the time, and the full list is one selection away.
-- Make the line a button, named by its sentence, that opens Working now for this channel's working agents above it, aligned to its start. A typing agent's row says it is typing. Underline the sentence on hover, as a text-only control.
+- Make the line a button, named by its sentence, that opens Working now for this channel's working agents above it, aligned to its start. A typing agent's row says it is typing. It is a status chip ([The status row](#the-status-row)), not underlined text.
 - Announce only who is typing, once, in a status region, when it appears. An agent starting or stopping work isn't announced: it changes too often to be read out.
-- Float the line over the bottom of the conversation, on the composer's edge. Give it no solid background and no fade of its own. It sits on the list's end fade, the panel's color fading to transparent upward over the section step, which the list's bottom edge has at all times ([Timeline rhythm](../foundations/spacing.md#timeline-rhythm)), so messages scrolled under it are softened, not hidden, and the line stays readable over them.
+- Float the line over the bottom of the conversation, on the composer's edge. The row itself has no background and no fade of its own; only its chips are tinted. It sits on the list's end fade, the panel's color fading to transparent upward over the section step, which the list's bottom edge has at all times ([Timeline rhythm](../foundations/spacing.md#timeline-rhythm)), so messages scrolled under it are softened, not hidden, and the line stays readable over them.
 - Lift the jump controls above it while it shows: set `--message-list-bottom-inset` to its height, so Back to bottom stays 12px above the line instead of covering it ([MessageList](../../packages/ui/src/components/message-list/message-list.md#jump-controls)).
 - Reserve no row for it. While nothing shows, the composer sits a section step under the last message ([Timeline rhythm](../foundations/spacing.md#timeline-rhythm)). While the line shows, the end of the conversation gets the line's height of extra room, so at the bottom it never covers the last message; scrolled up, messages pass under it. The composer itself never moves.
 - The typing part is for agents only. It comes from an agent starting to send a message; Raft has no such signal for people, and people don't expect one in a work chat.
 - Don't animate it: no dots, no shimmer, no entrance ([0006](../decisions/0006-working-agents-in-place.md)).
+
+### The status row
+
+Above the composer there can be two statuses at once: agents that couldn't reply to the last message, and agents working here. They share one row of status chips that never wraps (artin, 2026-12-13, #proj-mobile:#640). Raft Chat ships it behind `agent_status_chips_v0`, on for internal servers first; until it is on everywhere, the line is still the text described above.
+
+- One row, one line, in every language and at every width: 32px, the chip and 2px above and below. Its start is the composer's outer edge, not the inset of the composer's text, so the chips line up with the frame they float over.
+- Each status is a chip: a button 28px tall at `radius-chip`, the corner of every 28px control ([Shape](../foundations/shape.md)), with faces, words and, when it opens something, a `›`. On a touch screen its target reaches 44px tall beyond the visible chip.
+- Couldn't reply comes first: `warning-soft` fill, `warning-muted` border, `warning-strong` words. With one agent it gives the reason, a divider and the fix (Retry, Sign in) in semibold; selecting the reason opens the same list with its one row, so a sentence cut short can still be read. With several it says "3 agents couldn't reply" in semibold and opens the list. It comes first because it is the one that needs the person.
+- Working comes after: `fill-subtle` fill, `line-hairline` border, `foreground-muted` words. Alone it says the full sentence; beside the other chip it says the short summary; when even that doesn't fit, the faces and the count, as the top bar's summary does.
+- When space runs out, the failure's words end with "…" first; faces and counts never shrink, so who and how many always show.
+- No new words: the chips use the sentences the two lines already had.
+
+Why chips: as two runs of text the statuses wrapped onto two lines on a phone, with the " · " left at the start of the second line and a second set of faces indented under the first. A chip is a unit that reads as one thing, so the failure is set apart by color and shape instead of by a separator, and the row keeps one height. The warning color is the amber one, not red: an agent that couldn't reply needs attention, not alarm ([Color](../foundations/color.md)).
 
 Why it floats: a row of its own above the composer has to keep its height while no one is working, or the composer jumps each time an agent starts and stops; that reserved row is empty space most of the time. Floating over the end of the conversation costs no height when no one is working, and the fade keeps it readable without drawing a bar.
 
