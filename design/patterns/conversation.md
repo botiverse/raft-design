@@ -44,7 +44,7 @@ conversation-panel/compositions/conversation-panel
 - Set a mention of someone else in bold ink, underlined in ink only on hover, like all clickable text ([Clickable text](../foundations/states.md#clickable-text)).
 - Show a mention of the person reading as a small yellow sticker: yellow is "you" ([Color](../foundations/color.md#meanings-of-color)).
 - Group the @ suggestions by whether people and agents are in the place: those in it first, people and agents together, then those who aren't, dimmed. In a thread, rank the people who replied first.
-- After a message mentions someone who isn't in the place, offer to add or notify them in a strip above the composer. Otherwise the mention reaches no one, and nothing says so.
+- After a message mentions someone who isn't in the place, offer to add or notify them in a card floating above the composer ([Hints above the composer float](#hints-above-the-composer-float)). Otherwise the mention reaches no one, and nothing says so.
 
 ### Actions
 
@@ -72,6 +72,17 @@ message-item/compositions/context-menu-showcase
 - On a touch screen held upright, make Return insert a new line and send with the send button, because there is no Shift key to reach for. Elsewhere Return sends and Shift+Return inserts a new line.
 - In a product with tasks, offer As task in the composer of a place's conversation, never in a thread's: a task is created by sending a message, and the message stays an ordinary one, with the task under it ([As task in the composer](./tasks.md#as-task-in-the-composer)).
 - Show a quote of another message as a chip, above the text or between its paragraphs ([Quotes in the composer and the message](#quotes-in-the-composer-and-the-message)).
+
+### Hints above the composer float
+
+A hint above the composer floats; it never takes layout (artin, Lagoon, 2026-12-13 and 12-14, #proj-mobile:#640). This covers the agent status row ([The status row](../people-and-agents/working-agents.md#the-status-row)) and prompt cards such as the one offering to add or notify someone a message mentioned outside the place. A hint that appears or changes height must not shift the message being read, or the composer under the thumb or the caret.
+
+- Anchor the hint to the composer's top edge, over the end of the message list, as wide as the composer's frame.
+- Set it apart from the messages under it with the list's end fade (a row of chips) or a soft shadow (a card, `shadow-float`, [Elevation](../foundations/elevation.md)), drawn only while the hint shows.
+- Keep the list's normal bottom spacing. It doesn't change when a hint appears, goes or changes height: reserve no room for the hint, and don't grow the end of the list while it shows. A reserved room is an empty gap above the composer almost all of the time.
+- Accept that a floating hint may briefly cover the end of the last message: that beats shifting what is being read.
+- Let only the hint's controls take the pointer, so the message beside or under a row of chips can still be selected.
+- In an expanded composer that fills the panel, with no list under it, a hint sits in the composer's flow.
 
 ### Quotes in the composer and the message
 
