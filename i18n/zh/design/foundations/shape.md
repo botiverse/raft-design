@@ -1,7 +1,7 @@
 ---
 title: 形状
 summary: 五种圆角、两种描边宽度、Raft 怎样给 App 的图标加圆角，以及为什么圆角容器的边缘上不贴任何东西。
-sourceHash: 85376885
+sourceHash: 290fd2e2
 ---
 
 # 形状
@@ -35,9 +35,9 @@ sourceHash: 85376885
   - 手机和触屏上控件高度的控件（44px 的输入框、Select、`lg` 和 `icon-lg` 的 Button、标题栏 44px 的操作）：10px（`control-radius`、`bar-button-radius`），桌面端用鼠标时 34 用 8px；
   - 图块（[IconTile](../../packages/ui/src/components/icon-tile/icon-tile.md)）：19px 用 `radius-sticker`，27px 用 `radius-chip`，35px 用 `radius-control`，51px 用 `radius-container`。
   - 头像是例外：头像在每种尺寸下都是一张贴纸，用 `radius-sticker`，图片在里面 2px，所以一张脸永远不会看起来像一个圆角按钮（stdrc，2026-11-04）。
-  - 徽标只有一种形状：soft 和 outline 徽标都是 20px、`radius-sticker`，和计数徽标一样。
+  - 在桌面端，标签片和徽标是同一种形状：soft 和 outline 徽标、任务标签片或状态标签、附件标签片和标签都是 20px、`radius-sticker`，和计数徽标一样，所以桌面端一行里的每个标签片都是同一个高度（`control-height-compact`、`control-radius-compact`；Jasper，2026-12-10，#proj-raft-ui:#293）。嵌在输入框里的标签片则用输入框的嵌入尺寸（22px，`control-embedded-size`）。
   控件高度的控件写 `rounded-(--control-radius)`（触屏上 10，桌面端 8），而不是 `rounded-control`，即 `radius-control` 固定的 8：两个名字只是词序不同。留给 stdrc 决定，因为他的尺寸审计没有画到：52px 的行动按钮（Button `xl`）和 Card `option`（它在表单里挨着 44px 的输入框）在触屏上保持 `radius-control`（8），大号（52px）的 ComboboxSelect 用输入框的 10。
-  在手机上，标题栏 27px 的图标图块保持 `radius-sticker`，soft 和 outline 徽标保持 22px、`radius-chip`。
+  在手机上，标题栏 27px 的图标图块保持 `radius-sticker`，标签片以及 soft 和 outline 徽标保持 22px、`radius-chip`。
 - 状态灯和提醒圆点（文字旁 10px，头像角上 6px 到 20px），以及 9px 到 11px 头像里的图片，用 2px 圆角：它们太小，用不了 `radius-sticker`。
 
 ## App 图标 {#app-icons}
