@@ -5,12 +5,14 @@ export {
   MessageListEndFade,
   MessageListHistoryLimited,
   MessageListNotice,
+  MessageListUnreadDivider,
 } from "./message-list-markers";
 export type {
   MessageListDateDividerProps,
   MessageListEndFadeProps,
   MessageListHistoryLimitedProps,
   MessageListNoticeProps,
+  MessageListUnreadDividerProps,
 } from "./message-list-markers";
 export {
   MessageListJumpControls,

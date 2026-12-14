@@ -58,14 +58,16 @@ export * from "./components/selection-toolbar/index";
 export * from "./components/fit-toolbar/index";
 
 // The floating jump controls of a conversation (Back to bottom, New messages,
-// Next unread thread), until stdrc approves the parts.
+// Next unread thread) and the unread line, until stdrc approves the parts.
 export {
   MessageListJumpControls,
   MessageListJumpPill,
   MessageListJumpPillDismiss,
   MessageListJumpPillGroup,
+  MessageListUnreadDivider,
 } from "./components/message-list/index";
 export type {
+  MessageListUnreadDividerProps,
   MessageListJumpControlsProps,
   MessageListJumpPillDismissProps,
   MessageListJumpPillGroupProps,

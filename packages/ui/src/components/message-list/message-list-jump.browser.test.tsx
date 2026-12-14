@@ -151,6 +151,23 @@ it("the bottom controls rise above what else floats on the edge", async () => {
   ).toBeLessThanOrEqual(0.5);
 });
 
+it("the top controls drop below a bar pinned over the top of the list", async () => {
+  await desktop();
+  render(
+    <ThemeProvider>
+      <div
+        data-testid="frame"
+        style={{ position: "relative", height: 300, "--message-list-top-inset": "40px" } as never}
+      >
+        <MessageListJumpControls data-testid="top" side="top">
+          <MessageListJumpPill>14 unread messages</MessageListJumpPill>
+        </MessageListJumpControls>
+      </div>
+    </ThemeProvider>,
+  );
+  expect(rect(screen.getByTestId("top")).top - rect(screen.getByTestId("frame")).top).toBe(52);
+});
+
 for (const mode of ["light", "dark"] as const) {
   it(`${mode}: a loading pill keeps its width and colors, and its edge with the dismiss stays one ink`, async () => {
     await desktop();

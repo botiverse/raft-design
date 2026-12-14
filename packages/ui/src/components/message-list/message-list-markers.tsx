@@ -1,6 +1,7 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import type { SlotElementProps } from "../../lib/data-attributes";
+import { Badge } from "../badge/index";
 import { messageList } from "./message-list.recipe";
 
 export type MessageListDateDividerProps = useRender.ComponentProps<"div">;
@@ -85,6 +86,37 @@ export function MessageListEndFade({ className, render, ...props }: MessageListE
     "data-slot": "message-list-end-fade",
     "aria-hidden": true,
     className: endFade({ className }),
+  };
+
+  return useRender({
+    defaultTagName: "div",
+    render,
+    props: mergeProps<"div">(defaultProps, props),
+  });
+}
+
+export type MessageListUnreadDividerProps = useRender.ComponentProps<"div">;
+
+// Raft Design System › MessageList › Unread line: above the first message that
+// was unread when the person came in. A pink rule and, at its end, the label as
+// a pink sticker ("New"). It stays for the visit, while the conversation is
+// already read, so the reader can find where they left off.
+export function MessageListUnreadDivider({
+  children,
+  className,
+  render,
+  ...props
+}: MessageListUnreadDividerProps) {
+  const { unreadDividerRoot, unreadDividerRule } = messageList();
+  const defaultProps: SlotElementProps<"div"> = {
+    "data-slot": "message-list-unread-divider",
+    className: unreadDividerRoot({ className }),
+    children: (
+      <>
+        <div aria-hidden className={unreadDividerRule()} />
+        <Badge variant="accent">{children}</Badge>
+      </>
+    ),
   };
 
   return useRender({
