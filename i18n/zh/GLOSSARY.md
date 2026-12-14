@@ -96,6 +96,7 @@
 | label | 标签 | 界面上的文字标签 |
 | placeholder | 占位文字 | |
 | focus ring | 焦点环 | |
+| tab stop | Tab 停靠点 | 按 Tab 能停下的一处；不用「停留点」 |
 | hover / pressed / selected / disabled | 悬停 / 按下 / 选中 / 禁用 | |
 | hit area | 点击区域 | |
 | light mode / dark mode | 浅色模式 / 深色模式 | |

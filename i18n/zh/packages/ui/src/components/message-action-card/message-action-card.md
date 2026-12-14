@@ -1,7 +1,7 @@
 ---
 title: MessageActionCard
 summary: Agent 附在消息上的卡片，操作已经填好，等人确认；确认之后，它记录是谁、在什么时候做的。
-sourceHash: b388d046
+sourceHash: 41187f29
 ---
 
 # MessageActionCard
@@ -31,6 +31,7 @@ message-action-card/compositions/action-card-interactive
   - `MessageActionCardHeaderMeta`：卡片记录的时间，Space Mono，提示层级的颜色。放在描述末尾、在描述的 `HelperText` 内容里时，它结束那一行（"Approved by Martin · 10:51"）；单独直接放在标题里时，它是标题下面单独的一行。卡片折叠时它仍然看得见。
   - `MessageActionCardStatus`：卡片处在什么状态，用一个像素加一个词表示：它在等什么（Waiting、Members changing），或者它以什么结果结束（Done）。它在等谁不写在头部，而写在操作行里（[等别人处理](#waiting-on-someone)）。
   - `MessageActionCardCollapseTrigger`：把卡片折叠到只剩头部，再展开。
+  - Close：头部的最后一个控件，出现在这个人可以操作、还没了结、而且没有现成办法以 Denied 或 Declined 结束的卡片上（现成的办法是卡片上的按钮，或卡片按钮打开的面板里的按钮）：一个 `size="icon-sm"`、用 `x` 图标的幽灵 [Button](../button/button.md)，由产品组合，不是单独的部件。它让卡片不照做就结束，所以它是对卡片的一次操作，而不是把卡片藏起来的办法；关闭等待 Undo 期间，"Closed · Undo" 显示在它的位置上。还没了结的卡片有它，而在组合示例里，只有已了结的卡片有折叠按钮，所以两者不会同时出现在头部（[不照做就结束卡片](../../../../../design/patterns/cards-in-messages.md#ending-a-card-without-doing-it)）。
 - `MessageActionCardContent`：头部下面的所有内容；它会折叠。
   - `MessageActionCardNotice`：Raft 给出的一条固定说明，关于后果或权限。最多一条。
   - `MessageActionCardProperties`、`MessageActionCardProperty`、`MessageActionCardPropertyLabel`、`MessageActionCardPropertyValue`：这个人要核对的值，以描述列表的形式呈现（[DescriptionList](../description-list/description-list.md)）：标签在值的左边；只有某个值在标签旁边放不下时，标签才放到值的上面，不管宽度是多少，和 DescriptionList 一样（[只有值放不下时，标签才放到上面](../description-list/description-list.md#labels-go-above-only-when-a-value-doesnt-fit)）。
@@ -68,6 +69,7 @@ message-action-card/compositions/waiting-on-someone
 | 完成 | 折叠到只剩头部，青柠色；描述说明是谁、在什么时候做的 |
 | 已拒绝（Denied、Declined） | 折叠，中性；描述说明是谁、在什么时候决定的，Declined 还说明什么都没有改变 |
 | 已过期、已撤回 | 折叠，中性；描述说明是什么时候，以及是谁撤回的 |
+| 已关闭 | 折叠，中性；描述说明是谁、在什么时候关闭的：Closed by Martin · 10:42 |
 | 失败 | 按它的类型展开或折叠，橙色；写明什么失败了，以及下一步 |
 | 不可用 | 折叠，警告色；它依赖的东西现在不可用 |
 
@@ -98,8 +100,9 @@ message-action-card/compositions/resolution-states
 `MessageActionCard` 包装 Base UI 的 Collapsible：折叠按钮和可折叠的内容都遵循它。
 
 - 给 `MessageActionCardCollapseTrigger` 加 `aria-label`（"Show or hide details"）；它只显示一个图标。
-- 给 `MessageActionCardScopeListViewport` 加一个说明列表名称的 `aria-label`（"Permissions"）。只有内容溢出时它才是一个 Tab 停留点，这样键盘用户可以滚动它。
+- 给 `MessageActionCardScopeListViewport` 加一个说明列表名称的 `aria-label`（"Permissions"）。只有内容溢出时它才是一个 Tab 停靠点，这样键盘用户可以滚动它。
 - 头部图标对辅助技术隐藏；含义由标题承载。
+- 给头部的 Close 加 `aria-label`（"Close"）；它只显示一个图标。关闭等待 Undo 期间，焦点移到 Undo 上，按下 Undo 后回到 ×；"Closed" 会被读出一次。
 
 ## 规则 {#rules}
 
@@ -109,3 +112,4 @@ message-action-card/compositions/resolution-states
 - 处理之后卡片留在对话里，作为这个操作的记录。
 - 对没有操作权限的人不显示按钮。改为在操作行里说明卡片在等谁，头部的状态只写 Waiting。
 - 说明保持中性色，永远不用警告色。
+- 不要在操作行里放 Close 按钮：卡片不照做就结束，靠的是头部的 ×（[不照做就结束卡片](../../../../../design/patterns/cards-in-messages.md#ending-a-card-without-doing-it)）。

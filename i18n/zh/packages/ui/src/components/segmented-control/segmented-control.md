@@ -1,7 +1,7 @@
 ---
 title: SegmentedControl
 summary: 灰色轨道里的 2 到 4 个分段，在原处切换同一内容的显示方式；选中的分段是一张黄色贴纸。
-sourceHash: 728d3983
+sourceHash: cee08617
 ---
 
 # SegmentedControl
@@ -57,6 +57,7 @@ segmented-control/compositions/disabled
 ## 行为 {#behavior}
 
 - 分段距轨道 3px，彼此相隔 3px，所以两个分段之间的间隔等于分段到轨道的间隔（[间距](../../../../../design/foundations/spacing.md#spacing)）。
+- 在工具栏里，分段才是控件，轨道只是它们后面的一块浅色底：工具栏的留白从分段量起，轨道的 3px 占去上下各 3px 的留白，所以 Board / List 让列表上方的工具栏在手机上保持 49px（[高度](../../../../../design/foundations/spacing.md#heights)）。
 - 把分段控件放在页面背景上，它切换的内容紧接在它下面。不要给只放一个分段控件的行一条上下带分隔线的专属栏：控件属于它的内容（[桌面端密度](../../../../../design/foundations/desktop-density.md#7-a-divider-separates-regions-not-a-control-from-what-it-controls)）。有几个工具的工具栏保留接缝。
 - 它是行里唯一的东西时，从行的起点开始。只有在有意和其他工具编组时才放在末端（stdrc，2026-11-04）。
 - 头部下面单独的分段控件是内容的一部分，它周围的空白要说明这一点：上方是内容的顶部内边距（`page-top`：用鼠标时 12px，触屏上是页面内边距，和头部下面没有控件时内容开始的距离一样）；下方到内容第一项是组内间距（8px），所以较大的间距在上方，它和它切换的内容读成一个整体。轨道从内容的边距开始，而不是对齐头部的按钮（stdrc，2026-11-05；[桌面端密度](../../../../../design/foundations/desktop-density.md#4-space-says-what-belongs-together)）。

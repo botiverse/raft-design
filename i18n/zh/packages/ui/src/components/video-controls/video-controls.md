@@ -29,7 +29,7 @@ video-controls/compositions/docked
 - `VideoControlsRow`：进度条下方的那一行按钮。它的第一个和最后一个图标按钮按各自的图标内缩向外拉出，这样它们的图标与进度条的两端对齐。
 - `VideoControlsButton`：控制栏上无边框的按钮。`size="icon"`（默认）用于带 `aria-label` 的图标；`size="text"` 用于一个短的等宽数值：速度（`1×`）或一个 `Timecode`。
 - `VideoControlsSpacer`：把它后面的东西推到这一行的末尾。
-- `useVideoPlayback`：把它的 `ref` 取出来给 `<video>`，其余的传下去（`const { ref, ...playback } = useVideoPlayback({ frameRate })`；React 的编译器会把有成员交给了 `ref` 的对象当成 ref）。它提供 `<video>` 不带界面的（headless）状态（是否在播放、时长、已缓冲的范围、速度、音量、画中画）和它的操作（播放、跳转、逐帧步进、把速度调一档）。它只在视频的事件上变化，从不每一帧都变。视频元素仍然是唯一的事实来源；在事件处理函数里，`getCurrentTime()` 读出屏幕上那一帧的时间。
+- `useVideoPlayback`：把它的 `ref` 取出来给 `<video>`，其余的传下去（`const { ref, ...playback } = useVideoPlayback({ frameRate })`；React 编译器会把某个成员交给了 `ref` 的对象当成 ref）。它提供 `<video>` 不带界面的（headless）状态（是否在播放、时长、已缓冲的范围、速度、音量、画中画）和它的操作（播放、跳转、逐帧步进、把速度调一档）。它只在视频的事件上变化，从不每一帧都变。视频元素仍然是唯一的事实来源；在事件处理函数里，`getCurrentTime()` 读出屏幕上那一帧的时间。
 - `useVideoTime(playback)`：当前时间，视频播放时每一帧都读一次；暂停时是屏幕上那一帧的时间，和 `getCurrentTime()` 一样。只在显示它的几个小组件里调用（Scrubber、Timecode），这样只有它们重新渲染（[行为](#behavior)）。
 - `useVideoShortcuts`：播放器的按键，作为装着视频的那块区域的 `onKeyDown`（[键盘](#keyboard)）。
 - `useVideoControlsMenuFocus`：用于从控制栏打开的菜单，菜单关闭时把焦点还给它原来所在的地方。

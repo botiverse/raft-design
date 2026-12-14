@@ -1,7 +1,7 @@
 ---
 title: Token
 summary: 每组 token 及其在两种模式下的值，token 名怎么构成，tokens.json 放在哪里，foundation.css 和 tokens.resolved.json 如何由它生成，网页和 App 共用哪些组件尺寸，以及如何迁移以前的名称。
-sourceHash: 65900763
+sourceHash: 4ff04eb6
 ---
 
 # Token
@@ -165,19 +165,19 @@ node packages/ui/scripts/build-tokens.mjs --check   # exit 1 if either is out of
 
 **描述。** 每个组件 token 的 `$description` 都要说明：它决定什么的尺寸，用文字写出它在手机上和桌面端的值，为什么是这个尺寸，以及为什么共用：网页和 App 里哪些屏幕画它。如果有过决定，就写明这个决定（谁、什么时候、在哪里）。说不出 App 为什么需要这个值的描述，说明这个值应该放在配方里。
 
-**使用。** 配方通过组件 token 的工具类读取它（`h-control-small`、`min-h-list-row`、`py-list-row-inset`、`w-avatar-column`、`size-avatar-column`、`gap-avatar-column-gap`、`min-h-list-toolbar`、`py-list-toolbar-air`，在 `styles.css` 中），没有工具类时读它的自定义属性（`min-h-[calc(var(--mobile-nav-height)+…)]`），并且不为这个属性另加自己的断点或指针查询：token 只在 token 层切换一次。网页需要在此之上用不同的值时，比如鼠标下 ListRow 的 64px 最小高度，加断点的那一行紧挨在一条说明原因的注释下面，`// web-only: <reason>`，这是配方的 class 列表里唯一接受的注释，这样检查就能分清有意的细化和 token 出现之前遗留的断点。
+**使用。** 配方通过组件 token 的工具类读取它（`h-control-small`、`min-h-list-row`、`py-list-row-inset`、`w-avatar-column`、`size-avatar-column`、`gap-avatar-column-gap`、`min-h-list-toolbar`、`py-list-toolbar-air`，在 `styles.css` 中），没有工具类时读它的自定义属性（`min-h-[calc(var(--mobile-nav-height)+…)]`），并且不为这个属性另加自己的断点或指针查询：token 只在 token 层切换一次。网页需要在此之上用不同的值时，比如 Activity 的工具栏行在桌面端取头部的高度，加断点的那一行紧挨在一条说明原因的注释下面，`// web-only: <reason>`，这是配方的 class 列表里唯一接受的注释，这样检查就能分清有意的细化和 token 出现之前遗留的断点。
 
 ```ts
-const listRow = tv({
+const activityInboxToolbar = tv({
   base: [
-    "min-h-list-row py-list-row-inset",
-    // web-only: with a mouse ListRow keeps its 64px floor and 12px inset, its current values until someone rules on them
-    "pointer-fine:min-h-16 pointer-fine:py-3",
+    "bg-layer-canvas px-(--column-margin) py-list-toolbar-air",
+    // web-only: on a desktop the row is a 44px header, its 34px controls 5px from either edge
+    "md:pointer-fine:py-[calc((var(--header-height)-var(--control-height))/2)]",
   ],
 });
 ```
 
-`packages/ui/src/size-tokens.test.ts` 检查三件事：手写的 token 值（本该用 `h-control-small` 的地方写成 `h-8 md:pointer-fine:h-control`，在 `calc()` 里也算）；同一个 class 列表里给 token 已经设置的属性加的断点，除非它在 `web-only` 注释下面；以及没有读取 token、却随指针切换的尺寸（`py-3 pointer-fine:py-2`），除非它在 `web-only` 注释下面。第三项检查出现之前写下的指针切换，作为仍待提升为 token 的尺寸列在测试里。这份列表只会变短：新增的切换会让测试失败，已经不在代码里的条目也会。
+`packages/ui/src/size-tokens.test.ts` 检查三件事：手写的 token 值（本该用 `h-control-small` 的地方写成 `h-8 md:pointer-fine:h-control`，在 `calc()` 里也算）；同一个 class 列表里给 token 已经设置的属性加的断点，除非它在 `web-only` 注释下面；以及没有读取 token、却随指针切换的尺寸（`py-3 pointer-fine:py-2`），除非它在 `web-only` 注释下面。第三项检查出现之前写下的指针切换，作为仍待提升为 token 的尺寸列在测试里，每一项都记着它所在的文件里有几处。这份列表只会变短：新增的切换会让测试失败，已列出的切换多出第二处也会失败，次数比代码里多的条目同样会失败，所以两处里只提升了一处也能被发现。
 
 ## token 分组 {#token-groups}
 

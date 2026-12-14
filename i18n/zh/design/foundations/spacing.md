@@ -1,7 +1,7 @@
 ---
 title: 间距与尺寸
 summary: 4px 间距网格、点击区域、控件和行的高度、头像尺寸、头部高度和布局宽度。
-sourceHash: 15236c4e
+sourceHash: 5daa5115
 ---
 
 # 间距与尺寸
@@ -92,13 +92,13 @@ timeline
 | 小控件：`md` 和 `icon-md` 尺寸的 Button、筛选触发器、工具栏或筛选行里的字段（`md` 尺寸的 InputGroup）、标签页、分段控件的一段、浮动工具栏的按钮 | 手机和触屏上 32px；桌面端为控件高度（34px） |
 | 通栏行动按钮（`control-height-cta`，`xl` 尺寸的 Button） | 手机和触屏上 52px，桌面端 40px |
 | 手机上的地点列表（主页、成员、设置列表）：侧栏行 | 44px |
-| 带头像和预览的行：对话、人、Agent（[ListRow](../../packages/ui/src/components/list-row/list-row.md)；搜索结果和 Activity、Inbox 的条目，即 [InboxItem](../../packages/ui/src/components/inbox-item/inbox-item.md)，也是这一类） | 手机和触屏上至少 56px，不论用什么指针，内容上下都是 8px（`list-row-min-height`、`list-row-inset`，和 App 共用）：整行都是点击区域，44px 以外不需要额外留白，手机屏上大约能多放一个对话。用鼠标时 Activity 条目和搜索结果没有最小高度，两行的就是 60（stdrc，2026-11-04）；ListRow 自己的行用鼠标时目前仍至少 64px、上下 12px：这是它现在的值，不是一项决定，也还没有人裁定它们是否应该跟随共用的行 |
+| 带头像和预览的行：对话、人、Agent（[ListRow](../../packages/ui/src/components/list-row/list-row.md)；搜索结果和 Activity、Inbox 的条目，即 [InboxItem](../../packages/ui/src/components/inbox-item/inbox-item.md)，也是这一类） | 手机和触屏上至少 56px，不论用什么指针，内容上下都是 8px（`list-row-min-height`、`list-row-inset`，和 App 共用）：整行都是点击区域，44px 以外不需要额外留白，手机屏上大约能多放一个对话。用鼠标时这种行没有最小高度，两行的就是 56 到 60（stdrc，2026-11-04，针对 Activity 和搜索）。ListRow 自己的行也是这一类，也跟着它：它们用鼠标时之前保留 64px 和 12px，只是因为还没有人裁定，而同一类行在同一个桌面上有两种密度，读起来像两类（Jasper，2026-12-10，#proj-raft-ui:#293） |
 | 设置页面内的设置行（[ListRow](../../packages/ui/src/components/list-row/list-row.md) `plain`） | 最高部分上下各 12px（`settings-row-inset`）：桌面端单行带开关 46px，手机上 54px |
 | 单选行 | 至少 44px |
 | 选择控件：开关；复选框和单选按钮 | 开关在手机和触屏上是 50 × 30px，桌面端是 38 × 22px，即 macOS 的常规开关（`switch-width`、`switch-height`）；两种尺寸的描边和滑块周围 1px 的轨道相同。复选框和单选按钮处处 20px。单独使用时，复选框或单选按钮在触屏上的点击区域高 44px；放在 `<label>` 行里时，它延伸到与下一个选项间隔的一半，其余部分由标签承担点击。以标签的第一行居中；在设置行末尾时，以整行居中（[对齐](./alignment.md#a-control-and-its-label)） |
 | 弹出列表中的选项、菜单项（`option-height`） | 单行时触屏上 36px，用鼠标时 34px（[点击区域](#hit-targets)）；行数更多时更高，内边距不变（[表单](../patterns/forms.md#option-height)） |
 | 头部（`header-height`）：手机顶栏行、面板头部、侧栏头部、导航条头部、抽屉头部、对话框的顶栏、侧边分区的头部（分区折叠到只剩它时也一样） | 控件高度加上头部留白：手机上上下各 6px（56px），桌面端上下各 5px（44px）。768px 起用触屏时（平板、展开的折叠屏手机、横过来有这么宽的手机；App 从 744pt 起）48px：36px 的栏按钮上下各 6px（artin，#wg-mobile-sync:#265；Raft 1.29）。只有一行（标题和最多一个旁边的项） |
-| 列表上方工具栏的一行（[页面结构](../patterns/page-structure.md#a-page-of-a-list)） | 桌面端为头部高度，连同接缝线 44px：5px 留白、34px 的控件、4px 留白和接缝线。手机和触屏上 49px：8px 留白、32px 的控件、8px 留白和接缝线。第二行再加 8px 和一个控件的高度：桌面端两行 86px，手机上 89px |
+| 列表上方工具栏的一行（[页面结构](../patterns/page-structure.md#a-page-of-a-list)） | 桌面端为头部高度，连同接缝线 44px：5px 留白、34px 的控件、4px 留白和接缝线。手机和触屏上 49px：8px 留白、32px 的控件、8px 留白和接缝线。第二行再加 8px 和一个控件的高度：桌面端两行 86px，手机上 89px。留白从控件量起：分段控件的各段才是控件，它的轨道只是垫在后面的一层浅色，所以轨道的 3px 占去上下留白各 3px，Board / List 让这一行保持 49px，而不是 55（Jasper，2026-12-10，#proj-raft-ui:#293：各段和其他每个标签页一样大，工具栏和其他每个列表的一样高） |
 | 网页顶栏、桌面应用标题栏 | 44px，即桌面端的头部：34px 的项（`frame-item-height`，控件高度）上下各 5px |
 
 - **工具栏或筛选行里的字段取这一行按钮的高度**（InputGroup `size="md"`）：手机和触屏上 32px，和它旁边 `md` 尺寸的按钮、筛选触发器一样。每个触屏控件都保持 44px 的点击区域；`md` 字段靠它的输入框做到这一点：输入框在框的上下各 6px 内也接收点按，所以它和上下方的控件之间至少留 6px，和 `md` 尺寸的 Button 一样。PickerTriggerButton 和 SegmentedControl 的分段像 `md` 尺寸的 Button 一样保持点击区域：透明的 `::after` 在框的上下各伸出 6px。分段只向上下伸出，超出轨道 3px，因为分段之间只隔 3px，点击区域不能互相重叠。用鼠标时它们是控件高度 34px，不在框外接收点按。单独使用的字段（表单、对话框里）保持控件高度。平板横屏时，Raft Artifacts 的筛选行里一个 44px 的搜索字段挨着 32px 的筛选触发器和视图切换，显得比其他控件都高、都重（xxchan，2026-11-06，#proj-workspace:68999338）：一行被读作一排控件，所以它们共用一个高度；让字段好点中的是点击区域，而不是绘制出来的图形（[点击区域](#hit-targets)）。它的文字保持 16px，所以 iOS 聚焦时仍不会放大。
