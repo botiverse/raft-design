@@ -61,7 +61,7 @@ A spinner or pull indicator that turns every time the app comes back says "this 
 ### Reconnecting
 
 - When the connection drops, leave the screen as it is; don't gray it out. Most drops come back within seconds, unseen. Only when it stays down for more than 5 seconds and the person is doing something that needs it, say so there.
-- In a conversation that is one line above the composer, "Reconnecting…", the same line as for an agent that can't reply ([Identity and presence](../people-and-agents/identity-and-presence.md#an-agent-that-cant-work-now)), and in its place while it shows: until the connection is back, no message reaches the agent either, so one line says the one thing that is true. The strip offering to add someone a sent message mentioned ([Conversation](./conversation.md)) is about that message, and stays above both.
+- In a conversation that is one line above the composer, "Reconnecting…", the same line as for an agent that can't reply ([Identity and presence](../people-and-agents/identity-and-presence.md#an-agent-that-cant-work-now)), and in its place while it shows: until the connection is back, no message reaches the agent either, so one line says the one thing that is true. The card offering to add or notify someone a sent message mentioned ([Conversation](./conversation.md#hints-above-the-composer-float)) is about that message, and stays above both.
 - Once reconnected, run the same check as coming back. Retry with backoff and jitter so that many clients coming back together don't flood the server.
 
 ## What each kind of component owes

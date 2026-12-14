@@ -75,6 +75,7 @@ What counts as the bottom of the page is what sits against it and can be seen (S
 
 - Only a bar that holds the page's bottom edge counts: the composer of a conversation, a phone's tab bar. A field floating in the middle of the page (in a dialog, in a comment bubble) doesn't lift the toast, which would float into the middle of the window.
 - With the conversation beside a thread or another column, the taller of their bottom bars counts, so the toast clears both.
+- A prompt card floating above the composer is part of the bottom while it shows: the toast sits above the card's top edge ([Hints above the composer float](../../../../../design/patterns/conversation.md#hints-above-the-composer-float)).
 - What is covered doesn't count. While a dialog or an Artifact's cover lies over the conversation, its composer behind them is not the bottom of the page, and the toast sits at the bottom of the window; when they close, it goes back above the composer.
 
 Only the app knows where that is, so it sets `--toast-viewport-bottom` to the distance from the bottom of the window to that thing's top edge, on `:root` or with `viewportClassName`, and updates it as the composer grows or the keyboard opens. The toast's bottom edge sits 16px above it, and never lower than 16px above the system's home indicator (`env(safe-area-inset-bottom)`), so on a phone it stays clear of it even when the variable is unset.

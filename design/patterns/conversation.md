@@ -80,8 +80,11 @@ A hint above the composer floats; it never takes layout (artin, Lagoon, 2026-12-
 - Anchor the hint to the composer's top edge, over the end of the message list, as wide as the composer's frame.
 - Set it apart from the messages under it with the list's end fade (a row of chips) or a soft shadow (a card, `shadow-float`, [Elevation](../foundations/elevation.md)), drawn only while the hint shows.
 - Keep the list's normal bottom spacing. It doesn't change when a hint appears, goes or changes height: reserve no room for the hint, and don't grow the end of the list while it shows. A reserved room is an empty gap above the composer almost all of the time.
-- Accept that a floating hint may briefly cover the end of the last message: that beats shifting what is being read.
-- Let only the hint's controls take the pointer, so the message beside or under a row of chips can still be selected.
+- Accept that a floating hint covers the end of the last message for as long as it shows: that beats shifting what is being read.
+- When two hints show at once, the status row stays on the composer's edge and a prompt card stacks above it, 6px clear of the row's chips. Neither covers the other.
+- Lift the jump controls clear of every floating hint while it shows: Back to bottom's `--message-list-bottom-inset` is the height of everything floating on that edge (the row, and a card above it), and nothing while nothing floats ([MessageList](../../packages/ui/src/components/message-list/message-list.md#jump-controls)).
+- A floating card counts as part of the page's bottom while it shows: a toast, and the new-version banner, sit above its top edge, not over it ([Toast](../../packages/ui/src/components/toast/toast.md#where-it-appears)).
+- In a row of chips only the chips take the pointer, so the message beside or under the row can still be selected. A card takes the pointer over its whole surface.
 - In an expanded composer that fills the panel, with no list under it, a hint sits in the composer's flow.
 
 ### Quotes in the composer and the message
