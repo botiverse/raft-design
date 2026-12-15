@@ -6,14 +6,15 @@ redirectFrom: [decisions/0021-square-dots-and-spinner, decisions/0026-upload-pro
 
 # Shape
 
-Square is Raft. Every identity is a square sticker and every dot is a square pixel; pixels are hard and containers are soft. Round is only for switches, radios and grab handles, which follow platform convention, and for two exceptions: a task's completion control and the Android pull-to-refresh disc.
+Square is Raft. Every identity is a square sticker and every dot is a square pixel; pixels are hard and containers are soft. Round is only for switches, radios and grab handles, which follow platform convention, and for three exceptions: a task's completion control, the Android pull-to-refresh disc and the ring of a file downloading.
 
 ## Principles
 
 - **Identities and dots are square.** Avatars, workspace tiles, channel tiles, presence lights, attention dots and pixel spinners all use square pixels. A round dot or a ring spinner would be the one round mark among square pixels; the square pixel is the brand's own shape ([Principles](../principles/principles.md#6-square-is-raft)).
-- **Round only for switches, radios and grab handles, and for two exceptions: a task's completion control and the Android pull-to-refresh disc.** Nothing else uses a full radius. A grab handle (the bar at a bottom sheet's top edge, the grip bar on a side section's head) is something to take hold of, and every platform draws it with round ends (the iOS sheet grabber, Material's drag handle). Square ends on a 4px bar read as a cut edge, not a handle.
+- **Round only for switches, radios and grab handles, and for three exceptions: a task's completion control, the Android pull-to-refresh disc and the ring of a file downloading.** Nothing else uses a full radius. A grab handle (the bar at a bottom sheet's top edge, the grip bar on a side section's head) is something to take hold of, and every platform draws it with round ends (the iOS sheet grabber, Material's drag handle). Square ends on a 4px bar read as a cut edge, not a handle.
 - **A task's completion control is round.** It leads every task row and card and marks the task Done in one click. A square box at the start of a row reads as "select this row", which is what a [Checkbox](../../packages/ui/src/components/checkbox/checkbox.md) there means; the circle reads as "done", as in a to-do list ([Completing a task](../patterns/tasks.md#completing-a-task)).
 - **Pull to refresh on Android web is a round disc, Android's own** (stdrc, 2026-10-23): Material's refresh indicator, so a pull feels like the platform's ([PullToRefresh](../../packages/ui/src/components/pull-to-refresh/pull-to-refresh.md#on-android)). It is the one round surface; the others are controls.
+- **A file downloading shows a round ring** (huxijin, 2026-12-15, #triage:#872). In Raft Desktop, a file card's download button becomes a ring that fills as the file arrives, with × in its middle while the download can be cancelled (`DownloadProgressMark`). A ring is how browsers and operating systems draw a download, so it reads as "downloading" at a glance, and it shows how far along it is at 16px, where nine square pixels can't tell 30% from 40%. A square ring and a pixel grid were drawn beside it, and the round ring was kept. It is a ring of progress that ends, not a spinner: something that loads for an unknown time is still the pixel spinner.
 - **Two stroke widths, and a sticker's edge follows its size.** 1px for lines and 1.5px for every control and field. A sticker's ink edge follows its size: a sticker with a label, under 24px tall, takes 1px; a larger sticker, or one with no label that relies on its edge for its shape, takes 1.5px ([Stroke widths](#stroke-widths)).
 
 ## Radii
@@ -25,7 +26,7 @@ Square is Raft. Every identity is a square sticker and every dot is a square pix
 | `radius-control` | Controls and selection stickers that stand on their own: buttons, inputs, selects, filters, segmented controls, tabs, sidebar rows, rail items, the tab bar's icon sticker, the workspace button |
 | `radius-container` | Containers: cards, inset groups, the composer, banners, menus, toasts, profile cards, file cards, the box of tasks under a message |
 | `radius-dialog` | Dialogs, and the top corners of bottom sheets |
-| `rounded-full` | Switches, radios and grab handles; a task's completion control; the Android pull-to-refresh disc |
+| `rounded-full` | Switches, radios and grab handles; a task's completion control; the Android pull-to-refresh disc; the ring of a file downloading |
 
 - Give the state shape of a list row (Activity items, sidebar rows, search results, ListRow with `cell`) `radius-control`: its hover, press, selection and focus fill a rounded shape as tall as the row and inset 8px from each side, never the row's square full width ([Lists](../patterns/lists.md)).
 - Give a `sm` [Kbd](../../packages/ui/src/components/kbd/kbd.md), the 16px hint in menus, tooltips and search, a 3px radius, the one it has always had, so those hints keep their look.
@@ -88,6 +89,21 @@ The radius belongs to the element; the space around it adapts to the frame it si
 - Draw the presence light on a 99px avatar with a 2px edge, scaled up with the avatar.
 - The 2px bar before a quote is a mark, not a line.
 - A 3px to 4px progress bar is a line in itself: it has no border.
+
+## Dashed means an empty place
+
+A dashed outline marks a place with nothing in it yet: where a dragged item will land ([Drag and drop](../patterns/drag-and-drop.md#where-it-will-land)), an empty board column ([TaskBoard](../../packages/ui/src/components/task-board/task-board.md)), a comment's draft pin ([Comments](../patterns/comments.md)), and a slot to add one more to a set. Nothing else is dashed: not a border for decoration, not a disabled control.
+
+### The add slot
+
+At the end of a set of things people can add to, the way to add one is drawn as the next empty place in the set: a dashed outline in the shape of an item, with the add icon (`plus`, or the kind's own, such as `user-plus`) and, where the items have names, the action's name. It says "there is room for one more here", and stays as light as the items around it. A button there was the heaviest thing on the page, and a plain row with a grey tile looked like one more item (huxijin, 2026-12-15, #triage:#872: a dashed box says "a place waiting to be filled").
+
+- Draw every add slot the same way: a 1.5px dashed `line-strong` outline (it is a control), no fill at rest, `fill-subtle` on hover and press, the icon in `foreground-muted`, the name in the items' own text style.
+- Give it the item's shape and size: an avatar's square in a row of avatars (Add members at the end of a channel's members), the leading tile of a row in a list, the name beside it as the row's title (Add agent, Invite people from outside), a whole card in a list of cards (Add computer).
+- Put it last in the set, and only for people who can add. It is a button, named by its action ("Add members"), and a keyboard stop like the items.
+- Use it only at the end of a set the item would join. An action that isn't adding to what is shown (New task in a toolbar, Create channel) is a Button.
+
+raft-ui has no add slot yet; the four in Raft Chat (the members strip, the add-members list, a channel's members, the computers list on a phone) are drawn alike by hand until it does.
 
 ## Nothing on the edge of a rounded container
 
