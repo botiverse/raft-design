@@ -106,7 +106,7 @@ message-action-card/compositions/resolution-states
 - Give `MessageActionCardCollapseTrigger` an `aria-label` ("Show or hide details"); it shows only an icon.
 - Give `MessageActionCardScopeListViewport` an `aria-label` that names the list ("Permissions"). It is a Tab stop only while it overflows, so keyboard users can scroll it.
 - The header icon is hidden from assistive technology; the title carries the meaning.
-- Give the header Close `aria-label` "Close"; it shows only an icon. While the close waits, focus moves to Undo, and goes back to the × when Undo is pressed; "Closed" is said aloud once.
+- Give the header Close `aria-label` "Close"; it shows only an icon. While the close waits, focus moves to Undo, and goes back to the × when Undo is pressed; when the window ends, focus moves to the settled card's collapse trigger, or to the card when it has none ([Undo after an answer](../../../../../design/patterns/cards-in-messages.md#undo-after-an-answer)). "Closed" is said aloud once.
 
 ## Rules
 
