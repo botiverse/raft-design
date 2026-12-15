@@ -9,7 +9,7 @@ People send videos to be reviewed: a take, a screen recording, an experiment's c
 
 ## When it applies
 
-A video file in Raft: in a message, and in the file preview it opens. It doesn't cover audio, which keeps the native `<audio controls>` ([MessageAttachment](../../packages/ui/src/components/message-attachment/message-attachment.md)), or a video inside an Artifact's page, which draws its own.
+A video file in Raft: in a message, and in the file preview it opens. It doesn't cover an audio file, whose bar is built from the same parts ([Audio](./audio.md)), or a video inside an Artifact's page, which draws its own.
 
 ## Structure
 
