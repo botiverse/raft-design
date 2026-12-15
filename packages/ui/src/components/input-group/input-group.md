@@ -38,10 +38,10 @@ An input group puts fixed text, an icon or a button inside an input's box: a dom
 
 ## Sizes
 
-| Size           | Use for                                                                                                                                            |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lg` (default) | A field on its own: a form, a dialog, a settings page. The control height, 44px on a phone and a touch screen, 34px with a mouse                   |
-| `md`           | A field in a toolbar or a filter row, beside `md` buttons, filter triggers or a view switch. 32px on a phone and a touch screen, 34px with a mouse |
+| Size           | Use for                                                                                                                                                                                                                                |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lg` (default) | A field on its own: a form, a dialog, a settings page. The control height, 44px on a phone and a touch screen, 34px with a mouse                                                                                                       |
+| `md`           | A list toolbar's search uses [FitToolbarSearch](../fit-toolbar/fit-toolbar.md); use a plain `md` InputGroup for other fields in a toolbar, beside `md` buttons or a view switch. 32px on a phone and a touch screen, 34px with a mouse |
 
 ```example
 input-group/compositions/filter-row
@@ -51,6 +51,7 @@ input-group/compositions/filter-row
 - By touch an `md` field keeps a 44px tap area: its input takes taps 6px past the box above and below. The tap area covers the input, not a leading icon or text addon. Keep at least 6px between the field and the controls above and below it, as with a Button at `md`.
 - An `md` field's input text stays 16px by touch, so iOS doesn't zoom into the field on focus.
 - A Button in an `md` field's end addon is the field's height less 6px above and below: 20px by touch, 22px with a mouse.
+- A list toolbar's search is one of its filters, so at rest it takes their 1px `line-seam` outline, not the group's 1.5px `line-field` border; focused, invalid or disabled it keeps the group's states ([Input › Rules](../input/input.md#rules)). Use [FitToolbarSearch](../fit-toolbar/fit-toolbar.md), which draws it.
 
 ## States
 

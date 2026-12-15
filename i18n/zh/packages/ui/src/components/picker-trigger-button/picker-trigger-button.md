@@ -1,7 +1,7 @@
 ---
 title: PickerTriggerButton
 summary: 紧凑的 32px 按钮（用鼠标时 34px），作为列表上方的筛选器打开 Select 或 Combobox；未应用筛选时是描边样式，应用后变为填充。
-sourceHash: 9a4b94b3
+sourceHash: ed112e79
 ---
 
 # PickerTriggerButton
@@ -74,6 +74,6 @@ picker-trigger-button/compositions/combobox-filter
 
 ## 规则 {#rules}
 
-- PickerTriggerButton 只用于筛选器。表单里的选择器用 Select 自己带墨色边框的输入框，和周围的输入框一样高。
+- PickerTriggerButton 只用于筛选器。表单里的选择器用 Select 自己带墨色边框的输入框，和周围的输入框一样高。列表工具栏里的搜索框也按这条线划分：它是筛选器，所以静止时也用这种接缝线描边（[Input › 规则](../input/input.md#rules)）。
 - 不要用它打开操作菜单：作为触发按钮，它打开的永远是值的列表；作为开关，它什么都不打开。Filter 按钮的菜单里只有单选项，每个筛选一项。
 - 不要自己给已应用的筛选器加样式。设置 `data-has-value`，让组件来填充。Filter 按钮从不设置它：它旁边的标签片说明已应用了筛选。

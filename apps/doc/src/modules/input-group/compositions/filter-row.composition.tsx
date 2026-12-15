@@ -1,25 +1,23 @@
 import { useCallback, useState } from "react";
-import type { ChangeEvent } from "react";
-import { ArrowDownUp, ChevronDown, FileText, LayoutGrid, List, Search, X } from "lucide-react";
+import { ArrowDownUp, FileText, LayoutGrid, List } from "lucide-react";
 import {
-  Button,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  PickerTriggerButton,
   SegmentedControl,
   SegmentedControlItem,
   SegmentedControlLabel,
   Select,
   SelectContent,
-  SelectIcon,
   SelectItem,
   SelectItemIndicator,
   SelectItemText,
   SelectList,
   SelectTrigger,
-  SelectValue,
 } from "@botiverse/raft-ui";
+import {
+  FitToolbar,
+  FitToolbarGroup,
+  FitToolbarPicker,
+  FitToolbarSearch,
+} from "@botiverse/raft-ui/wip";
 
 const TYPES = [
   { value: "all", label: "All types" },
@@ -34,100 +32,84 @@ const SORTS = [
   { value: "name", label: "Name" },
 ] as const;
 
+/**
+ * A list's filter row: its search is a filter like the pickers beside it, so
+ * it is a FitToolbarSearch, which rests on their seam outline, not a plain
+ * InputGroup with a form field's border (Input › Rules).
+ */
 export function InputGroupFilterRowComposition() {
   const [query, setQuery] = useState("");
   const [type, setType] = useState<string>("all");
   const [sort, setSort] = useState<string>("updated");
   const [view, setView] = useState("grid");
-  const handleQueryChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => setQuery(event.target.value),
-    [],
-  );
-  const handleClear = useCallback(() => setQuery(""), []);
   const handleTypeChange = useCallback((value: string | null) => setType(value ?? "all"), []);
   const handleSortChange = useCallback((value: string | null) => setSort(value ?? "updated"), []);
-  const handleViewChange = useCallback((value: string) => setView(value), []);
+  const typeLabel = TYPES.find((option) => option.value === type)!.label;
+  const sortLabel = SORTS.find((option) => option.value === sort)!.label;
 
   return (
-    <div className="flex w-full flex-wrap items-center gap-2">
-      <InputGroup size="md" className="w-auto min-w-48 flex-1">
-        <InputGroupAddon>
-          <Search aria-hidden />
-        </InputGroupAddon>
-        <InputGroupInput
-          aria-label="Search artifacts"
-          placeholder="Search artifacts"
-          value={query}
-          onChange={handleQueryChange}
-        />
-        <InputGroupAddon align="inline-end">
-          {query ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-md"
-              aria-label="Clear search"
-              onClick={handleClear}
-            >
-              <X aria-hidden />
-            </Button>
-          ) : null}
-        </InputGroupAddon>
-      </InputGroup>
-      <Select value={type} onValueChange={handleTypeChange} items={TYPES} modal={false}>
-        <SelectTrigger
-          aria-label={`Type: ${TYPES.find((option) => option.value === type)?.label}`}
-          render={<PickerTriggerButton data-has-value={type === "all" ? undefined : ""} />}
-        >
-          <FileText aria-hidden className="size-3.5" />
-          <SelectValue />
-          <SelectIcon>
-            <ChevronDown aria-hidden className="size-3" />
-          </SelectIcon>
-        </SelectTrigger>
-        <SelectContent className="w-[180px]">
-          <SelectList>
-            {TYPES.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                <SelectItemText>{option.label}</SelectItemText>
-                <SelectItemIndicator />
-              </SelectItem>
-            ))}
-          </SelectList>
-        </SelectContent>
-      </Select>
-      <Select value={sort} onValueChange={handleSortChange} items={SORTS} modal={false}>
-        <SelectTrigger
-          aria-label={`Sort: ${SORTS.find((option) => option.value === sort)?.label}`}
-          render={<PickerTriggerButton />}
-        >
-          <ArrowDownUp aria-hidden className="size-3.5" />
-          <SelectValue />
-          <SelectIcon>
-            <ChevronDown aria-hidden className="size-3" />
-          </SelectIcon>
-        </SelectTrigger>
-        <SelectContent className="w-[180px]">
-          <SelectList>
-            {SORTS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                <SelectItemText>{option.label}</SelectItemText>
-                <SelectItemIndicator />
-              </SelectItem>
-            ))}
-          </SelectList>
-        </SelectContent>
-      </Select>
-      <SegmentedControl aria-label="View" value={view} onValueChange={handleViewChange}>
-        <SegmentedControlItem value="grid">
-          <LayoutGrid />
-          <SegmentedControlLabel>Grid</SegmentedControlLabel>
-        </SegmentedControlItem>
-        <SegmentedControlItem value="list">
-          <List />
-          <SegmentedControlLabel>List</SegmentedControlLabel>
-        </SegmentedControlItem>
-      </SegmentedControl>
-    </div>
+    <FitToolbar aria-label="Artifacts" wrap className="w-full gap-2">
+      <FitToolbarSearch
+        aria-label="Search artifacts"
+        placeholder="Search artifacts"
+        clearLabel="Clear search"
+        value={query}
+        onValueChange={setQuery}
+      />
+      <FitToolbarGroup overflow="scroll" wrapOrder={30} className="gap-2">
+        <Select value={type} onValueChange={handleTypeChange} items={TYPES} modal={false}>
+          <FitToolbarPicker
+            trigger={<SelectTrigger />}
+            icon={<FileText />}
+            labelOrder={20}
+            value={type === "all" ? undefined : typeLabel}
+          >
+            Type
+          </FitToolbarPicker>
+          <SelectContent className="w-[180px]">
+            <SelectList>
+              {TYPES.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  <SelectItemText>{option.label}</SelectItemText>
+                  <SelectItemIndicator />
+                </SelectItem>
+              ))}
+            </SelectList>
+          </SelectContent>
+        </Select>
+        <Select value={sort} onValueChange={handleSortChange} items={SORTS} modal={false}>
+          <FitToolbarPicker
+            trigger={<SelectTrigger />}
+            icon={<ArrowDownUp />}
+            labelOrder={10}
+            aria-label={`Sort ${sortLabel}`}
+          >
+            {sortLabel}
+          </FitToolbarPicker>
+          <SelectContent className="w-[180px]">
+            <SelectList>
+              {SORTS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  <SelectItemText>{option.label}</SelectItemText>
+                  <SelectItemIndicator />
+                </SelectItem>
+              ))}
+            </SelectList>
+          </SelectContent>
+        </Select>
+      </FitToolbarGroup>
+      <FitToolbarGroup firstLine className="ms-auto gap-2">
+        <SegmentedControl aria-label="View" value={view} onValueChange={setView}>
+          <SegmentedControlItem value="grid">
+            <LayoutGrid />
+            <SegmentedControlLabel>Grid</SegmentedControlLabel>
+          </SegmentedControlItem>
+          <SegmentedControlItem value="list">
+            <List />
+            <SegmentedControlLabel>List</SegmentedControlLabel>
+          </SegmentedControlItem>
+        </SegmentedControl>
+      </FitToolbarGroup>
+    </FitToolbar>
   );
 }

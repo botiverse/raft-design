@@ -46,6 +46,9 @@ export const fitToolbar = tv({
       "in-data-fit-collapse:not-data-open:not-focus-within:hidden",
       "in-data-fit-collapse:data-open:absolute in-data-fit-collapse:data-open:min-w-0",
       "in-data-fit-collapse:focus-within:absolute in-data-fit-collapse:focus-within:min-w-0",
+      "border-transparent has-focus-visible:border-line-field",
+      "outline-1 -outline-offset-1 outline-line-seam has-focus-visible:outline-transparent",
+      "data-invalid:outline-transparent data-disabled:outline-transparent",
     ],
     // Typed text longer than the field ends in an ellipsis. The placeholder
     // isn't cut here: FitToolbarSearch cuts it at a word itself ("Search…").

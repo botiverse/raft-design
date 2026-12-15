@@ -78,6 +78,6 @@ A filter that is only on or off (Relevant to me) is a PickerTriggerButton on its
 
 ## Rules
 
-- Use PickerTriggerButton only for filters. A picker in a form uses the select's own field with an ink border, as high as the inputs around it.
+- Use PickerTriggerButton only for filters. A picker in a form uses the select's own field with an ink border, as high as the inputs around it. The same line holds for a list toolbar's search: it is a filter, so at rest it has this seam outline too ([Input › Rules](../input/input.md#rules)).
 - Don't open a menu of actions from it: as a trigger it always opens a list of values, and as a toggle it opens nothing. A Filter button's menu holds only radio items, one per filter.
 - Don't style an applied filter yourself. Set `data-has-value` and let the component fill it. A Filter button never sets it: its chip shows that a filter is applied.

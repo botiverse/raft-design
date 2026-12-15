@@ -7,11 +7,13 @@ import { ThemeProvider } from "../../lib/theme/theme-provider";
 import {
   FitToolbar,
   FitToolbarGroup,
+  FitToolbarPicker,
   FitToolbarSearch,
   useFitItem,
   useFitMore,
 } from "./fit-toolbar";
 import type { FitSteps } from "./fit-toolbar";
+import { Popover, PopoverTrigger } from "../popover/popover";
 
 // The search field of a list's toolbar (responsive.md › The toolbar over a
 // list): it fills the rest of its line and keeps at least 160px, so the
@@ -429,4 +431,88 @@ it("shows more of the placeholder again once the field widens", async () => {
   await settle();
   await settle();
   expect(hintInput().placeholder).toBe("Search members and agents");
+});
+
+// At rest the search is a filter, like the pickers beside it
+// (picker-trigger-button.md): a 1px `line-seam` outline, not the form field's
+// 1.5px `line-field` border, at the pickers' height. Focus, invalid and
+// disabled keep the field's own border.
+for (const mode of ["light", "dark"] as const) {
+  it(`at rest it has the pickers' seam outline, and the field's border once focused (${mode})`, async () => {
+    await wide();
+    render(
+      <ThemeProvider mode={mode}>
+        <div style={{ width: 400 }} data-testid="region">
+          <FitToolbar aria-label="Tasks" className="gap-2">
+            <FitToolbarGroup className="gap-2">
+              <Popover>
+                <FitToolbarPicker
+                  trigger={<PopoverTrigger />}
+                  icon={<svg viewBox="0 0 24 24" />}
+                  data-testid="picker"
+                >
+                  Status
+                </FitToolbarPicker>
+              </Popover>
+            </FitToolbarGroup>
+            <FitToolbarSearch aria-label="Search tasks" data-testid="search" />
+          </FitToolbar>
+        </div>
+        <span data-testid="tokens" className="outline-line-seam border-line-field" />
+      </ThemeProvider>,
+    );
+    await settle();
+    const tokens = getComputedStyle(el("tokens"));
+    const seam = tokens.outlineColor;
+    const ink = tokens.borderTopColor;
+    expect(seam).not.toBe(ink);
+
+    const rest = getComputedStyle(field());
+    expect(rest.outlineStyle).toBe("solid");
+    expect(rest.outlineWidth).toBe("1px");
+    expect(rest.outlineOffset).toBe("-1px");
+    expect(rest.outlineColor).toBe(seam);
+    expect(rest.borderTopColor).toBe("rgba(0, 0, 0, 0)");
+    expect(field().getBoundingClientRect().height).toBe(
+      el("picker").getBoundingClientRect().height,
+    );
+    const input = el("search").getBoundingClientRect();
+
+    el("search").focus();
+    await settle();
+    const focused = getComputedStyle(field());
+    // The border keeps its width at rest, so nothing inside moves on focus.
+    expect(el("search").getBoundingClientRect()).toEqual(input);
+    expect(focused.borderTopColor).toBe(ink);
+    expect(focused.outlineColor).toBe("rgba(0, 0, 0, 0)");
+  });
+}
+
+it("invalid and disabled keep the field's own border, without the seam", async () => {
+  await wide();
+  const { unmount } = render(
+    <ThemeProvider mode="light">
+      <FitToolbar aria-label="Tasks">
+        <FitToolbarSearch aria-label="Search tasks" data-invalid data-testid="search" />
+      </FitToolbar>
+      <span data-testid="tokens" className="border-danger-strong outline-line-hairline" />
+    </ThemeProvider>,
+  );
+  await settle();
+  const danger = getComputedStyle(el("tokens")).borderTopColor;
+  const hairline = getComputedStyle(el("tokens")).outlineColor;
+  expect(getComputedStyle(field()).borderTopColor).toBe(danger);
+  expect(getComputedStyle(field()).outlineColor).toBe("rgba(0, 0, 0, 0)");
+  unmount();
+
+  render(
+    <ThemeProvider mode="light">
+      <FitToolbar aria-label="Tasks">
+        <FitToolbarSearch aria-label="Search tasks" disabled data-testid="search" />
+      </FitToolbar>
+    </ThemeProvider>,
+  );
+  await settle();
+  expect(getComputedStyle(field()).borderTopColor).toBe(hairline);
+  expect(getComputedStyle(field()).outlineColor).toBe("rgba(0, 0, 0, 0)");
 });
