@@ -38,10 +38,10 @@ An input group puts fixed text, an icon or a button inside an input's box: a dom
 
 ## Sizes
 
-| Size           | Use for                                                                                                                                            |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lg` (default) | A field on its own: a form, a dialog, a settings page. The control height, 44px on a phone and a touch screen, 34px with a mouse                   |
-| `md`           | A field in a toolbar or a filter row, beside `md` buttons, filter triggers or a view switch. 32px on a phone and a touch screen, 34px with a mouse |
+| Size           | Use for                                                                                                                                                                                                                                |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lg` (default) | A field on its own: a form, a dialog, a settings page. The control height, 44px on a phone and a touch screen, 34px with a mouse                                                                                                       |
+| `md`           | A list toolbar's search uses [FitToolbarSearch](../fit-toolbar/fit-toolbar.md); use a plain `md` InputGroup for other fields in a toolbar, beside `md` buttons or a view switch. 32px on a phone and a touch screen, 34px with a mouse |
 
 ```example
 input-group/compositions/filter-row

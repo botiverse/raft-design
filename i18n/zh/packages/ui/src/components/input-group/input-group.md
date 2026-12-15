@@ -1,7 +1,7 @@
 ---
 title: InputGroup
 summary: 在同一个带边框的方框里放固定前缀、后缀、图标或按钮的输入框，例如域名、单位或搜索图标。
-sourceHash: 3eab32ad
+sourceHash: 3d3156f6
 ---
 
 # InputGroup
@@ -37,7 +37,7 @@ InputGroup 把固定文字、图标或按钮放进输入框的方框里：服务
 | 尺寸 | 用于 |
 | --- | --- |
 | `lg`（默认） | 单独使用的字段：表单、对话框、设置页。控件高度，手机和触屏上 44px，用鼠标时 34px |
-| `md` | 工具栏或筛选行里的字段，挨着 `md` 尺寸的按钮、筛选触发器或视图切换。手机和触屏上 32px，用鼠标时 34px |
+| `md` | 列表工具栏里的搜索框用 [FitToolbarSearch](../fit-toolbar/fit-toolbar.md)；工具栏里的其他字段用普通的 `md` InputGroup，挨着 `md` 尺寸的按钮或视图切换。手机和触屏上 32px，用鼠标时 34px |
 
 ```example
 input-group/compositions/filter-row
