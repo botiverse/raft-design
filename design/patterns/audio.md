@@ -25,6 +25,7 @@ The bar is composed from those parts, not from `VideoControls`: its root is a vi
 
 - Draw Raft's bar, not the browser's `<audio controls>`. The native bar differs in every browser, and its menu has crashed Raft Desktop on macOS. Keep the `<audio>` element hidden and drive it from the bar.
 - Keep the bar on one line at every width. The time is mono and tabular and never wraps: a time on two lines reads as two values. Give the Scrubber the room that's left; on a phone it is shorter, not on a line of its own.
+- Show the length at every width. The video bar drops it below 640px to make room for its buttons; the audio bar has one button, and with no picture the length is what people read to know how long the sound is.
 - Leave volume out, as on the video bar in a message: the device's volume is the one people use, and a phone's is in its buttons. If people need it, add a mute button (`aria-pressed`) at the end of the line, not a slider.
 - Use the Scrubber's thumb and colours as they are. A square or outlined thumb, a framed play button or a second colour for progress makes audio look like a different player from video.
 - Keep it playing while the message scrolls out of view in a long conversation; scrolled back, the bar picks up where the sound is.
