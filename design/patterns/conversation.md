@@ -75,17 +75,21 @@ message-item/compositions/context-menu-showcase
 
 ### Hints above the composer float
 
-A hint above the composer floats; it never takes layout (artin, Lagoon, 2026-12-13 and 12-14, #proj-mobile:#640). This covers the agent status row ([The status row](../people-and-agents/working-agents.md#the-status-row)) and prompt cards such as the one offering to add or notify someone a message mentioned outside the place. A hint that appears or changes height must not shift the message being read, or the composer under the thumb or the caret.
+A hint above the composer floats; it never moves the composer (artin, Lagoon, 2026-12-13 and 12-14, #proj-mobile:#640). While any shows, the end of the list makes room for it, so the last message can always be scrolled clear of it (scheme A, artin, 2026-12-14, #proj-mobile:7ebe2479). This covers the agent status row ([The status row](../people-and-agents/working-agents.md#the-status-row)) and prompt cards such as the one offering to add or notify someone a message mentioned outside the place. A hint that appears or changes height must not shift the message being read, or the composer under the thumb or the caret.
 
 - Anchor the hint to the composer's top edge, over the end of the message list, as wide as the composer's frame.
 - Set it apart from the messages under it with the list's end fade (a row of chips) or a soft shadow (a card, `shadow-float`, [Elevation](../foundations/elevation.md)), drawn only while the hint shows.
-- Keep the list's normal bottom spacing. It doesn't change when a hint appears, goes or changes height: reserve no room for the hint, and don't grow the end of the list while it shows. A reserved room is an empty gap above the composer almost all of the time.
-- Accept that a floating hint covers the end of the last message for as long as it shows: that beats shifting what is being read.
-- When two hints show at once, the status row stays on the composer's edge and a prompt card stacks above it, 6px clear of the row's chips. Neither covers the other.
+- While nothing floats, keep the list's normal bottom spacing: reserve no room for a hint that isn't showing. An always-reserved room is an empty gap above the composer almost all of the time.
+- While a hint shows, grow the scrollable end of the list by the height of everything floating there (the status row, a card stacked above it, and the gap between them). The hint still floats over the list; only how far the list can scroll changes, so the last message can always be scrolled fully above the hints and its reactions, reply preview and card buttons stay reachable.
+- When the hints come, go or change height while the person is reading earlier messages, the room changes below what they read: the message on screen doesn't move by a pixel.
+- When the person is at the bottom, or opens a conversation where a hint already shows, the last message sits directly above the hints, never under them. When the hints come or go there, the list stays pinned to its end: the last message moves out of the way once, with no bounce.
+- When two hints show at once, the status row stays on the composer's edge and a prompt card stacks above it, 6px clear of the row's chips. Neither covers the other, and the room at the end of the list is their two heights together.
 - Lift the jump controls clear of every floating hint while it shows: Back to bottom's `--message-list-bottom-inset` is the height of everything floating on that edge (the row, and a card above it), and nothing while nothing floats ([MessageList](../../packages/ui/src/components/message-list/message-list.md#jump-controls)).
 - A floating card counts as part of the page's bottom while it shows: a toast, and the new-version banner, sit above its top edge, not over it ([Toast](../../packages/ui/src/components/toast/toast.md#where-it-appears)).
 - In a row of chips only the chips take the pointer, so the message beside or under the row can still be selected. A card takes the pointer over its whole surface.
 - In an expanded composer that fills the panel, with no list under it, a hint sits in the composer's flow.
+
+Why room only while a hint shows: a covered last message whose reactions, reply preview and card buttons can't be selected is worse than reserving room while the stack shows (artin's device test with agents working all the time, 2026-12-14). An always-on reserve wastes space above the composer when nothing shows.
 
 ### Quotes in the composer and the message
 
