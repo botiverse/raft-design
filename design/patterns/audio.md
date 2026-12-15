@@ -9,7 +9,7 @@ People send audio files: a voice memo, a jingle for a demo, a take to review. In
 
 ## When it applies
 
-An audio file in a message. It doesn't cover a voice message recorded in the composer, or the sound of a video, which plays with the video's own bar ([VideoControls](../../packages/ui/src/components/video-controls/video-controls.md)).
+An audio file attached to a message. It doesn't cover the sound of a video, which plays with the video's own bar ([VideoControls](../../packages/ui/src/components/video-controls/video-controls.md)).
 
 ## Structure
 
@@ -29,10 +29,12 @@ The bar is composed from those parts, not from `VideoControls`: its root is a vi
 - Leave volume out, as on the video bar in a message: the device's volume is the one people use, and a phone's is in its buttons. If people need it, add a mute button (`aria-pressed`) at the end of the line, not a slider.
 - Use the Scrubber's thumb and colours as they are. A square or outlined thumb, a framed play button or a second colour for progress makes audio look like a different player from video.
 - Keep it playing while the message scrolls out of view in a long conversation; scrolled back, the bar picks up where the sound is.
+- Play one sound at a time. Starting another audio or video (in a message or in the preview) pauses the one playing, here or out of view.
+- Give the play button a finger's target by touch, as the video bar's buttons have: `icon-md` is drawn 32px there and its hit area reaches 44px ([Button](../../packages/ui/src/components/button/button.md)). Don't make it a bigger button: the line keeps the height of the well.
 
 ## Keys
 
-The play button and the Scrubber's thumb take focus with Tab, in that order. On the thumb, ← → move 5 seconds, Shift 10, Home and End go to the start and the end ([Scrubber](../../packages/ui/src/components/scrubber/scrubber.md#behavior)).
+The play button and the Scrubber's thumb take focus with Tab, in that order. A press on the play button takes focus too, unlike the video bar's buttons, which leave it where it was because the video around them has keys of its own (Space, K). The audio bar has no keys around it, so Space and Enter on the focused button are how the keyboard pauses it again. On the thumb, ← → move 5 seconds, Shift 10, Home and End go to the start and the end ([Scrubber](../../packages/ui/src/components/scrubber/scrubber.md#behavior)).
 
 ## Related
 
