@@ -1,7 +1,7 @@
 ---
 title: Scrubber
 summary: 视频的进度条，人们拖动或点击它来跳转；它显示已缓冲的范围，上方还有标出视频上各条评论的标记。
-sourceHash: aa621b99
+sourceHash: 121496f9
 ---
 
 # Scrubber
@@ -17,6 +17,7 @@ scrubber/compositions/preview
 | 情况 | 使用 |
 | --- | --- |
 | 视频播放到哪里，以及在视频里跳转 | Scrubber，放在 [VideoControls](../video-controls/video-controls.md) 里 |
+| 音频播放到哪里，以及在音频里跳转 | Scrubber，放在 Raft 的音频控制栏里（[Audio](../../../../../design/patterns/audio.md)） |
 | 一项任务进行到哪一步（上传、转换） | [Progress](../progress/progress.md) |
 | 额度用了多少 | [Meter](../meter/meter.md) |
 

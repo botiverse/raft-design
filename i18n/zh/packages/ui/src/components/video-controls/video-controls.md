@@ -1,7 +1,7 @@
 ---
 title: VideoControls
 summary: Raft 自己的视频控制栏，在预览里停靠在画面下方，在消息里盖在画面上，带逐帧步进、精确到毫秒的时间、速度、音量、画中画和全屏。
-sourceHash: 086180ca
+sourceHash: 7de78fdc
 ---
 
 # VideoControls
@@ -18,7 +18,7 @@ video-controls/compositions/docked
 | --- | --- |
 | 文件预览里的视频，人们在那里审看并评论 | VideoControls，停靠式 |
 | 消息里的视频 | VideoControls，`placement="overlay"` |
-| 音频文件 | [MessageAttachment](../message-attachment/message-attachment.md) 的原生 `<audio controls>` |
+| 音频文件 | Raft 的音频控制栏：Scrubber 加 Timecode，不用 VideoControls（[Audio](../../../../../design/patterns/audio.md)） |
 
 播放器、评论和消息输入框怎么配合，见[视频](../../../../../design/patterns/video.md)。
 

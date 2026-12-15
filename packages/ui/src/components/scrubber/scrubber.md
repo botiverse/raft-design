@@ -18,11 +18,12 @@ scrubber/compositions/preview
 
 ## When to use
 
-| Situation                                        | Use                                                               |
-| ------------------------------------------------ | ----------------------------------------------------------------- |
-| Where a video is, and seeking in it              | Scrubber, in [VideoControls](../video-controls/video-controls.md) |
-| How far a task has got (an upload, a conversion) | [Progress](../progress/progress.md)                               |
-| How much of an allowance is used                 | [Meter](../meter/meter.md)                                        |
+| Situation                                        | Use                                                                              |
+| ------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Where a video is, and seeking in it              | Scrubber, in [VideoControls](../video-controls/video-controls.md)                |
+| Where an audio file is, and seeking in it        | Scrubber, in Raft's audio bar ([Audio](../../../../../design/patterns/audio.md)) |
+| How far a task has got (an upload, a conversion) | [Progress](../progress/progress.md)                                              |
+| How much of an allowance is used                 | [Meter](../meter/meter.md)                                                       |
 
 ## Anatomy
 

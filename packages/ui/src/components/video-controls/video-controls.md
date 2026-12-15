@@ -18,11 +18,11 @@ video-controls/compositions/docked
 
 ## When to use
 
-| Situation                                                     | Use                                                                                               |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| A video in a file preview, where people review it and comment | VideoControls, docked                                                                             |
-| A video in a message                                          | VideoControls, `placement="overlay"`                                                              |
-| An audio file                                                 | The native `<audio controls>` of [MessageAttachment](../message-attachment/message-attachment.md) |
+| Situation                                                     | Use                                                                                                                     |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| A video in a file preview, where people review it and comment | VideoControls, docked                                                                                                   |
+| A video in a message                                          | VideoControls, `placement="overlay"`                                                                                    |
+| An audio file                                                 | Raft's audio bar: the Scrubber and a Timecode, without VideoControls ([Audio](../../../../../design/patterns/audio.md)) |
 
 How the player, the comments and the composer work together is in [Video](../../../../../design/patterns/video.md).
 
