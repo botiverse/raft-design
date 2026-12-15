@@ -1,3 +1,12 @@
+## Unreleased
+
+### Changed
+
+- **FitToolbarSearch rests on a seam outline, like the filters beside it**: at rest the search field of a list's toolbar has a 1px `line-seam` outline, as `PickerTriggerButton` does, instead of a form field's 1.5px `line-field` border; it stays the same height and nothing inside it moves. Focused, invalid (`data-invalid`) or disabled it keeps `InputGroup`'s own states: the `line-field` border with the focus ring, `danger-strong`, the disabled border. `InputGroup` itself is unchanged.
+  - Why: in dark mode `line-field` is as light as `line-strong`, so a search at rest looked focused next to its pickers; a list toolbar's search is a filter, so it now follows the filters' outline rather than the form field's border.
+  - Affects: `FitToolbarSearch` at rest, border `line-field` 1.5px → `line-seam` 1px (an inset outline over a transparent 1.5px border).
+  - Docs: https://raft-design.botiverse.build/components/input/#rules
+
 ## [0.119.1](https://github.com/botiverse/raft-design/compare/v0.119.0...v0.119.1) (2026-12-10)
 
 ### Fixed

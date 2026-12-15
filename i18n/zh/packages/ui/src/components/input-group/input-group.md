@@ -1,7 +1,7 @@
 ---
 title: InputGroup
 summary: 在同一个带边框的方框里放固定前缀、后缀、图标或按钮的输入框，例如域名、单位或搜索图标。
-sourceHash: 5e136c73
+sourceHash: 3eab32ad
 ---
 
 # InputGroup
@@ -47,6 +47,7 @@ input-group/compositions/filter-row
 - 触屏上，`md` 字段保持 44px 的点击区域：它的输入框在框的上下各 6px 内也接收点按。点击区域覆盖输入框，不包括开头的图标或文字附加部分。字段和上下方的控件之间至少留 6px，和 `md` 尺寸的 Button 一样。
 - 触屏上 `md` 字段输入框的文字保持 16px，所以 iOS 聚焦时不会放大这个字段。
 - `md` 字段末尾附加部分里的 Button 是字段高度减去上下各 6px：触屏上 20px，用鼠标时 22px。
+- 列表工具栏里的搜索框是它的筛选器之一，所以静止时用它们的 1px `line-seam` 描边，而不是输入组 1.5px 的 `line-field` 边框；获得焦点、无效或禁用时保留输入组自己的状态（[Input › 规则](../input/input.md#rules)）。用 [FitToolbarSearch](../fit-toolbar/fit-toolbar.md)，它会这样画。
 
 ## 状态 {#states}
 

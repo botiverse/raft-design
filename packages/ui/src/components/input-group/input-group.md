@@ -51,6 +51,7 @@ input-group/compositions/filter-row
 - By touch an `md` field keeps a 44px tap area: its input takes taps 6px past the box above and below. The tap area covers the input, not a leading icon or text addon. Keep at least 6px between the field and the controls above and below it, as with a Button at `md`.
 - An `md` field's input text stays 16px by touch, so iOS doesn't zoom into the field on focus.
 - A Button in an `md` field's end addon is the field's height less 6px above and below: 20px by touch, 22px with a mouse.
+- A list toolbar's search is one of its filters, so at rest it takes their 1px `line-seam` outline, not the group's 1.5px `line-field` border; focused, invalid or disabled it keeps the group's states ([Input › Rules](../input/input.md#rules)). Use [FitToolbarSearch](../fit-toolbar/fit-toolbar.md), which draws it.
 
 ## States
 

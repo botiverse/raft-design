@@ -47,6 +47,7 @@ Input wraps Base UI Input and renders a native `<input>`.
 
 ## Rules
 
-- Always draw the ink border. Don't make an input a filled gray box without one: the ink border is what marks it as a control ([Color](../../../../../design/foundations/color.md#lines)).
+- Always draw the ink border on a field people fill in: a form, a dialog, a settings page. Don't make an input a filled gray box without one: the ink border is what marks it as a control ([Color](../../../../../design/foundations/color.md#lines)).
+- A list toolbar's search is a filter, not a form field: it narrows the list like the pickers beside it. So at rest it has their 1px `line-seam` outline instead of the 1.5px `line-field` border, at the same height, as [PickerTriggerButton](../picker-trigger-button/picker-trigger-button.md#rules) draws filters apart from form fields; the brighter ink border made a search at rest look focused next to its filters, most of all in dark mode, where `line-field` is as light as `line-strong`. Focused, invalid or disabled it keeps the input's own states: the `line-field` border with the focus ring, `danger-strong`, the disabled border. [FitToolbarSearch](../fit-toolbar/fit-toolbar.md) draws this.
 - Set input text with the field tokens (`text-field`, `font-field`), never a size of your own: they keep it at 16px on a phone and a touch screen, where iOS zooms the page into a field with smaller text, and at the body size, 14px, on a desktop (from 768px with a mouse or trackpad; [Typography](../../../../../design/foundations/typography.md#metric-tokens)).
 - Check the value when focus leaves the input or the form is submitted ([Forms](../../../../../design/patterns/forms.md#validation)).

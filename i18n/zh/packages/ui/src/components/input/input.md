@@ -1,7 +1,7 @@
 ---
 title: Input
 summary: 单行文本输入框，高度与控件相同，带 1.5px 的墨色边框，用来输入一个值。
-sourceHash: 038c6574
+sourceHash: c7e99048
 ---
 
 # Input
@@ -43,6 +43,7 @@ Input 封装了 Base UI 的 Input，渲染原生 `<input>`。
 
 ## 规则 {#rules}
 
-- 始终画出墨色边框。不要把输入框做成没有边框的灰色填充框：墨色边框正是它作为控件的标志（[颜色](../../../../../design/foundations/color.md#lines)）。
+- 让人填写的字段始终画出墨色边框：表单、对话框、设置页。不要把输入框做成没有边框的灰色填充框：墨色边框正是它作为控件的标志（[颜色](../../../../../design/foundations/color.md#lines)）。
+- 列表工具栏里的搜索框是筛选器，不是表单字段：它和旁边的选择器一样缩小列表。所以静止时它用和它们一样的 1px `line-seam` 描边，而不是 1.5px 的 `line-field` 边框，高度不变，正如 [PickerTriggerButton](../picker-trigger-button/picker-trigger-button.md#rules) 把筛选器和表单字段区分开那样；更亮的墨色边框让静止的搜索框挨着筛选器时看起来像是有焦点，在深色模式下尤其如此，那里 `line-field` 和 `line-strong` 一样亮。获得焦点、无效或禁用时，它保留输入框自己的状态：`line-field` 边框加焦点环、`danger-strong`、禁用边框。[FitToolbarSearch](../fit-toolbar/fit-toolbar.md) 会这样画。
 - 输入框文字用字段 token（`text-field`、`font-field`）设置，不要自己定字号：在手机和触屏上它们保持 16px，因为字号更小时 iOS 会把页面放大到输入框；在桌面端（768px 起、使用鼠标或触控板）则是正文字号 14px（[字体排印](../../../../../design/foundations/typography.md#metric-tokens)）。
 - 在焦点离开输入框或提交表单时校验值（[表单和设置](../../../../../design/patterns/forms.md#validation)）。

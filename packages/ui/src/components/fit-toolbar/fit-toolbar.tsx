@@ -1902,6 +1902,8 @@ export function FitToolbarSearch({
         size="md"
         data-fit-search-field=""
         data-open={open ? "" : undefined}
+        data-invalid={props["data-invalid"] ? "" : undefined}
+        data-disabled={disabled ? "" : undefined}
         className={searchField({ className })}
         style={style}
         onFocus={handleFocus}
