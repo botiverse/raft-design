@@ -1,8 +1,8 @@
-## Unreleased
+## [0.119.3](https://github.com/botiverse/raft-design/compare/v0.119.2...v0.119.3) (2026-12-16)
 
 ### Fixed
 
-- **Pressing Play on a video no longer crashes the page in Safari**: `useVideoTime` read the element in its `getSnapshot`, and Safari extrapolates a playing video's `currentTime` from the clock on every read, so two reads in a row differed and React re-rendered until it threw "Maximum update depth exceeded" (minified error #185). It now reads the element only when it hears of a change (each animation frame while playing, a seek, a time or media event, a new frame shown while paused) and returns the value it kept in between. What it shows is unchanged.
+- **Pressing Play on a video no longer crashes the page in Safari**: `useVideoTime` read the element in its `getSnapshot`, and Safari extrapolates a playing video's `currentTime` from the clock on every read, so two reads in a row differed and React re-rendered until it threw "Maximum update depth exceeded" (minified error #185). It now reads the element only when it hears of a change (each animation frame while playing, a seek, a time or media event, a new frame shown while paused) and returns the value it kept in between. What it shows is unchanged. ([#1687](https://github.com/botiverse/raft-design/pull/1687))
   - Affects: every player that shows its time with `useVideoTime` (the scrubber, the timecode) in Safari and in WebKit on iOS. An app that worked around it by holding `currentTime` steady can drop the workaround.
 
 ## [0.119.2](https://github.com/botiverse/raft-design/compare/v0.119.1...v0.119.2) (2026-12-16)
