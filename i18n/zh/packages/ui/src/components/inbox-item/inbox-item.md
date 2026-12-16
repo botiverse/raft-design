@@ -1,7 +1,7 @@
 ---
 title: InboxItem
 summary: 在别处发生、需要这个人看到的事情所对应的一行（提及、审批、交接）；未读时带提醒圆点，所需的操作就在这一行里。
-sourceHash: 083ce5b9
+sourceHash: 14f6c75b
 ---
 
 # InboxItem
@@ -38,7 +38,7 @@ activity/compositions/activity-preview
   - `InboxItemSubtitle`：第二行上下文，比如 "Thread in #launch-week"。
   - `InboxItemBody` 或 `InboxItemMessage`：摘录，以 `InboxItemSender` 开头。
     - `InboxItemLocation`：消息列或任务在哪里，"#launch-week ·"，用 `foreground-hint`，放在 `InboxItemBody` 的开头、`InboxItemSender` 之前。可选；实验性，来自 `@botiverse/raft-ui/wip`。
-  - `InboxItemLine`：没有末尾列的紧凑行里摘录的那一行：摘录占满空间，后面是 `InboxItemMarks`。这一行因为它才进入这种布局，两行都占满整个宽度。可选；实验性，来自 `@botiverse/raft-ui/wip`。
+  - `InboxItemLine`：没有末尾列的紧凑行里摘录的那一行：摘录占满空间，后面是 `InboxItemMarks`。这一行因为它才进入这种布局，两行都占满整个宽度。在手机上，以及从 md 起列表窄于 380px 时，摘录最多占两行（[变体](#variants)）：这一行测量它的标记，摘录的第一行在标记前结束。可选；实验性，来自 `@botiverse/raft-ui/wip`。
   - `InboxItemMetadata`：任务、回复和提及的标签片。
   - `InboxItemHoverTarget`：包住带工具提示的徽标，让鼠标指针能触到它（其余文字会让指针穿透到触发按钮上）。点击它仍然会打开条目。
   - `InboxItemActions`：放在内容的最后，用在带 `InboxItemLine` 的紧凑行里。设了 `reveal="hover"` 时，它在这一行里垂直居中，`InboxItemContent` 让两行都在它前面结束，留出 `--inbox-item-actions-room`（用鼠标时 40px，触屏上 44px）：够放一个按钮。要放更多，在这一行上设这个变量。
@@ -81,9 +81,11 @@ inbox-item/compositions/thread-rows
 | 变体 | 用于 |
 | --- | --- |
 | 默认 | 需要阅读的条目：标题和摘录各最多 2 行，带元数据标签片 |
-| `density="compact"` | 对话列表：标题和最新消息各一行，旁边是 `InboxItemLeading` |
+| `density="compact"` | 对话列表：标题和最新消息各一行（在手机上，或列表窄于 380px 时，消息最多两行），旁边是 `InboxItemLeading` |
 
 在 `density="compact"` 中，用 `InboxItemLine` 搭的行（行布局）里，时间放在标题那一行的末尾，`InboxItemMarks` 放在最新消息那一行的末尾，各自只在自己那一行占位（[列表行里的时间](../../../../../design/patterns/lists.md#times-in-list-rows)）。仍在用 `InboxItemTrailing` 的行，在改用行布局之前，时间和标记仍放在那一列里，各自位于一行旁边。那里的未读数已经说明这一行未读，所以 `data-unread` 只让标题加粗，没有提醒圆点。已静音的对话不加 `data-unread`，并用一个静音标记代替它的未读数。
+
+在行布局里，最新消息可以占两行，第二行末尾是省略号，行随之高出这一行。在手机上，即 md（768px，行的内边距也在这里变）以下，不论多宽都可以，和 App 里手机上的 Activity 行一样（artin，2025-11-25，手机上的 Activity 行（方案 A，#proj-mobile:#372；示意图 https://app.raft.build/artifacts/LXfuG4PkKh33uSKTxomPEk））。从 md 起，只有列表比它默认的 380px 窄时才可以；从 380px 起它保持一行，所以桌面上的列表不会变长（[宽屏和窄屏](../../../../../design/patterns/lists.md#wide-and-narrow)）。时间留在标题那一行，标记留在消息第一行的末尾；消息的第二行占满内容的整个宽度。从 md 起，行按它自己的宽度判断，用容器查询，而不是窗口的宽度：380px 的列表里，行在内边距以内是 380 − 2 × (8 + 12) = 340px，桌面上用鼠标时是 380 − 2 × (8 + 8) = 348px。在每种密度下，开头的头像或图块都顶部对齐，顶边对齐标题那一行的顶边，而不是在整行里居中：在三行高的行里，居中的头像会落在标题和消息之间（artin，Jasper，2026-12-16，#proj-raft-ui:#371）。仍在用 `InboxItemTrailing` 的行，消息保持一行。
 
 ```example
 activity/compositions/activity-conversation-list
@@ -161,6 +163,7 @@ activity/compositions/activity-hover-actions
 - 在用 `InboxItemLine` 搭的行里，时间只放在第一行（在 `density="compact"` 中是标题那一行），状态标记（任务的状态、草稿标记、@ 贴纸、静音标记、未读数）放在第二行的末尾，第二行其余部分占满整个宽度（[列表行里的时间](../../../../../design/patterns/lists.md#times-in-list-rows)）。
 - 在按天分组的列表里，今天的行，以及不到 1 小时的行（即使在 Yesterday 下面），静止时显示时间（刚刚、3 分钟、2 小时；英文为 now、3m、2h）；更早的行，用鼠标时只在悬停或键盘聚焦时显示钟点时间，在触屏上静止时就显示；并在每一行触发器的名称里用文字说出时间（[列表行里的时间](../../../../../design/patterns/lists.md#times-in-list-rows)）。
 - 把消息列或任务所在的地方放在摘录前面，"#launch-week ·"，放在 `InboxItemLocation` 里：用 `foreground-hint`，让视线落在谁说了话、说了什么上。在单行的行里，它不单独截断：这一行唯一的省略号结束这一行，和以前一样。以前它在 60% 处单独截断时，在带状态和计数的手机行里，"#launch-week" 这样短的名字也会丢掉字母，消息只剩下一个省略号。在未读的行里，不论消息用什么颜色，地方仍用提示色（artin，2026-12-01，#proj-mobile:08ad599e）。
+- 在用 `InboxItemLine` 搭的紧凑行里，在手机上不论多宽（artin，2025-11-25，手机上的 Activity 行（方案 A，#proj-mobile:#372；示意图 https://app.raft.build/artifacts/LXfuG4PkKh33uSKTxomPEk）），以及从 md 起列表窄于 380px 时，让最新消息最多占两行，绝不占三行；时间留在标题那一行，标记留在消息第一行的末尾，消息的第二行占满整个宽度。从 md 起，从 380px 开始保持一行。在每一行、每个宽度下，开头的视觉元素都顶部对齐到标题那一行（[变体](#variants)；artin，Jasper，2026-12-16，#proj-raft-ui:#371）。
 - 行宽不到 360px 时，状态只显示它的颜色标记，文字放进工具提示和触发器的名称里（[宽屏和窄屏](../../../../../design/patterns/lists.md#wide-and-narrow)）。行宽更大时，如果文字会让消息剩下的空间小于以下两者中较大的那个，也这样做：它的地方和发送者再加 4em（所说内容的头几个字和省略号），以及 10rem。在手机上的任务行里，"Waiting on you" 加一个计数曾让消息只剩 "#launch-week · Mira:…"，所说的内容一个字都没有。`InboxItemStatus`，或者 `InboxItemStatusWord` 旁边的 `InboxItemStatusPixel`，自己测量这一点，测量的是这一行，永远不是消息：消息的宽度是状态留给它的，所以以消息宽度为条件会来回切换（像素点把文字的空间让给消息，有了这些空间，文字又回来了）。这一行的内容变化时，它测量文字需要多少空间（其他标记、文字、地方和发送者，都按文字显示时算）；这一行改变尺寸时，它拿这一行的宽度和这个值比较，所以每个宽度只有一个结果。它用的是这一行静止时的宽度：悬停时显示的操作所占的空间会算回去，所以指向一行或选中一行，永远不会改变它的状态。
 - 有「谁」的时候，以「谁」开头：人或 Agent 的头像。系统发出的提示没有「谁」；见 [NotificationCenter](../notification-center/notification-center.md#anatomy)。
 - 频道里的消息列或任务的行，以放在 IconTile 里的消息列或任务自己的标记开头，徽标里放频道自己的图标。私信里的消息列或任务，以对方的头像开头，徽标里放消息列或任务的标记。永远不要给私信里的消息列用 `#` 图块或 `#` 徽标，也永远不要在消息列或任务的行上显示在线状态灯（[前置图像](#the-leading-image)）。

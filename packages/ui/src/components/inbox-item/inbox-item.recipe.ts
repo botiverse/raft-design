@@ -22,6 +22,9 @@ export const inboxItem = tv({
       "not-data-[density=compact]:has-data-[slot=inbox-item-trailing]:[--inbox-item-content-display:grid] not-data-[density=compact]:has-data-[slot=inbox-item-trailing]:[--inbox-item-content-end:-1]",
     ],
     itemTrigger: ["absolute inset-0 z-base outline-none"],
+    // Top-aligned in both densities, its top on the first line's (the
+    // title's, in a compact row): a row that grows to three lines keeps the
+    // avatar or tile beside the title, not centred (artin, Jasper, 2026-12-16).
     itemLeading: [
       "pointer-events-none relative z-raised flex size-avatar-column shrink-0 items-center justify-center",
     ],
@@ -105,10 +108,24 @@ export const inboxItem = tv({
       "shrink-0 whitespace-nowrap text-right tabular-nums",
       "font-mono text-mono-meta text-foreground-hint",
     ],
+    // On a phone, and from md up in a narrow list, the excerpt takes up to two
+    // lines (inbox-item.md#variants; the inbox-item-line-narrow variant):
+    // the line becomes a block and the marks sit at the end of its first line,
+    // out of flow; the text floats a spacer as wide as them (InboxItemLine
+    // measures them into --inbox-item-marks-room), so its second line runs
+    // the full width.
     itemLine: [
-      "group/inbox-item-line flex h-(--text-callout--line-height) min-w-0 items-center gap-2",
+      "group/inbox-item-line relative flex h-(--text-callout--line-height) min-w-0 items-center gap-2",
       "*:not-data-[slot=inbox-item-marks]:min-w-0 *:not-data-[slot=inbox-item-marks]:flex-1",
       "*:data-[slot=inbox-item-marks]:empty:hidden",
+      "inbox-item-line-narrow:block inbox-item-line-narrow:h-auto",
+      "inbox-item-line-narrow:*:data-[slot=inbox-item-marks]:absolute inbox-item-line-narrow:*:data-[slot=inbox-item-marks]:top-0 inbox-item-line-narrow:*:data-[slot=inbox-item-marks]:right-0",
+    ],
+    // The excerpt's text in an InboxItemLine. The spacer floats in an inline
+    // box, not in the clamped paragraph: WebKit's -webkit-box makes a float
+    // that is its own child a line of its own.
+    itemLineText: [
+      "inbox-item-line-narrow:before:float-right inbox-item-line-narrow:before:h-(--text-callout--line-height) inbox-item-line-narrow:before:w-(--inbox-item-marks-room,0px)",
     ],
     // Inline in the excerpt's line: it doesn't cut on its own, so a short name
     // never loses letters while the message still has room; the line's one
@@ -148,7 +165,6 @@ export const inboxItem = tv({
     density: {
       compact: {
         item: [
-          "items-center",
           "has-data-[slot=inbox-item-line]:@container/inbox-item-row",
           "has-data-[slot=inbox-item-line]:[--inbox-item-content-end:-1]",
           "has-data-[slot=inbox-item-line]:pointer-fine:hover:[--inbox-item-actions-room:--spacing(10)] has-data-[slot=inbox-item-line]:pointer-fine:[:focus-within,[data-active=true],[data-popup-open],:has([data-popup-open])]:[--inbox-item-actions-room:--spacing(10)]",
@@ -169,8 +185,8 @@ export const inboxItem = tv({
           "group-data-[unread=true]/inbox-item:after:hidden",
         ],
         itemTimestamp: ["leading-5"],
-        itemBody: ["line-clamp-1", "mt-0"],
-        itemMessage: ["line-clamp-1", "mt-0"],
+        itemBody: ["line-clamp-1 inbox-item-line-narrow:line-clamp-2", "mt-0"],
+        itemMessage: ["line-clamp-1 inbox-item-line-narrow:line-clamp-2", "mt-0"],
       },
     },
     reveal: {

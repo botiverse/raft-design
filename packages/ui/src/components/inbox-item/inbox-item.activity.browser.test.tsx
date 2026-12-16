@@ -333,8 +333,32 @@ it("runs both lines of a compact row with no trailing column to the row's inner 
   expect(rect("marks").bottom).toBeLessThanOrEqual(rect("line").bottom);
   expect(rect("heading").bottom).toBeLessThanOrEqual(rect("line").top);
   expect(rect("title").right).toBeLessThanOrEqual(rect("time").left);
-  expect(rect("body").right).toBeLessThanOrEqual(rect("marks").left);
+  // The excerpt's first line ends short of the marks. On a phone it takes up
+  // to two lines (inbox-item.narrow.browser.test.tsx), its second running the
+  // full width, so its first line is read, not its box, once the line has
+  // measured its marks (a ResizeObserver, before the first paint).
+  await frames();
+  expect(firstLineRight("body")).toBeLessThanOrEqual(rect("marks").left);
 });
+
+/** How far right the letters of an element's first line run (a space a line wraps at hangs past it). */
+function firstLineRight(id: string) {
+  const walker = document.createTreeWalker(screen.getByTestId(id), NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  const letters: DOMRect[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.textContent ?? "";
+    for (let i = 0; i < text.length; i += 1) {
+      if (/\s/.test(text[i]!)) continue;
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      const r = range.getBoundingClientRect();
+      if (r.width > 0) letters.push(r);
+    }
+  }
+  const top = Math.min(...letters.map((r) => r.top));
+  return Math.max(...letters.filter((r) => r.top < top + 10).map((r) => r.right));
+}
 
 it("lets an empty InboxItemMarks give the excerpt the whole line", async () => {
   render(
@@ -353,9 +377,11 @@ it("lets an empty InboxItemMarks give the excerpt the whole line", async () => {
   expect(rect("body").right).toBe(rect("line").right);
 });
 
-// A thread's place before its excerpt, "#launch-week ·", in the one-line row.
+// A thread's place before its excerpt, "#launch-week ·", in the excerpt's line.
 // A product may draw an unread row's message in foreground: the row here does
-// it with a class, and the place keeps its own hint.
+// it with a class, and the place keeps its own hint. On a phone the excerpt
+// takes up to two 20px lines (inbox-item.narrow.browser.test.tsx): LONG takes
+// both.
 function LocationRow({ unread, channel = "launch-week" }: { unread?: boolean; channel?: string }) {
   return (
     <div className="w-[440px]">
@@ -389,10 +415,10 @@ it("draws a thread's place in hint on the excerpt's baseline, and keeps it hint 
   expect(color("location")).toBe(color("hint"));
   expect(color("body")).not.toBe(color("hint"));
   // An empty inline-block sits on its line's baseline: the place's text and
-  // the message's share one, and the line keeps its 20px.
+  // the message's share one, and the line keeps its two 20px lines.
   expect(rect("location-baseline").top).toBe(rect("text-baseline").top);
-  expect(rect("body").height).toBe(20);
-  expect(rect("line").height).toBe(20);
+  expect(rect("body").height).toBe(40);
+  expect(rect("line").height).toBe(40);
   cleanup();
 
   render(<LocationRow unread />);
@@ -408,12 +434,13 @@ it("keeps the place whole: it doesn't cut on its own, the message follows it, an
   // "#launch-week ·" then 4px, then the sender: a narrow row with marks no
   // longer cuts a short name and leaves the message only an ellipsis.
   expect(rect("text-baseline").left).toBeGreaterThan(rect("location").right);
-  expect(rect("line").height).toBe(20);
+  expect(rect("line").height).toBe(40);
   cleanup();
 
+  // However long the place, the excerpt keeps to its two lines.
   render(<LocationRow channel={"very-long-channel-name-".repeat(6)} />);
-  expect(rect("body").height).toBe(20);
-  expect(rect("line").height).toBe(20);
+  expect(rect("body").height).toBe(40);
+  expect(rect("line").height).toBe(40);
 });
 
 it("centres a hover-revealed Done on the row; the time and marks stay and move over by its width", async () => {
