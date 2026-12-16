@@ -57,6 +57,7 @@ test("a compact skeleton with line has no trailing column: the time ends the hea
     "skeleton",
     "inbox-item-line",
     "inbox-item-body",
+    "inbox-item-line-text",
     "skeleton",
   ]);
 });

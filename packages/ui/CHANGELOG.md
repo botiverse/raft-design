@@ -2,6 +2,11 @@
 
 ### Changed
 
+- **InboxItem previews take two lines in a narrow list; the leading visual is top-aligned**: in a compact row built from `InboxItemLine`s, in a list narrower than its default 380px, the latest message may wrap to a second line, ending in an ellipsis there, and the row grows by that line; from 380px it stays one line. The time stays on the title's line, the marks at the end of the message's first line, and the message's second line runs the content's full width. The row decides by its own width (a container query), not the window's. `InboxItemLeading` is top-aligned on the title's line in every density, where `density="compact"` used to centre the row on it. A row that keeps `InboxItemTrailing` stays one line.
+  - Why: in a list about 320px wide, such as on a small tablet in portrait, one line of a Chinese preview showed only about 10 characters; and in a three-line row a centred avatar sits between the title and the message.
+  - Affects: the switch is at 340px inside the row's padding (380 − 2 × (8 + 12)), 348px with a mouse on a desktop (380 − 2 × (8 + 8)); a narrow compact row with a long message is 76px tall instead of 56px; `InboxItemBody` and `InboxItemMessage` inside an `InboxItemLine` render their children in a `span[data-slot=inbox-item-line-text]`, and `InboxItemLine` sets `--inbox-item-marks-room` on itself.
+  - Docs: https://raft-design.botiverse.build/components/inbox-item/#variants
+
 - **FitToolbarSearch rests on a seam outline, like the filters beside it**: at rest the search field of a list's toolbar has a 1px `line-seam` outline, as `PickerTriggerButton` does, instead of a form field's 1.5px `line-field` border; it stays the same height and nothing inside it moves. Focused, invalid (`data-invalid`) or disabled it keeps `InputGroup`'s own states: the `line-field` border with the focus ring, `danger-strong`, the disabled border. `InputGroup` itself is unchanged.
   - Why: in dark mode `line-field` is as light as `line-strong`, so a search at rest looked focused next to its pickers; a list toolbar's search is a filter, so it now follows the filters' outline rather than the form field's border.
   - Affects: `FitToolbarSearch` at rest, border `line-field` 1.5px → `line-seam` 1px (an inset outline over a transparent 1.5px border).

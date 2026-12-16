@@ -47,6 +47,24 @@
    class, so it costs WebKit no ancestor dependency on unrelated elements. */
 @custom-variant keyboard (&:not(:where(:root[data-input-modality="pointer"] *)));
 
+/* An InboxItem row with InboxItemLine in a list narrower than the list's
+   default width, 380px (inbox-item.md#variants; artin, Jasper, 2026-12-16,
+   #proj-raft-ui:#371). The row runs the list's full width and names itself
+   `inbox-item-row`; a container query sees its content box, the list less
+   the cell's 8px inset and its padding inside the shape on each side
+   (lib/list-cell.ts): 380 - 2 * (8 + 12) = 340px, and with a mouse on a
+   desktop, where the padding is 8px, 380 - 2 * (8 + 8) = 348px. */
+@custom-variant inbox-item-line-narrow {
+  @container inbox-item-row (width < 340px) {
+    @slot;
+  }
+  @media (width >= 48rem) and (pointer: fine) {
+    @container inbox-item-row (width < 348px) {
+      @slot;
+    }
+  }
+}
+
 /* A trigger while the popup it opened floats over the page: a popover, a
    menu, a dialog or a sheet (design/foundations/states.md#open). Read from
    the trigger's own ARIA, which Base UI's Popover, Menu, Dialog and Drawer
