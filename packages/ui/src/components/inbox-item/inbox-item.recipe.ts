@@ -108,7 +108,8 @@ export const inboxItem = tv({
       "shrink-0 whitespace-nowrap text-right tabular-nums",
       "font-mono text-mono-meta text-foreground-hint",
     ],
-    // In a narrow list the excerpt takes up to two lines (inbox-item.md#variants):
+    // On a phone, and from md up in a narrow list, the excerpt takes up to two
+    // lines (inbox-item.md#variants; the inbox-item-line-narrow variant):
     // the line becomes a block and the marks sit at the end of its first line,
     // out of flow; the text floats a spacer as wide as them (InboxItemLine
     // measures them into --inbox-item-marks-room), so its second line runs

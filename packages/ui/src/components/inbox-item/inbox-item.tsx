@@ -50,9 +50,9 @@ function openItemFrom(event: ReactMouseEvent<HTMLElement>) {
  * visual's top on the title's line, and the trailing column set on the same
  * two 20px lines (a conversation list). With `InboxItemLine` in place of the
  * column both lines run the full width: the time at the end of the heading,
- * the marks at the end of the line; in a list narrower than 380px the excerpt
- * takes up to two lines, the second running the full width. Leave it unset
- * for the default two-line rows.
+ * the marks at the end of the line; on a phone, and from md up in a list
+ * narrower than 380px, the excerpt takes up to two lines, the second running
+ * the full width. Leave it unset for the default two-line rows.
  */
 export type InboxItemDensity = "compact";
 
@@ -294,10 +294,10 @@ export function InboxItemTimestamp({
  * nothing in them take no room. Its presence is what puts the row in this
  * layout: both lines run the full width, and `InboxItemActions` with
  * `reveal="hover"`, last in `InboxItemContent`, centres on the row while both
- * lines end short of it. In a list narrower than 380px (the row narrower
- * than 340px inside its padding) the excerpt takes up to two lines: the marks
- * end the first and the second runs the full width. A row without it stays
- * as it is.
+ * lines end short of it. On a phone (below md), and from md up in a list
+ * narrower than 380px (the row narrower than 340px inside its padding), the
+ * excerpt takes up to two lines: the marks end the first and the second runs
+ * the full width. A row without it stays as it is.
  */
 export type InboxItemLineProps = useRender.ComponentProps<"div">;
 export function InboxItemLine({ className, render, ...props }: InboxItemLineProps) {
@@ -319,8 +319,8 @@ export function InboxItemLine({ className, render, ...props }: InboxItemLineProp
 
 /**
  * Writes the room the line's marks take, their width and the line's gap, as
- * `--inbox-item-marks-room` on the line, and 0px while they are empty: in a
- * narrow list, where the excerpt takes two lines, its text floats a spacer as
+ * `--inbox-item-marks-room` on the line, and 0px while they are empty: where
+ * the excerpt takes two lines (a phone, a narrow list), its text floats a spacer as
  * wide as that on its first line, so the marks end that line and the second
  * runs the full width. Written only when it changes.
  */

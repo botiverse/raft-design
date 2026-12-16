@@ -20,7 +20,11 @@ import {
 // 320): the excerpt of a row with InboxItemLine takes up to two lines, the
 // marks end the first and the second runs the full width; the leading visual
 // is top-aligned on the title's line in every row (artin, Jasper, 2026-12-16,
-// #proj-raft-ui:#371). Measured in a real browser.
+// #proj-raft-ui:#371). On a phone, below md, it always takes up to two lines,
+// whatever the width (artin, 2025-11-25, the phone Activity row, option A,
+// #proj-mobile:#372). Measured in a real browser, at a phone's width unless a
+// test says otherwise; from md up the type is a step larger, so a test there
+// reads the excerpt's line height.
 
 const it = test.skipIf(typeof window === "undefined");
 
@@ -137,18 +141,39 @@ it("lets a long excerpt take two lines, and no more, in a list narrower than 380
   expectTimeAndMarksInPlace();
 });
 
-it("switches at the list's default width: two lines at 379px, one at 380px", async () => {
-  render(<LineRow list={379} />);
-  expect(rect("body").height).toBe(40);
-  cleanup();
+/** Touch, as a tablet's: the call stays in this file (touch-emulation.gate.test.ts). */
+async function setCoarsePointer(enabled: boolean) {
+  const { cdp } = await import("vite-plus/test/browser/context");
+  await cdp().send("Emulation.setEmulatedMedia", {
+    features: [{ name: "pointer", value: enabled ? "coarse" : "" }],
+  });
+  await cdp().send("Emulation.setTouchEmulationEnabled", { enabled, maxTouchPoints: 1 });
+}
 
-  render(<LineRow list={380} />);
-  expect(rect("body").height).toBe(20);
-  expect(rect("line").height).toBe(20);
-  expect(rect("row").height).toBe(56);
-  expect(rect("body").right).toBeLessThanOrEqual(rect("marks").left);
-  expectLeadingOnTitle();
-  expectTimeAndMarksInPlace();
+const lineHeight = () => Number.parseFloat(getComputedStyle(screen.getByTestId("body")).lineHeight);
+
+it("switches at the list's default width on a tablet by touch: two lines at 379px, one at 380px", async () => {
+  const { page } = await import("vite-plus/test/browser/context");
+  await page.viewport(1024, 800);
+  try {
+    await setCoarsePointer(true);
+    // A touch screen's 12px padding: 379 - 2 * (8 + 12) = 339px inside it.
+    render(<LineRow list={379} />);
+    await frame();
+    expect(rect("leading").left - rect("row").left).toBe(20);
+    expect(rect("body").height).toBe(2 * lineHeight());
+    cleanup();
+
+    render(<LineRow list={380} />);
+    await frame();
+    expect(rect("body").height).toBe(lineHeight());
+    expect(rect("line").height).toBe(lineHeight());
+    expect(rect("body").right).toBeLessThanOrEqual(rect("marks").left);
+    expectLeadingOnTitle();
+  } finally {
+    await page.viewport(480, 800);
+    await setCoarsePointer(false);
+  }
 });
 
 it("keeps a short excerpt on one line in a narrow list", async () => {
@@ -229,15 +254,61 @@ it("switches at 380px with a mouse on a desktop too, where the row's padding is 
     await frame();
     // 379 - 2 * (8 + 8) = 347px inside the padding: narrow.
     expect(rect("leading").left - rect("row").left).toBe(16);
-    const lineHeight = Number.parseFloat(getComputedStyle(screen.getByTestId("body")).lineHeight);
-    expect(rect("body").height).toBe(2 * lineHeight);
+    expect(rect("body").height).toBe(2 * lineHeight());
     cleanup();
 
     render(<LineRow list={380} />);
     await frame();
-    expect(rect("body").height).toBe(
-      Number.parseFloat(getComputedStyle(screen.getByTestId("body")).lineHeight),
+    expect(rect("body").height).toBe(lineHeight());
+    expect(rect("body").right).toBeLessThanOrEqual(rect("marks").left);
+    expectLeadingOnTitle();
+  } finally {
+    await page.viewport(480, 800);
+  }
+});
+
+it("on a phone lets a long excerpt take two lines at any width, and keeps a short one on one", async () => {
+  const { page } = await import("vite-plus/test/browser/context");
+  await page.viewport(430, 932);
+  try {
+    // 430 - 2 * (8 + 12) = 390px inside the padding: wider than the list rule's 340.
+    render(<LineRow list={430} />);
+    await frame();
+    expect(rect("body").height).toBe(40);
+    expect(rect("row").height).toBe(76);
+    const lines = shownLines("body");
+    expect(lines.map(([top]) => top)).toEqual([0, 1]);
+    expect(lines[0][1]).toBeLessThanOrEqual(rect("marks").left);
+    expect(lines[1][1]).toBeGreaterThan(rect("marks").left);
+    expectLeadingOnTitle();
+    expectTimeAndMarksInPlace();
+    cleanup();
+
+    render(<LineRow list={430} preview="Ship it." />);
+    await frame();
+    expect(rect("body").height).toBe(20);
+    expect(rect("row").height).toBe(56);
+    expectTimeAndMarksInPlace();
+    cleanup();
+
+    // A compact row with a trailing column keeps its excerpt on one line.
+    render(
+      <div style={{ width: 430 }}>
+        <InboxItem density="compact">
+          <InboxItemContent>
+            <InboxItemHeading>
+              <InboxItemTitle>launch-week</InboxItemTitle>
+            </InboxItemHeading>
+            <InboxItemBody data-testid="body">{LONG}</InboxItemBody>
+          </InboxItemContent>
+          <InboxItemTrailing>
+            <InboxItemTimestamp>2m</InboxItemTimestamp>
+            <InboxItemMarks>3</InboxItemMarks>
+          </InboxItemTrailing>
+        </InboxItem>
+      </div>,
     );
+    expect(rect("body").height).toBe(20);
   } finally {
     await page.viewport(480, 800);
   }
