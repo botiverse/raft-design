@@ -196,7 +196,7 @@ These add to the shared breakpoints in [Responsive layout](../../patterns/respon
 | Situation | Layout |
 | --- | --- |
 | Below 768px | Don't open the first channel automatically: Home comes first. From 768px, the root of a server opens its first channel |
-| The Search and Activity results list | 380px, resizable from 320px to 640px, one width at every desktop width ([Spacing](../../foundations/spacing.md#resizing-columns)) |
+| The Search and Activity results list | 380px, resizable from 320px to 640px, one width at every desktop width ([Spacing](../../foundations/spacing.md#resizing-columns)). With an item open it folds away rather than squeeze the item below its columns' minimums, and on a touch tablet in portrait it always folds then ([A list beside the item it opened](../../patterns/responsive.md#a-list-beside-the-item-it-opened)) |
 
 ### Pull to refresh
 
