@@ -62,3 +62,40 @@ describe("useVideoPlayback and useVideoTime", () => {
     expect(renders.player).toBe(settled);
   });
 });
+
+describe("useVideoTime in Safari", () => {
+  it("does not loop when every read of currentTime differs", () => {
+    // Safari extrapolates a playing video's currentTime from the clock on each read.
+    function Drifting() {
+      const { ref, ...playback } = useVideoPlayback();
+      return (
+        <>
+          <video
+            ref={(element) => {
+              if (element) {
+                let time = 0;
+                Object.defineProperty(element, "currentTime", {
+                  configurable: true,
+                  get: () => (time += 0.001),
+                  set: (value: number) => {
+                    time = value;
+                  },
+                });
+              }
+              ref(element);
+            }}
+          />
+          <Time playback={playback} />
+        </>
+      );
+    }
+    const { container } = render(<Drifting />);
+    const video = container.querySelector("video")!;
+    const before = renders.time;
+    act(() => {
+      video.dispatchEvent(new Event("timeupdate"));
+    });
+    expect(renders.time - before).toBeLessThan(5);
+    expect(Number(container.querySelector("output")?.textContent)).toBeGreaterThan(0);
+  });
+});

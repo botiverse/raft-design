@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useRef, useSyncExternalStore } from "react";
 import { videoFrameTime, watchPresentedFrame } from "./presented-frame";
 import type { VideoPlayback } from "./use-video-playback";
 
@@ -18,9 +18,34 @@ export function useVideoTime(
 ) {
   const { element, frameRate = FALLBACK_FRAME_RATE } = playback;
 
+  // Read the element only when the subscription hears of a change, and keep the value: Safari
+  // extrapolates a playing video's `currentTime` from the clock on every read, so a getSnapshot
+  // that read the element would differ each call and useSyncExternalStore would re-render until
+  // React gives up (#185).
+  const read = useCallback(() => {
+    if (!element) return 0;
+    // Played to the end, the length: the last frame's start would leave the time and the scrubber
+    // a frame short of the end. A step or a comment still goes from the last frame (getCurrentTime).
+    return element.ended ? element.currentTime : videoFrameTime(element, frameRate);
+  }, [element, frameRate]);
+  const snapshot = useRef<{ read: () => number; value: number } | null>(null);
+  const current = useCallback(() => {
+    if (snapshot.current?.read !== read) snapshot.current = { read, value: read() };
+    return snapshot.current;
+  }, [read]);
+
   const subscribe = useCallback(
-    (onChange: () => void) => {
+    (notify: () => void) => {
       if (!element) return () => {};
+      const onChange = () => {
+        const kept = current();
+        const next = read();
+        if (Object.is(next, kept.value)) return;
+        kept.value = next;
+        notify();
+      };
+      // The time may have moved between render and subscribe.
+      onChange();
       const view = element.ownerDocument.defaultView;
       let frame = 0;
       const tick = () => {
@@ -53,18 +78,10 @@ export function useVideoTime(
         element.removeEventListener("ended", stop);
       };
     },
-    [element],
+    [element, read, current],
   );
 
-  const getSnapshot = useCallback(
-    // Played to the end, the length: the last frame's start would leave the time and the scrubber
-    // a frame short of the end. A step or a comment still goes from the last frame (getCurrentTime).
-    () => {
-      if (!element) return 0;
-      return element.ended ? element.currentTime : videoFrameTime(element, frameRate);
-    },
-    [element, frameRate],
-  );
+  const getSnapshot = useCallback(() => current().value, [current]);
 
   return useSyncExternalStore(subscribe, getSnapshot, () => 0);
 }
