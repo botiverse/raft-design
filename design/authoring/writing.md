@@ -99,7 +99,7 @@ Use one term per concept, everywhere. These are the system's terms.
 | --- | --- |
 | destination | A top-level place in a product (Home, Tasks, Members, Settings). |
 | top-level page | The page a destination opens on a phone; it shows the tab bar. |
-| pushed page | A page opened from another page; it covers the tab bar and has a Back button. |
+| pushed page | A page opened from another page; it has a Back button and, on a phone, covers the tab bar. |
 | rail | The leftmost desktop column of destinations. |
 | tab bar | The phone's bottom row of destinations. |
 | top bar | The bar at the top of a phone page. |
