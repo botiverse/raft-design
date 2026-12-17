@@ -18,13 +18,13 @@ web-top-bar/web-top-bar
 
 ## When to use
 
-| Situation                                                                               | Use                                                  |
-| --------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| The top of the desktop layout on the web, from 768px                                    | WebTopBar                                            |
-| The desktop app's title bar, at every width                                             | WebTopBar                                            |
-| The top of a pane: a conversation, a side panel, a drawer                               | [Panel](../panel/panel.md)'s `PanelHeader`           |
-| The top of a top-level page on a phone                                                  | `PanelSectionHeader` ([Panel](../panel/panel.md))    |
-| The desktop layout without the top bar (the apps' desktop mode, a server's public page) | The rail header ([AppRail](../app-rail/app-rail.md)) |
+| Situation                                                                               | Use                                                                                                                                                                                                   |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The top of the desktop layout on the web, from 768px                                    | WebTopBar                                                                                                                                                                                             |
+| The desktop app's title bar, at every width                                             | WebTopBar                                                                                                                                                                                             |
+| The top of a pane: a conversation, a side panel, a drawer                               | [Panel](../panel/panel.md)'s `PanelHeader`                                                                                                                                                            |
+| The top of a top-level page on a phone                                                  | `PanelSectionHeader` ([Panel](../panel/panel.md))                                                                                                                                                     |
+| The desktop layout without the top bar (the apps' desktop mode, a server's public page) | The rail header ([AppRail](../app-rail/app-rail.md)); a foldable phone's inner screen held sideways has neither ([Page structure](../../../../../design/patterns/page-structure.md#the-inner-screen)) |
 
 ## Anatomy
 

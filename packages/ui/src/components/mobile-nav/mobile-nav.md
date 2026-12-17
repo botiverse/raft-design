@@ -70,19 +70,19 @@ The popover's rows are the product's: the server list as the switcher has it ([S
 
 ## The vertical tab bar
 
-On a foldable phone's outer screen, the tab bar stands at the bottom of the system's column, on the side of the screen ([Page structure](../../../../../design/patterns/page-structure.md#foldable-phones)). The iOS app's is the system's own tab bar, turned upright by the system; these rules hold for any tab bar drawn there.
+On a foldable phone's outer screen, and on its inner screen held sideways, the tab bar stands at the bottom of the system's column, on the side of the screen ([Page structure](../../../../../design/patterns/page-structure.md#foldable-phones)). The iOS app's is the system's own tab bar, turned upright by the system; these rules hold for any tab bar drawn there.
 
 - Keep the order, first at the top: in Raft Chat, Home, Activity, the person's first place, Search, then the server.
 - Show the icons only: the column has no room for labels. Keep each label as the item's accessible name, the server tab's server name included, with the dot when there is one ("Raft HQ, another server has unread items").
 - Wrap only the icon in the selected sticker, as in the bar ([States](#states)).
 - Make every target at least 44×44pt, with the hit area rather than a bigger icon, counting the space between stacked icons.
 - Open the server tab's popover beside the tab, toward the content: its bottom edge level with the tab's, 8px from the column's inner edge, at most 60% of the screen's height, with the same exception for one whole server row. There is no room above the tab in a column.
-- Show it on top-level pages only; a pushed page's column has Back instead. It hides while the keyboard is open, as below.
+- Show it on pushed pages too, under Back and the page's actions: the column has the height for both. A tab pressed on a pushed page returns to that tab's top-level page. Back, the tabs, the page's actions and ⋯ share at most 8 slots, Back and the tabs first ([Page structure](../../../../../design/patterns/page-structure.md#foldable-phones)). It hides while the keyboard is open, as below.
 
 ## Behavior
 
 - Hide the bar while the on-screen keyboard is open. Pinned above the keyboard, it would cover the field being typed in and the composer. When the keyboard closes, bring the bar back with the platform's default transition, not an instant jump, so people can see the navigation return rather than wonder where it went.
-- Show the bar only on top-level pages: a page with Back never shows it ([Navigation](../../../../../design/patterns/navigation.md#going-back)). Pushed pages cover it; menus, dialogs and bottom sheets leave it as it is.
+- Show the bar only on top-level pages: a page with Back never shows it ([Navigation](../../../../../design/patterns/navigation.md#going-back)). The vertical tab bar in a foldable phone's column is the exception ([The vertical tab bar](#the-vertical-tab-bar)). Pushed pages cover it; menus, dialogs and bottom sheets leave it as it is.
 - Keep the bar in place while a page scrolls. Don't hide it on scroll: it is how people know where they are.
 - An item switches when the finger lifts, so a tap while the page is still momentum-scrolling switches tabs at once ([Switching on finger lift](../../../../../design/patterns/navigation.md#switching-on-finger-lift)).
 - Tapping the selected item scrolls its page to the top, and on Search focuses the field. On a Raft App's item it opens the App's actions as a menu rising above the item, titled with the App's name: Raft can't scroll the App's page. Each tab keeps its page's scroll position and filters while another tab is open ([Navigation](../../../../../design/patterns/navigation.md#going-back)).
