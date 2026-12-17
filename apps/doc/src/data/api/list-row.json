@@ -161,6 +161,21 @@
     ]
   },
   {
+    "name": "ListRowGroupHeading",
+    "entry": "@botiverse/raft-ui",
+    "description": "The heading over a `ListRowGroup`, such as Runs on or About: an `h3` in the group-heading type (`text-footnote` 700, `foreground-hint`), 8px from its words to the group under it. Put it right before the group; pass `render` for another level (`<h2 />`) and `id` to name a `section` by it.",
+    "native": true,
+    "props": [
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
     "name": "ListRowIcon",
     "entry": "@botiverse/raft-ui",
     "description": "A 20px leading icon in ink-3: entry rows and settings. On an action row (`action`, or a risk tone) it is 18px, a labelled `lg` button's icon; with a risk tone it takes the title's color.",

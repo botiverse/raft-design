@@ -38,6 +38,7 @@ list-row/compositions/conversations
   - A second `ListRowBottom`: one more line for a live state that changes while the row is on screen, such as what a running Worker did last ("Last output 24m ago (files) · last action 40s ago (Bash)"). Optional. Three lines of text is the most a row holds: a fact that does not tell whether the thing is moving or stuck (a process's CPU and memory, a machine's load) goes in the detail the row opens, not on another line (Kirby, 2026-12-04, slock #18277). So a row with a live line has no `ListRowSubtitle`. While the list loads, its `ListRowSkeleton` is the two-line row: the live line comes with the row's data.
 - Trailing: a setting's `ListRowValue` and `ListRowChevron`, or a [Switch](../switch/switch.md). Optional.
 - `ListRowGroup`: an inset group that wraps rows in a card. Optional. A section can hold more than one ([More than one group in a section](#more-than-one-group-in-a-section)).
+- `ListRowGroupHeading`: the heading over a group, such as Runs on or About on an agent's profile. An `h3` unless you pass `render`. Optional ([Group headings](#group-headings)).
 - `ListRowSkeleton`: a row that stands in for a `ListRow` while the list loads ([Loading](#loading)). Optional; experimental, from `@botiverse/raft-ui/wip`.
 
 In a `plain` row, both ends center on the whole row, with or without a description: the leading icon, avatar or tile, and the trailing value, chevron, switch, checkbox, radio or button. A setting reads as one unit, and its controls belong to the whole row, not to the title. Each keeps its size, and the row is its padding and its tallest part: 54px on a phone with a switch and a title alone ([Alignment](../../../../../design/foundations/alignment.md#a-control-and-its-label)).
@@ -162,14 +163,19 @@ list-row/compositions/people
 
 ### Group headings
 
-A group of rows can have a heading above it, such as Channels.
+A group of rows can have a heading above it, such as Channels, or Runs on and About on an agent's profile. Put `ListRowGroupHeading` right before the `ListRowGroup`, and wrap the two in a `section` labelled by the heading's `id` when the page has several.
 
-- Write it in sentence case, in `text-footnote` at weight 700 and `foreground-hint` ([Typography](../../../../../design/foundations/typography.md#casing)).
+- Write it in sentence case. `ListRowGroupHeading` sets it in `text-footnote` at weight 700 and `foreground-hint`, the type of every group heading ([Typography](../../../../../design/foundations/typography.md#casing)), so don't draw it with `Text.Sans size="group"` and a margin of your own.
+- It stands 8px from its words to the group's card, the same space a heading keeps from the first shape in a list of rows ([Lists](../../../../../design/patterns/lists.md#structure)). It starts on the card's edge, not on the rows' content line as a heading over such a list does: a card group isn't one of those lists ([Lists](../../../../../design/patterns/lists.md#when-it-applies)), and the card's border is the shape it heads.
 - Add no hint beside or under it that only restates its name: Your preferences, not Your preferences with "Only for you". A hint goes there only when it tells people something the name doesn't, such as a limit ("Up to 30") ([Writing](../../../../../design/content/writing.md#principles)).
 - Make the heading a button with `aria-expanded` when the group can collapse, and show the number of rows when it is collapsed.
 - Put the group's action on the right as an ink text button that underlines on hover ([TextLink](../text-link/text-link.md)): Browse.
 
-raft-ui has no exported heading part for these lists yet.
+A heading that collapses its group, or that has an action beside it, is a row of its own you build around the heading: `ListRowGroupHeading` is the words only.
+
+```example
+list-row/compositions/group-heading
+```
 
 ## Accessibility
 

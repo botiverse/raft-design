@@ -40,6 +40,7 @@ const REVIEW: string[] = ["skills", "review"];
 const SKILLS: string[] = ["skills"];
 
 const ROOT: string[] = [];
+const ignoreStackChange = () => {};
 
 function Head({ title, back = true }: { title: string; back?: boolean }) {
   return (
@@ -117,6 +118,29 @@ test("shows the root alone, then a pushed page over it, the root kept and inert"
   expect(root.hasAttribute("data-below")).toBe(true);
   expect(root.hasAttribute("inert")).toBe(true);
   expect(current()!.hasAttribute("inert")).toBe(false);
+});
+
+test("a pushed page with its Back draws no warning; one without it does", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    render(<Profile initial={REVIEW} />);
+    expect(back().getAttribute("data-slot")).toBe("panel-action");
+    expect(warn).not.toHaveBeenCalled();
+    cleanup();
+    render(
+      <PanelStack stack={SKILLS} onStackChange={ignoreStackChange}>
+        <PanelStackPage>
+          <Head title="Ada" back={false} />
+        </PanelStackPage>
+        <PanelStackPage value="skills">
+          <Head title="Skills" back={false} />
+        </PanelStackPage>
+      </PanelStack>,
+    );
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("has no PanelStackBack"));
+  } finally {
+    warn.mockRestore();
+  }
 });
 
 test("Back pops one page with reason back", () => {

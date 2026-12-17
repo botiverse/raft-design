@@ -74,6 +74,9 @@ type Entry = {
 type Exiting = Entry & { exiting: true };
 
 const PAGE = '[data-slot="panel-stack-page"]';
+// Back keeps PanelAction's `data-slot="panel-action"`, which the header's edge
+// insets select, so it is found by an attribute of its own.
+const BACK = "[data-panel-stack-back]";
 /** How long a second Back or Escape waits for the first one's stack: a double tap, not a second decision. */
 const PENDING_POP_MS = 300;
 const HEADING = '[data-slot="panel-title"], h1, h2, h3, h4, h5, h6';
@@ -446,7 +449,7 @@ export function PanelStackPage({ className, children, ref, ...props }: PanelStac
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production" || depth === 0 || !isCurrent) return;
-    if (pageRef.current?.querySelector('[data-slot="panel-stack-back"]')) return;
+    if (pageRef.current?.querySelector(BACK)) return;
     console.warn(
       "raft-ui: a pushed PanelStackPage has no PanelStackBack. Start its PanelHeader with PanelStackBack, then the page's own title (panel-stack.md, Anatomy).",
     );
@@ -497,7 +500,7 @@ export function PanelStackBack({
     <PanelAction
       activateOnTouchEnd
       {...props}
-      data-slot="panel-stack-back"
+      data-panel-stack-back=""
       aria-label={ariaLabel ?? "Back"}
       onClick={handleClick}
     >

@@ -32,6 +32,7 @@ export const listRow = tv({
       "flex min-w-0 flex-col overflow-hidden",
       "rounded-container border border-line-hairline bg-layer-card text-foreground",
     ],
+    groupHeading: ["mt-0 mb-2", "font-sans text-footnote font-bold text-foreground-hint"],
     // The row owns its three inks and the parts read them, so the tone and the
     // disabled state are decided once, on the row: a tone never applies to a
     // disabled row, which greys everything.

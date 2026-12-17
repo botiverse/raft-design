@@ -667,6 +667,7 @@
       "ListRowChevron",
       "ListRowDescription",
       "ListRowGroup",
+      "ListRowGroupHeading",
       "ListRowIcon",
       "ListRowMeta",
       "ListRowSubtitle",
