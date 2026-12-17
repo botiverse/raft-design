@@ -1,3 +1,4 @@
+import { Accordion } from "@base-ui/react/accordion";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { ChevronRight } from "lucide-react";
@@ -328,4 +329,114 @@ export function ListRowChevron({ className, render, ...props }: ListRowChevronPr
     render,
     props: mergeProps<"span">(defaultProps, props),
   });
+}
+
+export type ListRowAccordionProps<Value = unknown> = Omit<
+  Accordion.Root.Props<Value>,
+  "className" | "loopFocus" | "orientation"
+> & {
+  className?: string;
+};
+
+/**
+ * A `ListRowGroup` whose rows expand in place (Base UI `Accordion.Root`): the
+ * same card, with `data-slot="list-row-group"`. One item is open at a time
+ * unless you pass `multiple`; `value`, `defaultValue` and `onValueChange` take
+ * the open items' values. Ordinary `ListRow`s may sit between the items.
+ */
+export function ListRowAccordion<Value = unknown>({
+  className,
+  ...props
+}: ListRowAccordionProps<Value>) {
+  const { group } = listRow();
+
+  return (
+    <Accordion.Root<Value> data-slot="list-row-group" className={group({ className })} {...props} />
+  );
+}
+
+export type ListRowAccordionItemProps = Omit<Accordion.Item.Props, "className"> & {
+  className?: string;
+};
+
+/**
+ * One row that expands in place: a `ListRowAccordionTrigger` and its
+ * `ListRowAccordionPanel`. It draws the settings line above it, as a `plain`
+ * row does, and `value` names it in the accordion's value.
+ */
+export function ListRowAccordionItem({ className, ...props }: ListRowAccordionItemProps) {
+  const { accordionItem } = listRow();
+
+  return (
+    <Accordion.Item
+      data-slot="list-row-accordion-item"
+      className={accordionItem({ className })}
+      {...props}
+    />
+  );
+}
+
+export type ListRowAccordionTriggerProps = Omit<Accordion.Trigger.Props, "className"> & {
+  className?: string;
+  /** The level of the heading that holds the trigger: 4 by default, one
+   *  under a `ListRowGroupHeading` (an `h3`). */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+};
+
+/**
+ * The row that opens its panel: a `plain` `ListRow` in a heading, a `button`
+ * with `aria-expanded`. Children as in any row (`ListRowIcon`, `ListRowBody`,
+ * `ListRowValue`); it draws the trailing `ListRowChevron` itself, which turns
+ * down while the panel is open (`data-panel-open`). Open draws no fill: the
+ * chevron is the one signal.
+ */
+export function ListRowAccordionTrigger({
+  className,
+  headingLevel = 4,
+  render,
+  children,
+  ...props
+}: ListRowAccordionTriggerProps) {
+  const { accordionHeader, accordionChevron } = listRow();
+  const Heading = `h${headingLevel}` as const;
+
+  return (
+    <Accordion.Header
+      data-slot="list-row-accordion-header"
+      className={accordionHeader()}
+      render={<Heading />}
+    >
+      <Accordion.Trigger
+        render={render ?? <ListRow variant="plain" />}
+        className={className}
+        {...props}
+      >
+        {children}
+        <ListRowChevron className={accordionChevron()} />
+      </Accordion.Trigger>
+    </Accordion.Header>
+  );
+}
+
+export type ListRowAccordionPanelProps = Omit<Accordion.Panel.Props, "className"> & {
+  className?: string;
+};
+
+/**
+ * What a row opens, right under it: it opens at once, with no height
+ * animation, and its content starts on the trigger's text (48px, past a 20px
+ * `ListRowIcon`; set `[--list-row-panel-start:16px]` on the item when the
+ * trigger has no icon), 16px from the right, with the settings inset under it
+ * and none above. A `region` labelled by its trigger.
+ */
+export function ListRowAccordionPanel({ className, ...props }: ListRowAccordionPanelProps) {
+  const { accordionPanel } = listRow();
+
+  return (
+    <Accordion.Panel
+      data-slot="list-row-accordion-panel"
+      className={accordionPanel({ className })}
+      {...props}
+    />
+  );
 }

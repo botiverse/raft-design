@@ -1,5 +1,9 @@
 export {
   ListRow,
+  ListRowAccordion,
+  ListRowAccordionItem,
+  ListRowAccordionPanel,
+  ListRowAccordionTrigger,
   ListRowBody,
   ListRowBottom,
   ListRowChevron,
@@ -14,6 +18,10 @@ export {
   ListRowValue,
 } from "./list-row";
 export type {
+  ListRowAccordionItemProps,
+  ListRowAccordionPanelProps,
+  ListRowAccordionProps,
+  ListRowAccordionTriggerProps,
   ListRowBodyProps,
   ListRowBottomProps,
   ListRowChevronProps,
