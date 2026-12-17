@@ -24,6 +24,28 @@ export function ListRowGroup({ className, render, ...props }: ListRowGroupProps)
   });
 }
 
+export type ListRowGroupHeadingProps = useRender.ComponentProps<"h3">;
+
+/**
+ * The heading over a `ListRowGroup`, such as Runs on or About: an `h3` in the
+ * group-heading type (`text-footnote` 700, `foreground-hint`), 8px from its
+ * words to the group under it. Put it right before the group; pass `render`
+ * for another level (`<h2 />`) and `id` to name a `section` by it.
+ */
+export function ListRowGroupHeading({ className, render, ...props }: ListRowGroupHeadingProps) {
+  const { groupHeading } = listRow();
+  const defaultProps: SlotElementProps<"h3"> = {
+    "data-slot": "list-row-group-heading",
+    className: groupHeading({ className }),
+  };
+
+  return useRender({
+    defaultTagName: "h3",
+    render,
+    props: mergeProps<"h3">(defaultProps, props),
+  });
+}
+
 export type ListRowProps = useRender.ComponentProps<"button"> &
   Pick<VariantProps<typeof listRow>, "variant"> & {
     /** For a place: something waits for you here (bold title, ink preview),

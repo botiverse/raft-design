@@ -10,6 +10,7 @@ import {
   ListRowChevron,
   ListRowDescription,
   ListRowGroup,
+  ListRowGroupHeading,
   ListRowIcon,
   ListRowMeta,
   ListRowSubtitle,
@@ -17,6 +18,7 @@ import {
   ListRowTop,
   ListRowValue,
 } from "./list-row";
+import { Text } from "../text";
 
 afterEach(cleanup);
 
@@ -484,5 +486,43 @@ describe("ListRow cell", () => {
   test("a display-only cell has no hover or press", () => {
     render(<ListRow cell interactive={false} data-testid="row" />);
     expect(screen.getByTestId("row").className).not.toContain("bg-fill-cell-hover");
+  });
+});
+
+describe("ListRowGroupHeading", () => {
+  test("is an h3 in the group-heading type, 8px over its group", () => {
+    render(
+      <section aria-labelledby="runs-on">
+        <ListRowGroupHeading id="runs-on">Runs on</ListRowGroupHeading>
+        <ListRowGroup>
+          <ListRow>Computer</ListRow>
+        </ListRowGroup>
+      </section>,
+    );
+    const heading = screen.getByRole("heading", { level: 3, name: "Runs on" });
+    expect(heading.getAttribute("data-slot")).toBe("list-row-group-heading");
+    expect(screen.getByRole("region", { name: "Runs on" })).toBeTruthy();
+    expect(classes(heading)).toEqual(expect.arrayContaining(["mt-0", "mb-2"]));
+  });
+
+  test("draws the same type as the hand-rolled Text.Sans size=group it replaces", () => {
+    render(
+      <>
+        <ListRowGroupHeading>About</ListRowGroupHeading>
+        <Text.Sans render={<h3 />} size="group">
+          Works in
+        </Text.Sans>
+      </>,
+    );
+    const type = (name: string) =>
+      classes(screen.getByRole("heading", { name }))
+        .filter((c) => /^(font-|text-)/.test(c))
+        .toSorted();
+    expect(type("About")).toEqual(type("Works in"));
+  });
+
+  test("takes another level with render", () => {
+    render(<ListRowGroupHeading render={<h2 />}>Runs on</ListRowGroupHeading>);
+    expect(screen.getByRole("heading", { level: 2, name: "Runs on" })).toBeTruthy();
   });
 });

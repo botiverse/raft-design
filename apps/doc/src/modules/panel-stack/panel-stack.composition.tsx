@@ -6,6 +6,7 @@ import {
   ListRowBody,
   ListRowChevron,
   ListRowGroup,
+  ListRowGroupHeading,
   ListRowTitle,
   ListRowValue,
   Panel,
@@ -59,9 +60,7 @@ export function PanelStackComposition() {
             <PanelScrollViewport>
               <PanelScrollContent>
                 <PanelSection>
-                  <Text.Sans render={<h3 />} size="group" className="mb-2">
-                    Runs on
-                  </Text.Sans>
+                  <ListRowGroupHeading>Runs on</ListRowGroupHeading>
                   <ListRowGroup>
                     <ListRow variant="plain" interactive={false}>
                       <ListRowBody>
