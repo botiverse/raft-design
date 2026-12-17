@@ -1,0 +1,84 @@
+[
+  {
+    "name": "PanelStack",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "Pages inside one panel: a root page and up to 2 pages pushed over it, each with its own head, body and, on the root only, footer. The caller owns the stack (`stack`, `onStackChange`), so the app can keep it in the URL and the browser's Back pops one page. A pushed page slides in from the end over its parent with `ease-slide`, and out again when popped (no motion with reduced motion); the parent stays mounted under it, so its scroll position is where the person left it. Pushing focuses the new page's title; popping gives focus back to what opened the page. Escape pops one page while focus is inside the stack, before the panel's own Escape closes it (panel.md, Rules).",
+    "native": true,
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The `PanelStackPage`s: the root (no `value`) and the pages that can be pushed.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "onStackChange",
+        "type": "(stack: string[], details: PanelStackChangeDetails) => void",
+        "required": true,
+        "description": "Called with the stack one page shorter when the person goes back with the pushed page's Back or Escape. Set your state to it, or, where the stack lives in the URL, go back in the history and let the URL set it.",
+        "from": "raft-ui"
+      },
+      {
+        "name": "stack",
+        "type": "readonly string[]",
+        "required": true,
+        "description": "The pages pushed over the root, first to last, by their `value`: `[]` shows the root, `[\"skills\", \"skill:review\"]` a skill inside Skills. At most 2 (panel-stack.md, Rules).",
+        "from": "raft-ui"
+      }
+    ]
+  },
+  {
+    "name": "PanelStackBack",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "Back, first in a pushed page's `PanelHeader`: pops one page. An `arrow-left` `PanelAction` named \"Back\", that goes back when the finger lifts (navigation.md, \"Switching on finger lift\"); never a chevron (panel.md, \"Phone top bars\").",
+    "native": true,
+    "props": [
+      {
+        "name": "activateOnTouchEnd",
+        "type": "boolean",
+        "required": false,
+        "description": "Activate when the finger lifts instead of on the click after it, so a tap that stops a scrolling page still acts. Give it to Back, the header's navigation; not to actions that change things (design/patterns/navigation.md#switching-on-finger-lift).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "focusableWhenDisabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the button should be focusable when disabled.",
+        "from": "base-ui"
+      },
+      {
+        "name": "nativeButton",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop. Set to `false` if the rendered element is not a button (for example, `<div>`).",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "PanelStackPage",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "One page of a `PanelStack`: the root (no `value`), or a page pushed over it. Put a page's `PanelHeader`, `PanelBody` and, on the root only, its `PanelFooter` in it. A pushed page's head starts with `PanelStackBack`, then the page's own title as its heading.",
+    "native": true,
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "description": "The page's entry in `stack`. Leave it out on the root page.",
+        "from": "raft-ui"
+      }
+    ]
+  }
+]

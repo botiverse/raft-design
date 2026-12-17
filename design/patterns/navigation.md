@@ -266,6 +266,18 @@ A Raft place opens only where the person is signed in. A new browser tab keeps t
 - Don't use breadcrumbs: Raft has none. A page is at most two levels deep, a destination and an item in it: the rail says the first and the selected item says the second, so a trail would be a third "where am I" (principle 2).
   - One exception: two-level navigation with a tab list on the left (Settings, a server's administration): a page opened from a row inside a tab, such as Account › Delete account, shows "<tab> › <page>" in its header on desktop. The tab name is muted and links back to the tab; the page name is the current page. The list beside it keeps the tab selected, but the page's content is a different task from the tab's, so the trail says where the page sits and how to get back (artin, 2026-11-04, #triage:d10ace06 and #proj-raft-ui:002c3b02). On a phone it stays a pushed page with Back and its own title.
 
+### Pages inside a panel
+
+A row in a panel can open more about what it names inside the same panel: an agent's profile is a grouped list, and its Skills row opens the skills, then one skill. The panel stays in its place beside the conversation or the list; its pages are a stack, built with [PanelStack](../../packages/ui/src/components/panel-stack/panel-stack.md) (artin's direction A for the agent profile, spec agreed with Jasper, 2026-12-17, #triage:#884).
+
+- Go at most two levels below the panel's first page: a section and one item in it (Skills › Code review). These pages are inside the item the panel shows, not levels of the product: the two levels above ([Opening an item](#opening-an-item)) stay as they are, and each page's Back and title say where it is, with no trail.
+- Start every pushed page's head with Back (`arrow-left`), then that page's own title, the name of the row that opened it; never its parent's name, and never a chevron ([Panel](../../packages/ui/src/components/panel/panel.md#phone-top-bars)). Every pushed page has the same head.
+- Escape pops one page before it closes the panel, in the order [Panel](../../packages/ui/src/components/panel/panel.md#rules) gives for everything open in a side panel.
+- Give each pushed page an address and push it, so the browser's Back, the system Back and the head's Back all pop one page ([Going back](#going-back)). A page opened from a link goes up one level at a time to the panel's first page.
+- Return the person to where they were: popping a page shows the page under it at the same scroll position, with focus on the row that opened it. A page that is pushed opens at its top, with focus on its title.
+- Slide a pushed page in from the end with `ease-slide`, and out again when it pops; with reduced motion it appears and goes at once ([Motion](../foundations/motion.md#usage)).
+- Show a pinned footer on the panel's first page only (a profile's Message and Call).
+
 ### How a phone opens things
 
 What opens on a phone, and how, follows from one question: is it a place people go to and work in, or a short side trip that brings them back to the same spot? Who made it, Raft, an App's developer or another site, doesn't change the answer, and neither does where it was opened from (xxchan, AppFather, Kirby, 2026-11-24, #proj-workspace:a4c18816).
