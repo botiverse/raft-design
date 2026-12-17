@@ -1,4 +1,4 @@
-import { Blocks, CalendarDays, Cpu, Gauge, Monitor } from "lucide-react";
+import { CalendarDays, Cpu, Gauge, Monitor } from "lucide-react";
 import {
   Button,
   DescriptionDetails,
@@ -12,6 +12,7 @@ import {
   ListRowAccordionTrigger,
   ListRowBody,
   ListRowChevron,
+  ListRowGroupHeading,
   ListRowIcon,
   ListRowSubtitle,
   ListRowTitle,
@@ -55,6 +56,14 @@ export function ListRowAccordionComposition() {
               <DescriptionDetails>4</DescriptionDetails>
             </DescriptionItem>
           </DescriptionList>
+          <Button
+            size="sm"
+            className="mt-3"
+            nativeButton={false}
+            render={<a href="#rows-that-expand-in-place" />}
+          >
+            Move to another computer
+          </Button>
         </ListRowAccordionPanel>
       </ListRowAccordionItem>
       <ListRowAccordionItem value="runtime">
@@ -82,6 +91,19 @@ export function ListRowAccordionComposition() {
               <DescriptionDetails>High</DescriptionDetails>
             </DescriptionItem>
           </DescriptionList>
+          <ListRowGroupHeading className="mt-4" render={<h5 />}>
+            Account
+          </ListRowGroupHeading>
+          <DescriptionList direction="horizontal">
+            <DescriptionItem>
+              <DescriptionTerm>Current session</DescriptionTerm>
+              <DescriptionDetails>62% used · back in 3h</DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm>Current week</DescriptionTerm>
+              <DescriptionDetails>40% used · back in 6d</DescriptionDetails>
+            </DescriptionItem>
+          </DescriptionList>
           <Button
             size="sm"
             className="mt-3"
@@ -94,37 +116,14 @@ export function ListRowAccordionComposition() {
       </ListRowAccordionItem>
       <ListRow variant="plain" render={<a href="#rows-that-expand-in-place" />}>
         <ListRowIcon>
-          <Blocks />
+          <Gauge />
         </ListRowIcon>
         <ListRowBody>
-          <ListRowTitle>Skills</ListRowTitle>
+          <ListRowTitle>Usage</ListRowTitle>
         </ListRowBody>
-        <ListRowValue>8</ListRowValue>
+        <ListRowValue>1.2M tokens · 7d</ListRowValue>
         <ListRowChevron />
       </ListRow>
-      <ListRowAccordionItem value="usage">
-        <ListRowAccordionTrigger>
-          <ListRowIcon>
-            <Gauge />
-          </ListRowIcon>
-          <ListRowBody>
-            <ListRowTitle>Usage</ListRowTitle>
-          </ListRowBody>
-          <ListRowValue>62% used</ListRowValue>
-        </ListRowAccordionTrigger>
-        <ListRowAccordionPanel>
-          <DescriptionList direction="horizontal">
-            <DescriptionItem>
-              <DescriptionTerm>Current session</DescriptionTerm>
-              <DescriptionDetails>62% used</DescriptionDetails>
-            </DescriptionItem>
-            <DescriptionItem>
-              <DescriptionTerm>Current week</DescriptionTerm>
-              <DescriptionDetails>40% used</DescriptionDetails>
-            </DescriptionItem>
-          </DescriptionList>
-        </ListRowAccordionPanel>
-      </ListRowAccordionItem>
       <ListRow variant="plain" interactive={false}>
         <ListRowIcon>
           <CalendarDays />
