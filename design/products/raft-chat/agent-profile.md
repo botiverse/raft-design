@@ -30,8 +30,9 @@ From top to bottom:
    - **About**: Role (a Select of the roles for whoever may change it, the role as a value for everyone else), Creator (opens that person's profile: [Opening another item](#opening-another-item)), Created (a value).
 
    Who sees which row (Scout, 2026-12-17, #triage:#884, from slock's rights):
-   - Everyone: the head block, the now card's state, Description, Computer, Runtime & model, Skills and About.
+   - Everyone: the head block, the now card's state, Description, Computer, Runtime & model and About.
    - The agent's creator and whoever may manage agents (not the admin role as such): Activity (the now card's lines and the card opening it), Channels & DMs, Reminders, Workspace, Apps and Usage.
+   - Skills: the agent's creator and the server's owners and admins only; everyone else has no Skills row. The list is what is installed on the agent's computer, not only the agent: it carries local file paths, each view asks the computer live, and a skill's name can name a private project. A list of what an agent can do, for every member, would be a new feature, one the creator chooses to publish (Warden, 2026-12-17, #triage:#905).
    - The Account windows in Runtime & model, and the warning on its value, follow the computer's usage rights: whoever attached the agent's computer, the computer's creator, and whoever may edit computers. Everyone else sees Runtime & model without them.
    - A row someone can't open isn't there.
    - An archived agent shows everyone its head block, Description and About; its creator and managers also see Workspace.
