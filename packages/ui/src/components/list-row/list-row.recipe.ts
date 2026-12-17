@@ -112,6 +112,7 @@ export const listRow = tv({
       "[--list-row-rule-start:16px] [--list-row-panel-start:48px]",
       ...hairlineLine,
       ...hairlineAfterRow,
+      "before:z-raised",
     ],
     accordionHeader: ["m-0 flex w-full min-w-0 p-0"],
     accordionChevron: [

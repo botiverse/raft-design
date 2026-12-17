@@ -1,6 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
+import { createRef } from "react";
 import { afterEach, expect, test } from "vite-plus/test";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
@@ -17,6 +18,12 @@ import {
 afterEach(cleanup);
 
 const classes = (element: Element) => element.className.split(/\s+/);
+
+const changes: unknown[] = [];
+const open = ["computer"];
+const record = (value: unknown) => {
+  changes.push(value);
+};
 
 function Profile({ multiple }: { multiple?: boolean }) {
   return (
@@ -138,4 +145,59 @@ test("an item draws the settings hairline after a row or an item; a row draws on
   expect(classes(screen.getByTestId("created"))).toContain(
     "[[data-slot=list-row-accordion-item]+&]:before:block",
   );
+});
+
+test("a controlled accordion takes value and reports onValueChange, so a product can remember the open row", () => {
+  changes.length = 0;
+  function Controlled() {
+    return (
+      <ListRowAccordion value={open} onValueChange={record}>
+        <ListRowAccordionItem value="computer">
+          <ListRowAccordionTrigger>
+            <ListRowBody>
+              <ListRowTitle>Computer</ListRowTitle>
+            </ListRowBody>
+          </ListRowAccordionTrigger>
+          <ListRowAccordionPanel>Online</ListRowAccordionPanel>
+        </ListRowAccordionItem>
+        <ListRowAccordionItem value="runtime">
+          <ListRowAccordionTrigger>
+            <ListRowBody>
+              <ListRowTitle>Runtime</ListRowTitle>
+            </ListRowBody>
+          </ListRowAccordionTrigger>
+          <ListRowAccordionPanel>Codex CLI</ListRowAccordionPanel>
+        </ListRowAccordionItem>
+      </ListRowAccordion>
+    );
+  }
+  render(<Controlled />);
+  expect(screen.getByRole("button", { name: /Computer/ }).getAttribute("aria-expanded")).toBe(
+    "true",
+  );
+  fireEvent.click(screen.getByRole("button", { name: /Runtime/ }));
+  expect(changes.at(-1)).toEqual(["runtime"]);
+  // Controlled: nothing opens until the product passes the new value.
+  expect(screen.getByRole("button", { name: /Runtime/ }).getAttribute("aria-expanded")).toBe(
+    "false",
+  );
+});
+
+test("refs reach the item's element and the trigger's button", () => {
+  const item = createRef<HTMLDivElement>();
+  const trigger = createRef<HTMLButtonElement>();
+  render(
+    <ListRowAccordion>
+      <ListRowAccordionItem value="computer" ref={item}>
+        <ListRowAccordionTrigger ref={trigger}>
+          <ListRowBody>
+            <ListRowTitle>Computer</ListRowTitle>
+          </ListRowBody>
+        </ListRowAccordionTrigger>
+        <ListRowAccordionPanel>Online</ListRowAccordionPanel>
+      </ListRowAccordionItem>
+    </ListRowAccordion>,
+  );
+  expect(item.current?.getAttribute("data-slot")).toBe("list-row-accordion-item");
+  expect(trigger.current).toBe(screen.getByRole("button", { name: /Computer/ }));
 });
