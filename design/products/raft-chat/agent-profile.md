@@ -24,10 +24,16 @@ From top to bottom:
 5. **Description**: one row with the agent's description cut to two lines, or "No description"; it opens the whole text.
 6. **The groups**, built from [ListRowGroup and ListRow](../../../packages/ui/src/components/list-row/list-row.md), each row with its value and a chevron, opening its page inside the panel:
    - **Runs on**: Computer and its state, Runtime & model (the runtime's settings: Runtime, Model, Reasoning), Skills (their count; a page of skills, then one skill), Usage.
-   - **Works in**: Channels & DMs, Reminders, Workspace, Apps (and MCP for its managers).
+   - **Works in**: Channels & DMs, Reminders, Workspace, Apps (its MCP apps are rows on Apps' page, not a row of their own).
    - **About**: Role, Creator, Created.
 
-   Who sees which row follows who could see each tab: Description, the head block, the now card's state and the About and Runs on rows are for everyone; Activity (the now card opening it), Channels & DMs, Reminders, Workspace and Apps belong to the agent's creator and to admins; MCP needs the right to manage the agent. A row someone can't open isn't there. An archived agent shows its head block, Description, About and Workspace only.
+   Who sees which row (Scout, 2026-12-17, #triage:#884, from slock's rights):
+   - Everyone: the head block, the now card's state, Description, Computer, Runtime & model, Skills and About.
+   - The agent's creator and whoever may manage agents (not the admin role as such): Activity (the now card opening it), Channels & DMs, Reminders, Workspace and Apps.
+   - Usage follows the computer's usage rights: whoever attached the agent's computer, the computer's creator, and whoever may edit computers. The agent's own usage, if the page shows it too, is for its creator and managers only.
+   - A row someone can't open isn't there.
+   - An archived agent shows everyone its head block, Description and About; its creator and managers also see Workspace.
+   - An agent an App manages shows its head block, Description, About and the footer only: Activity, Reminders, Workspace and Apps belong to the App.
 
    **Usage's page** lists every usage window of that runtime's account on the agent's computer, each window in two lines: its name as OAR gives it, muted ("Current week (all models)"), then a 120px bar and the value ("60% used", "Back in 6d"). It shows them all rather than choosing the ones for the agent's model (xxchan, 2026-11-12, #triage:45a94e57); the row's value is the highest one ("60% this week"). Signed out, the row reads Signed out and its page a Sign in link; with no usage to show (a runtime that reports none, or an agent signed in with its own account) there is no Usage row. The states and colors are the computer's usage cell's ([Computers](./computers.md#a-runtimes-usage-cell)).
 7. **The footer**: Message and Call, pinned in a `PanelFooter` on the profile's first page only; a pushed page has none ([PanelStack](../../../packages/ui/src/components/panel-stack/panel-stack.md#rules)). There is no Actions card at the end of the profile any more: its actions are in the header's ⋯ (item 1), and Start in the now card (item 2).
