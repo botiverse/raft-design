@@ -257,6 +257,11 @@ A Raft place opens only where the person is signed in. A new browser tab keeps t
 - Keep the list, with the open item selected (`info-soft`: [Selected: content](../foundations/states.md#usage)), so people see where they are and open the next one without going back.
 - Where the panel covers the page (a phone, a narrow window), give it Back, as a pushed page has.
 - Give the open item an address, so a link to it opens the list with the item open beside it.
+- Open another item from inside an open one (a profile's computer, its creator, an agent that person created, an agent's Activity) beside it on desktop, as a second column to the right; the first stays where it is. On a phone it is pushed, with Back. It is an item of its own, not a page of the first, so it doesn't stay inside the first one's panel ([Pages inside a panel](#pages-inside-a-panel)) (artin, 2026-12-17, #triage:e1eae059). The second column (Tenny, 2026-12-17, #triage:#884):
+  - Two columns at most. Opening an item from the second column replaces the second; it never adds a third.
+  - It opens only when the window has room for its measured least width beside the first. Without that room it is pushed inside the first one's panel, with Back, as on a phone; and when a window narrows until the two no longer fit, the second goes into the first one's panel the same way.
+  - Its × closes it alone. Closing the first closes both.
+  - The address holds both, so a reload or the browser's Back shows the same two columns.
 - When an item has more to read than a panel shows at once, such as an app with its accounts, tools, privacy and information sections, it still opens in the panel, its sections stacked in the panel's one column, and the panel's head offers Expand (cindyz, 2026-11-17, #wg-apps-ux msg 391bcc37). It is the same window control as a column's Expand in a conversation's row, and behaves the same way ([Panel](../../packages/ui/src/components/panel/panel.md#rules)):
   - Expand and its Restore are `maximize-2` / `minimize-2`, a `PanelToggleAction`, pressed while expanded, as its own button right before ×, never in ⋯.
   - Expanded, the panel fills the page's row and the list beside it stays in view as a 160px strip, clipped, as the other columns of an expanded row do. Its content lays itself out for the wider region ([Responsive layout](./responsive.md#switch-on-the-regions-width)). × stays.
@@ -278,6 +283,8 @@ A row in a panel can open more about what it names inside the same panel: an age
 - Return the person to where they were: popping a page shows the page under it at the same scroll position, with focus on the row that opened it. A page that is pushed opens at its top, with focus on its title.
 - Slide a pushed page in from the end with `ease-slide`, and out again when it pops; with reduced motion it appears and goes at once ([Motion](../foundations/motion.md#usage)).
 - Show a pinned footer on the panel's first page only (a profile's Message and Call).
+- Keep inside the panel only what belongs to the item it shows: its lists and settings. Another item opened from it, such as the agent's computer or its creator, is not a page inside the panel: it opens beside it on desktop and is pushed on a phone ([Opening an item](#opening-an-item)).
+- Expand a row in place instead of opening a page when it holds only a few facts, such as where an agent runs; a list still opens its page ([ListRow](../../packages/ui/src/components/list-row/list-row.md#rows-that-expand-in-place)).
 
 ### How a phone opens things
 
