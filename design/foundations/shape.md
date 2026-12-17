@@ -98,12 +98,12 @@ A dashed outline marks a place with nothing in it yet: where a dragged item will
 
 At the end of a set of things people can add to, the way to add one is drawn as the next empty place in the set: a dashed outline in the shape of an item, with the add icon (`plus`, or the kind's own, such as `user-plus`) and, where the items have names, the action's name. It says "there is room for one more here", and stays as light as the items around it. A button there was the heaviest thing on the page, and a plain row with a grey tile looked like one more item (huxijin, 2026-12-15, #triage:#872: a dashed box says "a place waiting to be filled").
 
-- Draw every add slot the same way: a 1.5px dashed `line-strong` outline (it is a control), no fill at rest, `fill-subtle` on hover and press, the icon in `foreground-muted`, the name in the items' own text style.
+- Draw every add slot the same way: a 1.5px dashed `line-strong` outline (it is a control), no fill at rest, `fill-subtle` on hover and `fill-medium` on press (the press tier, as on everything: [States](./states.md#hover-and-press)), the icon in `foreground-muted`, the name in the items' own text style.
 - Give it the item's shape and size: an avatar's square in a row of avatars (Add members at the end of a channel's members), the leading tile of a row in a list, the name beside it as the row's title (Add agent, Invite people from outside), a whole card in a list of cards (Add computer).
 - Put it last in the set, and only for people who can add. It is a button, named by its action ("Add members"), and a keyboard stop like the items.
 - Use it only at the end of a set the item would join. An action that isn't adding to what is shown (New task in a toolbar, Create channel) is a Button.
 
-raft-ui has no add slot yet; the four in Raft Chat (the members strip, the add-members list, a channel's members, the computers list on a phone) are drawn alike by hand until it does.
+raft-ui has no add slot yet; the four in Raft Chat (the members strip, the add-members list, a channel's members, the computers list on a phone) share one component (`AddSlot`) until it does.
 
 ## Nothing on the edge of a rounded container
 
