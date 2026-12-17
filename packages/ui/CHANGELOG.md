@@ -1,3 +1,18 @@
+## [0.120.1](https://github.com/botiverse/raft-design/compare/v0.120.0...v0.120.1) (2026-12-17)
+
+### Design System
+
+- **Opening another item from an open one**: on desktop it opens beside the first as a second column when both fit, otherwise it is pushed with Back; on a phone it is pushed. At most two columns; opening from the second replaces it; its × closes only it; closing the first closes both; the address restores both. A row in a panel expands in place only for a few read-only facts; lists and editable settings push. ([#1704](https://github.com/botiverse/raft-design/pull/1704))
+  - Why: profile rows that opened a computer or a person replaced the page in place, with no way back to where you were.
+  - Docs: https://raft-design.botiverse.build/patterns/navigation/
+
+### Added
+
+- **`ListRowAccordion`, list rows that expand in place**: `ListRowAccordion` (drawn as the `ListRowGroup` card), `ListRowAccordionItem`, `ListRowAccordionTrigger` (a `ListRow` in an `h4` header with a chevron that turns 180° while open) and `ListRowAccordionPanel` (content inset 48px to line up with the row's title). Built on Base UI's Accordion: one row open at a time unless `multiple`, controlled with `value` / `onValueChange` so a product can remember the open row. Items and ordinary `ListRow`s can be mixed in any order and keep their hairlines. ([#1704](https://github.com/botiverse/raft-design/pull/1704))
+  - Why: reading one fact, such as which computer an agent runs on, cost a pushed page and a Back; the row now opens below itself.
+  - Affects: new `--list-row-panel-start` (48px) on the panel.
+  - Docs: https://raft-design.botiverse.build/components/list-row/
+
 ## [0.120.0](https://github.com/botiverse/raft-design/compare/v0.119.4...v0.120.0) (2026-12-17)
 
 ### Added
