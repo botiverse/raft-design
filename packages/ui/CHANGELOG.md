@@ -1,3 +1,11 @@
+## [0.120.0](https://github.com/botiverse/raft-design/compare/v0.119.4...v0.120.0) (2026-12-17)
+
+### Added
+
+- **`ListRowGroupHeading`, the heading over a group of rows**: an `h3` in the group-heading type (`text-footnote` 700, `foreground-hint`), 8px above the `ListRowGroup` it names, such as Runs on or About on an agent's profile. Pass `render` for another level and `id` to name a `section` by it. ([#1698](https://github.com/botiverse/raft-design/pull/1698))
+  - Why: products hand-rolled the same heading with `Text`; one part keeps its type and spacing the same everywhere.
+  - Docs: https://raft-design.botiverse.build/components/list-row/
+
 ## [0.119.3](https://github.com/botiverse/raft-design/compare/v0.119.2...v0.119.3) (2026-12-16)
 
 ### Fixed
