@@ -66,6 +66,8 @@ catalog:
 overrides:
   vite@*: "catalog:"
   vitest@*: "catalog:"
+  # 12-17 weekly batch (#proj-frontend:#79): semver GHSA-rfgr-cjwv-66j6.
+  "semver@>=6.0.0 <6.3.2": ">=6.3.2 <7"
 peerDependencyRules:
   allowAny:
     - vite
