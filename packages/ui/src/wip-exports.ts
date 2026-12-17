@@ -423,3 +423,8 @@ export type { ComposerAnchorProps, ComposerAnchorRemoveProps } from "./component
 // seen it in the app and slock's message code blocks have moved onto it.
 export { CodeBlockWrapToggle } from "./components/code-block/index";
 export type { CodeBlockWrapToggleProps } from "./components/code-block/index";
+
+// Pages pushed inside one panel (panel-stack.md): a section page and one item
+// in it, with Back, Escape, focus and scroll handled. Until Raft's agent
+// profile has moved onto it and Jasper has seen it in the app (#triage:#884).
+export * from "./components/panel-stack/index";

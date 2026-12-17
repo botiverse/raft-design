@@ -1050,6 +1050,15 @@
     "status": "stable",
     "description": "Live status readout in a panel header, such as agent activity or presence. Wraps a `Status` and supplies header-appropriate spacing and typography; use `PanelStatus` for a standalone attribute badge."
   },
+  "panel-stack": {
+    "names": [
+      "PanelStack",
+      "PanelStackBack",
+      "PanelStackPage"
+    ],
+    "status": "experimental",
+    "description": "Pages inside one panel: a root page and up to 2 pages pushed over it, each with its own head, body and, on the root only, footer. The caller owns the stack (`stack`, `onStackChange`), so the app can keep it in the URL and the browser's Back pops one page. A pushed page slides in from the end over its parent with `ease-slide`, and out again when popped (no motion with reduced motion); the parent stays mounted under it, so its scroll position is where the person left it. Pushing focuses the new page's title; popping gives focus back to what opened the page. Escape pops one page while focus is inside the stack, before the panel's own Escape closes it (panel.md, Rules)."
+  },
   "picker-trigger-button": {
     "names": [
       "PickerTriggerButton"
