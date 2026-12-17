@@ -1,7 +1,7 @@
 ---
 title: MessageActionCard
 summary: Agent 附在消息上的卡片，操作已经填好，等人确认；确认之后，它记录是谁、在什么时候做的。
-sourceHash: 41187f29
+sourceHash: e6e4ffa7
 ---
 
 # MessageActionCard
@@ -102,7 +102,7 @@ message-action-card/compositions/resolution-states
 - 给 `MessageActionCardCollapseTrigger` 加 `aria-label`（"Show or hide details"）；它只显示一个图标。
 - 给 `MessageActionCardScopeListViewport` 加一个说明列表名称的 `aria-label`（"Permissions"）。只有内容溢出时它才是一个 Tab 停靠点，这样键盘用户可以滚动它。
 - 头部图标对辅助技术隐藏；含义由标题承载。
-- 给头部的 Close 加 `aria-label`（"Close"）；它只显示一个图标。关闭等待 Undo 期间，焦点移到 Undo 上，按下 Undo 后回到 ×；"Closed" 会被读出一次。
+- 给头部的 Close 加 `aria-label`（"Close"）；它只显示一个图标。关闭等待 Undo 期间，焦点移到 Undo 上，按下 Undo 后回到 ×；撤销时间结束时，焦点移到已了结卡片的折叠按钮上，卡片没有折叠按钮时移到卡片上（[回答之后的撤销](../../../../../design/patterns/cards-in-messages.md#undo-after-an-answer)）。"Closed" 会被读出一次。
 
 ## 规则 {#rules}
 

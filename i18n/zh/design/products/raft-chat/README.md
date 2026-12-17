@@ -1,7 +1,7 @@
 ---
 title: Raft Chat
 summary: Raft Chat 自己的结构：它的各个目的地、提醒圆点、铃铛和动态、动态的滑动操作、服务器标签、桌面端布局和侧栏、列表页和它们的工具栏、桌面应用、正在工作的 Agent 显示在哪里、它的浮层、下拉刷新、地点列表，以及它和通用模式不一致的地方。
-sourceHash: f907bf76
+sourceHash: d3327a80
 ---
 
 # Raft Chat
@@ -196,7 +196,7 @@ sidebar/sidebar
 | 情况 | 布局 |
 | --- | --- |
 | 768px 以下 | 不要自动打开第一个频道：先显示主页。768px 起，打开服务器的根页面就打开它的第一个频道 |
-| 搜索和动态的结果列表 | 380px，可在 320px 到 640px 之间调整，所有桌面宽度下都用同一个宽度（[间距](../../foundations/spacing.md#resizing-columns)） |
+| 搜索和动态的结果列表 | 380px，可在 320px 到 640px 之间调整，所有桌面宽度下都用同一个宽度（[间距](../../foundations/spacing.md#resizing-columns)）。打开了一项时，它收起，而不是把这一项挤到它各列的最小宽度以下；在竖着拿的触屏平板上，这时它总是收起（[列表在它打开的项旁边](../../patterns/responsive.md#a-list-beside-the-item-it-opened)） |
 
 ### 下拉刷新 {#pull-to-refresh}
 
