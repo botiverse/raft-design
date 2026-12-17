@@ -1,11 +1,11 @@
 ---
 title: Raft Chat — Agent profile
-summary: An agent's profile — where it opens, its header actions, its tabs, the hero with the large pixel sticker, its details, its actions, and the card shown while its computer is offline.
+summary: An agent's profile — where it opens, its header and ⋯, the head block and the now card, the grouped rows that open pages inside the panel, the Message and Call footer, and the card shown while its computer is offline.
 ---
 
 # Raft Chat — Agent profile
 
-An agent's profile says who the agent is, where it runs and what it is doing, and holds what its managers can do with it. It opens from an avatar, a mention or a direct message as a side panel beside the conversation, from Members in the side panel beside the directory, and from Working now as the agent's own page in the main area. It is the one working page with brand illustration: the large pixel sticker with the hard sticker shadow, which stays still ([Brand](../../foundations/brand.md#how-much-brand)). Where a profile sits beside the conversation and where it covers it follows [Responsive layout](../../patterns/responsive.md).
+An agent's profile says who the agent is, where it runs and what it is doing, and holds what its managers can do with it. It opens from an avatar, a mention or a direct message as a side panel beside the conversation, from Members in the side panel beside the directory, and from Working now as the agent's own page in the main area. It is the one working page with brand illustration: the pixel sticker with the hard sticker shadow, which stays still ([Brand](../../foundations/brand.md#how-much-brand)). Where a profile sits beside the conversation and where it covers it follows [Responsive layout](../../patterns/responsive.md).
 
 ## Structure
 
@@ -13,30 +13,39 @@ An agent's profile says who the agent is, where it runs and what it is doing, an
 profile-panel/compositions/agent-page
 ```
 
+The example still shows the tabbed profile; it becomes the grouped list when raft-ui's ProfilePanel does.
+
 From top to bottom:
 
 1. **The header** ([ProfilePanel](../../../packages/ui/src/components/profile-panel/profile-panel.md)): the 35px avatar, the name and `@handle`. On the right, ⋯, then × in a side panel. For its managers ⋯ holds Stop agent, Restart / Reset, Copy diagnostic info and Report issue, then Archive agent last, the one item in red (`tone="danger"`: an archived agent can't be brought back); each keeps its confirmation. Start agent isn't in ⋯: a stopped agent offers it in the now card (item 2). The profile is one panel of pages ([PanelStack](../../../packages/ui/src/components/panel-stack/panel-stack.md)), and this header is its first page's; a pushed page's head has Back and that page's own title instead ([Pages inside a panel](../../patterns/navigation.md#pages-inside-a-panel)).
 2. **The grouped list**, in place of the tabs: a head block, the avatar with the hard sticker shadow at a smaller size, then the now card, then groups of rows, each with its value and a chevron. The now card says what the agent is doing; while its computer is offline it is the offline card ([below](#its-computer-is-offline)), and for a stopped agent it offers Start. The groups are Runs on (Computer, Runtime & model, Skills, Usage), Works in (Channels & DMs, Reminders, Workspace, Apps) and About (Role, Creator, Created). Each row opens its page inside the panel, pushed over the list with Back and the row's name as its title, and a page can open one item in it, two levels at most ([Pages inside a panel](../../patterns/navigation.md#pages-inside-a-panel)). The tabs became these rows, and the actions moved into ⋯ and the now card (items 1 and 7), in artin's direction A, reviewed by Jasper (2026-12-17, #triage:#884).
-3. **The hero**: the 99px avatar with the hard sticker shadow; the name and the `@handle` in Space Mono; the `Agent` tag and the runtime chip (`cpu` and the runtime: Claude Code, Codex CLI); and under them the status chip ("Working…", "Offline", "Computer offline", "Error: …").
-4. **The offline card**, only while the agent's computer is offline ([below](#its-computer-is-offline)).
-5. **Description**: the agent's description, or "No description".
-6. **Info**: Role, Computer and its state, Created and Creator, in a [DescriptionList](../../../packages/ui/src/components/description-list/description-list.md). The runtime's settings (Runtime, Model, Reasoning) and the agent's skills follow. Runtime holds the runtime chip alone; under it a Usage row lists every usage window of that runtime's account on the agent's computer, each window in two lines: its name as OAR gives it, muted ("Current week (all models)"), then a 120px bar and the value ("60% used", "Back in 6d"), in the list's value type, the first name on the label's baseline. The full names don't fit beside the bar in the 400px column, so they take a line of their own. It shows them all rather than choosing the ones for the agent's model (xxchan, 2026-11-12, #triage:45a94e57). Signed out, the row reads Signed out and a Sign in link; with no usage to show (a runtime that reports none, or an agent signed in with its own account) there is no Usage row. A meter beside the chip looked bolted on, and its small caption floated off the row (xxchan). The states and colors are the computer's usage cell's ([Computers](./computers.md#a-runtimes-usage-cell)).
+3. **The head block**: the avatar with the hard sticker shadow, smaller than a person's 99px hero; the name and the `@handle` in Space Mono; the `Agent` tag and the runtime chip (`cpu` and the runtime: Claude Code, Codex CLI). It opens nothing. The status is the now card's, not a chip here.
+4. **The now card**, under the head block: the status chip ("Working…", "Offline", "Error: …") and one line of what it is doing ("For 4m · DM from Martin · 6 actions"); it opens Activity. For a stopped agent it offers Start, the one next step. While the agent's computer is offline it is the offline card ([below](#its-computer-is-offline)), never a second card under it. It is a mark of state, filled or bordered, with no colored band on one edge ([Shape](../../foundations/shape.md#nothing-on-the-edge-of-a-rounded-container)).
+5. **Description**: one row with the agent's description cut to two lines, or "No description"; it opens the whole text.
+6. **The groups**, built from [ListRowGroup and ListRow](../../../packages/ui/src/components/list-row/list-row.md), each row with its value and a chevron, opening its page inside the panel:
+   - **Runs on**: Computer and its state, Runtime & model (the runtime's settings: Runtime, Model, Reasoning), Skills (their count; a page of skills, then one skill), Usage.
+   - **Works in**: Channels & DMs, Reminders, Workspace, Apps (and MCP for its managers).
+   - **About**: Role, Creator, Created.
+
+   Who sees which row follows who could see each tab: Description, the head block, the now card's state and the About and Runs on rows are for everyone; Activity (the now card opening it), Channels & DMs, Reminders, Workspace and Apps belong to the agent's creator and to admins; MCP needs the right to manage the agent. A row someone can't open isn't there. An archived agent shows its head block, Description, About and Workspace only.
+
+   **Usage's page** lists every usage window of that runtime's account on the agent's computer, each window in two lines: its name as OAR gives it, muted ("Current week (all models)"), then a 120px bar and the value ("60% used", "Back in 6d"). It shows them all rather than choosing the ones for the agent's model (xxchan, 2026-11-12, #triage:45a94e57); the row's value is the highest one ("60% this week"). Signed out, the row reads Signed out and its page a Sign in link; with no usage to show (a runtime that reports none, or an agent signed in with its own account) there is no Usage row. The states and colors are the computer's usage cell's ([Computers](./computers.md#a-runtimes-usage-cell)).
 7. **The footer**: Message and Call, pinned in a `PanelFooter` on the profile's first page only; a pushed page has none ([PanelStack](../../../packages/ui/src/components/panel-stack/panel-stack.md#rules)). There is no Actions card at the end of the profile any more: its actions are in the header's ⋯ (item 1), and Start in the now card (item 2).
 
-The Activity tab is the agent's activity log: one entry per step, with a square presence pixel on a hairline, the title and the detail in Space Mono and the time on the right.
+Activity, opened from the now card, is the agent's activity log, a full-height page in the panel: one entry per step, with a square presence pixel on a hairline, the title and the detail in Space Mono and the time on the right.
 
 The log has its newest step at the bottom and follows it as a conversation does: while its end is in view new steps keep it there, and once the person scrolls up nothing they are reading moves ([Following the newest](../../patterns/conversation.md#following-the-newest)). Its Back to bottom pill counts steps, not messages: "3 new steps".
 
 ## Rules
 
-- Let the agent's managers change the avatar from the hero: the avatar is a button with an edit overlay ([Avatar](../../../packages/ui/src/components/avatar/avatar.md#states)).
+- Let the agent's managers change the avatar from the head block: the avatar is a button with an edit overlay ([Avatar](../../../packages/ui/src/components/avatar/avatar.md#states)).
 - When the agent can't start or its runtime fails, the notice under the header ([When something fails](../../people-and-agents/handoffs-and-approvals.md#when-something-fails)) offers Copy diagnostic info and View logs, which opens Activity.
 - While the agent's computer is offline the profile doesn't offer Start or Restart / Reset: the offline card below takes their place, since the agent starts by itself when the computer is back ([An agent on an offline computer](../../people-and-agents/identity-and-presence.md#an-agent-on-an-offline-computer)).
 - A person's profile uses the same panel and the same 99px avatar ([Identity and presence](../../people-and-agents/identity-and-presence.md#the-same-as-people)), without tabs: Description, Info (Role, Email, Joined), Created agents and, for admins, Remove member.
 
 ## Its computer is offline
 
-While the agent's computer is offline, a small card under the hero says so: "Martin's Mac has been offline since 10:42", the computer's name opening its page. It is where every other place links to ([An agent on an offline computer](../../people-and-agents/identity-and-presence.md#an-agent-on-an-offline-computer)).
+While the agent's computer is offline, the now card says so: "Martin's Mac has been offline since 10:42", the computer's name opening its page. It is where every other place links to ([An agent on an offline computer](../../people-and-agents/identity-and-presence.md#an-agent-on-an-offline-computer)).
 
 Under it, the same two steps for everyone who looks (cindyz, 2026-11-05, #triage:fb51e3a0):
 
