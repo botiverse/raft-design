@@ -216,7 +216,7 @@
   {
     "name": "ListRowAccordionTrigger",
     "entry": "@botiverse/raft-ui",
-    "description": "The row that opens its panel: a `plain` `ListRow` in a heading, a `button` with `aria-expanded`. Children as in any row (`ListRowIcon`, `ListRowBody`, `ListRowValue`); it draws the trailing `ListRowChevron` itself, which turns down while the panel is open (`data-panel-open`). Open draws no fill: the chevron is the one signal.",
+    "description": "The row that opens its panel: a `plain` `ListRow` in a heading, a `button` with `aria-expanded`. Children as in any row (`ListRowIcon`, `ListRowBody`, `ListRowValue`); it draws the trailing `ListRowChevron` itself, pointing down, so the row reads as one that opens in place and not one that pushes a page (whose chevron points right); it turns to point up while the panel is open (`data-panel-open`). Open draws no fill: the chevron is the one signal.",
     "native": true,
     "props": [
       {

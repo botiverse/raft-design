@@ -1,5 +1,6 @@
-import { CalendarDays, Cpu, Gauge, Monitor, Sparkles } from "lucide-react";
+import { Blocks, CalendarDays, Cpu, Gauge, Monitor } from "lucide-react";
 import {
+  Button,
   DescriptionDetails,
   DescriptionItem,
   DescriptionList,
@@ -10,10 +11,12 @@ import {
   ListRowAccordionPanel,
   ListRowAccordionTrigger,
   ListRowBody,
+  ListRowChevron,
   ListRowIcon,
+  ListRowSubtitle,
   ListRowTitle,
   ListRowValue,
-  TextLink,
+  Status,
 } from "@botiverse/raft-ui";
 
 // @docs-source-strip-start
@@ -32,8 +35,10 @@ export function ListRowAccordionComposition() {
           </ListRowIcon>
           <ListRowBody>
             <ListRowTitle>Computer</ListRowTitle>
+            <ListRowSubtitle>
+              <Status variant="success" aria-label="Online" /> Martin&apos;s MacBook Pro
+            </ListRowSubtitle>
           </ListRowBody>
-          <ListRowValue>Martin&apos;s Mac</ListRowValue>
         </ListRowAccordionTrigger>
         <ListRowAccordionPanel>
           <DescriptionList direction="horizontal">
@@ -77,40 +82,26 @@ export function ListRowAccordionComposition() {
               <DescriptionDetails>High</DescriptionDetails>
             </DescriptionItem>
           </DescriptionList>
+          <Button
+            size="sm"
+            className="mt-3"
+            nativeButton={false}
+            render={<a href="#rows-that-expand-in-place" />}
+          >
+            Change…
+          </Button>
         </ListRowAccordionPanel>
       </ListRowAccordionItem>
-      <ListRow variant="plain" interactive={false}>
+      <ListRow variant="plain" render={<a href="#rows-that-expand-in-place" />}>
         <ListRowIcon>
-          <CalendarDays />
+          <Blocks />
         </ListRowIcon>
         <ListRowBody>
-          <ListRowTitle>Created</ListRowTitle>
+          <ListRowTitle>Skills</ListRowTitle>
         </ListRowBody>
-        <ListRowValue>Dec 3, 2026</ListRowValue>
+        <ListRowValue>8</ListRowValue>
+        <ListRowChevron />
       </ListRow>
-      <ListRowAccordionItem value="skills">
-        <ListRowAccordionTrigger>
-          <ListRowIcon>
-            <Sparkles />
-          </ListRowIcon>
-          <ListRowBody>
-            <ListRowTitle>Skills</ListRowTitle>
-          </ListRowBody>
-          <ListRowValue>8</ListRowValue>
-        </ListRowAccordionTrigger>
-        <ListRowAccordionPanel>
-          <ul className="m-0 flex list-none flex-col gap-1 p-0 text-callout">
-            <li>Code review</li>
-            <li>Release notes</li>
-            <li>Triage</li>
-            <li>Design QA</li>
-            <li>Translate</li>
-          </ul>
-          <TextLink className="mt-2 inline-block" render={<a href="#rows-that-expand-in-place" />}>
-            Show all 8
-          </TextLink>
-        </ListRowAccordionPanel>
-      </ListRowAccordionItem>
       <ListRowAccordionItem value="usage">
         <ListRowAccordionTrigger>
           <ListRowIcon>
@@ -134,6 +125,15 @@ export function ListRowAccordionComposition() {
           </DescriptionList>
         </ListRowAccordionPanel>
       </ListRowAccordionItem>
+      <ListRow variant="plain" interactive={false}>
+        <ListRowIcon>
+          <CalendarDays />
+        </ListRowIcon>
+        <ListRowBody>
+          <ListRowTitle>Created</ListRowTitle>
+        </ListRowBody>
+        <ListRowValue>Dec 3, 2026</ListRowValue>
+      </ListRow>
     </ListRowAccordion>
   );
 }

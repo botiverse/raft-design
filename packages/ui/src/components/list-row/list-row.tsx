@@ -1,7 +1,7 @@
 import { Accordion } from "@base-ui/react/accordion";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import type { SlotElementProps } from "../../lib/data-attributes";
 import type { RiskTone, RowTone } from "../../lib/row-tone";
 import { useTouchPress } from "../../lib/touch-press";
@@ -386,9 +386,10 @@ export type ListRowAccordionTriggerProps = Omit<Accordion.Trigger.Props, "classN
 /**
  * The row that opens its panel: a `plain` `ListRow` in a heading, a `button`
  * with `aria-expanded`. Children as in any row (`ListRowIcon`, `ListRowBody`,
- * `ListRowValue`); it draws the trailing `ListRowChevron` itself, which turns
- * down while the panel is open (`data-panel-open`). Open draws no fill: the
- * chevron is the one signal.
+ * `ListRowValue`); it draws the trailing `ListRowChevron` itself, pointing
+ * down, so the row reads as one that opens in place and not one that pushes a
+ * page (whose chevron points right); it turns to point up while the panel is
+ * open (`data-panel-open`). Open draws no fill: the chevron is the one signal.
  */
 export function ListRowAccordionTrigger({
   className,
@@ -412,7 +413,9 @@ export function ListRowAccordionTrigger({
         {...props}
       >
         {children}
-        <ListRowChevron className={accordionChevron()} />
+        <ListRowChevron className={accordionChevron()}>
+          <ChevronDown />
+        </ListRowChevron>
       </Accordion.Trigger>
     </Accordion.Header>
   );

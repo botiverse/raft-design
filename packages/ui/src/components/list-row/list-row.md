@@ -92,18 +92,19 @@ list-row/compositions/entries
 
 ## Rows that expand in place
 
-A row can open its detail right under it instead of pushing a page: put the rows in a `ListRowAccordion` instead of a `ListRowGroup`, each in a `ListRowAccordionItem` with a `ListRowAccordionTrigger` and a `ListRowAccordionPanel`. Rows that don't expand, such as a Role select or a Created value, stay ordinary `ListRow`s between the items (artin, 2026-12-17, #triage:e1eae059).
+A row can open its detail right under it instead of pushing a page: put the rows in a `ListRowAccordion` instead of a `ListRowGroup`, each in a `ListRowAccordionItem` with a `ListRowAccordionTrigger` and a `ListRowAccordionPanel`. Rows that don't expand, such as a Role select, a Created value or a row that pushes a page, stay ordinary `ListRow`s between the items (artin, 2026-12-17, #triage:e1eae059).
 
 ```example
 list-row/compositions/accordion
 ```
 
-- Expand a row when its detail is short and is read where you are: a few facts, or the first items of a list. Push a page ([PanelStack](../panel-stack/panel-stack.md)) when the detail is long, is edited with several fields, or has to be read live when it opens.
+- Expand a row only when what it holds is a few facts, read where you are: a computer's state and system, a runtime's model. A row that holds a list (skills, channels, reminders) pushes its page ([PanelStack](../panel-stack/panel-stack.md)), and so does a detail that is long, is edited with several fields, or has to be read live when it opens. When the facts can be changed with several fields, the panel shows them read-only and ends with a button ("Change…") that pushes the page where they are edited.
 - One row is open at a time: opening one closes the other, so a phone page stays short. Pass `multiple` when the rows are independent settings someone compares or changes side by side.
+- The product may remember which row was open and open it again next time, as the agent profile does on each device across agents: keep the open rows' values (`value` and `onValueChange`) in the product's own storage. `ListRowAccordion` keeps nothing itself.
 - The product loads what a panel shows before the row is opened, so it opens at once, without a spinner. A detail that would need a fresh read each time it opens is one to push instead.
-- The chevron is the one sign that a row is open: it turns from right to down, and the row takes no fill and no other change ([States](../../../../../design/foundations/states.md#open): a disclosure turns its chevron). The trigger hovers and presses as any row does. The chevron turns with a short transition, none with reduced motion; the panel itself opens at once, with no height animation, as the other disclosures do.
+- The chevron says what a row does before it is tapped: a row that pushes a page points right, a row that opens in place points down. In one card the two kinds sit side by side, and the arrow's direction is what tells them apart (artin, 2026-12-17, #triage:e1eae059).
+- The chevron is also the one sign that a row is open: it turns to point up, and the row takes no fill and no other change ([States](../../../../../design/foundations/states.md#open): a disclosure turns its chevron). The trigger hovers and presses as any row does. The chevron turns with a short transition, none with reduced motion; the panel itself opens at once, with no height animation, as the other disclosures do.
 - The panel's content starts where the trigger's text does: 48px from the card's edge, past the 20px icon and its 12px gap, and 16px from the right. When the trigger has no `ListRowIcon`, set `[--list-row-panel-start:16px]` on the item. It has no top inset, so it follows its trigger as an `attached` row does, and the 12px settings inset under it. No hairline separates a row from its panel; the next item or row draws its hairline as usual, and the first one in the card draws none.
-- A long list in a panel shows its first items (five on the agent profile) and ends with a [TextLink](../text-link/text-link.md) at the panel's inset that opens the whole list as a page: "Show all 12". The product writes the words.
 
 ## States
 

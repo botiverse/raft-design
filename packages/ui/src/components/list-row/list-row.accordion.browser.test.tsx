@@ -146,7 +146,7 @@ it("an open panel starts its content on the trigger's text, with no line between
   expect(second.getBoundingClientRect().top).toBe(panel.bottom);
 });
 
-it("the chevron turns down while its panel is open", async () => {
+it("the chevron points down, and turns to point up while its panel is open", async () => {
   const { getByTestId } = render(
     <ThemeProvider>
       <ListRowAccordion className="w-[390px]" defaultValue={OPEN_FIRST}>
@@ -157,7 +157,7 @@ it("the chevron turns down while its panel is open", async () => {
   );
   const chevron = (id: string) =>
     getByTestId(`${id}-trigger`).querySelector("[data-slot=list-row-chevron]")!;
-  expect(await settled(() => getComputedStyle(chevron("first")).rotate)).toBe("90deg");
+  expect(await settled(() => getComputedStyle(chevron("first")).rotate)).toBe("180deg");
   expect(getComputedStyle(chevron("second")).rotate).toBe("none");
   // Open takes no fill: the open trigger at rest has no overlay.
   const { userEvent } = await import("vite-plus/test/browser/context");

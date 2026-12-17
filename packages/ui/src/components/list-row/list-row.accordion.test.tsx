@@ -110,12 +110,13 @@ test("multiple keeps rows open side by side", () => {
   expect(skills.getAttribute("aria-expanded")).toBe("true");
 });
 
-test("the trigger draws a chevron that turns down while its panel is open, and no fill for open", () => {
+test("the trigger draws a chevron that points down, and up while its panel is open, and no fill for open", () => {
   render(<Profile />);
   const computer = screen.getByRole("button", { name: /Computer/ });
   const chevron = computer.querySelector("[data-slot=list-row-chevron]")!;
   expect(chevron.getAttribute("aria-hidden")).toBe("true");
-  expect(classes(chevron)).toContain("group-data-panel-open/list-row:rotate-90");
+  expect(classes(chevron)).toContain("group-data-panel-open/list-row:rotate-180");
+  expect(chevron.querySelector("svg")?.getAttribute("class")).toContain("lucide-chevron-down");
   expect(classes(chevron)).toContain("transition-transform");
   expect(classes(chevron)).toContain("motion-reduce:transition-none");
   // Hover and press as any row; nothing keyed to the open state on the row.

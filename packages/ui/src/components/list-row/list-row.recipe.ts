@@ -116,7 +116,7 @@ export const listRow = tv({
     accordionHeader: ["m-0 flex w-full min-w-0 p-0"],
     accordionChevron: [
       "transition-transform motion-reduce:transition-none",
-      "group-data-panel-open/list-row:rotate-90",
+      "group-data-panel-open/list-row:rotate-180",
     ],
     accordionPanel: [
       "min-w-0 pr-4 pb-(--settings-row-inset) pl-(--list-row-panel-start)",
