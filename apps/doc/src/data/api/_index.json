@@ -662,6 +662,10 @@
   "list-row": {
     "names": [
       "ListRow",
+      "ListRowAccordion",
+      "ListRowAccordionItem",
+      "ListRowAccordionPanel",
+      "ListRowAccordionTrigger",
       "ListRowBody",
       "ListRowBottom",
       "ListRowChevron",

@@ -13,7 +13,13 @@ const hairlineLine = [
   "before:pointer-events-none before:absolute before:top-0 before:right-0 before:hidden",
   "before:left-(--list-row-rule-start) before:border-t before:border-line-hairline",
 ];
-const hairline = [...hairlineLine, "[[data-slot=list-row]+&]:before:block [li+li>&]:before:block"];
+// An accordion item (ListRowAccordionItem) is a row too, wrapped with its
+// panel: it draws the line above its trigger itself, and a row after an item
+// draws its own, so a group reads the same whichever of the two comes next.
+const hairlineAfterRow = [
+  "[[data-slot=list-row]+&]:before:block [[data-slot=list-row-accordion-item]+&]:before:block",
+];
+const hairline = [...hairlineLine, ...hairlineAfterRow, "[li+li>&]:before:block"];
 // A display-only attached row (its controls are its targets, such as Remove
 // and Replace) right under a row that is a target keeps the hairline (and,
 // as a `plain` row, its top inset): attached drops them to tie what a
@@ -93,6 +99,29 @@ export const listRow = tv({
     chevron: [
       "flex shrink-0 items-center justify-center",
       "text-(--list-row-ink-3) [&>svg]:size-5 [&>svg]:shrink-0",
+    ],
+    // Rows that expand in place (ListRowAccordion). The item is a row with
+    // its panel: it carries the settings line, from the row's edge, and the
+    // trigger inside it draws none of its own. The panel's content starts
+    // where the trigger's text does, past a 20px ListRowIcon and its 12px gap
+    // (16 + 20 + 12); a trigger with no icon sets `--list-row-panel-start`
+    // to 16px. No top inset: the panel follows its trigger as an attached
+    // row does, and the trigger's bottom inset is the space between them.
+    accordionItem: [
+      "relative flex min-w-0 flex-col",
+      "[--list-row-rule-start:16px] [--list-row-panel-start:48px]",
+      ...hairlineLine,
+      ...hairlineAfterRow,
+      "before:z-raised",
+    ],
+    accordionHeader: ["m-0 flex w-full min-w-0 p-0"],
+    accordionChevron: [
+      "transition-transform motion-reduce:transition-none",
+      "group-data-panel-open/list-row:rotate-180",
+    ],
+    accordionPanel: [
+      "min-w-0 pr-4 pb-(--settings-row-inset) pl-(--list-row-panel-start)",
+      "font-sans text-foreground",
     ],
   },
   variants: {

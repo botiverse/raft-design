@@ -68,6 +68,11 @@ export function PanelStackComposition() {
                       </ListRowBody>
                       <ListRowValue>Martin&apos;s Mac</ListRowValue>
                     </ListRow>
+                  </ListRowGroup>
+                </PanelSection>
+                <PanelSection>
+                  <ListRowGroupHeading>Works in</ListRowGroupHeading>
+                  <ListRowGroup>
                     <ListRow variant="plain" onClick={openSkills}>
                       <ListRowBody>
                         <ListRowTitle>Skills</ListRowTitle>

@@ -115,6 +115,15 @@
       "divergences": []
     },
     {
+      "id": "ui.list-row.accordion",
+      "kind": "component",
+      "source": "apps/doc/src/modules/list-row/compositions/accordion.composition.tsx:26",
+      "fixture": null,
+      "axes": {},
+      "parity": [],
+      "divergences": []
+    },
+    {
       "id": "ui.list-row.actions",
       "kind": "component",
       "source": "apps/doc/src/modules/list-row/compositions/actions.composition.tsx:25",

@@ -78,6 +78,173 @@
     ]
   },
   {
+    "name": "ListRowAccordion",
+    "entry": "@botiverse/raft-ui",
+    "description": "A `ListRowGroup` whose rows expand in place (Base UI `Accordion.Root`): the same card, with `data-slot=\"list-row-group\"`. One item is open at a time unless you pass `multiple`; `value`, `defaultValue` and `onValueChange` take the open items' values. Ordinary `ListRow`s may sit between the items.",
+    "native": true,
+    "props": [
+      {
+        "name": "defaultValue",
+        "type": "AccordionValue<Value>",
+        "required": false,
+        "description": "The uncontrolled value of the item(s) that should be initially expanded.",
+        "from": "base-ui"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the component should ignore user interaction.",
+        "from": "base-ui"
+      },
+      {
+        "name": "hiddenUntilFound",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Allows the browser's built-in page search to find and expand the panel contents.",
+        "from": "base-ui"
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether to keep the element in the DOM while the panel is closed. This prop is ignored when `hiddenUntilFound` is used.",
+        "from": "base-ui"
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether multiple items can be open at the same time.",
+        "from": "base-ui"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: AccordionValue<Value>, eventDetails: AccordionRootChangeEventDetails) => void",
+        "required": false,
+        "description": "Event handler called when an accordion item is expanded or collapsed. Provides the new value as an argument.",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      },
+      {
+        "name": "value",
+        "type": "AccordionValue<Value>",
+        "required": false,
+        "description": "The controlled value of the item(s) that should be expanded.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "ListRowAccordionItem",
+    "entry": "@botiverse/raft-ui",
+    "description": "One row that expands in place: a `ListRowAccordionTrigger` and its `ListRowAccordionPanel`. It draws the settings line above it, as a `plain` row does, and `value` names it in the accordion's value.",
+    "native": true,
+    "props": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether the component should ignore user interaction.",
+        "from": "base-ui"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean, eventDetails: Accordion.Item.ChangeEventDetails) => void",
+        "required": false,
+        "description": "Event handler called when the panel is opened or closed.",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      },
+      {
+        "name": "value",
+        "type": "any",
+        "required": false,
+        "description": "A unique value that identifies this accordion item. If no value is provided, a unique ID will be generated automatically. Use when controlling the accordion programmatically, or to set an initial open state.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "ListRowAccordionPanel",
+    "entry": "@botiverse/raft-ui",
+    "description": "What a row opens, right under it: it opens at once, with no height animation, and its content starts on the trigger's text (48px, past a 20px `ListRowIcon`; set `[--list-row-panel-start:16px]` on the item when the trigger has no icon), 16px from the right, with the settings inset under it and none above. A `region` labelled by its trigger.",
+    "native": true,
+    "props": [
+      {
+        "name": "hiddenUntilFound",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Allows the browser's built-in page search to find and expand the panel contents.",
+        "from": "base-ui"
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Whether to keep the element in the DOM while the panel is closed. This prop is ignored when `hiddenUntilFound` is used.",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
+    "name": "ListRowAccordionTrigger",
+    "entry": "@botiverse/raft-ui",
+    "description": "The row that opens its panel: a `plain` `ListRow` in a heading, a `button` with `aria-expanded`. Children as in any row (`ListRowIcon`, `ListRowBody`, `ListRowValue`); it draws the trailing `ListRowChevron` itself, pointing down, so the row reads as one that opens in place and not one that pushes a page (whose chevron points right); it turns to point up while the panel is open (`data-panel-open`). Open draws no fill: the chevron is the one signal.",
+    "native": true,
+    "props": [
+      {
+        "name": "headingLevel",
+        "type": "2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "default": "4",
+        "description": "The level of the heading that holds the trigger: 4 by default, one under a `ListRowGroupHeading` (an `h3`).",
+        "from": "raft-ui"
+      },
+      {
+        "name": "nativeButton",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Whether the component renders a native `<button>` element when replacing it via the `render` prop. Set to `false` if the rendered element is not a button (for example, `<div>`).",
+        "from": "base-ui"
+      },
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
     "name": "ListRowBody",
     "entry": "@botiverse/raft-ui",
     "description": "The text column: the title and the preview, or a `ListRowTop` and a `ListRowBottom`.",

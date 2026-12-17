@@ -39,6 +39,10 @@ list-row/compositions/conversations
 - Trailing: a setting's `ListRowValue` and `ListRowChevron`, or a [Switch](../switch/switch.md). Optional.
 - `ListRowGroup`: an inset group that wraps rows in a card. Optional. A section can hold more than one ([More than one group in a section](#more-than-one-group-in-a-section)).
 - `ListRowGroupHeading`: the heading over a group, such as Runs on or About on an agent's profile. An `h3` unless you pass `render`. Optional ([Group headings](#group-headings)).
+- `ListRowAccordion`: a `ListRowGroup` whose rows expand in place, built on Base UI's Accordion. Optional ([Rows that expand in place](#rows-that-expand-in-place)).
+  - `ListRowAccordionItem`: one row that expands, with a `value`; ordinary `ListRow`s can sit between the items.
+  - `ListRowAccordionTrigger`: the row, a `plain` row in an `h4` (`headingLevel` for another level). Its children are a row's; it draws its own chevron.
+  - `ListRowAccordionPanel`: what the row opens, under it.
 - `ListRowSkeleton`: a row that stands in for a `ListRow` while the list loads ([Loading](#loading)). Optional; experimental, from `@botiverse/raft-ui/wip`.
 
 In a `plain` row, both ends center on the whole row, with or without a description: the leading icon, avatar or tile, and the trailing value, chevron, switch, checkbox, radio or button. A setting reads as one unit, and its controls belong to the whole row, not to the title. Each keeps its size, and the row is its padding and its tallest part: 54px on a phone with a switch and a title alone ([Alignment](../../../../../design/foundations/alignment.md#a-control-and-its-label)).
@@ -85,6 +89,22 @@ list-row/compositions/groups
 ```example
 list-row/compositions/entries
 ```
+
+## Rows that expand in place
+
+A row can open its detail right under it instead of pushing a page: put the rows in a `ListRowAccordion` instead of a `ListRowGroup`, each in a `ListRowAccordionItem` with a `ListRowAccordionTrigger` and a `ListRowAccordionPanel`. Rows that don't expand, such as a Role select, a Created value or a row that pushes a page, stay ordinary `ListRow`s between the items (artin, 2026-12-17, #triage:e1eae059).
+
+```example
+list-row/compositions/accordion
+```
+
+- Expand a row only when what it holds is a few facts, read where you are: a computer's state and system, a runtime's model. A row that holds a list (skills, channels, reminders) pushes its page ([PanelStack](../panel-stack/panel-stack.md)), and so does a detail that is long, is edited with several fields, or has to be read live when it opens. When the facts can be changed with several fields, the panel shows them read-only and ends with a button ("Change…") that pushes the page where they are edited.
+- One row is open at a time: opening one closes the other, so a phone page stays short. Pass `multiple` when the rows are independent settings someone compares or changes side by side.
+- The product may remember which row was open and open it again next time, as the agent profile does on each device across agents: keep the open rows' values (`value` and `onValueChange`) in the product's own storage. `ListRowAccordion` keeps nothing itself.
+- The product loads what a panel shows before the row is opened, so it opens at once, without a spinner. A detail that would need a fresh read each time it opens is one to push instead.
+- The chevron says what a row does before it is tapped: a row that pushes a page points right, a row that opens in place points down. In one card the two kinds sit side by side, and the arrow's direction is what tells them apart (artin, 2026-12-17, #triage:e1eae059).
+- The chevron is also the one sign that a row is open: it turns to point up, and the row takes no fill and no other change ([States](../../../../../design/foundations/states.md#open): a disclosure turns its chevron). The trigger hovers and presses as any row does. The chevron turns with a short transition, none with reduced motion; the panel itself opens at once, with no height animation, as the other disclosures do.
+- The panel's content starts where the trigger's text does: 48px from the card's edge, past the 20px icon and its 12px gap, and 16px from the right. When the trigger has no `ListRowIcon`, set `[--list-row-panel-start:16px]` on the item. It has no top inset, so it follows its trigger as an `attached` row does, and has the 12px settings inset under it. No hairline separates a row from its panel; the next item or row draws its hairline as usual, and the first one in the card draws none.
 
 ## States
 
@@ -134,7 +154,7 @@ list-row/compositions/loading
 
 ## Behavior
 
-- Divide rows with `line-hairline`. In the default variant the line starts where the text starts; in a settings list it starts at the row's edge (16px); entry rows have no lines between them, because they are a set of buttons, not a list of content. An `attached` row has no line above it: it belongs to the row above ([A row that belongs to the setting above](#a-row-that-belongs-to-the-setting-above)).
+- Divide rows with `line-hairline`. In the default variant the line starts where the text starts; in a settings list it starts at the row's edge (16px); entry rows have no lines between them, because they are a set of buttons, not a list of content. An `attached` row has no line above it: it belongs to the row above ([A row that belongs to the setting above](#a-row-that-belongs-to-the-setting-above)). A `ListRowAccordionItem` draws the settings line above its trigger, as a `plain` row does, whether a row or another item comes before it ([Rows that expand in place](#rows-that-expand-in-place)).
 - The whole row is the target: hover lays the subtle tier, `fill-subtle`, over all of it and press the medium tier ([Hover and press](../../../../../design/foundations/states.md#hover-and-press)). While a menu it opened is up (`data-popup-open`: a context menu, or press and hold on a phone), it lays `fill-subtle` too, hovered or not; a selected row keeps its selection.
 - A list of places or people on a phone (conversations, members, the entries into other pages) passes `cell`: each row is a list cell ([Lists](../../../../../design/patterns/lists.md)). It draws no line, and hover (`fill-cell-hover`), press (`fill-cell-press`), selection (`fill-cell-selected`), menu open and keyboard focus are drawn on one rounded shape, as tall as the row and inset 8px at the sides. Put the rows in a `flex flex-col gap-0.5 py-2` column, so they sit 2px apart and the first and last shapes 8px from the list's ends. A cell's content is padded from its shape, not from the list: 12px inside it at the start and at the end (20px from the list's edges; with a mouse on a desktop 8px inside it, 16px from the edges), so the icon, the avatar, the time and a badge never touch the shape ([Lists](../../../../../design/patterns/lists.md#rules)). A settings row (no `cell`) keeps its 16px from the card's edges. A column of `cell` rows of your own sets `[--column-margin:20px]` on its root, so its head and toolbar start on the rows' content line on a phone too ([Lists](../../../../../design/patterns/lists.md#one-edge)).
 - A settings card (`ListRowGroup`, `variant="plain"`) keeps the look above: lines between rows and the row-wide fills. Its rows are a fixed form read as one card, where the line ties each setting to the next; an inset shape inside the card's own border would draw a third edge.
@@ -184,6 +204,7 @@ list-row/compositions/group-heading
 - `selected` is visual only. Set `aria-current` or `aria-selected` on the row yourself.
 - Label a switch in a settings row with the row's title (`aria-labelledby`).
 - Name an `attached` row by the setting it belongs to, with that setting's title id: a display-only one takes `role="group"` and `aria-labelledby`, an interactive one `aria-describedby` ([A row that belongs to the setting above](#a-row-that-belongs-to-the-setting-above)). `ListRow` can't do it for you: only you know which title it belongs to.
+- A `ListRowAccordionTrigger` is a `button` in a heading, with `aria-expanded` and, while open, `aria-controls` its panel; Enter and Space open and close it, and Tab moves between the triggers (Base UI 1.9 dropped arrow-key focus between them, after the ARIA Practices guide did). The panel is a `region` named by its trigger. The heading is an `h4` under a `ListRowGroupHeading`'s `h3`; pass `headingLevel` when the card sits under another level.
 - `ListRowIcon` and `ListRowChevron` are hidden from assistive technology.
 
 ## Rules
