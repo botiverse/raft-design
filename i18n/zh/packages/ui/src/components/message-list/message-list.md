@@ -1,7 +1,7 @@
 ---
 title: MessageList
 summary: 对话或消息列中滚动的时间线，包括日期线、开头的说明、历史受限的标记，以及浮在上面的跳转控件。
-sourceHash: 49f2a4b7
+sourceHash: fc7d06dd
 ---
 
 # MessageList
@@ -28,6 +28,7 @@ conversation-panel/compositions/conversation-panel
 - `MessageListNotice`：历史开头一行居中的 Space Mono 文字，例如 "Beginning of messages"。`tone="faint"`（默认）用 `foreground-hint`，`tone="muted"` 用 `foreground-muted`。
 - `MessageListHistoryLimited`：带 `line-hairline` 轮廓的 Space Mono 小标签片，用于没有回溯到开头的历史。
 - `MessageListDateDivider`：两条 `line-hairline` 线之间的日期，用 `text-mono-meta` 和 `foreground-hint`，画法和事件行一样（[SystemMessage](../system-message/system-message.md#rules)）。它是一条分界：它的线离上方和下方的文字都是一个分段档，24px（[时间线节奏](../../../../../design/foundations/spacing.md#timeline-rhythm)）。
+- 往回滚动时顶部那些消息是哪一天：一个小标签片，停在列表的上沿、居中、浮在消息上面，写同一个日期，用 `text-mono-meta` 和 `foreground-hint`，放在 `layer-canvas` 上，带 `line-hairline` 边和 `radius-chip`。它是标签片，不是第二条分隔线：它只占日期那么宽；而吸在顶部的分隔线占掉一整行消息，读起来像一条并不存在的日期分界（huxijin，2026-12-15，#triage:#872，和吸顶的分隔线比较之后）。它不接收指针，所以它下面的东西仍然可以按。raft-ui 里还没有它：Raft Chat 用 `DateDivider` 的 `sticky` 形式画它。
 - `MessageListEndFade`：列表下沿的渐变，从面板颜色向上渐变到透明，高度是一个分段档，24px。把它放在 `MessageList` 旁边、同一个定位父元素里（`ConversationPanelBody` 就是一个），和跳转控件一样；它在跳转控件下面，不接收指针事件。
 - 跳转控件（[跳转控件](#jump-controls)），实验性，从 `@botiverse/raft-ui/wip` 导出：
   - `MessageListJumpControls`：胶囊按钮浮动的位置，在列表底边居中，用 `side="top"` 时在顶边。把它放在 `MessageList` 旁边，同一个定位父元素里（`ConversationPanelBody` 就是一个）。
@@ -74,7 +75,7 @@ message-list/compositions/phone
 
 胶囊按钮是一个操作，所以它是一个 Button，尺寸和 Raft 里普通的按钮一样（设置行里的 Save）：`outline`、`md`，标签用 700 字重的 `text-control`，16px 的图标，32px 高（[Button](../button/button.md#sizes)）。它用 Button 的样式配方搭成，所以不会和 Button 走样。它和对话里其他浮动控件怎么摆在一起，见[对话](../../../../../design/patterns/conversation.md#floating-controls)。
 
-- 控件浮在离列表边缘 12px 的地方，居中，胶囊按钮之间间隔 8px。在底部，它们会上移 `--message-list-bottom-inset`，产品把这个值设为同一边上其他浮动内容的高度（显示谁在工作或即将发消息的那一行，[正在工作的 Agent](../../../../../design/people-and-agents/working-agents.md#who-is-working-here)），所以胶囊按钮永远不会挡住它。
+- 控件浮在离列表边缘 12px 的地方，居中，胶囊按钮之间间隔 8px。在底部，它们会上移 `--message-list-bottom-inset`，产品把这个值设为同一边上正在显示的其他浮动内容的高度（显示谁在工作或即将发消息的那一行，[正在工作的 Agent](../../../../../design/people-and-agents/working-agents.md#who-is-working-here)；或者消息输入框上的提示卡片，它显示时会盖住那一行，[消息输入框上方的提示是浮动的](../../../../../design/patterns/conversation.md#hints-above-the-composer-float)），所以胶囊按钮永远不会挡住它。
 - 不画阴影。胶囊按钮是控件，靠 `layer-card` 上的墨色边来标示；不透明的卡片让它在下面经过的消息之上保持可读（[层级](../../../../../design/foundations/elevation.md#floating-controls)）。
 - 胶囊按钮出现和消失时不加动画，替换计数时也不滚动数字（[动效](../../../../../design/foundations/motion.md)）：它不是从哪里来的，而且会滑动的胶囊按钮每次有人滚动时都会把视线从消息上拉走。
 - 让 `MessageListJumpControls` 一直挂载，只改变里面的内容，或用 `hidden` 隐藏它。在有人滚动时增删列表的兄弟元素，会让 WebKit 重新计算整个列表的样式。
@@ -97,6 +98,6 @@ message-list/compositions/phone
 
 - 在第一条消息上方留出它的悬停工具栏的位置（[MessageItem](../message-item/message-item.md#behavior)）。以日期线开头的列表已经留出了。
 - 列表从第一行上方一个分段档（24px）处开始（第一行上方用 `pt-timeline-start`；历史开头的提示和消息一样带着一行的起始距离，所以无论最先出现的是哪个，这一档都成立），并在末尾让消息输入框的外框离最后一行一个分段档（消息输入框自身不加空白时，在最后一行下方用 `pb-timeline-end`）。MessageList 把这两处都留给产品，因为产品知道列表上方和下方是什么（[时间线节奏](../../../../../design/foundations/spacing.md#timeline-rhythm)）。
-- 只要列表下方有消息输入框或别的东西，就用 `MessageListEndFade` 让列表下沿渐隐：滚到下沿下面的消息被柔化而不是被切断；滚到列表末尾时，渐变盖在末尾的空白上（[时间线节奏](../../../../../design/foundations/spacing.md#timeline-rhythm)）。不要给浮在上面的那一行再单独加一层渐变。
+- 只要列表下方有消息输入框或别的东西，就用 `MessageListEndFade` 让列表下沿渐隐：滚到下沿下面的消息被柔化而不是被切断；滚到列表末尾时，渐变盖在末尾的空白上（[时间线节奏](../../../../../design/foundations/spacing.md#timeline-rhythm)）。不要给浮在上面的那一行再单独加一层渐变。状态行浮在这条边上时，产品把它的高度加到列表末尾，让最后一条消息可以滚到它上面、不被它挡住；什么都没有浮着时就不加。消息输入框上的提示卡片不加空间：它显示时浮在列表末尾上面，并把状态行藏起来（[消息输入框上方的提示是浮动的](../../../../../design/patterns/conversation.md#hints-above-the-composer-float)）。
 - 列表里任何其他标记分界的线，比如新消息线，也和日期线一样，两侧各留一个分段档。
 - 最早加载的消息上方只显示一样东西：加载更早消息时显示说明，历史被截断时显示历史标记，到达开头后显示 "Beginning of messages"。套餐截断历史时，产品可以在那里放付费墙代替历史标记（[Raft Chat：套餐时间范围之外的历史](../../../../../design/products/raft-chat/channel.md#history-behind-the-plans-window)）。

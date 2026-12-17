@@ -1,7 +1,7 @@
 ---
 title: Panel
 summary: 桌面端主区域里的一栏，带面板标题栏（桌面上 44px，手机上 56px）和自己滚动的内容；它的标题栏也是手机推入页面的顶栏。
-sourceHash: eb15a592
+sourceHash: 9c457be3
 ---
 
 # Panel
@@ -117,7 +117,8 @@ panel/compositions/panel-title-trigger
 ## 内容 {#content}
 
 - 在 `PanelTitle` 里写地点、人或视图的名称。
-- 地点在 `PanelHeaderIcon` 里放位置图块（[IconTile](../icon-tile/icon-tile.md)），人放这个人的头像。其他页面没有图标：由它们的 `PanelMeta` 说明它们属于哪里，比如消息列所在的频道。
+- 让图标说明标题指的是什么。地点用黄色的位置图块（[IconTile](../icon-tile/icon-tile.md)），放在 `PanelHeaderIcon` 里：它的意思是「你在这里」，所以每个屏幕只有一个。人或 Agent 用他们的头像。有自己的名称、但不是地点的东西（消息列、任务、计算机、联系不上的 Agent），用带它这一类东西图标的中性图块，也就是这个东西在列表里用的那个图块，这样头部和列表用同样的方式说出它是哪一类。只是把东西汇集起来的视图（收藏、搜索、设置、任务页或成员页）没有图标：它的标题就是完整的名称。Raft 试过把这些头部画成不带中性图块的样子，之后又保留了中性图块（huxijin，2026-12-15，#triage:#872）：只有标题的头部说不出打开的是哪一类东西。
+  - raft-ui 的 `PanelHeaderIcon` 只画位置图块；在它有中性色调之前，Raft Chat 在它上面画中性图块（`fill-muted`、`foreground-muted` 的图标、没有边框，深色模式下也没有模切边）。
 - 图标和它所属的标题放在一起：图标说明标题指的是什么，所以两者之间什么都不放，既不放上层各个地方的路径，也不放标签。计算机的头部是它的设备图标，然后是它的名称。
 - 在 `PanelMeta` 里说明这是哪里或这是什么：描述、消息列所在的地方、数量（"5 members"）。此刻正在发生的事放在它发生的地方，不放在标题栏里：频道里谁在工作，浮在它的消息输入框上方（[正在工作的 Agent](../../../../../design/people-and-agents/working-agents.md#where-working-shows)）。数字和 ID 用 Space Mono（[字体排印](../../../../../design/foundations/typography.md#usage)）。
 - 名称上的标签（Experimental、Archived、Deleted）作为 `PanelStatus` 放在 `PanelHeading` 里，不要放在 `PanelMeta` 里：描述会被截断，截断会切掉标签的边。

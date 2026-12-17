@@ -1,7 +1,7 @@
 ---
 title: 反馈
 summary: 怎么告诉人们一件事：什么立即执行、什么提供 Undo、什么需要确认，空、加载中和加载失败的区别，错误按范围放在哪里，以及怎么措辞。
-sourceHash: 38f8cbec
+sourceHash: 77c16517
 ---
 
 # 反馈
@@ -63,6 +63,7 @@ empty-state/compositions/default
 | 一次性操作失败了，而且没有自己的位置：复制被浏览器拦截、消息列已不可用 | 一条 `warning` 轻提示，以它的 `TriangleAlert` 图标开头（[Toast](../../packages/ui/src/components/toast/toast.md)） |
 | 整个服务器 | 通知中心（[NotificationCenter](../../packages/ui/src/components/notification-center/notification-center.md)） |
 | 整个应用：有新版本发布 | 顶栏里的 Update 按钮，在正在工作的成员前面（[网页顶栏](./page-structure.md#the-web-top-bar)）。没有顶栏的地方（手机，768px 以下的网页），在轻提示的位置放一条横幅，在消息输入框或标签栏上方，带 Dismiss 和 Update；轻提示叠在它上方。在不会丢失任何东西时，网页应用也会自己应用新版本，桌面应用则在退出时安装新版本；在桌面端，两者都要在一天都没有更新之后才显示那条横幅（[网页顶栏](./page-structure.md#the-web-top-bar)）。从不做成浮在页面顶部的一条 |
+| 整个应用：刚刚更新过，新版本附有说明（「You're on Raft Desktop 1.27.0 · What's new」，中文界面是「已更新到 Raft Desktop 1.27.0 · 更新内容」） | 同一条横幅，放在轻提示的位置，带 Dismiss 和 What's new，在更新后第一次启动时显示一次；它一直留着，直到这个人选了其中一个。不用轻提示：轻提示是这个人刚做的某件事的回执，会自己关闭，也没有 Dismiss，而这是一条不是由他引起的公告。做成带操作、显示 8 秒的轻提示时，它盖在消息输入框上，用鼠标的人没有办法提前关掉它（合作方报告，Gwynne 和 Kirby，2026-11-19，#proj-raft-ui:79dafc20） |
 
 - 每个范围都有自己的位置，这样错误出现在原因所在的地方：输入框、对话框、面板、整个服务器。
 - 在公开页面上邀请未登录的访客注册的提示不是反馈，也不是横幅（[Banner](../../packages/ui/src/components/banner/banner.md#the-sign-up-prompt-on-a-public-page)）。页面自己的状态永远不能占用它的位置。
