@@ -7,6 +7,7 @@ import {
   Scrubber,
   ScrubberBuffered,
   ScrubberControl,
+  ScrubberDraftMarker,
   ScrubberIndicator,
   ScrubberMarker,
   ScrubberMarkers,
@@ -28,6 +29,7 @@ function renderScrubber(props: {
     >
       <ScrubberMarkers>
         <ScrubberMarker value={27} aria-label="Comment at 0:27.000" />
+        <ScrubberDraftMarker value={67.5} aria-label="Your draft at 1:07.500" />
       </ScrubberMarkers>
       <ScrubberControl>
         <ScrubberBuffered value={67.5} />
@@ -50,6 +52,10 @@ describe("Scrubber", () => {
     const { container } = renderScrubber({});
     const marker = screen.getByRole("button", { name: "Comment at 0:27.000" });
     expect(marker.style.left).toBe("20%");
+    const draft = screen.getByRole("button", { name: "Your draft at 1:07.500" });
+    expect(draft.style.left).toBe("50%");
+    expect(draft.dataset.slot).toBe("scrubber-draft-marker");
+    expect(draft.className).toContain("bg-transparent");
     const buffered = container.querySelector<HTMLElement>("[data-slot=scrubber-buffered]");
     expect(buffered?.style.width).toBe("50%");
   });

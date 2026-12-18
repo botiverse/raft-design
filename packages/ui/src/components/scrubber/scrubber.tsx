@@ -267,3 +267,32 @@ export function ScrubberMarker({ className, render, style, value, ...props }: Sc
     props: mergeProps<"button">(defaultProps, props),
   });
 }
+
+export type ScrubberDraftMarkerProps = ScrubberMarkerProps;
+
+/**
+ * A marked time that only its author sees yet (a comment saved as a draft): the same square as
+ * `ScrubberMarker`, empty: only its edge is drawn. It is a button like the marker; `aria-current="true"` draws
+ * its edge in the info colour.
+ */
+export function ScrubberDraftMarker({
+  className,
+  render,
+  style,
+  value,
+  ...props
+}: ScrubberDraftMarkerProps) {
+  const { max } = useScrubberContext("ScrubberDraftMarker");
+  const { draftMarker } = scrubberRecipe();
+  const defaultProps: SlotElementProps<"button"> = {
+    type: "button",
+    "data-slot": "scrubber-draft-marker",
+    className: draftMarker({ className }),
+    style: { ...style, left: position(value, max) } as CSSProperties,
+  };
+
+  return useRender({
+    render: render ?? <BaseButton />,
+    props: mergeProps<"button">(defaultProps, props),
+  });
+}

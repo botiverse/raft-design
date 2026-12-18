@@ -30,6 +30,7 @@ scrubber/compositions/preview
 - `Scrubber`: the slider over the video's length (Base UI Slider). Required. It is controlled by the video: `value` is the current time and `max` the length, both in seconds.
 - `ScrubberMarkers`: the lane above the bar, 10px tall. Optional: leave it out when there is nothing to mark, and the bar keeps its place.
   - `ScrubberMarker`: one marked time, an 8px `foreground-muted` square with an ink edge. It is a button the caller names and gives an action (seek to the comment, open it). `aria-current="true"` marks the comment being read, in `info`.
+  - `ScrubberDraftMarker`: a time only its author sees yet, such as a comment saved as a draft: the same 8px square, empty, with a solid 1.5px `foreground-muted` edge. A button like `ScrubberMarker`, with the same hit area; `aria-current="true"` draws its edge in `info`. Empty is how a draft is drawn wherever it is marked. Its edge is solid, not dashed like a draft's pin on a page: at 8px a dashed edge breaks into four corners and reads as the full-screen icon ([Video](../../../../../design/patterns/video.md#drafts), [Comments](../../../../../design/patterns/comments.md#commenting-on-an-artifact)).
 - `ScrubberControl`: the bar people press and drag. Required. Holds:
   - `ScrubberBuffered`: the loaded range ahead of the current time, `ink-16` over the `fill-medium` track. Optional.
   - `ScrubberIndicator`: the played part, `info` with an ink edge.
@@ -57,6 +58,7 @@ scrubber/compositions/loading
 
 - Give `ScrubberThumb` an `aria-label` (Seek).
 - Give each `ScrubberMarker` an `aria-label` that says whose comment and when (jason at 0:12.400), and the same text in its tooltip.
+- Give each `ScrubberDraftMarker` an `aria-label` that says it is a draft and when (Your draft at 0:40.100).
 
 ## Rules
 
