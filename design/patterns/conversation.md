@@ -171,7 +171,9 @@ A conversation grows at its bottom while people read it, and so does every other
 
 ### Long messages fold
 
-An agent's report or a pasted log can fill several screens, and a conversation full of them can't be scanned. A long message folds by itself, with nothing to turn on, and a reply of ordinary length never folds (artin, 2026-12-17, #proj-chat:54dc12b4). An earlier fold at 320px cut ordinary replies of 15 to 20 lines, so in October it was turned off by default.
+An agent's report or a pasted log can fill several screens, and a conversation full of them can't be scanned. Folding them is a setting each person turns on, off by default, and a reply of ordinary length never folds (artin, 2026-12-17, #proj-chat:54dc12b4). Folding on by default was taken back a day later: people choose it for themselves (artin and Tenny, 2026-12-18, #wg-mobile-feedback:ffe9b3e0). An earlier fold at 320px cut ordinary replies of 15 to 20 lines, so in October it was turned off by default.
+
+- Offer it as one setting with the reading preferences, "Fold long messages", off by default, kept on the device like the other display settings, and the same on every client. Its hint says what folds: messages taller than a screen and long code blocks. Nothing in its name says "auto": every fold is automatic.
 
 - Fold a message taller than 600px, or taller than 80% of the timeline's height when that is less, to that height. Fold only when at least 48px would be hidden, so a fold never hides just a line or two. The timeline's height ignores the soft keyboard: messages don't fold and unfold as the composer gains and loses focus.
 - Fold a long code block inside a message on its own, at 360px or 60% of the timeline's height, so a long log folds and the conclusion around it stays in view. Code blocks outside a message's own body (a document, an attachment preview, a quoted message) don't fold.
@@ -179,7 +181,7 @@ An agent's report or a pasted log can fill several screens, and a conversation f
 - Fold and unfold a message and its code blocks together where they meet: showing all of a code block in a folded message unfolds the message too, and collapsing the message folds its code blocks with it. Only one Collapse is pinned at a time.
 - While an unfolded message runs past the bottom of the view, pin its Collapse there as a sticky row (`z-sticky`), not a floating bar: on the timeline's own surface, opaque so no text shows through, with a hairline on top, holding only the Collapse button where it sits unpinned. It has no gradient: nothing in it is cut. It is the same height pinned or not, so pinning only shows the hairline, and it takes the row's hover background with the rest of the message. The jump pills ([Floating controls](#floating-controls)) float over it, centred, so they never cover its button at the start. An app that draws the row as an overlay at the bottom of the view instead puts it above the composer and the pills above it, so the three never overlap.
 - After Collapse, bring the top of what folded back into view when it is above the view: the message's top for a message, the block's own top for a code block, never the top of a long message around a block.
-- A product may offer a preference to fold sooner. Raft Chat's Collapse long messages folds at 320px ([Raft Chat — Channel](../products/raft-chat/channel.md)).
+- A product may offer a preference to fold sooner, apart from the setting above and whether or not it is on. Raft Chat's Collapse long messages, in a channel's own preferences, folds at 320px ([Raft Chat — Channel](../products/raft-chat/channel.md)).
 
 ### Floating controls
 
