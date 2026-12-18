@@ -1,6 +1,6 @@
 ---
 title: Video
-summary: How people watch, step through and comment on a video in Raft: Raft's own control bar, times to the millisecond, a comment that takes its time at the first keystroke while the video plays on, and the keys.
+summary: How people watch, step through and comment on a video in Raft: Raft’s own control bar, times to the millisecond, a comment that takes its time at the first keystroke while the video plays on, drafts sent together, and the keys.
 ---
 
 # Video
@@ -40,6 +40,20 @@ chat-composer/compositions/composer-anchor
 - Keep the video playing while the person types. Frame.io and Loom pause it; Raft doesn't, because the person may want to describe what happens next, and the pause is one key away.
 - Let the person move the time: clicking the time on the bar (or `T`) opens its menu, whose first item puts the current frame on the comment. The same menu copies the time, or a link that opens the video at it.
 - Put a comment's time at the start of its text, as a button that plays from there, and its marker on the scrubber.
+
+## Drafts
+
+A reviewer often goes through a whole take before saying anything: a note at 0:12, another at 0:40, a third at 1:05, then all of them at once. Sent one by one, each note wakes the agent, which starts on the first before the rest arrive. So comments on a video can be saved as drafts and sent together, the way [comments on an Artifact](./comments.md#commenting-on-an-artifact) are, and people never pick between the two before they start (itsdaria18, approved by artin, 2026-12-18, #triage:#921).
+
+- Give the composer two buttons, Send and Save draft. Once there is a draft, Enter saves a draft and ⌘Enter sends, so a batch isn't sent half-written. Either one gives focus back to the video, as Enter does without drafts.
+- Each draft keeps its own time, taken at its first keystroke as any comment's is, its text and its images.
+- Show a draft in the comment column in time order among the posted comments, marked "Draft · only you see it", and on the scrubber as a dashed, empty marker, like a draft's pin on an Artifact page. Clicking it puts it back in the composer with its time; Save draft then replaces it.
+- While there are drafts, show one row just above the composer with Discard and Send N ("Send 2"). Label Send with its count and nothing else. The row goes when there are no drafts, so a video nobody is batching notes on has no extra row.
+- Send N sends the drafts with no confirmation, as one batch in time order, so whoever they reach is notified once, not once per draft. If it stops partway, what was posted stays posted and leaves the drafts; the rest stay, and the row counts only them ("Send 2") and says it failed, with Retry. Retry never posts a draft twice.
+- Delete a draft from its row without asking; the toast ("Draft deleted") has Undo. A draft with images asks first, because its uploads go with it. Discard asks in place before it throws all the drafts away ([Confirming](./feedback.md#confirming)).
+- Keep drafts with the person's account, not the device, so they are there after a reload or on another device. Only their author sees them.
+- The text left unsent in the composer is not a saved draft: it stays in the composer, as a message composer's does.
+- On a phone there is no Save draft button and no row, as for comments on a document ([On a phone](./comments.md#on-a-phone)): closing the box with words in it saves them as a draft, and the status line says "2 unsent drafts · Send".
 
 ## Focus and keys
 
