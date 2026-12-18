@@ -18,7 +18,7 @@ export const messageSystem = tv({
       "after:min-w-3 after:flex-1 after:border-t after:border-line-hairline",
     ],
     systemTime: ["shrink-0 whitespace-nowrap", "font-mono text-mono-meta text-foreground-hint"],
-    systemContent: ["min-w-0 truncate", "text-foreground-hint"],
+    systemContent: ["min-w-0 text-center text-balance", "text-foreground-hint"],
     systemGroup: ["group/system-group"],
     // The disclosure is a 28px button (`h-7` below) around a line of mono
     // text, so a closed header gives back the half of the difference it

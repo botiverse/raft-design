@@ -58,7 +58,8 @@ system-message/compositions/grouped-generic
 
 ## Behavior
 
-- A line keeps one line: its content truncates, and the full text is in its `title`.
+- A line that doesn't fit wraps rather than hiding its end: the last words are often the point, such as when a reminder first fires or where a task moved. Its content takes the width down to a 12px hairline on each side and wraps centered, in lines of even length. The hairlines and the time stay level with the middle of the text. The full text is also in its `title`.
+- Write a line to fit on one line in a conversation at its usual width ([Content](#content)); wrapping is for narrow panes, phones and long names.
 - A single line is a turn of its own: it sits the message step, 16px, from the text above and below it, like a new sender line ([Timeline rhythm](../../../../../design/foundations/spacing.md#timeline-rhythm)). It keeps 12px above its text and 4px under it, the lead and row inset of a message row, so the next row's lead makes up the rest. A collapsed group's header keeps the same distances around its disclosure's text. Lines inside an open group sit closer together.
 - The group's chevron turns when the group opens.
 
