@@ -5,8 +5,9 @@ import { compile } from "tailwindcss";
 import { expect, test } from "vite-plus/test";
 
 // The short head (design/foundations/spacing.md#heights): every header takes
-// header-height-short in a window under 600px tall, and in the phone layout
-// (below 768px) on a screen under 700px tall. The desktop layout keeps 600.
+// header-height-short in a window held sideways: the phone layout (below
+// 768px) in landscape, and a landscape window under 600px tall. Held upright,
+// a window keeps the full head however short it is.
 
 const sourceDirectory = dirname(fileURLToPath(import.meta.url));
 const styles = readFileSync(join(sourceDirectory, "styles.css"), "utf8");
@@ -25,10 +26,10 @@ async function build(candidates: string[]) {
   return compiler.build(candidates);
 }
 
-test("short-head: is a short window, or a phone layout on a screen under 700px", async () => {
+test("short-head: is a window held sideways, never one held upright", async () => {
   const css = await build(["short-head:h-(--header-height-short)"]);
   expect(css).toMatch(
-    /@media \(max-height: 600px\), \(width < 48rem\) and \(max-device-height: 699\.98px\) \{\s*\.short-head\\:h-\\\(--header-height-short\\\) \{\s*height: var\(--header-height-short\);/,
+    /@media \(orientation: landscape\) and \(max-height: 600px\), \(orientation: landscape\) and \(width < 48rem\) \{\s*\.short-head\\:h-\\\(--header-height-short\\\) \{\s*height: var\(--header-height-short\);/,
   );
 });
 

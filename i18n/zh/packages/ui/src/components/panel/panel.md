@@ -67,7 +67,7 @@ conversation-panel/compositions/conversation-panel-header
 - 标题栏固定不动；只有 `PanelScrollViewport` 滚动。
 - 标题和描述各占一行，超出时用省略号截断；头部总能放进它的那一列（[头部适应它的那一列](#rules)）。
 - 在手机上，标题栏固定在页面顶部。
-- 窗口高度小于 600px，或手机屏幕高度小于 700px 时，标题栏和其他所有标题栏一起缩到 48px（`short-head:`，[间距](../../../../../design/foundations/spacing.md#heights)）。手机上 `PanelMeta` 仍在标题下面：两行在 48px 里放得下。
+- 窗口横着时（手机布局横屏，或横着且低于 600px 的窗口），标题栏和其他所有标题栏一起缩到 48px（`short-head:`，[间距](../../../../../design/foundations/spacing.md#heights)）。手机上 `PanelMeta` 仍在标题下面：两行在 48px 里放得下。
 - 给 Back 设 `activateOnTouchEnd`：这样在触屏上，它在手指抬起时就返回，让一次停下滚动页面的点按也能返回（[手指抬起时切换](../../../../../design/patterns/navigation.md#switching-on-finger-lift)）。`DialogSheetBack` 会设置它。标题栏的其他操作不要设：它们会改变东西，而这条规则是给导航用的。
 
 ### 拆分操作 {#split-actions}
