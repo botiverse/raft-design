@@ -1,3 +1,19 @@
+## [0.120.2](https://github.com/botiverse/raft-design/compare/v0.120.1...v0.120.2) (2026-12-18)
+
+### Design System
+
+- **A short head follows how the window is held, not how tall the screen is**: every header takes `header-height-short` (48px) when the window is held sideways, meaning the phone layout in landscape, or a landscape window shorter than 600px. Held upright, a window keeps the full head however short it is. This replaces the rule that a phone screen shorter than 700px took the short head. It changes the `short-head:` variant, so every header built on it (`AppShell`, `Panel`, `TabBar`, `WebTopBar`) follows. ([#1712](https://github.com/botiverse/raft-design/pull/1712))
+  - Why: a small phone held upright got a different head from every other phone, and a browser's own bars, which shorten the window, could shrink it.
+  - Affects: `short-head:` media query `(max-height: 600px), (width < 48rem) and (max-device-height: 699.98px)` → `(orientation: landscape) and (max-height: 600px), (orientation: landscape) and (width < 48rem)`. A phone under 700px tall held upright goes from 48px to 56px.
+  - Docs: https://raft-design.botiverse.build/foundations/spacing/#heights
+
+### Changed
+
+- **SystemMessage wraps a line that doesn't fit instead of truncating it**: `SystemMessageContent` wraps, centered and in lines of even length, down to a 12px hairline on each side. A word too long for the width (a link, an ID) breaks. The time and the hairlines stay on the first line. A line that fits looks as before. The group summary still truncates. ([#1714](https://github.com/botiverse/raft-design/pull/1714))
+  - Why: in a narrow pane the end of an event line was cut off, and the end is often the point, such as when something first happens or where a task moved; the full text was only in a hover `title`.
+  - Affects: `systemContent` `min-w-0 truncate` → `min-w-0 text-center text-balance wrap-break-word`. The root goes from `items-center` to `items-start`, and the hairlines get `mt-[0.5lh]`, which moves a one-line event by up to 0.5px.
+  - Docs: https://raft-design.botiverse.build/components/system-message/
+
 ## [0.120.1](https://github.com/botiverse/raft-design/compare/v0.120.0...v0.120.1) (2026-12-17)
 
 ### Design System
