@@ -11,6 +11,13 @@ export const scrubber = tv({
       "after:absolute after:-inset-2 after:content-[''] pointer-coarse:after:-inset-3",
       "cursor-pointer focus-visible:shadow-focus",
     ],
+    draftMarker: [
+      "absolute top-0 size-2 -translate-x-1/2 rounded-[1px] outline-none",
+      "bg-transparent inset-ring-[1.5px] inset-ring-foreground-muted",
+      "aria-current:inset-ring-info",
+      "after:absolute after:-inset-2 after:content-[''] pointer-coarse:after:-inset-3",
+      "cursor-pointer focus-visible:shadow-focus",
+    ],
     control: [
       "relative flex h-4 w-full items-center",
       "cursor-pointer data-disabled:cursor-not-allowed",

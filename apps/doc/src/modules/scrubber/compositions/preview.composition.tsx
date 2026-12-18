@@ -6,6 +6,7 @@ import {
   Scrubber,
   ScrubberBuffered,
   ScrubberControl,
+  ScrubberDraftMarker,
   ScrubberIndicator,
   ScrubberMarker,
   ScrubberMarkers,
@@ -48,6 +49,19 @@ export function ScrubberPreviewContent() {
               }
             />
             <TooltipContent>yoana-li · 0:31.067</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <ScrubberDraftMarker
+                  value={72.1}
+                  data-time={72.1}
+                  aria-label="Your draft at 1:12.100"
+                  onClick={seekToMarker}
+                />
+              }
+            />
+            <TooltipContent>Your draft · 1:12.100</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger

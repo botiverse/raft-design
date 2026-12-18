@@ -1187,6 +1187,7 @@
       "Scrubber",
       "ScrubberBuffered",
       "ScrubberControl",
+      "ScrubberDraftMarker",
       "ScrubberIndicator",
       "ScrubberMarker",
       "ScrubberMarkers",

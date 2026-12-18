@@ -155,6 +155,21 @@
     ]
   },
   {
+    "name": "ScrubberDraftMarker",
+    "entry": "@botiverse/raft-ui/wip",
+    "description": "A marked time that only its author sees yet (a comment saved as a draft): the same square as `ScrubberMarker`, empty: only its edge is drawn. It is a button like the marker; `aria-current=\"true\"` draws its edge in the info colour.",
+    "native": true,
+    "props": [
+      {
+        "name": "render",
+        "type": "ReactElement | ((props, state) => ReactElement)",
+        "required": false,
+        "description": "Allows you to replace the component's HTML element with a different tag, or compose it with another component.",
+        "from": "base-ui"
+      }
+    ]
+  },
+  {
     "name": "ScrubberIndicator",
     "entry": "@botiverse/raft-ui/wip",
     "description": "The played part of the bar, from the start to the thumb.",

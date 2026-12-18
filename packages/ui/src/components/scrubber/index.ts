@@ -2,6 +2,7 @@ export {
   Scrubber,
   ScrubberBuffered,
   ScrubberControl,
+  ScrubberDraftMarker,
   ScrubberIndicator,
   ScrubberMarker,
   ScrubberMarkers,
@@ -10,6 +11,7 @@ export {
 export type {
   ScrubberBufferedProps,
   ScrubberControlProps,
+  ScrubberDraftMarkerProps,
   ScrubberIndicatorProps,
   ScrubberMarkerProps,
   ScrubberMarkersProps,
