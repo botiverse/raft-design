@@ -10,7 +10,7 @@ related: [message-item, message-replies, timeline]
 
 # SystemMessage
 
-An event line: one centered line in the timeline that records something that happened, such as a date, "Bugen claimed #25" or a task moving to Done. It isn't a message: nobody wrote it, so it has no avatar or name. A run of event lines can collapse into one summary line.
+An event line: a centered line in the timeline that records something that happened, such as a date, "Bugen claimed #25" or a task moving to Done. It isn't a message: nobody wrote it, so it has no avatar or name. A run of event lines can collapse into one summary line.
 
 ```example
 system-message/compositions/preview
@@ -58,8 +58,7 @@ system-message/compositions/grouped-generic
 
 ## Behavior
 
-- A line that doesn't fit wraps rather than hiding its end: the last words are often the point, such as when a reminder first fires or where a task moved. Its content takes the width down to a 12px hairline on each side and wraps centered, in lines of even length. The hairlines and the time stay level with the middle of the text. The full text is also in its `title`.
-- Write a line to fit on one line in a conversation at its usual width ([Content](#content)); wrapping is for narrow panes, phones and long names.
+- An event line that doesn't fit wraps rather than hiding its end: the last words are often the point, such as when a reminder first fires or where a task moved. Its content takes the width down to a 12px hairline on each side and wraps centered, in lines of even length; a word too long for the width (a link, an ID) breaks. The time and the hairlines stay on the first line ([Alignment](../../../../../design/foundations/alignment.md)). The full text is also in its `title`. A group's summary is a button label, so it truncates instead.
 - A single line is a turn of its own: it sits the message step, 16px, from the text above and below it, like a new sender line ([Timeline rhythm](../../../../../design/foundations/spacing.md#timeline-rhythm)). It keeps 12px above its text and 4px under it, the lead and row inset of a message row, so the next row's lead makes up the rest. A collapsed group's header keeps the same distances around its disclosure's text. Lines inside an open group sit closer together.
 - The group's chevron turns when the group opens.
 
@@ -67,6 +66,7 @@ system-message/compositions/grouped-generic
 
 - Name who did it, the verb and the item: "Bugen claimed #25", "Wug → Martin · review #25", "Martin moved #25 to Done".
 - Use teammate verbs and display names ([Writing](../../../../../design/content/writing.md#voice)).
+- Write a line to fit on one line at a conversation's usual width; wrapping is for narrow panes, phones and long names.
 - Don't start a line with an emoji: emoji are content, not icons ([Iconography](../../../../../design/foundations/iconography.md)).
 - Summarize a group by count and kind, in sentence case: "3 updates: 2 task updates, 1 system message".
 
