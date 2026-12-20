@@ -7,6 +7,8 @@ import type { VariantProps } from "../../lib/tv";
 import type { SlotElementProps } from "../../lib/data-attributes";
 import { BASE_COLLISION_PADDING, usePopupCollision } from "../../lib/frame-insets";
 import { ownerWindow } from "../../lib/owner-window";
+import { useVisualViewportPanned } from "../../lib/popup-boundary";
+import { usePortalWindow } from "../../lib/portal-container";
 import { PopoverPortal } from "../popover/popover";
 import type { PopoverPortalProps } from "../popover/popover";
 import { ScrollArea } from "../scroll-area/scroll-area";
@@ -14,10 +16,7 @@ import type { ScrollAreaProps } from "../scroll-area/types";
 
 const composerSuggestionList = tv({
   slots: {
-    positioner: [
-      "isolate z-popup w-(--anchor-width) outline-none",
-      "data-anchor-hidden:pointer-events-none data-anchor-hidden:invisible",
-    ],
+    positioner: ["isolate z-popup w-(--anchor-width) outline-none"],
     popup: ["outline-none"],
     root: [
       "w-full",
@@ -50,6 +49,14 @@ const composerSuggestionList = tv({
     meta: ["text-caption text-foreground-hint"],
   },
   variants: {
+    // While the iOS keyboard pans the page the attribute is wrong for a
+    // composer at the bottom of the app (useVisualViewportPanned).
+    panned: {
+      true: {},
+      false: {
+        positioner: ["data-anchor-hidden:pointer-events-none data-anchor-hidden:invisible"],
+      },
+    },
     separated: {
       true: { group: ["-mx-1 mt-1 border-t border-line-hairline px-1 pt-1"] },
       false: {},
@@ -78,6 +85,7 @@ const composerSuggestionList = tv({
     },
   },
   defaultVariants: {
+    panned: false,
     separated: false,
     iconVariant: "avatar",
     metaVariant: "text",
@@ -114,7 +122,8 @@ const keepOpen = () => {};
  * scrolling region around the composer doesn't cut it off; it is as wide as
  * its anchor and 8px above it, and goes below it when there isn't room above.
  * Mount it while it is open: it has no open state of its own, and focus stays
- * in the composer. It hides while the composer is scrolled out of its region.
+ * in the composer. It hides while the composer is scrolled out of its region, except
+ * while the iOS keyboard pans the page, when that can't be told.
  * Where it is rendered it leaves a `hidden` span, which counts for its
  * siblings' `:last-child` and `space-y-*`. The list is a ScrollArea: `ref`, `className`, `render` and
  * the native props (the listbox's role and id) are the scrolling element's.
@@ -125,7 +134,11 @@ export function ComposerSuggestionList({
   className,
   ...props
 }: ComposerSuggestionListProps) {
-  const { positioner, popup, root } = composerSuggestionList();
+  const portalWindow = usePortalWindow();
+  const panned = useVisualViewportPanned(
+    portalWindow ?? (typeof window === "undefined" ? undefined : window),
+  );
+  const { positioner, popup, root } = composerSuggestionList({ panned });
   const marker = useRef<HTMLSpanElement>(null);
   // Found once, when the list is first placed: it is placed on every scroll frame.
   const found = useRef<Element | null>(null);

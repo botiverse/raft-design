@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
 import type { ReactNode, RefObject } from "react";
 import { ownerWindow } from "./owner-window";
 
@@ -83,6 +83,42 @@ export function visualViewportShift(popup?: MaybeElement, view?: Window): { x: n
   if (viewport.offsetLeft === 0 && viewport.offsetTop === 0) return { x: 0, y: 0 };
   const times = offsetParentIsWindow(popup) ? 2 : 1;
   return { x: times * viewport.offsetLeft, y: times * viewport.offsetTop };
+}
+
+const notPanned = () => false;
+
+/**
+ * Whether WebKit's visual viewport is panned under the page now: the iOS
+ * keyboard is up, or the page is pinch-zoomed. Always `false` elsewhere.
+ *
+ * While it is, `data-anchor-hidden` can't be trusted: floating-ui
+ * (@floating-ui/dom 1.8) adds the pan to a fixed popup's anchor rect but not
+ * to the rects of the elements that clip the anchor
+ * (`getInnerBoundingClientRect` passes no offset parent), so an anchor at the
+ * bottom of a clipping app shell reads as scrolled out of it once the page is
+ * panned by its height. Base UI's hide middleware takes no boundary, so a
+ * `collisionBoundary` doesn't correct it.
+ */
+export function useVisualViewportPanned(view: Window | undefined): boolean {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const viewport = view?.visualViewport;
+      if (!viewport || !isWebKit()) return () => {};
+      viewport.addEventListener("resize", onChange);
+      viewport.addEventListener("scroll", onChange);
+      return () => {
+        viewport.removeEventListener("resize", onChange);
+        viewport.removeEventListener("scroll", onChange);
+      };
+    },
+    [view],
+  );
+  const read = () => {
+    const viewport = view?.visualViewport;
+    if (!viewport || (viewport.offsetLeft === 0 && viewport.offsetTop === 0)) return false;
+    return isWebKit();
+  };
+  return useSyncExternalStore(subscribe, read, notPanned);
 }
 
 /**
