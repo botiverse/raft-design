@@ -123,7 +123,7 @@ const keepOpen = () => {};
  * its anchor and 8px above it, and goes below it when there isn't room above.
  * Mount it while it is open: it has no open state of its own, and focus stays
  * in the composer. It hides while the composer is scrolled out of its region, except
- * while the iOS keyboard pans the page, when that can't be told.
+ * while the iOS keyboard pans the page, when there is no telling.
  * Where it is rendered it leaves a `hidden` span, which counts for its
  * siblings' `:last-child` and `space-y-*`. The list is a ScrollArea: `ref`, `className`, `render` and
  * the native props (the listbox's role and id) are the scrolling element's.
