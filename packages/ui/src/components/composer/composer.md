@@ -68,6 +68,7 @@ composer-suggestions/composer-suggestions
   3. Attach file goes into ⋯ too, only where the row would still pass the frame.
 
   A running dictation keeps its mic in the row, because that is where it stops. A choice about the files being sent, such as a video's Send original, takes a line of its own above the tools when it doesn't fit beside them. Closing ⋯ returns the caret to the input if it was there.
+
 - Put the composer's border on the content margin ([Page structure](../../../../../design/patterns/page-structure.md#one-edge-per-column)), with 16px plus the safe area below it.
 
 ```example
