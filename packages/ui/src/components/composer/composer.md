@@ -62,6 +62,13 @@ composer-suggestions/composer-suggestions
 - Grow the input with its content up to a maximum height (128px), then scroll inside it. A scroll that reaches the end of the draft stops there: it doesn't carry on to the page.
 - On a phone, keep the composer on top of the keyboard when the keyboard opens. Return inserts a new line on a phone held upright ([Responsive layout](../../../../../design/patterns/responsive.md#phone)), so sending uses the send button.
 - Its buttons, the send button included, are controls embedded in its frame: they wear `radius-chip` and sit 6px from the composer's outer edge at the bottom and at each side, and 6px apart. With a mouse its icon buttons (the icon send button included) are 28px bar buttons whose glyphs keep the place of the 32px buttons, so they sit 8px from each side; the bottom stays 6px ([Shape](../../../../../design/foundations/shape.md#inside-a-frame)).
+- The toolbar is one row at every width, with the send button always at its end: wrapping would part Send from the tools and change the box's height as people start typing (huxijin chose the ⋯ menu over two rows, 2026-12-19, slock #19209). Where the tools don't fit, as in a narrow thread panel, they give way in this order, measured on the toolbar, never the window ([When a row runs out of room](../../../../../design/patterns/responsive.md#when-a-row-runs-out-of-room)), and come back in the reverse order:
+  1. The send-key hint ("Ctrl Enter to send") hides.
+  2. Add image, Expand and the mic go together into a ⋯ menu after Attach file. Moving Add image alone frees nothing, since ⋯ takes its place.
+  3. Attach file goes into ⋯ too, only where the row would still pass the frame.
+
+  A running dictation keeps its mic in the row, because that is where it stops. A choice about the files being sent, such as a video's Send original, takes a line of its own above the tools when it doesn't fit beside them. Closing ⋯ returns the caret to the input if it was there.
+
 - Put the composer's border on the content margin ([Page structure](../../../../../design/patterns/page-structure.md#one-edge-per-column)), with 16px plus the safe area below it.
 
 ```example
