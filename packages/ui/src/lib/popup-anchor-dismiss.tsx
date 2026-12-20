@@ -10,7 +10,7 @@ import {
 } from "react";
 import type { ReactNode, RefObject } from "react";
 import { ownerWindow } from "./owner-window";
-import { findPopupAnchor, resolvePopupAnchor } from "./popup-boundary";
+import { findPopupAnchor, isVisualViewportPanned, resolvePopupAnchor } from "./popup-boundary";
 import type { PopupAnchor, PopupVirtualAnchor } from "./popup-boundary";
 
 /**
@@ -190,6 +190,9 @@ function isAnchorGone(
  * and Base UI sets `data-anchor-hidden` there on mount, so jsdom tests, even
  * ones that stub element sizes, are never falsely dismissed, while a popup
  * opened on an already-clipped anchor in a real browser still closes.
+ *
+ * While the iOS keyboard pans the page only an anchor that left the document
+ * closes the popup: whether it is clipped can't be told (isVisualViewportPanned).
  */
 export function usePopupAnchorDismiss(
   anchor: PopupAnchor,
@@ -246,6 +249,12 @@ export function usePopupAnchorDismiss(
         return;
       }
 
+      // usePopupCollision keeps the attribute off while the page is panned, but
+      // it learns of the pan from an event, and a popup can be placed before it.
+      if (isVisualViewportPanned(ownerWindow(positioner))) {
+        return;
+      }
+
       // Skip environments with no layout (jsdom: every viewport size is 0, and
       // Base UI sets `data-anchor-hidden` on mount). A real browser always has
       // a viewport; the anchor's size alone is no evidence, since a test may
@@ -270,9 +279,11 @@ export function usePopupAnchorDismiss(
     check();
 
     const observer = new MutationObserver(check);
+    // `style` is the popup's position: while the page is panned nothing else
+    // changes when its anchor leaves the document.
     observer.observe(positioner, {
       attributes: true,
-      attributeFilter: ["data-anchor-hidden", "data-open", "data-side"],
+      attributeFilter: ["data-anchor-hidden", "data-open", "data-side", "style"],
     });
 
     // Re-run `check()` on scroll/resize so a swapped anchor refreshes
