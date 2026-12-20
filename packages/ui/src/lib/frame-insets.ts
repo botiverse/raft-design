@@ -6,6 +6,7 @@ import {
   resolvePopupAnchor,
   sheetPopupBoundary,
   usePopupSheet,
+  useVisualViewportPanned,
   visualViewportShift,
 } from "./popup-boundary";
 import type { PopupAnchor } from "./popup-boundary";
@@ -475,6 +476,12 @@ export function frameCollision(
  */
 export interface PopupCollision extends FrameCollision {
   ref?: RefObject<HTMLDivElement | null>;
+  /**
+   * There, as `undefined`, only while the iOS keyboard pans the page: it takes
+   * the place of the one Base UI would set, which is wrong then
+   * (isVisualViewportPanned), so the popup neither hides nor closes by it.
+   */
+  "data-anchor-hidden"?: undefined;
 }
 
 /**
@@ -502,6 +509,11 @@ export interface PopupCollision extends FrameCollision {
  * With no `container` it takes the nearest PortalContainerProvider's, where
  * the popup's portal goes: the insets, the direction and the window are that
  * container's document's.
+ *
+ * It is also the one place that keeps `data-anchor-hidden` off a popup while
+ * the iOS keyboard pans the page, for the recipes' `data-anchor-hidden:invisible`
+ * and for usePopupAnchorDismiss. When the pan ends the attribute is Base UI's
+ * again, and a popup whose anchor is out of view hides or closes.
  */
 export function usePopupCollision(
   collisionPadding: CollisionPadding | undefined,
@@ -545,10 +557,13 @@ export function usePopupCollision(
     [positioner, latest],
   );
   const boundary = collisionBoundary ?? sheetBoundary;
+  const panned = useVisualViewportPanned(
+    typeof document === "undefined" ? undefined : ownerWindow(contextElement(frameContainer)),
+  );
   // Base UI rebuilds its positioning middleware when the padding's or the
   // boundary's identity changes.
-  return useMemo(() => {
-    const collision =
+  const collision = useMemo(() => {
+    const own =
       collisionPadding === undefined
         ? frameCollision(
             defaultPadding,
@@ -560,8 +575,8 @@ export function usePopupCollision(
             reachesBand,
           )
         : { collisionPadding, collisionBoundary: boundary };
-    const framed = collision.collisionBoundary !== boundary;
-    return sheetBoundary || framed ? { ...collision, ref: positioner } : collision;
+    const framed = own.collisionBoundary !== boundary;
+    return sheetBoundary || framed ? { ...own, ref: positioner } : own;
   }, [
     collisionPadding,
     boundary,
@@ -573,4 +588,5 @@ export function usePopupCollision(
     gap,
     frameContainer,
   ]);
+  return panned ? { ...collision, "data-anchor-hidden": undefined } : collision;
 }

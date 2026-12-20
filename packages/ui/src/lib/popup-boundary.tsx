@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
+import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
 import type { ReactNode, RefObject } from "react";
 import { ownerWindow } from "./owner-window";
 
@@ -85,8 +85,6 @@ export function visualViewportShift(popup?: MaybeElement, view?: Window): { x: n
   return { x: times * viewport.offsetLeft, y: times * viewport.offsetTop };
 }
 
-const notPanned = () => false;
-
 /**
  * Whether WebKit's visual viewport is panned under the page now: the iOS
  * keyboard is up, or the page is pinch-zoomed. Always `false` elsewhere.
@@ -99,25 +97,60 @@ const notPanned = () => false;
  * panned by its height. Base UI's hide middleware takes no boundary, so a
  * `collisionBoundary` doesn't correct it.
  */
-export function useVisualViewportPanned(view: Window | undefined): boolean {
-  const subscribe = useCallback(
-    (onChange: () => void) => {
-      const viewport = view?.visualViewport;
-      if (!viewport || !isWebKit()) return () => {};
-      viewport.addEventListener("resize", onChange);
-      viewport.addEventListener("scroll", onChange);
-      return () => {
-        viewport.removeEventListener("resize", onChange);
-        viewport.removeEventListener("scroll", onChange);
-      };
-    },
-    [view],
-  );
-  const read = () => {
+export function isVisualViewportPanned(view: Window | undefined): boolean {
+  const viewport = view?.visualViewport;
+  if (!viewport || (viewport.offsetLeft === 0 && viewport.offsetTop === 0)) return false;
+  return isWebKit();
+}
+
+/** {@link isVisualViewportPanned} as an external store, held as useVisualViewportPanned says. */
+function visualViewportPan(view: Window | undefined) {
+  // From the pan's first event until it has settled.
+  let held = false;
+  const subscribe = (onChange: () => void) => {
     const viewport = view?.visualViewport;
-    if (!viewport || (viewport.offsetLeft === 0 && viewport.offsetTop === 0)) return false;
-    return isWebKit();
+    if (!viewport || !isWebKit()) return () => {};
+    let frame = 0;
+    const release = () => {
+      held = false;
+      onChange();
+    };
+    const update = () => {
+      const panned = isVisualViewportPanned(view);
+      if (!panned && !held) return;
+      held = true;
+      view.cancelAnimationFrame(frame);
+      if (!panned) {
+        frame = view.requestAnimationFrame(() => {
+          frame = view.requestAnimationFrame(release);
+        });
+      }
+      onChange();
+    };
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    return () => {
+      held = false;
+      view.cancelAnimationFrame(frame);
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+    };
   };
+  return { subscribe, read: () => held || isVisualViewportPanned(view) };
+}
+
+const notPanned = () => false;
+
+/**
+ * {@link isVisualViewportPanned}, followed as it changes. It stays `true` for
+ * two frames after the pan ends: what Base UI last worked out is from during
+ * the pan, and the app's shell moves back, and the popup is placed again, in
+ * the frame after. Read sooner, the stale answer would close a popup whose
+ * anchor is in view.
+ */
+export function useVisualViewportPanned(view: Window | undefined): boolean {
+  const { subscribe, read } = useMemo(() => visualViewportPan(view), [view]);
   return useSyncExternalStore(subscribe, read, notPanned);
 }
 

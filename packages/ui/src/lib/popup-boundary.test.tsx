@@ -13,7 +13,7 @@
  * real iOS device.
  */
 import { createRequire } from "node:module";
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { createRef } from "react";
 import type { ReactNode } from "react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
@@ -469,6 +469,45 @@ test("a collisionBoundary the caller passes wins over the sheet's, 'clipping-anc
 test("outside a sheet a popup has no boundary and no ref, as before", () => {
   const { result } = renderHook(() => usePopupCollision(undefined, undefined, 8));
   expect(result.current).toEqual({ collisionPadding: 8, collisionBoundary: undefined });
+});
+
+test("data-anchor-hidden is kept off a popup only while WebKit's page is panned, and for two frames after", () => {
+  const frames: FrameRequestCallback[] = [];
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => frames.push(callback));
+  vi.stubGlobal("cancelAnimationFrame", () => {});
+  const keepsOff = (collision: object) => "data-anchor-hidden" in collision;
+
+  stubBrowser({ webKit: false, offsetTop: 336 });
+  const elsewhere = renderHook(() => usePopupCollision(undefined, undefined, 8));
+  expect(keepsOff(elsewhere.result.current)).toBe(false);
+
+  stubBrowser({ webKit: true });
+  const viewport = Object.assign(new EventTarget(), {
+    offsetTop: 0,
+    offsetLeft: 0,
+    width: 390,
+    height: 844,
+  });
+  vi.stubGlobal("visualViewport", viewport);
+  const { result } = renderHook(() => usePopupCollision(undefined, undefined, 8));
+  const placed = result.current;
+  expect(keepsOff(result.current)).toBe(false);
+
+  const panTo = (offsetTop: number) =>
+    act(() => {
+      viewport.offsetTop = offsetTop;
+      viewport.dispatchEvent(new Event("resize"));
+    });
+  panTo(336);
+  expect(keepsOff(result.current)).toBe(true);
+  expect(result.current["data-anchor-hidden"]).toBeUndefined();
+
+  panTo(0);
+  expect(keepsOff(result.current)).toBe(true);
+  act(() => frames.shift()!(0));
+  expect(keepsOff(result.current)).toBe(true);
+  act(() => frames.shift()!(16));
+  expect(result.current).toBe(placed);
 });
 
 test("a dialog, a drawer, a lightbox, an app's own modal layer and a sheet's head start without the sheet", () => {

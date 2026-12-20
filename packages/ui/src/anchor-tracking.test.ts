@@ -16,6 +16,8 @@ import { expect, test } from "vite-plus/test";
  * 3. Every anchored positioner (all except `context-menu`, which belongs to
  *    the click point) hides when Base UI marks `data-anchor-hidden` (trigger
  *    scrolled out of its clipping ancestor or detached).
+ * 4. Every positioner takes its collision props from `usePopupCollision`, which
+ *    also keeps `data-anchor-hidden` off it while the iOS keyboard pans the page.
  */
 const SRC = fileURLToPath(new URL(".", import.meta.url));
 
@@ -34,6 +36,8 @@ const TURNS_TRACKING_OFF = /disableAnchorTracking\s*(=\s*true\b|:\s*true\b|=\{\s
 const USES_BASE_POSITIONER = /<Base\w+\.Positioner(?:\s|\/?>)/;
 const DEFAULTS_FIXED_POSITION = /positionMethod\s*=\s*"fixed"/;
 const HIDES_ON_ANCHOR_HIDDEN = /data-anchor-hidden:invisible|\[data-anchor-hidden\]/;
+const TAKES_POPUP_COLLISION =
+  /const collision = usePopupCollision\([\s\S]*<Base\w+\.Positioner[^>]*\{\.\.\.collision\}/;
 const WIRES_ANCHOR_DISMISS = /\busePopupAnchorDismiss\(/;
 
 // ContextMenu is anchored to the pointer's click point rather than a scrolling
@@ -80,6 +84,14 @@ test("every anchored positioner hides when Base UI sets data-anchor-hidden", () 
     .filter((file) => USES_BASE_POSITIONER.test(readFileSync(file, "utf8")))
     .filter((file) => !POINT_ANCHORED.has(relative(SRC, file)))
     .filter((file) => !HIDES_ON_ANCHOR_HIDDEN.test(fileWithStyles(file)))
+    .map((file) => relative(SRC, file));
+  expect(offenders).toEqual([]);
+});
+
+test("every Base UI positioner takes usePopupCollision's props", () => {
+  const offenders = sourceFiles(SRC)
+    .filter((file) => USES_BASE_POSITIONER.test(readFileSync(file, "utf8")))
+    .filter((file) => !TAKES_POPUP_COLLISION.test(readFileSync(file, "utf8")))
     .map((file) => relative(SRC, file));
   expect(offenders).toEqual([]);
 });
