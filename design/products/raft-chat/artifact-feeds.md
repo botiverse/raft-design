@@ -41,9 +41,9 @@ Each kind has one grammar. Line 1 is what it is and, at its end, when; line 2 is
 
 | Kind | Line 1 | Line 2 | Opens |
 | --- | --- | --- | --- |
-| Message | 20px avatar, sender's name, the place (`#channel`, a DM), time | The text, plain, 1 line (2 on a phone or in a list under 380px); then replies, attachments, Edited, small | The message in its conversation |
-| Task | Title (1 line), time it last changed | `#channel:#7` in mono, the assignee (16px avatar and name), priority only when set; the status chip at the end | The task |
-| Artifact | As a Linked from document ([An Artifact in a card or a list](./artifact-in-lists.md)): type chip, title, time | Author · place · `v2 · latest v4` when behind; Settled at the end | The Artifact |
+| Message | 20px avatar, sender's name, the place (`#channel`, a DM), time | The text, plain, 1 line (2 on a phone or in a list under 380px); then the reply count and Edited, small | The message in its conversation |
+| Task | Title (1 line), time it last changed | `#channel:#7` in mono, the assignee (16px avatar and name); the status chip at the end | The task |
+| Artifact | As a Linked from document ([An Artifact in a card or a list](./artifact-in-lists.md)): type chip, title, time | Author · `v2 · latest v4` when behind; Settled at the end | The Artifact |
 | Link | Title (the host when it has none) and the leaving-Raft mark `↗` | The host, mono | A new browser tab |
 | Deleted | A muted file-x icon and "Message deleted" / "Task deleted" / "Artifact deleted" | — | Nothing: no hover, no target |
 
