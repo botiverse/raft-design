@@ -4,14 +4,8 @@ import { afterEach, expect, test } from "vite-plus/test";
 import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { ThemeProvider } from "../../lib/theme/theme-provider";
-import {
-  FitToolbar,
-  FitToolbarGroup,
-  FitToolbarPicker,
-  FitToolbarSearch,
-  useFitItem,
-  useFitMore,
-} from "./fit-toolbar";
+import { FitToolbar, FitToolbarGroup, useFitItem, useFitMore } from "./fit-toolbar";
+import { FitToolbarPicker, FitToolbarSearch } from "./fit-toolbar-controls";
 import type { FitSteps } from "./fit-toolbar";
 import { Popover, PopoverTrigger } from "../popover/popover";
 

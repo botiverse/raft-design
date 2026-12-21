@@ -11,7 +11,8 @@ import {
   SegmentedControlItem,
   SegmentedControlLabel,
 } from "../segmented-control/segmented-control";
-import { FitToolbar, FitToolbarButton, FitToolbarGroup } from "./fit-toolbar";
+import { FitToolbar, FitToolbarGroup } from "./fit-toolbar";
+import { FitToolbarButton } from "./fit-toolbar-controls";
 
 // A toolbar rendered before its element is in the document (a section a
 // side area renders into a host it attaches after its first commit, a

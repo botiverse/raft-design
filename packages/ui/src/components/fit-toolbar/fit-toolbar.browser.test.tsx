@@ -12,14 +12,8 @@ import {
   SegmentedControlItem,
   SegmentedControlLabel,
 } from "../segmented-control/segmented-control";
-import {
-  FitToolbar,
-  FitToolbarButton,
-  FitToolbarGroup,
-  FitToolbarPicker,
-  useFitItem,
-  useFitMore,
-} from "./fit-toolbar";
+import { FitToolbar, FitToolbarGroup, useFitItem, useFitMore } from "./fit-toolbar";
+import { FitToolbarButton, FitToolbarPicker } from "./fit-toolbar-controls";
 import type { FitSteps } from "./fit-toolbar";
 
 // FitToolbar measures its content in the width of its own region, never the
