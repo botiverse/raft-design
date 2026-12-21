@@ -10,12 +10,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../dropdown-menu/dropdown-menu";
-import {
-  FitToolbar,
-  FitToolbarButton,
-  FitToolbarGroup,
-  FitToolbarSplitButton,
-} from "./fit-toolbar";
+import { FitToolbar, FitToolbarGroup } from "./fit-toolbar";
+import { FitToolbarButton, FitToolbarSplitButton } from "./fit-toolbar-controls";
 
 // FitToolbarSplitButton: a split button (Button › Split buttons) as one
 // toolbar item. The pair takes its steps as a whole: the main part becomes +

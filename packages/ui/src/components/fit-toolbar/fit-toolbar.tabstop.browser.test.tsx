@@ -11,13 +11,8 @@ import {
   SegmentedControlLabel,
 } from "../segmented-control/segmented-control";
 import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "../select/select";
-import {
-  FitToolbar,
-  FitToolbarButton,
-  FitToolbarGroup,
-  FitToolbarPicker,
-  FitToolbarSearch,
-} from "./fit-toolbar";
+import { FitToolbar, FitToolbarGroup } from "./fit-toolbar";
+import { FitToolbarButton, FitToolbarPicker, FitToolbarSearch } from "./fit-toolbar-controls";
 
 // The item holding the toolbar's one Tab stop gives way after the toolbar
 // first laid out: the region narrows, or an item arrives with the page's

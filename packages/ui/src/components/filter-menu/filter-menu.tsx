@@ -45,7 +45,8 @@ import {
   FilterChipRow,
   FilterChipTrigger,
 } from "../filter-chip/filter-chip";
-import { FitToolbarPicker, useInFitToolbar } from "../fit-toolbar/fit-toolbar";
+import { useInFitToolbar } from "../fit-toolbar/fit-toolbar";
+import { FitToolbarPicker } from "../fit-toolbar/fit-toolbar-controls";
 import { PickerTriggerButton } from "../picker-trigger-button/picker-trigger-button";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover";
 import { ScrollAreaGutters } from "../scroll-area/scroll-area-gutters";

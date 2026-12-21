@@ -4,7 +4,8 @@
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ArrowDownUp, User } from "lucide-react";
-import { FitToolbar, FitToolbarButton, FitToolbarGroup } from "../fit-toolbar/fit-toolbar";
+import { FitToolbar, FitToolbarGroup } from "../fit-toolbar/fit-toolbar";
+import { FitToolbarButton } from "../fit-toolbar/fit-toolbar-controls";
 import { ComboboxTagFilter } from "./tag-filter";
 
 // The CI guard for TagFilter in a FitToolbar (tag-filter.md, In a

@@ -4,7 +4,8 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { ArrowDownUp, CircleDot, User } from "lucide-react";
 import { useState } from "react";
 import { ThemeProvider } from "../../lib/theme/theme-provider";
-import { FitToolbar, FitToolbarButton, FitToolbarGroup } from "../fit-toolbar/fit-toolbar";
+import { FitToolbar, FitToolbarGroup } from "../fit-toolbar/fit-toolbar";
+import { FitToolbarButton } from "../fit-toolbar/fit-toolbar-controls";
 import { ComboboxTagFilter } from "./tag-filter";
 
 // TagFilter in a FitToolbar is one or two toolbar items (tag-filter.md, In a

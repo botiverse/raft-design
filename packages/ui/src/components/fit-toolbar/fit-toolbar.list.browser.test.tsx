@@ -21,17 +21,19 @@ import {
   SegmentedControlLabel,
 } from "../segmented-control/segmented-control";
 import {
-  FIT_SEARCH_MAX_LEAST,
   FitToolbar,
-  FitToolbarButton,
   FitToolbarGroup,
   FitToolbarMore,
   FitToolbarMoreItems,
-  FitToolbarPicker,
-  FitToolbarSearch,
   useFitItem,
   useFitMore,
 } from "./fit-toolbar";
+import {
+  FIT_SEARCH_MAX_LEAST,
+  FitToolbarButton,
+  FitToolbarPicker,
+  FitToolbarSearch,
+} from "./fit-toolbar-controls";
 import type { FitSteps } from "./fit-toolbar";
 
 // The toolbar over a list (responsive.md › The toolbar over a list): one
