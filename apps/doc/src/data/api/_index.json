@@ -503,9 +503,9 @@
   "fit-toolbar": {
     "names": [
       "FitToolbar",
-      "FitToolbarButton",
       "FitToolbarGroup",
       "FitToolbarMore",
+      "FitToolbarButton",
       "FitToolbarPicker",
       "FitToolbarSearch",
       "FitToolbarSplitButton"
