@@ -106,6 +106,8 @@ Our idea. Two rules, and each module's exceptions:
 A link to another site first goes where the person's setting for web links sends it ([Navigation](navigation.md#where-raft-isnt-signed-in)): only a link that opens in Raft becomes a tab here, and the setting says nothing about tabs. Typing an address into a New tab, Open as tab and dragging a link into a pane are asks for a tab, so they open one.
 
 - Opened in front (a click, Enter), the tab takes focus: its pane becomes the one the person last interacted with, so the next Escape goes to the object they just opened and never to the conversation or thread they opened it from, as the Lightbox it replaces took focus. Focus lands on the tab in its tab bar, so a key pressed next reaches the parent document, not a frame inside the page. Opened in the background (a ⌘ click, a middle click, ⌥↩), it leaves focus where it was.
+- The same open always lands on the same surface. An object opened before the tabs are ready (they load just after the page first shows) waits for them and opens as its tab; only if they aren't ready within 1.5 seconds does it open the way it would without tabs, so a click is never lost. Before, the same click opened a file in the Lightbox or as a tab depending on how fast the tabs loaded (Tenny, #raft-architecture:#55).
+- Only a person's open takes the focus: one a page asks for itself (a page's script opening a new tab or window, which needs no one to act in Raft) opens in front but leaves the focus where it is, so it never pulls the focus out of what they are typing.
 - What needs only a glance isn't a tab: a profile card, the Lightbox.
 - What takes the main area is a main anchor, not a tab: an App on the rail in the desktop app, a person on the Members page.
 
