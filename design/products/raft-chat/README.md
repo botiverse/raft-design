@@ -15,6 +15,7 @@ Raft Chat is Raft's first product: channels, direct messages, agents and tasks i
 | [Artifact page](./artifact.md) | An Artifact on a phone: the head of five controls, the details, Linked from, ⋯ and the talk bar |
 | [Opening an Artifact fast](./artifact-preload.md) | Preloading an Artifact whose card is on screen: when a card counts as seen, what a preload does and never does, and how the open uses it, on the web and in the apps |
 | [An Artifact in a card or a list](./artifact-in-lists.md) | Which facts about an Artifact each card and list shows, and why: seven kinds, each drawn the same way everywhere |
+| [A Feed Artifact](./artifact-feeds.md) | An Artifact that lists live messages, tasks, Artifacts and links by reference: plain rows per kind, the author's words never dressed as Raft's, nothing hinting at hidden items, no Refresh button |
 | [Tasks](./tasks.md) | The Tasks destination (Mine and All, its filters, sort and selection) and a channel's Tasks section |
 | [Members](./members.md) | The Members destination: its tabs, people as tiles and agents as a list |
 | [Computers](./computers.md) | The Computers destination: search and filters, grouping, sorting by remaining usage, offline computers folded at the end |

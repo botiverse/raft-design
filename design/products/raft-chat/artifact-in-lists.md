@@ -36,6 +36,7 @@ Each place shows what answers its question:
 | A channel's Files section | Which of this channel's? | Yes | No | When it changed | No | No | No: it is this channel | No: always the latest |
 | Opened lately, Pinned, the pin picker, "Saved as Artifact" | Which one, here? | Yes | No | When it was opened or changed; Pinned also who; "Saved as Artifact" neither | No | No | No: it is this conversation | No: they open the latest |
 | Linked from, its documents | Which other Artifacts link here? | Yes | No | Author, when | No | No | Yes | No |
+| A row in a Feed ([A Feed Artifact](./artifact-feeds.md)) | What is the author pointing me to? | Yes | No | Author, when | No | Settled | No: the section says why it is here | Only when behind |
 | Linked from, its discussions | Who talks about it? | No: the page is about it | No | The message's | No | No | The message's channel | No |
 | The opened Artifact | — | The tab | The page itself | The details | The notices | The details | The details | Always, in the head |
 
