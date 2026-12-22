@@ -82,7 +82,6 @@
     "@dnd-kit/sortable": "catalog:",
     "@dnd-kit/utilities": "catalog:",
     "@tanstack/react-hotkeys": "catalog:",
-    "cnfast": "catalog:",
     "foxact": "catalog:",
     "lucide-react": "catalog:",
     "react-resizable-panels": "catalog:",

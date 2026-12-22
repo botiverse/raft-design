@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { clsx } from "cnfast";
+import { clsx } from "../../lib/clsx";
 
 import type { ScrollAxis } from "./scroll-geometry";
 import { fromGuttersBinding } from "./gutters-binding";

@@ -233,9 +233,6 @@ catalogs:
     '@vitest/browser-playwright':
       specifier: 5.1.0
       version: 5.1.0
-    cnfast:
-      specifier: ^0.2.0
-      version: 0.2.0
     eslint-plugin-better-tailwindcss:
       specifier: ^4.11.0
       version: 4.11.0
@@ -366,9 +363,6 @@ importers:
       '@tanstack/react-virtual':
         specifier: 'catalog:'
         version: 3.14.26(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cnfast:
-        specifier: 'catalog:'
-        version: 0.2.0
       foxact:
         specifier: 'catalog:'
         version: 0.3.12(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -541,9 +535,6 @@ importers:
       '@tanstack/react-hotkeys':
         specifier: 'catalog:'
         version: 0.23.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cnfast:
-        specifier: 'catalog:'
-        version: 0.2.0
       foxact:
         specifier: 'catalog:'
         version: 0.3.12(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2567,11 +2558,6 @@ packages:
 
   client-only@0.0.1:
     resolution: {integrity: sha512-IV3Ou0jSMzZrd3pZ48nLkT9DA7Ag1pnPzaiQhpW7c3RbcqqzvzzVu+L8gfqMp/8IM2MQtSiqaCxrrcfu8I8rMA==}
-
-  cnfast@0.2.0:
-    resolution: {integrity: sha512-US4gOKGIylQWC7Nm+wNj+rOej6hJKyY4HwZYgtfRrduejEIFNNxcGKIWzCcQZxzgx6wKCZCCysWjnzsffiyhrw==}
-    engines: {node: '>=22'}
-    hasBin: true
 
   color-convert@2.0.1:
     resolution: {integrity: sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ==}
@@ -5322,8 +5308,6 @@ snapshots:
       readdirp: 5.0.0
 
   client-only@0.0.1: {}
-
-  cnfast@0.2.0: {}
 
   color-convert@2.0.1:
     dependencies:
