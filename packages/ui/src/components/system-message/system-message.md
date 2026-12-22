@@ -58,7 +58,7 @@ system-message/compositions/grouped-generic
 
 ## Behavior
 
-- An event line that doesn't fit wraps rather than hiding its end: the last words are often the point, such as when a reminder first fires or where a task moved. Its content takes the width down to a 12px hairline on each side and wraps centered, in lines of even length; a word too long for the width (a link, an ID) breaks. The time and the hairlines stay on the first line ([Alignment](../../../../../design/foundations/alignment.md)). The full text is also in its `title`. A group's summary is a button label, so it truncates instead.
+- An event line that doesn't fit wraps rather than hiding its end: the last words are often the point, such as when a reminder first fires or where a task moved. Its content takes the width down to a 12px hairline on each side and wraps centered, filling each line before starting the next; a word too long for the width (a link, an ID) breaks. The time and the hairlines stay on the first line ([Alignment](../../../../../design/foundations/alignment.md)). The full text is also in its `title`. A group's summary is a button label, so it truncates instead.
 - A single line is a turn of its own: it sits the message step, 16px, from the text above and below it, like a new sender line ([Timeline rhythm](../../../../../design/foundations/spacing.md#timeline-rhythm)). It keeps 12px above its text and 4px under it, the lead and row inset of a message row, so the next row's lead makes up the rest. A collapsed group's header keeps the same distances around its disclosure's text. Lines inside an open group sit closer together.
 - The group's chevron turns when the group opens.
 
