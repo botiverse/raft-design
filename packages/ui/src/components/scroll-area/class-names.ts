@@ -1,4 +1,4 @@
-import { clsx } from "cnfast";
+import { clsx } from "../../lib/clsx";
 
 import type {
   ScrollAreaGuttersPosition,

@@ -1,5 +1,5 @@
-import { clsx } from "cnfast";
-import type { ClassValue } from "cnfast";
+import { clsx } from "./clsx";
+import type { ClassValue } from "./clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
 // `shadow-float` / `shadow-sticker` / `shadow-focus` are custom shadow
