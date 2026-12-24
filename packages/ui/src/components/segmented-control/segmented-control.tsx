@@ -80,6 +80,8 @@ const segmentedControl = tv({
       "on-frame": {
         root: [
           "bg-fill-frame-medium",
+          // Not styles.css's opaque gray, made for white: a theme's frame may be dark.
+          "[&_svg[stroke=currentColor]]:stroke-current",
           "**:data-[slot=segmented-control-item]:text-foreground-on-frame-muted **:data-[slot=segmented-control-item]:hover:text-foreground-on-frame",
           "**:data-[slot=segmented-control-item]:hover:bg-transparent **:data-[slot=segmented-control-item]:hover:overlay-frame-medium **:data-[slot=segmented-control-item]:active:bg-transparent **:data-[slot=segmented-control-item]:active:overlay-frame-medium",
           "select-none **:data-[slot=segmented-control-item]:data-checked:border-line-frame-active **:data-[slot=segmented-control-item]:data-checked:bg-layer-frame-active **:data-[slot=segmented-control-item]:data-checked:text-foreground-on-frame-active",
