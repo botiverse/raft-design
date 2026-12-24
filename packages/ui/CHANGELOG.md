@@ -1,3 +1,16 @@
+## [0.120.8](https://github.com/botiverse/raft-design/compare/v0.120.7...v0.120.8) (2026-12-24)
+
+### Fixed
+
+- **SystemMessage fills a line before it starts the next**: `SystemMessageContent` no longer splits a wrapped line into two halves of even length. ([#1733](https://github.com/botiverse/raft-design/pull/1733))
+  - Why: an event line only a few words too long broke in the middle and left most of the width empty on both lines.
+  - Affects: `systemContent` `text-balance` → `text-pretty`.
+  - Docs: https://raft-design.botiverse.build/components/system-message/
+- **Tooltip, PullToRefresh and MobileNav no longer load dnd-kit**: they import the touch drag's numbers from a file of their own instead of the sensors' file. ([#1734](https://github.com/botiverse/raft-design/pull/1734))
+  - Why: the published files kept an empty import of the drag sensors, so an app that splits its code by who imports what could put `@dnd-kit/core` in the chunk every page loads first.
+  - Affects: `@dnd-kit/core` (about 12 KB compressed) can leave the first load of a page that shows a tooltip and drags nothing.
+  - Docs: https://raft-design.botiverse.build/components/tooltip/
+
 ## [0.120.2](https://github.com/botiverse/raft-design/compare/v0.120.1...v0.120.2) (2026-12-18)
 
 ### Design System
