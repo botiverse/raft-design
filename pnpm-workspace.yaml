@@ -67,6 +67,11 @@ overrides:
   vitest@*: "catalog:"
   # 12-17 weekly batch (#proj-frontend:#79): semver GHSA-rfgr-cjwv-66j6.
   "semver@>=6.0.0 <6.3.2": ">=6.3.2 <7"
+  # 2026-12-24 security batch, all under the docs site's build tools: ws GHSA-37g9-w4hg-h9qr,
+  # postcss-selector-parser GHSA-67xj-gfww-g738 and GHSA-rj75-hqrm-r3gf, semver GHSA-rfgr-cjwv-66j6 (7.x).
+  "ws@>=8.0.0 <8.23.0": ">=8.23.0 <9"
+  "postcss-selector-parser@>=6.0.0 <6.1.6": ">=6.1.6 <7"
+  "semver@>=7.0.0 <7.8.6": ">=7.8.6 <8"
 peerDependencyRules:
   allowAny:
     - vite
