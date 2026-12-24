@@ -1,7 +1,8 @@
 import { DndContext, useDraggable, useSensors } from "@dnd-kit/core";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { TOUCH_DRAG_HOLD_MS, useHoldThenMoveTouchSensor } from "./touch-drag";
+import { useHoldThenMoveTouchSensor } from "./touch-drag";
+import { TOUCH_DRAG_HOLD_MS } from "./touch-drag-constants";
 
 // A finger that holds still and then moves picks the item up; one that holds
 // and lets go does not (that long press is the item's menu); one that moves

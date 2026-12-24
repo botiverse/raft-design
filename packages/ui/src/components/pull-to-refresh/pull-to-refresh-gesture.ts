@@ -1,4 +1,4 @@
-import { TOUCH_DRAG_HOLD_MS, TOUCH_DRAG_TOLERANCE_PX } from "../../lib/touch-drag";
+import { TOUCH_DRAG_HOLD_MS, TOUCH_DRAG_TOLERANCE_PX } from "../../lib/touch-drag-constants";
 
 /**
  * The pull-to-refresh gesture as a pure state machine (pull-to-refresh.md,

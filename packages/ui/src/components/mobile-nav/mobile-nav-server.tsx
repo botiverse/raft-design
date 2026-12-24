@@ -15,7 +15,7 @@ import type { ComponentPropsWithRef, MouseEvent, PointerEvent, ReactNode, Ref } 
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { isHTMLElement } from "../../lib/owner-window";
 import { PopupAnchorCloseProvider, usePopupCloseAction } from "../../lib/popup-anchor-dismiss";
-import { TOUCH_DRAG_HOLD_MS, TOUCH_DRAG_TOLERANCE_PX } from "../../lib/touch-drag";
+import { TOUCH_DRAG_HOLD_MS, TOUCH_DRAG_TOLERANCE_PX } from "../../lib/touch-drag-constants";
 import { tv } from "../../lib/tv";
 import { PopoverContentWithDefaultPadding } from "../popover/popover";
 import { ScrollArea } from "../scroll-area/scroll-area";

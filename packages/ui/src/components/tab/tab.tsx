@@ -11,7 +11,7 @@ import type {
 import type { DataAttributes } from "../../lib/data-attributes";
 import { useLocated } from "../../lib/located";
 import type { LocatedRequest } from "../../lib/located";
-import { TOUCH_DRAG_HOLD_MS, TOUCH_DRAG_TOLERANCE_PX } from "../../lib/touch-drag";
+import { TOUCH_DRAG_HOLD_MS, TOUCH_DRAG_TOLERANCE_PX } from "../../lib/touch-drag-constants";
 import { useMergedRef } from "../../lib/use-merged-ref";
 import { Badge } from "../badge/index";
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "../context-menu/index";

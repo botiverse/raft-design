@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
-import { TOUCH_DRAG_HOLD_MS } from "../../lib/touch-drag";
+import { TOUCH_DRAG_HOLD_MS } from "../../lib/touch-drag-constants";
 import { SortableTabsList, SortableTabsTab, Tabs, TabsLabel } from "./index";
 
 // Real touch input through CDP on the real SortableTabsList: a phone sends
