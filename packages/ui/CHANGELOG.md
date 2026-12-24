@@ -1,3 +1,12 @@
+## [0.120.9](https://github.com/botiverse/raft-design/compare/v0.120.8...v0.120.9) (2026-12-24)
+
+### Design System
+
+- **A gray icon's strokes are opaque in light mode**: an icon in `foreground-muted`, `foreground-hint` or `foreground-disabled` is drawn in the solid gray that color makes on white. ([#1740](https://github.com/botiverse/raft-design/pull/1740))
+  - Why: the grays are translucent and an icon's strokes are separate shapes, so every place two strokes cross showed a dark spot; the stylesheet now draws every icon with `stroke="currentColor"` without them.
+  - Affects: `stroke` of those icons, for example `foreground-hint` 62% ink → `rgb(109 107 107)`. On white only the spots go; on a tint a gray icon is slightly lighter than its text (lowest 3.56:1 for muted and hint). Text, dark mode, light icons on dark surfaces, and icons in an `on-frame` Button or SegmentedControl don't change. A gray icon of your own on a dark or strongly colored ground takes `stroke-current`.
+  - Docs: https://raft-design.botiverse.build/foundations/iconography/#color
+
 ## [0.120.8](https://github.com/botiverse/raft-design/compare/v0.120.7...v0.120.8) (2026-12-24)
 
 ### Fixed
