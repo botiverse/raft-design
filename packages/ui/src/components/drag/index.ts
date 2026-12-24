@@ -39,12 +39,14 @@ export type {
 export {
   HoldThenMoveTouchSensor,
   MouseOnlyPointerSensor,
-  TOUCH_DRAG_DISTANCE_PX,
-  TOUCH_DRAG_HOLD_MS,
-  TOUCH_DRAG_TOLERANCE_PX,
   useHoldThenMoveTouchSensor,
   useMouseOnlyPointerSensor,
 } from "../../lib/touch-drag";
+export {
+  TOUCH_DRAG_DISTANCE_PX,
+  TOUCH_DRAG_HOLD_MS,
+  TOUCH_DRAG_TOLERANCE_PX,
+} from "../../lib/touch-drag-constants";
 export type { HoldThenMoveOptions } from "../../lib/touch-drag";
 export {
   DragLiveRegion,

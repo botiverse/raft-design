@@ -14,7 +14,7 @@ import { useCallback, useRef } from "react";
  *
  * - the touch was the only finger down and didn't move more than
  *   `TAP_SLOP_PX` (10px) from where it landed: more is a scroll or a swipe
- *   (the same 10px as the touch drag's tolerance, `touch-drag.ts`);
+ *   (the same 10px as the touch drag's tolerance, `touch-drag-constants.ts`);
  * - it lifted inside the control's box: sliding off is how people cancel;
  * - it lasted less than `TAP_MAX_MS` (500ms): at 500ms a long press opens a
  *   menu or arms a drag (design/foundations/states.md#dragging-on-a-touch-screen),

@@ -1,7 +1,7 @@
 import { DndContext, useDraggable } from "@dnd-kit/core";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
-import { TOUCH_DRAG_HOLD_MS } from "../../lib/touch-drag";
+import { TOUCH_DRAG_HOLD_MS } from "../../lib/touch-drag-constants";
 import { MOUSE_DRAG_DISTANCE_PX, useDragSensors } from "./drag-sensors";
 
 // The one sensor set (design/patterns/drag-and-drop.md#starting-a-drag), with
