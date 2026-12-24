@@ -18,8 +18,9 @@ Raft's icons are Lucide icons, from `lucide-react`, at a stroke of 2. An icon in
 
 - **Give an icon the color of its text, with a text token.** Never lower an icon's opacity to make it gray.
 - **An icon's gray is opaque.** In light mode `foreground-muted`, `foreground-hint` and `foreground-disabled` are translucent ink. Lucide draws each stroke as its own shape, so translucent ink doubles where two strokes cross: dark spots on the spine of a book, the folded corner of a page, every crossing of a `#`. raft-ui's stylesheet draws those strokes in the opaque gray the token makes on white. It covers every icon whose svg has `stroke="currentColor"`, Lucide's and ours; nothing to add where the icon is used.
-- **What differs:** on white, nothing but the spots. On a tint, a gray icon is slightly lighter than the text beside it, and `foreground-muted` and `foreground-hint` icons stay at 3:1 or more on every light surface and tint, hovered or not, which is what WCAG asks of an icon; the lowest is 3.56:1. Text keeps the token and its 4.5:1.
+- **What differs:** on white, nothing but the spots. On a tint, a gray icon is slightly lighter than the text beside it, and `foreground-muted` and `foreground-hint` icons stay at 3:1 or more on every light surface and soft tint, also under a hovered row, which is what WCAG asks of an icon; the lowest is 3.56:1. A disabled icon, which WCAG exempts, is fainter on a tint than its label. Text keeps the token and its 4.5:1.
 - **Light translucent ink is left as it is:** `foreground-on-hud-muted`, or white over an image. There is no one color under it to work out an opaque gray from.
+- **On the frame, icons keep the token.** A theme's frame may be dark, and a gray made on white would stand out there. The `on-frame` Button and SegmentedControl do this themselves; a part of your own on a colored or dark ground adds `stroke-current` to its icon.
 
 ## Meanings
 

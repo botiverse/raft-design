@@ -138,6 +138,8 @@ export const buttonVariants = tv({
           "border-transparent bg-transparent text-foreground-on-frame",
           "hover:bg-fill-frame-medium active:bg-fill-frame-medium",
           "open-popup:bg-fill-frame-medium",
+          // Not styles.css's opaque gray, made for white: a theme's frame may be dark.
+          "[&_svg[stroke=currentColor]]:stroke-current",
           "disabled:border-transparent disabled:bg-transparent",
           "aria-disabled:not-data-[loading=true]:border-transparent aria-disabled:not-data-[loading=true]:bg-transparent",
         ],

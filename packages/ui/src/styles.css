@@ -119,18 +119,20 @@
    its own shape, so the ink doubled wherever two strokes cross: dark spots on
    the spine of a book, the corner of a page, every crossing of a #. A dark
    translucent stroke is drawn opaque instead, in the gray that ink makes on
-   white. Text keeps the token. Light ink (on the HUD, over an image) and opaque
-   ink, so all of dark mode, come out unchanged: clamp() is 1 for dark ink and 0
-   for light. It sets stroke, not color, so an icon with a color class of its own
-   gets it too, and a stroke utility still wins. A browser without relative
-   colors from currentColor keeps the translucent stroke. */
+   white. Text keeps the token. clamp() is 1 for dark ink and 0 for the rest,
+   which comes out unchanged: light ink (on the HUD, over an image, all of dark
+   mode) and transparent, which hides an icon, such as an open task's check. It
+   sets stroke, not color, so an icon with a color class of its own gets it too,
+   and a stroke utility still wins: a part on a colored frame, where a gray made
+   on white is wrong, puts the icon back with stroke-current. A browser without
+   relative colors from currentColor keeps the translucent stroke. */
 @layer base {
   :where(svg[stroke="currentColor"]) {
     stroke: rgb(
-      from currentColor calc(r + (255 - r) * (1 - alpha) * clamp(0, (128 - g) * 1000, 1))
-        calc(g + (255 - g) * (1 - alpha) * clamp(0, (128 - g) * 1000, 1))
-        calc(b + (255 - b) * (1 - alpha) * clamp(0, (128 - g) * 1000, 1)) /
-        calc(alpha + (1 - alpha) * clamp(0, (128 - g) * 1000, 1))
+      from currentColor calc(r + (255 - r) * (1 - alpha) * clamp(0, (128 - g) * alpha * 1000, 1))
+        calc(g + (255 - g) * (1 - alpha) * clamp(0, (128 - g) * alpha * 1000, 1))
+        calc(b + (255 - b) * (1 - alpha) * clamp(0, (128 - g) * alpha * 1000, 1)) /
+        calc(alpha + (1 - alpha) * clamp(0, (128 - g) * alpha * 1000, 1))
     );
   }
 }

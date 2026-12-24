@@ -4,6 +4,8 @@ import { afterEach, expect, test } from "vite-plus/test";
 import { cleanup, render } from "@testing-library/react";
 import { ThreadIcon } from "@botiverse/ricons";
 import { BookOpen } from "lucide-react";
+import { Button } from "./components/button";
+import { SegmentedControl, SegmentedControlItem } from "./components/segmented-control";
 import { contrastRatio } from "./lib/fill-contrast";
 import type { Rgb } from "./lib/fill-contrast";
 
@@ -62,16 +64,48 @@ it("reads a color class on the icon itself", () => {
 });
 
 it("leaves opaque ink, dark mode and light ink on a dark surface as they are", () => {
-  for (const [className, mode] of [
-    ["text-foreground", "light"],
-    ["text-foreground-hint", "dark"],
-    ["text-foreground-on-hud-muted", "light"],
-    ["text-white/70", "light"],
+  for (const [className, mode, alpha] of [
+    ["text-foreground", "light", 1],
+    ["text-foreground-hint", "dark", 1],
+    ["text-foreground-on-hud-muted", "light", 0.7],
+    ["text-white/70", "light", 0.7],
   ] as const) {
     const { stroke, color } = strokeOf(<BookOpen />, className, mode);
+    expect(paint(color).alpha, className).toBeCloseTo(alpha, 2);
     expect(paint(stroke, "gray").rgb, className).toEqual(paint(color, "gray").rgb);
     expect(paint(stroke).alpha, className).toBeCloseTo(paint(color).alpha, 2);
     cleanup();
+  }
+});
+
+it("leaves a transparent icon hidden, as an open task's check is", () => {
+  for (const mode of ["light", "dark"]) {
+    const { stroke } = strokeOf(<BookOpen />, "text-transparent", mode);
+    expect(paint(stroke).alpha, mode).toBe(0);
+    cleanup();
+  }
+});
+
+it("keeps the token on the frame, where a theme may be dark", () => {
+  const { container } = render(
+    <div className="light">
+      <Button variant="on-frame" disabled aria-label="Read">
+        <BookOpen />
+      </Button>
+      <SegmentedControl variant="on-frame" defaultValue="a" aria-label="View">
+        <SegmentedControlItem value="a">A</SegmentedControlItem>
+        <SegmentedControlItem value="b" className="text-foreground-disabled!">
+          <BookOpen />
+        </SegmentedControlItem>
+      </SegmentedControl>
+    </div>,
+  );
+  const icons = Array.from(container.querySelectorAll("svg.lucide"));
+  expect(icons).toHaveLength(2);
+  for (const icon of icons) {
+    const style = getComputedStyle(icon);
+    expect(paint(style.color).alpha).toBeLessThan(1);
+    expect(style.stroke).toBe(style.color);
   }
 });
 
@@ -80,7 +114,7 @@ it("lets a stroke utility win", () => {
   expect(paint(stroke).rgb).toEqual(paint(getComputedStyle(svg).getPropertyValue("--danger")).rgb);
 });
 
-it("keeps muted and hint icons at 3:1 on every light surface and tint, hovered or not", () => {
+it("keeps muted and hint icons at 3:1 on every light surface and soft tint, hovered or not", () => {
   const root = getComputedStyle(document.documentElement);
   const token = (name: string) => root.getPropertyValue(name).trim();
   const surfaces = [
