@@ -1,6 +1,6 @@
 {
   "name": "@botiverse/raft-ui",
-  "version": "0.120.9",
+  "version": "0.120.10",
   "description": "React components and CSS foundations for the Raft Design System.",
   "keywords": [
     "agent-skills",
