@@ -107,10 +107,10 @@ const avatar = tv({
     // initial in yellow on ink, like a server's avatar. It takes its size from
     // the avatar's size step, as the presence light does, never from the width
     // the avatar is drawn at: 19px on lg and xl, 14px on md (a 3xs server
-    // tile), 10px on sm. Below sm (19px and 14px faces) an initial can't be
+    // tile). On sm and below (27px, 19px and 14px faces) an initial can't be
     // read: once the logo has loaded it is the logo in a circle, 10px so it
-    // can be recognised, and until then (or with no logo) a round ink dot,
-    // both with the same die-cut edge.
+    // can be recognised, and until then (or with no logo) a round ink dot
+    // (10px on sm, 7px and 6px below), both with the same die-cut edge.
     origin: [
       "absolute z-raised flex shrink-0 overflow-hidden select-none",
       "rounded-sticker border-[1.5px] border-sticker-ink bg-sticker-ink",
@@ -118,7 +118,8 @@ const avatar = tv({
       "size-3.5 top-[-3px] left-[-3px] *:data-[slot=avatar-fallback]:text-[8px]",
       "group-data-[size=xl]/avatar:size-[19px] group-data-[size=xl]/avatar:top-[-5px] group-data-[size=xl]/avatar:left-[-5px] group-data-[size=xl]/avatar:*:data-[slot=avatar-fallback]:text-[11px]",
       "group-data-[size=lg]/avatar:size-[19px] group-data-[size=lg]/avatar:-top-1 group-data-[size=lg]/avatar:-left-1 group-data-[size=lg]/avatar:*:data-[slot=avatar-fallback]:text-[11px]",
-      "group-data-[size=sm]/avatar:size-2.5",
+      "group-data-[size=sm]/avatar:size-2.5 group-data-[size=sm]/avatar:rounded-full group-data-[size=sm]/avatar:border",
+      "group-data-[size=sm]/avatar:*:data-[slot=avatar-fallback]:invisible",
       "group-data-[size=xs]/avatar:size-[7px] group-data-[size=2xs]/avatar:size-[7px]",
       "group-data-[size=3xs]/avatar:size-1.5 group-data-[size=3xs]/avatar:-top-0.5 group-data-[size=3xs]/avatar:-left-0.5",
       "group-data-[size=xs]/avatar:rounded-full group-data-[size=2xs]/avatar:rounded-full group-data-[size=3xs]/avatar:rounded-full",
@@ -182,7 +183,7 @@ const avatar = tv({
       "3xs": { root: "size-3.5" },
     },
     // AvatarOrigin with its logo loaded (Base UI's `imageLoadingStatus`):
-    // below sm the logo is a 10px circle, not the 7px dot.
+    // below sm the logo is a 10px circle, not the 7px dot. On sm both are 10px.
     originLogo: {
       true: {
         origin: [
@@ -419,8 +420,8 @@ export type AvatarOriginProps = StyledProps<AvatarPrimitive.Root.Props>;
 // The top-left corner: the server someone comes from, when it isn't this one.
 // A small server tile (Base UI's Avatar, so `AvatarImage` and `AvatarFallback`
 // inside it load the logo and fall back to the initial), placed and sized by
-// the avatar's size step; below `sm` it is the logo in a 10px circle once the
-// logo has loaded, else a dot with the initial hidden.
+// the avatar's size step; on `sm` and below it is the logo in a 10px circle
+// once the logo has loaded, else a dot with the initial hidden.
 // Decoration: the name of the server is said in words beside the avatar, so
 // give it `aria-hidden` unless it is a tooltip's trigger.
 export function AvatarOrigin({ className, children, ...props }: AvatarOriginProps) {

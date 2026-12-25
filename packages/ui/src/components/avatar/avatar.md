@@ -135,14 +135,15 @@ avatar/compositions/corners
 avatar/compositions/origin
 ```
 
-| `size`             | The mark                                                                                                                 |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `xl`, `lg`         | A 19px tile, 5px (`xl`) or 4px (`lg`) out from the face's corner                                                         |
-| `md`               | A 14px tile, the `3xs` server avatar, 3px out                                                                            |
-| `sm`               | A 10px tile, 3px out                                                                                                     |
-| `xs`, `2xs`, `3xs` | The logo in a 10px circle; a round ink dot, 7px (6px on `3xs`), until it loads or with no logo: an initial can't be read |
+| `size`             | The mark                                                                                                                |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `xl`, `lg`         | A 19px tile, 5px (`xl`) or 4px (`lg`) out from the face's corner                                                        |
+| `md`               | A 14px tile, the `3xs` server avatar, 3px out                                                                           |
+| `sm`               | The logo in a 10px circle, 3px out; a round ink dot, 10px too, until it loads or with no logo: an initial can't be read |
+| `xs`, `2xs`, `3xs` | The logo in a 10px circle; a round ink dot, 7px (6px on `3xs`), until it loads or with no logo                          |
 
 - The tile is opaque and wears the sticker's edge, so it reads as a second, smaller sticker on the face, like the presence light.
+- `md` and larger carry the square tile, `sm` and smaller a circle: a 10px square with an initial in it is cramped (artin, 2026-12-25, #proj-raft-ui:#255).
 - Below `sm` the logo stays at 10px, a little larger than the dot, because a smaller logo can't be recognised, and a dot alone tells no one where someone is from (artin, 2026-11-20, #proj-mobile msg=608719a9).
 - It leaves the bottom-right corner to the presence light, so an agent from another server keeps both.
 - Never for one of this server's members who is also in another server: they are one of ours ([Member labels](../../../../../design/people-and-agents/identity-and-presence.md#member-labels)).

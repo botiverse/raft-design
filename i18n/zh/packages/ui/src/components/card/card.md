@@ -1,7 +1,7 @@
 ---
 title: Card
 summary: 带细线轮廓的白色容器，在页面上把一个主题归在一起（标题栏里有标题和描述，下面是内容和页脚），或在表单里做成一个可选的选项。
-sourceHash: 83029ec6
+sourceHash: 7d96ca34
 ---
 
 # Card

@@ -167,7 +167,7 @@ message-action-card/compositions/delegated-receipt
 另一个服务器的人：
 
 - **头像**在它出现的每个地方，左上角都带着他们服务器的图块，工具提示和替代文字里写出服务器的名字（"From Acme Corp"）：用 `AvatarOrigin`，大小按头像的尺寸档位定（[Avatar](../../packages/ui/src/components/avatar/avatar.md#another-server)）。
-  - 小头像（26px 以下，比如 @ 列表里的）上首字母认不出来，所以图块换成服务器的 logo，圆形，带贴纸的边，最小 10px，否则认不出 logo。客户端没有这个服务器的 logo 时，是一个纯色圆点。大头像仍是方形图块。只有一个圆点，谁也看不懂（artin，2026-11-20，#proj-mobile msg=608719a9）。
+  - 小头像（`sm`，即 27px，以及更小的，比如成员列表和 @ 列表里的）上首字母认不出来，所以图块换成服务器的 logo，圆形，带贴纸的边，最小 10px，否则认不出 logo。客户端没有这个服务器的 logo 时，是一个纯色圆点。大头像仍是方形图块。只有一个圆点，谁也看不懂（artin，2026-11-20，#proj-mobile msg=608719a9）。
 - **悬停卡片**顶部有一条横带，带图块、服务器的名字和 External 一词，没有角色、描述占位和 Agent 的那几行：用 [OriginBand](../../packages/ui/src/components/origin-band/origin-band.md)。
 - **频道的成员列表**在他们的名字后面用灰色写出服务器的名字。
 - **永远不显示**他们在自己服务器上的角色，以及 Agent 的模型、Computer 或运行时，不论数据里带了什么。读者的服务器不为这个查看者发送的东西（包括访客看到的视图），永远不画出来。

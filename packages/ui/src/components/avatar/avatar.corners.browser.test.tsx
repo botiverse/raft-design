@@ -3,8 +3,8 @@ import "./avatar.test.css";
  * The avatar's corners (avatar.md, "The corners"): the attention dot on the
  * top-right at the presence light's size and overhang for each size step,
  * mirrored to the top; another server's tile on the top-left, sized by the
- * step and never by the width the avatar is drawn at, and below `sm` the logo
- * in a 10px circle once it loads, else a round dot. Real layout: only a browser computes it.
+ * step and never by the width the avatar is drawn at, and on `sm` and below the
+ * logo in a 10px circle once it loads, else a round dot. Real layout: only a browser computes it.
  *
  * Run: `pnpm exec vp test --run --browser.enabled --browser.headless src/components/avatar/avatar.corners.browser.test.tsx`
  */
@@ -55,13 +55,13 @@ const ORIGIN: [AvatarSize, number, number, boolean][] = [
   ["xl", 19, 5, false],
   ["lg", 19, 4, false],
   ["md", 14, 3, false],
-  ["sm", 10, 3, false],
+  ["sm", 10, 3, true],
   ["xs", 7, 3, true],
   ["2xs", 7, 3, true],
   ["3xs", 6, 2, true],
 ];
 
-it("the origin tile takes its size from the size step, and is a dot below sm", () => {
+it("the origin tile takes its size from the size step, and is a dot on sm and below", () => {
   render(
     <ThemeProvider>
       <div className="flex gap-8 p-8">
@@ -121,8 +121,8 @@ const LOGO =
     '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><rect width="1" height="1" fill="red"/></svg>',
   );
 
-it("below sm, a loaded logo is a 10px circle instead of the dot", async () => {
-  const small: AvatarSize[] = ["xs", "2xs", "3xs"];
+it("on sm and below, a loaded logo is a 10px circle instead of the dot", async () => {
+  const small: AvatarSize[] = ["sm", "xs", "2xs", "3xs"];
   render(
     <ThemeProvider>
       <div className="flex gap-8 p-8">

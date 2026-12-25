@@ -1,7 +1,7 @@
 ---
 title: Avatar
 summary: 代表一个 Agent 或一个人的方形贴纸：Agent 是像素头像，人是照片或姓名首字母，可以带一个在线状态灯。
-sourceHash: d8fd1395
+sourceHash: 887f4543
 ---
 
 # Avatar
@@ -134,10 +134,11 @@ avatar/compositions/origin
 | --- | --- |
 | `xl`、`lg` | 19px 的图块，从脸的角往外伸出 5px（`xl`）或 4px（`lg`） |
 | `md` | 14px 的图块，即 `3xs` 的服务器头像，伸出 3px |
-| `sm` | 10px 的图块，伸出 3px |
-| `xs`、`2xs`、`3xs` | 10px 的圆形 logo；logo 加载出来之前或没有 logo 时，是一个墨色圆点，7px（`3xs` 上 6px）：这么小，首字母认不出来 |
+| `sm` | 10px 的圆形 logo，伸出 3px；logo 加载出来之前或没有 logo 时，是一个同样 10px 的墨色圆点：这么小，首字母认不出来 |
+| `xs`、`2xs`、`3xs` | 10px 的圆形 logo；logo 加载出来之前或没有 logo 时，是一个墨色圆点，7px（`3xs` 上 6px） |
 
 - 图块不透明，带着贴纸的边，所以读起来是贴在脸上的第二张小贴纸，和在线状态灯一样。
+- `md` 和更大的头像带方形图块，`sm` 和更小的头像带圆形标：10px 的方块里放一个首字母太挤（artin，2026-12-25，#proj-raft-ui:#255）。
 - `sm` 以下 logo 保持 10px，比圆点大一点，因为再小就认不出 logo；而只有一个圆点，谁也看不出这个人来自哪里（artin，2026-11-20，#proj-mobile msg=608719a9）。
 - 它把右下角留给在线状态灯，所以来自别的服务器的 Agent 两样都有。
 - 本服务器的成员同时也在别的服务器时，不加图块：他们是我们自己人（[成员标签](../../../../../design/people-and-agents/identity-and-presence.md#member-labels)）。
