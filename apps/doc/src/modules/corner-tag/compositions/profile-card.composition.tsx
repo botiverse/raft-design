@@ -1,10 +1,8 @@
 import {
   Avatar,
   AvatarFallback,
-  PreviewCardDescription,
   PreviewCardHeader,
   PreviewCardPopup,
-  PreviewCardSeparator,
   PreviewCardTitle,
 } from "@botiverse/raft-ui";
 import { CornerTag, CornerTagSpacer } from "@botiverse/raft-ui/wip";
@@ -27,10 +25,6 @@ export function CornerTagProfileCardContent() {
             <div className="truncate font-mono text-mono-meta text-foreground-muted">@mina</div>
           </div>
         </PreviewCardHeader>
-        <PreviewCardSeparator />
-        <PreviewCardDescription>
-          Design lead. Ask me about the token migration.
-        </PreviewCardDescription>
       </PreviewCardPopup>
       <PreviewCardPopup className="relative">
         <CornerTag>Owner</CornerTag>
