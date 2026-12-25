@@ -1,7 +1,7 @@
 ---
 title: PreviewCard
 summary: 人悬停或聚焦到提及、名字或应用链接上时出现的只读卡片，说明某人是谁或应用的某个条目是什么，最多带两个小按钮。
-sourceHash: 5bcb4ab3
+sourceHash: f27d0d6d
 ---
 
 # PreviewCard
@@ -52,7 +52,7 @@ preview-card/preview-card-mention
 2. **讲的是什么？** `PreviewCardTitle`：应用给的标题，用墨色，最多 2 行，超出部分用省略号截断；只有被截断时，应用才把它包在一个 [Tooltip](../tooltip/tooltip.md) 里，悬停时显示完整标题（不用原生的 `title`）；`PreviewCardTitle` 自己不加。始终用墨色，不用 `foreground-link`。在桌面和手机网页上，卡片本身不是链接，它的按钮和标签片才是；在 iOS 和安卓 App 里，标题会打开条目，因为卡片在那里盖住了标签片（[应用链接](../../../../../design/patterns/navigation.md#app-links)）。
 3. **进展到哪了？** `PreviewCardMeta`：一个用应用的话写的状态标签，比如 Merged，应用发来颜色时用应用的颜色，然后是一行弱化的详情，比如 "Martin · +803 −498"。同一行的详情之间用 "·" 分隔，但状态标签旁边不加：状态标签靠自己的填充就已经和别的内容分开了。
 4. **我能做什么？** `PreviewCardActions`：应用提供的最多两个按钮，在卡片末端排成一行：
-   - 应用的操作按钮（Approve），按应用的顺序取前两个。没有操作按钮时，由第一个链接（Open in Stamp ↗）占这一行。在 iOS 和安卓 App 里，标题会打开条目，指向条目的链接放进 ⋯，不占这一行（[应用链接](../../../../../design/patterns/navigation.md#app-links)）。
+   - 应用的操作按钮（Approve），按应用的顺序取前两个。没有操作按钮时，由第一个链接（Open in Stamp ↗）占这一行。在 iOS 和安卓 App 里，标题会打开条目，指向条目的链接改按块卡片的规则：无边框的放进 ⋯；有边框的，在这一行没有别的有边框按钮、而且还有空位时放进这一行（[应用链接](../../../../../design/patterns/navigation.md#app-links)）。
    - 无边框的按钮在前，带边框的那个放在最后，在最右端。
    - 其他的一切，比如 Refresh、更多的链接和其余的操作，按应用的顺序放进它们左边的 More 菜单（⋯），绝不换到第二行，也绝不丢掉。菜单里的链接是带离开标记（↗）的链接项。菜单与它的按钮末端对齐打开（`align="end"`），所以它留在卡片上方。
    - 应用的某个操作执行时，这一行的按钮和菜单里的项都禁用；More 按钮保持可用，人仍然能看到里面有什么。一行带 [Spinner](../spinner/spinner.md) 的状态文字说明这一点，和[消息里的卡片](../../../../../design/patterns/cards-in-messages.md#buttons)一样放在按钮旁边。它由 Raft 来写，不由应用写，用的词也不是任务状态：写 "Working…"，绝不写 In progress，因为条目卡片上没有任何东西带有任务的含义（[规则](#rules)）。应用禁用的菜单项把应用给出的原因显示为第二行，因为菜单项没有工具提示（[DropdownMenu](../dropdown-menu/dropdown-menu.md#states)）。
