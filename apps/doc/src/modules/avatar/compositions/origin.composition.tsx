@@ -1,9 +1,9 @@
-import { Avatar, AvatarBadge, AvatarFallback } from "@botiverse/raft-ui";
+import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from "@botiverse/raft-ui";
 import { AvatarOrigin } from "@botiverse/raft-ui/wip";
 
 export function AvatarOriginContent() {
   return (
-    <div className="flex items-end gap-6">
+    <div className="flex flex-wrap items-end gap-6">
       <Avatar size="xl" type="human">
         <AvatarFallback>MC</AvatarFallback>
         <AvatarOrigin aria-hidden>
@@ -32,6 +32,27 @@ export function AvatarOriginContent() {
       <Avatar size="xs" type="human">
         <AvatarFallback>M</AvatarFallback>
         <AvatarOrigin aria-hidden>
+          <AvatarFallback>A</AvatarFallback>
+        </AvatarOrigin>
+      </Avatar>
+      <Avatar size="md" type="human">
+        <AvatarFallback>M</AvatarFallback>
+        <AvatarOrigin aria-hidden>
+          <AvatarImage src="/avatars/workspace.svg" alt="" />
+          <AvatarFallback>A</AvatarFallback>
+        </AvatarOrigin>
+      </Avatar>
+      <Avatar size="sm" type="human">
+        <AvatarFallback>M</AvatarFallback>
+        <AvatarOrigin aria-hidden>
+          <AvatarImage src="/avatars/workspace.svg" alt="" />
+          <AvatarFallback>A</AvatarFallback>
+        </AvatarOrigin>
+      </Avatar>
+      <Avatar size="xs" type="human">
+        <AvatarFallback>M</AvatarFallback>
+        <AvatarOrigin aria-hidden>
+          <AvatarImage src="/avatars/workspace.svg" alt="" />
           <AvatarFallback>A</AvatarFallback>
         </AvatarOrigin>
       </Avatar>

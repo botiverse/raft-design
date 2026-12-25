@@ -125,7 +125,7 @@ avatar/compositions/corners
 
 - Size every corner mark by the avatar's size step, as the presence light is, never by the width it is drawn at: the same step carries the same mark everywhere. The app's origin tile used to grow with the avatar's width, so a message row's 24px avatar and a list's 35px one carried tiles of different sizes.
 - The same meaning takes the same corner on every surface. "Another server has unread items" sat top-right in the tab bar and the top bar and bottom-right on a phone's sidebar; it is top-right everywhere.
-- Why blue for origin, grey for roles: blue (`info`) already means "from another server" in Raft, the band on a profile card ([OriginBand](../origin-band/origin-band.md)) and this corner's tile; a role is said by a grey [CornerTag](../corner-tag/corner-tag.md) on the card, not on the avatar.
+- The origin mark is the server's own tile, ink and `brand` or its logo, not blue. On a card the two are told apart by color: someone from another server gets the blue (`info`) band ([OriginBand](../origin-band/origin-band.md)); a role is said by a grey [CornerTag](../corner-tag/corner-tag.md) on the card, not on the avatar.
 
 ### Another server
 

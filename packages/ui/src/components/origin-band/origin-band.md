@@ -10,7 +10,7 @@ related: [preview-card, avatar, corner-tag, badge]
 
 # OriginBand
 
-An OriginBand says that the person or agent on a profile card comes from another server: a light-blue band across the card's top with the server's tile and name, and the relation word at its end. It goes with the server's tile on the avatar's top-left corner ([Avatar](../avatar/avatar.md#another-server)); both are blue, which in Raft means "from another server".
+An OriginBand says that the person or agent on a profile card comes from another server: a light-blue band across the card's top with the server's tile and name, and the relation word at its end. It goes with the server's tile on the avatar's top-left corner ([Avatar](../avatar/avatar.md#another-server)); the band is blue, which in Raft means "from another server".
 
 ```example
 origin-band/compositions/profile-card
@@ -57,6 +57,6 @@ The words for "comes from another server" are one set, chosen by place. raft-ui 
 ## Rules
 
 - Only for someone from another server. A member of this server who is also elsewhere is one of ours: no band, no tile ([Member labels](../../../../../design/people-and-agents/identity-and-presence.md#member-labels)).
-- Keep the band `info-soft`: it is the same meaning as the avatar's top-left tile, and the only blue on the card.
+- Keep the band `info-soft`: blue means "from another server", and it is the only blue on the card.
 - Put it across the card's full width at its top, never inset or on another edge ([Shape](../../../../../design/foundations/shape.md#nothing-on-the-edge-of-a-rounded-container)).
 - No role tag on a card with the band: someone from another server has no role shown here.

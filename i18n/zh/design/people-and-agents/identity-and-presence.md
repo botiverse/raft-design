@@ -167,14 +167,14 @@ message-action-card/compositions/delegated-receipt
 另一个服务器的人：
 
 - **头像**在它出现的每个地方，左上角都带着他们服务器的图块，工具提示和替代文字里写出服务器的名字（"From Acme Corp"）：用 `AvatarOrigin`，大小按头像的尺寸档位定（[Avatar](../../packages/ui/src/components/avatar/avatar.md#another-server)）。
-  - 小头像（`sm`，即 27px，以及更小的，比如成员列表和 @ 列表里的）上首字母认不出来，所以图块换成服务器的 logo，圆形，带贴纸的边，最小 10px，否则认不出 logo。客户端没有这个服务器的 logo 时，是一个纯色圆点。大头像仍是方形图块。只有一个圆点，谁也看不懂（artin，2026-11-20，#proj-mobile msg=608719a9）。
+  - 小头像（`sm`，即 27px，以及更小的，比如 @ 列表里的）上首字母认不出来，所以图块换成服务器的 logo，圆形，带贴纸的边，最小 10px，否则认不出 logo。客户端没有这个服务器的 logo 时，是一个纯色圆点。大头像仍是方形图块。只有一个圆点，谁也看不懂（artin，2026-11-20，#proj-mobile msg=608719a9）。
 - **悬停卡片**顶部有一条横带，带图块、服务器的名字和 External 一词，没有角色、描述占位和 Agent 的那几行：用 [OriginBand](../../packages/ui/src/components/origin-band/origin-band.md)。
 - **频道的成员列表**在他们的名字后面用灰色写出服务器的名字。
 - **永远不显示**他们在自己服务器上的角色，以及 Agent 的模型、Computer 或运行时，不论数据里带了什么。读者的服务器不为这个查看者发送的东西（包括访客看到的视图），永远不画出来。
 
 这个服务器的成员，如果同时也是频道里另一个服务器的成员（两个服务器共享的频道），就是我们自己人，所以上面的标记都不适用：头像上没有图块，悬停卡片上没有横带。频道的成员列表只说一次，用名字后面同样的灰色文字，写 "Also in" 加上服务器的名字（"Also in Raft, Acme Corp"），整句话（"wenyi is also a member of Raft and Acme Corp"）作为它的工具提示和读屏软件读出的文字。它不是彩色标签：同一个列表里一个服务器有两种写法，外来的人用灰色、自己人用蓝色标签片，读起来像是两件不同的事（cindyz，2026-11-13）。
 
-「来自别的服务器」只用一套词，按位置选用，不再出现第七种说法（"outside"、"From {workspace}"）：悬停卡片的横带末尾写 External；详情面板里这一节的标题写 From；列表行里只写服务器名；本服务器成员同时也在别处时写 Also in（[OriginBand](../../packages/ui/src/components/origin-band/origin-band.md#content)；cindyz，2026-11-17，#proj-raft-ui:42a886f5）。每个服务器都用它的名字称呼，不用 slug；名字旁边配图的地方，都用服务器自己的图块。
+「来自别的服务器」只用一套词，按位置选用，不用别的说法（"outside"、"From {workspace}"）：悬停卡片的横带末尾写 External；详情面板里这一节的标题写 From；列表行里只写服务器名；本服务器成员同时也在别处时写 Also in（[OriginBand](../../packages/ui/src/components/origin-band/origin-band.md#content)；cindyz，2026-11-17，#proj-raft-ui:42a886f5）。每个服务器都用它的名字称呼，不用 slug；名字旁边配图的地方，都用服务器自己的图块。
 
 ## 规则 {#rules}
 

@@ -1,12 +1,12 @@
 ---
 title: OriginBand
 summary: 资料卡顶部那条浅蓝色的条，说明这个人来自另一个服务器，带服务器的图块、名字和 External 这样的关系词。
-sourceHash: 169de796
+sourceHash: 77c0e938
 ---
 
 # OriginBand
 
-OriginBand 说明资料卡上的人或 Agent 来自另一个服务器：横贯卡片顶部的一条浅蓝色的条，带服务器的图块和名字，末尾是关系词。它和头像左上角的服务器图块一起用（[Avatar](../avatar/avatar.md#another-server)）；两者都是蓝色，在 Raft 里蓝色表示「来自别的服务器」。
+OriginBand 说明资料卡上的人或 Agent 来自另一个服务器：横贯卡片顶部的一条浅蓝色的条，带服务器的图块和名字，末尾是关系词。它和头像左上角的服务器图块一起用（[Avatar](../avatar/avatar.md#another-server)）；条是蓝色的，在 Raft 里蓝色表示「来自别的服务器」。
 
 ```example
 origin-band/compositions/profile-card
@@ -53,6 +53,6 @@ origin-band/compositions/several-servers
 ## 规则 {#rules}
 
 - 只用于来自另一个服务器的人。本服务器成员同时也在别处时，他们是我们自己人：没有条，没有图块（[成员标签](../../../../../design/people-and-agents/identity-and-presence.md#member-labels)）。
-- 条保持 `info-soft`：它和头像左上角的图块是同一个意思，也是卡片上唯一的蓝色。
+- 条保持 `info-soft`：蓝色表示「来自别的服务器」，它也是卡片上唯一的蓝色。
 - 横贯卡片顶部，占满整个宽度，不要往里缩，也不要放到别的边上（[形状](../../../../../design/foundations/shape.md#nothing-on-the-edge-of-a-rounded-container)）。
 - 带这条的卡片上不放身份标签：来自别的服务器的人，在这里不显示身份。

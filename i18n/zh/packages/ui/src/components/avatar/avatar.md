@@ -1,7 +1,7 @@
 ---
 title: Avatar
 summary: 代表一个 Agent 或一个人的方形贴纸：Agent 是像素头像，人是照片或姓名首字母，可以带一个在线状态灯。
-sourceHash: 8458d132
+sourceHash: 825932cf
 ---
 
 # Avatar
@@ -120,7 +120,7 @@ avatar/compositions/corners
 
 - 每个角上的标记都按头像的尺寸档位定大小，和在线状态灯一样，不按头像实际画出来的宽度缩放：同一档头像上的标记在哪里都一样大。App 里的来源图块以前随头像宽度变大变小，所以消息行里 24px 的头像和列表里 35px 的头像带的图块大小不一样。
 - 同一个意思在每个界面上都放在同一个角。「别的服务器有未读」在标签栏和顶栏里是右上角，在手机侧栏上却是右下角；现在统一放右上角。
-- 为什么来源用蓝色、身份用灰色：蓝色（`info`）在 Raft 里已经表示「来自别的服务器」，资料卡顶部的条（[OriginBand](../origin-band/origin-band.md)）和这个角上的图块都是这个意思；身份由卡片上灰色的 [CornerTag](../corner-tag/corner-tag.md) 来说，不放在头像上。
+- 来源标是服务器自己的图块，墨色底配 `brand` 色首字母，或者它的 logo，不是蓝色。卡片上用颜色区分两者：来自别的服务器的人，卡片顶部是蓝色（`info`）的条（[OriginBand](../origin-band/origin-band.md)）；身份由灰色的 [CornerTag](../corner-tag/corner-tag.md) 来说，不放在头像上。
 
 ### 另一个服务器 {#another-server}
 

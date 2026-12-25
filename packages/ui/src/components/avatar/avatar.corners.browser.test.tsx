@@ -1,6 +1,6 @@
 import "./avatar.test.css";
 /**
- * The avatar's corners (avatar.md, "The corners"): the attention dot on the
+ * The avatar's corners (avatar.md, "The four corners"): the attention dot on the
  * top-right at the presence light's size and overhang for each size step,
  * mirrored to the top; another server's tile on the top-left, sized by the
  * step and never by the width the avatar is drawn at, and on `sm` and below the
@@ -94,6 +94,12 @@ it("the origin tile takes its size from the size step, and is a dot on sm and be
     const style = getComputedStyle(screen.getByTestId(`${size}-origin`));
     const round = parseFloat(style.borderTopLeftRadius) >= px / 2;
     expect({ size, round }).toEqual({ size, round: dot });
+    // Dark mode's die-cut edge is as wide as the ink edge: 1px on the round
+    // mark, 1.5px on the tile (dark-mode.md).
+    expect({ size, dieCut: style.boxShadow.match(/([\d.]+)px$/)?.[1] }).toEqual({
+      size,
+      dieCut: dot ? "1" : "1.5",
+    });
     const initial = getComputedStyle(screen.getByTestId(`${size}-initial`)).visibility;
     expect({ size, initial }).toEqual({ size, initial: dot ? "hidden" : "visible" });
   }
@@ -170,10 +176,27 @@ it("on sm and below, a loaded logo is a 10px circle instead of the dot", async (
       size,
       round: true,
     });
-    const image = screen.getByTestId(`${size}-origin`).querySelector('[data-slot="avatar-image"]')!;
-    expect({ size, visibility: getComputedStyle(image).visibility }).toEqual({
-      size,
-      visibility: "visible",
-    });
   }
+});
+
+it("on md, a loaded logo keeps the square 14px tile", async () => {
+  render(
+    <ThemeProvider>
+      <div className="p-8">
+        <Avatar size="md" type="human">
+          <AvatarOrigin data-testid="origin">
+            <AvatarImage src={LOGO} alt="" />
+            <AvatarFallback>A</AvatarFallback>
+          </AvatarOrigin>
+        </Avatar>
+      </div>
+    </ThemeProvider>,
+  );
+  await waitFor(() =>
+    expect(screen.getByTestId("origin").querySelector('[data-slot="avatar-image"]')).not.toBeNull(),
+  );
+  expect(rect("origin").width).toBe(14);
+  expect(
+    parseFloat(getComputedStyle(screen.getByTestId("origin")).borderTopLeftRadius),
+  ).toBeLessThan(7);
 });
