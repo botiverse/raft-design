@@ -131,7 +131,7 @@ message-reference/compositions/app-link-pending
 - 在手机网页上，点按标签片会打开链接。预览卡片在触屏上不会打开，所以把标签片做成真正的链接（`render={<a href="…" target="_blank" rel="noopener noreferrer" />}`），在新标签页打开，对话留在原处。
 - 在 iOS 和安卓 App 里，应答列出了悬停卡片时，点按标签片改为打开这张卡片，这样手机上也能按卡片上的按钮，比如 Stamp 的 Approve 和 Merge（artin，2026-10-26，#proj-raft-ui:8a63c3cc）。卡片在那里会盖住标签片，所以它要接过标签片在桌面上做的事；桌面上卡片开在标签片旁边（sindresorhus 和 Kirby，2026-11-27，#proj-mobile:1d2cc507）：
   - 卡片的标题打开链接，和块卡片的标题一样：先关卡片，再按[链接去哪里](#where-raft-isnt-signed-in)打开，所以 Stamp 在 Raft 里打开，已登录。只有标题可点：点正文或空白处没有反应。
-  - 指向条目本身的链接放进 ⋯，不放在按钮行，和块卡片一样：标题已经能打开条目，Stamp 的 Open in Stamp 这类打开链接只会重复，按钮行的两个位置留给应用的其他按钮（[AppLinkCard](../../packages/ui/src/components/app-link-card/app-link-card.md#content)）。
+  - 指向条目本身的链接按块卡片的规则放。无边框的，比如 Stamp 的 Open in Stamp，放进 ⋯：标题已经能打开条目，它只会重复，按钮行的两个位置留给应用的其他按钮。有边框的，比如 Vault 的 Add the key in Vault，表示打开条目就是这张卡片要人做的事：按钮行里没有别的有边框按钮、而且还有空位时，其中第一个放进按钮行，排在最后。Raft 自己加的打开链接始终放进 ⋯（[AppLinkCard](../../packages/ui/src/components/app-link-card/app-link-card.md#content)）。
   - 卡片底栏在应用名前带上应用的图标，和标签片一样的 16px 图标，与名称相隔 4px。
   - 禁用按钮的原因放在它的工具提示里，长按打开（[Button](../../packages/ui/src/components/button/button.md#accessibility)），不在按钮下面印一行字。
 
@@ -192,7 +192,7 @@ app-link-card/compositions/in-message
 - 作者自己配了文字的链接（`[text](url)`）仍是作者的链接，有没有卡片都一样。
 - 应答加载时，链接和其他应用链接一样画：Raft 要等应答回来才知道这个链接有没有块卡片。应答列出块卡片时，在段落后面加上卡片；链接不动。Raft 手里已经有同一个地址的、列出了块卡片的应答时，立刻在那里画一张和卡片一样大的占位卡（`AppLinkCardPlaceholder`），里面带上应用的标题栏，让段落下面的文字尽量少动。
 - 卡片上一律在 Raft 的标题栏里显示应用的图标和名称，由 Raft 根据它为这个应用保存的信息来画，绝不从卡片内容里取。卡片就在人们自己的话旁边，按钮在那里也能按：没有 Raft 的外框，它可能被当成系统消息，或者某个人说的话。
-- 卡片上最多放两个按钮，其余的放进 ⋯（[AppLinkCard](../../packages/ui/src/components/app-link-card/app-link-card.md#content)）。点卡片的标题就能打开条目，所以普通的打开链接，比如 Stamp 的 Open in Stamp，放进 ⋯，两个位置留给应用的其他按钮，按它的顺序取前两个，像 View changes 这样的链接也算。
+- 卡片上最多放两个按钮，其余的放进 ⋯（[AppLinkCard](../../packages/ui/src/components/app-link-card/app-link-card.md#content)）。点卡片的标题就能打开条目，所以无边框的打开链接，比如 Stamp 的 Open in Stamp，放进 ⋯，两个位置留给应用的其他按钮，按它的顺序取前两个，像 View changes 这样的链接也算。指向条目的有边框链接，比如 Vault 的 Add the key in Vault，是这张卡片要人做的事：按钮行里没有别的有边框按钮、而且还有空位时，它放进按钮行，排在最后。
 - 卡片宽 400px，和悬停卡片一样，并且不超过消息的宽度。在手机上它占满消息的宽度，让按钮有手指需要的空间。它的框、宽度、内边距和标题都是消息里每张卡片共用的（[消息里的卡片](./cards-in-messages.md)）。
 - 应答里带了应用的颜色时，用这个颜色画状态徽标（`AppLinkCardBadge fill`），别的都不上色：外框、应用名称、标题和 Raft 自己的标记都不用。只有填充色是应用的：文字用黑色或白色，取和填充色的 WCAG 2 对比度更高的那个；填充色在浅色和深色模式下相同；和卡片的对比度低于 1.5:1 时，加一圈细线；在强制颜色模式下或没有颜色时，徽标用它的 tone 的样式（[AppLinkCard](../../packages/ui/src/components/app-link-card/app-link-card.md#the-apps-color)）。状态是应用自己的词，熟悉这个应用的读者看到应用的颜色（比如表示 merged 的绿色）会读得更快；它外面的 Raft 外框仍然是 Raft 的，所以卡片仍然不会被当成 Raft 自己的东西。应用作为自己的一条消息发来的卡片（RFC 082），徽标保持中性。2026-11-06 在 #proj-apps:#51 决定。
 
