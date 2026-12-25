@@ -99,6 +99,22 @@ it("the origin tile takes its size from the size step, and is a dot on sm and be
   }
 });
 
+it("the origin tile lies on the presence light's layer, over a face's hover veil", () => {
+  render(
+    <ThemeProvider>
+      <Avatar size="md" type="agent">
+        <AvatarOrigin data-testid="origin">
+          <AvatarFallback>A</AvatarFallback>
+        </AvatarOrigin>
+        <AvatarBadge data-testid="light" />
+      </Avatar>
+    </ThemeProvider>,
+  );
+  const layer = (id: string) => getComputedStyle(screen.getByTestId(id)).zIndex;
+  expect(layer("origin")).toBe("10");
+  expect(layer("origin")).toBe(layer("light"));
+});
+
 it("the origin tile keeps its step's size on an avatar drawn smaller", () => {
   render(
     <ThemeProvider>

@@ -112,7 +112,7 @@ const avatar = tv({
     // can be recognised, and until then (or with no logo) a round ink dot
     // (10px on sm, 7px and 6px below), both with the same die-cut edge.
     origin: [
-      "absolute z-raised flex shrink-0 overflow-hidden select-none",
+      "absolute z-control flex shrink-0 overflow-hidden select-none",
       "rounded-sticker border-[1.5px] border-sticker-ink bg-sticker-ink",
       "shadow-[0_0_0_1.5px_var(--sticker-edge)]",
       "size-3.5 top-[-3px] left-[-3px] *:data-[slot=avatar-fallback]:text-[8px]",
