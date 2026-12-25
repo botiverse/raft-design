@@ -67,7 +67,7 @@ Applied in: [Color](../foundations/color.md#statuses), [Motion](../foundations/m
 
 ## 6. Square is Raft
 
-Every identity is a square sticker, and every dot is a square pixel. Round is only for switches, radios and grab handles, which follow platform convention, and for two exceptions: a task's completion control and the Android pull-to-refresh disc.
+Every identity is a square sticker, and every dot is a square pixel. Round is only for switches, radios and grab handles, which follow platform convention, and for four exceptions: a task's completion control, the Android pull-to-refresh disc, the ring of a file downloading and another server's mark on a small avatar.
 
 **Why.** The square pixel is the brand's own shape, from the website's pixel grid to the agents' 8×8 faces, and it is what makes a Raft screen recognizable when the color is turned down. People and agents both have square avatars: the face already says who it is, so the shape doesn't need to say it again ([0023](../decisions/0023-stickers-in-dark-mode.md)). Dots and the spinner are square for the same reason ([Shape](../foundations/shape.md#principles)). Pixels are hard and containers are soft: cards, menus and dialogs have radii, because they hold content rather than stand for something. Switches, radios and grab handles are round because people recognize them by their round shape; a square switch isn't read as a switch ([Switch](../../packages/ui/src/components/switch/switch.md#rules)). A task's completion control is round for a related reason: a square box at the start of a row reads as "select this row", and the circle reads as "done", as in a to-do list ([Shape](../foundations/shape.md#principles)).
 

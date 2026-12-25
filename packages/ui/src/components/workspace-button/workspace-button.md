@@ -41,7 +41,7 @@ workspace-button/workspace-button
 
 ## States
 
-- **Unread elsewhere:** when another server has unread items, an attention dot sits on the avatar's top-right corner (`AvatarBadge` with `offset={["100%", 0]}`).
+- **Unread elsewhere:** when another server has unread items, an attention dot sits on the avatar's top-right corner (`AvatarBadge` with `position="top-right"`).
 - **Pressed and open:** `fill-frame-medium` under the whole button.
 
 ## Accessibility
