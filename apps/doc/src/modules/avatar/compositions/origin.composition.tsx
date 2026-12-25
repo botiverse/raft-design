@@ -38,21 +38,21 @@ export function AvatarOriginContent() {
       <Avatar size="md" type="human">
         <AvatarFallback>M</AvatarFallback>
         <AvatarOrigin aria-hidden>
-          <AvatarImage src="/avatars/workspace.svg" alt="" />
+          <AvatarImage src="/avatars/quoted-preview-atlas.svg" alt="" />
           <AvatarFallback>A</AvatarFallback>
         </AvatarOrigin>
       </Avatar>
       <Avatar size="sm" type="human">
         <AvatarFallback>M</AvatarFallback>
         <AvatarOrigin aria-hidden>
-          <AvatarImage src="/avatars/workspace.svg" alt="" />
+          <AvatarImage src="/avatars/quoted-preview-atlas.svg" alt="" />
           <AvatarFallback>A</AvatarFallback>
         </AvatarOrigin>
       </Avatar>
       <Avatar size="xs" type="human">
         <AvatarFallback>M</AvatarFallback>
         <AvatarOrigin aria-hidden>
-          <AvatarImage src="/avatars/workspace.svg" alt="" />
+          <AvatarImage src="/avatars/quoted-preview-atlas.svg" alt="" />
           <AvatarFallback>A</AvatarFallback>
         </AvatarOrigin>
       </Avatar>
