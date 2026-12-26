@@ -1,3 +1,12 @@
+## [0.120.10](https://github.com/botiverse/raft-design/compare/v0.120.9...v0.120.10) (2026-12-25)
+
+### Added
+
+- **`AvatarBadge` takes a corner with `position`**: `position="top-right"` puts the badge on the avatar's top-right corner, for one accent dot that says something is unread or waiting (`render={<Status variant="accent" />}`). `bottom-right`, the status corner, stays the default, so existing badges don't change. `offset` still works and takes precedence. ([#1303](https://github.com/botiverse/raft-design/pull/1303))
+  - Why: products placed this dot with `offset={["100%", 0]}`, which centers it on the corner and ignores the overhang each avatar size gives a badge; the prop mirrors the bottom-right placement to the top.
+  - Affects: overhang above the avatar 8px on `xl`, 5px on `lg`, 4px on `md`, 3px on `sm`, 2px on `xs` and smaller. New type `AvatarBadgePosition`.
+  - Docs: https://raft-design.botiverse.build/components/avatar/
+
 ## [0.120.9](https://github.com/botiverse/raft-design/compare/v0.120.8...v0.120.9) (2026-12-24)
 
 ### Design System

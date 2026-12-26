@@ -1,7 +1,7 @@
 ---
 title: WorkspaceButton
 summary: 外框上的服务器切换器：服务器的头像、名称和一个 V 形箭头，组成一个打开服务器列表的按钮。
-sourceHash: 5922fb01
+sourceHash: ecee1e57
 ---
 
 # WorkspaceButton
@@ -37,7 +37,7 @@ workspace-button/workspace-button
 
 ## 状态 {#states}
 
-- **其他服务器有未读：** 另一个服务器有未读内容时，头像右上角显示一个提醒圆点（`AvatarBadge`，`offset={["100%", 0]}`）。
+- **其他服务器有未读：** 另一个服务器有未读内容时，头像右上角显示一个提醒圆点（`AvatarBadge`，`position="top-right"`）。
 - **按下和打开：** 整个按钮下面显示 `fill-frame-medium`。
 
 ## 无障碍 {#accessibility}
