@@ -1,6 +1,6 @@
 ---
 title: Raft Chat — Computers
-summary: The Computers destination — its header, the toolbar of search and filters, grouping by name prefix or provider, sorting by a runtime's remaining usage, offline computers folded at the end, and its rows on a phone.
+summary: The Computers destination — its header, the toolbar of search and filters, grouping by whose they are, name prefix or provider, sorting by a runtime's remaining usage, offline computers folded at the end, and its rows on a phone.
 ---
 
 # Raft Chat — Computers
@@ -29,7 +29,7 @@ Group and Sort are buttons at the toolbar's end that show their value, not filte
 
 | Control | Values | Default |
 | --- | --- | --- |
-| Group | No grouping, Name prefix, Provider | No grouping |
+| Group | Whose computer, No grouping, Name prefix, Provider | Whose computer |
 | Sort | Mine first; Name; one "remaining" item per runtime that reports usage; Disk used, Memory used; and the direction after a separator | Mine first |
 
 - Search matches a computer's name, its host name and its owner.
@@ -39,7 +39,9 @@ Group and Sort are buttons at the toolbar's end that show their value, not filte
 
 ## Grouping
 
-- Group by nothing by default. Most computers don't report a provider: on staging 1 of a server's 36 did, so grouping by it would put almost every computer in one group (InNOut, 2026-11-09).
+- Group by whose computer it is by default: Mine, then Shared, then, for an owner or admin only, Members': the computers other members added for themselves. Members can add computers only they may use, so what a person may use and what is only there for them to manage are different things to look at (artin, 2026-12-27, #triage:#1042). When everything is in one group, its header is left out.
+- A computer a member added is Mine to whoever connected it, and stays so if their role changes.
+- Provider is not the default because most computers don't report one: on staging 1 of a server's 36 did, so grouping by it would put almost every computer in one group (InNOut, 2026-11-09).
 - Name prefix groups a computer by the longest start of its name it shares with at least one other computer, cut at `-`, `_` or `.`: `hetzner-ex63-3`, `-4` and `-6` are hetzner-ex63; `armbian-1`, `armbian-jojo` and `armbian-jzm` are armbian; `artin-fluence-claude` and `-root` are artin-fluence. No group holds one computer: a computer that would be alone moves up to the next shorter prefix it shares, and the computers under that prefix join it there (with `artin-hostinger-root` beside the two artin-fluence computers, all three are artin). Only a computer that shares no start with any other goes in Other, last. Trimming a trailing number alone left 23 of a server's 26 computers in Other: hand-named computers share a word, not a number (xxchan, 2026-11-10, #triage:9d93272b).
 - Provider groups by what the computer reports (Hetzner Cloud, AWS, Google Cloud…); computers that report none go in Personal computers, last.
 - A group's header is its name and how many computers it holds, in Space Mono. Nothing else: a summary of usage in every header repeats what the rows already show.
@@ -51,7 +53,17 @@ The default sort puts the person's own computers first: this device, then the co
 
 - Every list of computers uses the same "mine" and puts them first while no other sort is chosen.
 - Mine first has no direction; choosing Name or a "remaining" item sorts by it instead, and the choice is remembered on the device.
-- With a grouping on, the groups that hold one of the person's computers come first, then the others, each by name.
+- With Name prefix or Provider, the groups that hold one of the person's computers come first, then the others, each by name.
+
+## Who may use it
+
+A computer a member added is used only by them, until they add people. Beside its name, in the list and on its own page, it says so:
+
+- **Only you**, a soft muted [Badge](../../../packages/ui/src/components/badge/badge.md), while nobody else may use it.
+- The people's faces instead, once there are others or to anyone else who sees it: whoever connected it first, at most three, then +N. The stack's accessible name lists them all.
+- Nothing on any other computer, nor on one opened to everyone: only the exception is marked.
+
+No line explains it. The dialog that adds one says it in its title, "Add a Computer only you can use".
 
 ## Sorting by what is left
 
