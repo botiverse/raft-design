@@ -43,7 +43,7 @@ The section follows [Tasks beside a conversation](../../patterns/tasks.md#tasks-
 - Offer two filters, Assignee and Creator, behind the Filter button. Channel is the section's own, and Status is what its groups are.
 - Put a ghost Create task icon button (`plus`) before ×. It checks As task in the channel's composer and puts the focus in it. On a phone, where the section covers the conversation, or when the channel's composer isn't on screen, it opens the dialog that posts a task, with the channel under its title in Space Mono: "In #launch-week" ([Where tasks are created](../../patterns/tasks.md#where-tasks-are-created)).
 - Within a status group, list the newest task first: the section is read while people talk, so a task just created from the conversation shows at the top of its group, where they look for it.
-- Keep the section apart from the Tasks page where they differ: its tabs are All / For me, counted by active tasks, not Mine / All; its rows are grouped by status, Backlog, Done and Closed collapsed; each row starts with the completion control, not a selection box; a task opens in the centered dialog, not beside the list, because the section already stands beside the channel's conversation; its create button writes the task in the channel's composer, not in a dialog; and it has no sort, no board and no selection. It answers what is moving in one channel while people talk there, and the page answers what is the person's across the server ([Tasks](../../patterns/tasks.md)).
+- Keep the section apart from the Tasks page where they differ: its tabs are All / For me, counted by active tasks, and Working, counted by agents, not Mine / All; its rows are grouped by status, Backlog, Done and Closed collapsed; each row starts with the completion control, not a selection box; a task opens in the centered dialog, not beside the list, because the section already stands beside the channel's conversation; its create button writes the task in the channel's composer, not in a dialog; and it has no sort, no board and no selection. It answers what is moving in one channel while people talk there, and the page answers what is the person's across the server ([Tasks](../../patterns/tasks.md)).
 
 ### Empty states
 
@@ -51,6 +51,7 @@ The section follows [Tasks beside a conversation](../../patterns/tasks.md#tasks-
 | --- | --- | --- |
 | A channel with no tasks | No tasks yet | Tasks that people and agents create in this channel show up here. |
 | For me, with nothing assigned to the person | Nothing is waiting on you | Tasks assigned to you in this channel show up here. |
+| Working, with no agent at work in the channel | No agent is working here right now | None |
 | All on the Tasks page, with no tasks | No tasks yet | DM and agent task boards are intentionally excluded from this server-wide view. |
 | A filter that hides everything | No tasks match this filter | Try a different combination or clear the current selection. |
 | A section of Mine with no task | No tasks, one line under its heading, which already names the section (Noel, 2026-11-10, #wg-task-v2:8a7ae237) | None |
