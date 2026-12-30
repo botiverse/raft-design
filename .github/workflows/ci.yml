@@ -42,7 +42,9 @@ jobs:
         run: node scripts/i18n.mjs check
 
       - name: Run tests
-        run: vp run -r test
+        # A cached task gets no GITHUB_* variables (vite-plus 1.9), and without
+        # them Vitest writes no annotations and no job summary.
+        run: vp run --no-cache -r test
 
       - name: Pack package
         run: vp pm pack --filter @botiverse/raft-ui --pack-destination "$RUNNER_TEMP/raft-ui-pack"
