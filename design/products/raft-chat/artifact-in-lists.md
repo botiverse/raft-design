@@ -32,7 +32,7 @@ Each place shows what answers its question:
 | A link's hover card | What is this link? | Yes | The description, or the start of its text | Who changed it, when | No | No | No | Only when behind |
 | Artifacts home page, tile and row | Which of mine, and where? | Yes | Yes | Author; no time on a tile | Yes | Settled, dimmed | Yes | No |
 | Activity, a row of its own | What happened? | Yes, after the event | No | The event's actor and time | The event is the news | No | Yes | No |
-| Activity, a line under its conversation's message ([Raft Chat](./README.md#replies-and-artifacts-under-a-rows-message)) | What else happened here? | Yes, before the event | No | The event's actor, unless they sent the message above, and time | The event is the news | No | No: it is under its conversation | No |
+| Activity, a line under its conversation's message ([Raft Chat](./README.md#replies-and-artifacts-under-a-rows-message)) | What else happened here? | Yes, before the event | No | The event's actor, unless the row already names them, and time | The event is the news | No | No: it is under its conversation | No |
 | Search | Is this the one I mean? | Yes, the title marked where it matched | No: search reads titles only | No | No | No | Yes | No |
 | A channel's Files section | Which of this channel's? | Yes | No | When it changed | No | No | No: it is this channel | No: always the latest |
 | Opened lately, Pinned, the pin picker, "Saved as Artifact" | Which one, here? | Yes | No | When it was opened or changed; Pinned also who; "Saved as Artifact" neither | No | No | No: it is this conversation | No: they open the latest |
