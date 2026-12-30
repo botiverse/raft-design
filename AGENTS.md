@@ -39,7 +39,7 @@ release. Add a tool name to select part of the graph. For example, run
 
 <!--VITE PLUS END-->
 
-The block above is Vite+'s own and it rewrites it, so this repository's rules go below it. Here `vp check` formats and lints only; the type check is tsrs: `vp run -r typecheck:tsrs` ([Local Checks](#local-checks-only-what-you-changed)).
+The block above is Vite+'s own and it rewrites it, so this repository's rules go below it. Here `vp check` formats and lints only; the type check is tsrs: `vp run -r typecheck:tsrs` ([Local Checks](#local-checks-only-what-you-changed)). `apps/doc` is an exception to its Imports section: its tests run Vitest directly with `apps/doc/vitest.config.ts`, so keep that file and their `vitest` imports.
 
 # pnpm
 

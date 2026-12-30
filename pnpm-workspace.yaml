@@ -54,8 +54,8 @@ catalog:
   react-dom: ^19.3.1
   tailwindcss: ^4.3.5
   torph: ^0.1.3
-  # tsrs, the Rust port of tsc: each package's `typecheck:tsrs`, a fast
-  # type-only check beside vp check's (which CI runs). Exact: the version
+  # tsrs, the Rust port of tsc: each package's `typecheck:tsrs`, the type
+  # check CI runs (vp check only lints and formats). Exact: the version
   # vite-plus bundles; change both together.
   tsrs: 7.1.0
   eslint-plugin-better-tailwindcss: ^4.11.0
