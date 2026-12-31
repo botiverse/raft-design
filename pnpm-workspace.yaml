@@ -71,6 +71,8 @@ overrides:
   "ws@>=8.0.0 <8.23.0": ">=8.23.0 <9"
   "postcss-selector-parser@>=6.0.0 <6.1.6": ">=6.1.6 <7"
   "semver@>=7.0.0 <7.8.6": ">=7.8.6 <8"
+  # 12-31 (#proj-frontend:#79): js-yaml GHSA-2xrw-5p2q-h55j, also under the docs site's build tools.
+  "js-yaml@>=4.0.0 <4.3.3": ">=4.3.3 <5"
 peerDependencyRules:
   allowAny:
     - vite
