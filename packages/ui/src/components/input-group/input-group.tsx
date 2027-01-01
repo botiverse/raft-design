@@ -47,6 +47,8 @@ const inputGroup = tv({
       "pr-(--ig-control-pr,0.75rem)",
       "h-full py-0 font-heading text-field font-field",
       "text-foreground placeholder:text-foreground-hint",
+      // As in Input: a long value scrolls while people type, else it is cut off.
+      "not-focus:text-ellipsis read-only:text-ellipsis",
       "disabled:cursor-not-allowed disabled:text-foreground-disabled disabled:placeholder:text-foreground-disabled",
     ],
   },
@@ -240,12 +242,17 @@ export function InputGroupInput({
   className,
   suppressPasswordManager,
   "data-invalid": dataInvalid,
+  ref,
+  title,
   ...props
 }: InputGroupInputProps) {
+  const overflowRef = useOverflowTitle(ref, title);
   const { control } = inputGroup();
 
   return (
     <BaseInput
+      ref={overflowRef}
+      title={title}
       data-slot="input-group-control"
       className={control({ className: [suppressPasswordManager && "keeper-ignore", className] })}
       data-1p-ignore={suppressPasswordManager ? "true" : undefined}

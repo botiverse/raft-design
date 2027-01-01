@@ -1,7 +1,7 @@
 ---
 title: Input
 summary: 单行文本输入框，高度与控件相同，带 1.5px 的墨色边框，用来输入一个值。
-sourceHash: c7e99048
+sourceHash: 31bf1b4e
 ---
 
 # Input
@@ -32,6 +32,7 @@ input/compositions/preview
 ## 内容 {#content}
 
 - 占位文字写成示例值（如 Wug），用 `foreground-hint`。不要用占位文字代替标签：标签始终显示在输入框上方。
+- 值太长、输入框放不下时，在人没有往里输入的时候以省略号结尾，完整文字作为输入框的 `title`（[表单](../../../../../design/patterns/forms.md#long-values-in-fields)）。输入时它会滚动，没有 `title`。密码输入框从不给 `title`，否则会把隐藏的值明文显示出来。
 
 ## 无障碍 {#accessibility}
 
