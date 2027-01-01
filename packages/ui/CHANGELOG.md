@@ -1,3 +1,12 @@
+## [0.120.11](https://github.com/botiverse/raft-design/compare/v0.120.10...v0.120.11) (2027-01-01)
+
+### Fixed
+
+- **`Input` and `InputGroupInput` end a long value in an ellipsis**: while nobody is typing in the input, a value that doesn't fit ends in `…` and is the input's `title`. While people type, it scrolls as before, with no `title`. ([#1757](https://github.com/botiverse/raft-design/pull/1757))
+  - Why: a long value, such as a model address, was cut off hard with no way to read the rest. The Combobox inputs have done this since #1536.
+  - Affects: nothing changes size or position. A `title` you pass still wins. A `type="password"` input never gets a `title`, which would show the hidden value; this covers the Combobox inputs too.
+  - Docs: https://raft-design.botiverse.build/components/input/
+
 ## [0.120.10](https://github.com/botiverse/raft-design/compare/v0.120.9...v0.120.10) (2026-12-25)
 
 ### Added
