@@ -12,20 +12,24 @@ function assign<T>(ref: Ref<T> | undefined, node: T | null) {
   else if (ref) ref.current = node;
 }
 
-const INPUT_EVENTS = ["focus", "blur"] as const;
+// `change`: a browser fills in a field (autofill) without focusing it.
+const INPUT_EVENTS = ["focus", "blur", "change"] as const;
 
 /**
  * An input's value is not text in the DOM, so it is measured by its scroll
  * width (whole pixels: a value less than 1px too wide can show an ellipsis
  * with no title), and only while people can't type in it: while they type,
  * the value scrolls and a title repeating it would only cover the field.
+ * A password never gets a title: it would show the hidden value in plain text.
  */
 function observeInput(input: HTMLInputElement, measured: { current?: TruncationTarget }) {
   const target: TruncationTarget = {
     observe: () => [input],
     watch: () => null,
     read: () =>
-      (input.readOnly || !input.matches(":focus")) && input.scrollWidth > input.clientWidth,
+      input.type !== "password" &&
+      (input.readOnly || !input.matches(":focus")) &&
+      input.scrollWidth > input.clientWidth,
     commit: (truncated) => {
       const text = input.value.trim();
       if (text && truncated) input.title = input.value;
@@ -52,8 +56,9 @@ function observeInput(input: HTMLInputElement, measured: { current?: TruncationT
  * passes wins, and is never touched.
  *
  * On an `<input>` it measures the value, only while the input isn't focused
- * (or is read-only), and again on focus, blur and every render of the
- * component (a value set from outside fires no event).
+ * (or is read-only), and again on focus, blur, change and every render of the
+ * component (a value set from outside fires no event). A password input never
+ * gets a title.
  *
  * Pass a stable `ref`: a ref object, or a callback ref made with `useCallback`
  * (or defined outside the component). The returned callback ref changes

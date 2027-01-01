@@ -36,6 +36,7 @@ States follow [States](../../../../../design/foundations/states.md).
 ## Content
 
 - Write the placeholder as an example value (e.g. Wug), in `foreground-hint`. Never use it as the label: the label stays visible above the input.
+- A value too long for the input ends in an ellipsis while people aren't typing in it, with its whole text as the input's `title` ([Forms](../../../../../design/patterns/forms.md#long-values-in-fields)). While they type, it scrolls, with no `title`. A password input never gets a `title`: it would show the hidden value in plain text.
 
 ## Accessibility
 
